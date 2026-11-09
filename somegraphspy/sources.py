@@ -84,9 +84,9 @@ __all__ = [
     "fill_entities",
     "fill_placement",
     "fill_side",
-    "fixed_format",
     "get_matrix_names_data",
     "get_vector_names_data",
+    "number_format",
     "percent_format",
     "put_matrix_data",
     "put_matrix_names_data",
@@ -96,7 +96,6 @@ __all__ = [
     "put_vector_order_data",
     "put_vector_tree_data",
     "scientific_format",
-    "significant_format",
     "visit_configuration_sinks",
     "visit_data_sinks",
     "visit_graph_parts",
@@ -403,48 +402,39 @@ VectorDataSinks = AnyContainer | ConfigurationLeaf | VectorDataLeaf | Sequence[A
 MatrixDataSinks = AnyContainer | ConfigurationLeaf | MatrixDataLeaf | Sequence[AnySink]
 
 #: How a put shows each value in a hover line. This is a Julia function, opaque to Python. Make one by
-#: :py:func:`fixed_format`, :py:func:`significant_format`, :py:func:`scientific_format` or :py:func:`percent_format`.
+#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`.
 HoverFormat = NewType("HoverFormat", object)
 
 
-def fixed_format(*, digits: int, separated: bool = True) -> HoverFormat:
+def number_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
     """
-    A ``hover_format`` showing each value with a fixed number of ``digits`` after the decimal point. If ``separated``,
-    the digits are grouped by 3 with a narrow no-break space. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fixed_format>`__
+    A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,
+    or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them
+    must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.number_format>`__
     for details.
     """
-    return HoverFormat(jl.SomeGraphs.fixed_format(digits=digits, separated=separated))
+    return HoverFormat(jl.SomeGraphs.number_format(digits=digits, sigdigits=sigdigits, separated=separated))
 
 
-def significant_format(*, sigdigits: int, separated: bool = True) -> HoverFormat:
+def percent_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
     """
-    A ``hover_format`` showing each value with ``sigdigits`` significant digits. The ``separated`` is as in
-    :py:func:`fixed_format`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.significant_format>`__
+    A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with
+    the same keywords. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format>`__
     for details.
     """
-    return HoverFormat(jl.SomeGraphs.significant_format(sigdigits=sigdigits, separated=separated))
+    return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, sigdigits=sigdigits, separated=separated))
 
 
 def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
     """
     A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The
-    ``separated`` is as in :py:func:`fixed_format`. See the Julia
+    ``separated`` is as in :py:func:`number_format`. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.scientific_format>`__
     for details.
     """
     return HoverFormat(jl.SomeGraphs.scientific_format(digits=digits, separated=separated))
-
-
-def percent_format(*, digits: int, separated: bool = True) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value (a fraction) as a percent, with a fixed number of ``digits`` after the decimal
-    point. The ``separated`` is as in :py:func:`fixed_format`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format>`__
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, separated=separated))
 
 
 def visit_graph_parts(visitor: Callable[[Any], None], target: Sinks | Graph) -> None:

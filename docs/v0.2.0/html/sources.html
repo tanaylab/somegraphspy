@@ -745,15 +745,6 @@
 </li>
 
 <li class="toctree-l3">
-<a class="reference internal" href="#somegraphspy.sources.fixed_format">
-<code class="docutils literal notranslate">
-<span class="pre">fixed_format()
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.sources.get_matrix_names_data">
 <code class="docutils literal notranslate">
 <span class="pre">get_matrix_names_data()
@@ -766,6 +757,15 @@
 <a class="reference internal" href="#somegraphspy.sources.get_vector_names_data">
 <code class="docutils literal notranslate">
 <span class="pre">get_vector_names_data()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.sources.number_format">
+<code class="docutils literal notranslate">
+<span class="pre">number_format()
 </span>
 </code>
 </a>
@@ -847,15 +847,6 @@
 <a class="reference internal" href="#somegraphspy.sources.scientific_format">
 <code class="docutils literal notranslate">
 <span class="pre">scientific_format()
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="#somegraphspy.sources.significant_format">
-<code class="docutils literal notranslate">
-<span class="pre">significant_format()
 </span>
 </code>
 </a>
@@ -2276,27 +2267,21 @@ was needed.
 <dd>
 <p>How a put shows each value in a hover line. This is a Julia function, opaque to Python. Make one by
 
-<a class="reference internal" href="#somegraphspy.sources.fixed_format" title="somegraphspy.sources.fixed_format">
+<a class="reference internal" href="#somegraphspy.sources.number_format" title="somegraphspy.sources.number_format">
 <code class="xref py py-func docutils literal notranslate">
-<span class="pre">fixed_format()
+<span class="pre">number_format()
 </span>
 </code>
 </a>, 
-<a class="reference internal" href="#somegraphspy.sources.significant_format" title="somegraphspy.sources.significant_format">
-<code class="xref py py-func docutils literal notranslate">
-<span class="pre">significant_format()
-</span>
-</code>
-</a>, 
-<a class="reference internal" href="#somegraphspy.sources.scientific_format" title="somegraphspy.sources.scientific_format">
-<code class="xref py py-func docutils literal notranslate">
-<span class="pre">scientific_format()
-</span>
-</code>
-</a> or 
 <a class="reference internal" href="#somegraphspy.sources.percent_format" title="somegraphspy.sources.percent_format">
 <code class="xref py py-func docutils literal notranslate">
 <span class="pre">percent_format()
+</span>
+</code>
+</a> or 
+<a class="reference internal" href="#somegraphspy.sources.scientific_format" title="somegraphspy.sources.scientific_format">
+<code class="xref py py-func docutils literal notranslate">
+<span class="pre">scientific_format()
 </span>
 </code>
 </a>.
@@ -5632,134 +5617,6 @@ for details.
 
 <dl class="py function">
 
-<dt class="sig sig-object py" id="somegraphspy.sources.fixed_format">
-
-<span class="sig-prename descclassname">
-<span class="pre">somegraphspy.sources.
-</span>
-</span>
-<span class="sig-name descname">
-<span class="pre">fixed_format
-</span>
-</span>
-<span class="sig-paren">(
-</span>
-<em class="sig-param">
-<span class="keyword-only-separator o">
-<abbr title="Keyword-only parameters separator (PEP 3102)">
-<span class="pre">*
-</span>
-</abbr>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">digits
-</span>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">separated
-</span>
-</span>
-<span class="o">
-<span class="pre">=
-</span>
-</span>
-<span class="default_value">
-<span class="pre">True
-</span>
-</span>
-</em>
-<span class="sig-paren">)
-</span>
-<a class="reference internal" href="_modules/somegraphspy/sources.html#fixed_format">
-<span class="viewcode-link">
-<span class="pre">[source]
-</span>
-</span>
-</a>
-<a class="headerlink" href="#somegraphspy.sources.fixed_format" title="Link to this definition">
-</a>
-</dt>
-
-<dd>
-<p>A 
-<code class="docutils literal notranslate">
-<span class="pre">hover_format
-</span>
-</code> showing each value with a fixed number of 
-<code class="docutils literal notranslate">
-<span class="pre">digits
-</span>
-</code> after the decimal point. If 
-<code class="docutils literal notranslate">
-<span class="pre">separated
-</span>
-</code>,
-the digits are grouped by 3 with a narrow no-break space. See the Julia
-
-<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fixed_format">documentation
-</a>
-for details.
-</p>
-
-<dl class="field-list simple">
-
-<dt class="field-odd">Parameters
-<span class="colon">:
-</span>
-</dt>
-
-<dd class="field-odd">
-<ul class="simple">
-
-<li>
-<p>
-<strong>digits
-</strong> (
-<em>int
-</em>)
-</p>
-</li>
-
-<li>
-<p>
-<strong>separated
-</strong> (
-<em>bool
-</em>)
-</p>
-</li>
-
-</ul>
-
-</dd>
-
-<dt class="field-even">Return type
-<span class="colon">:
-</span>
-</dt>
-
-<dd class="field-even">
-<p>
-<a class="reference internal" href="#somegraphspy.sources.HoverFormat" title="somegraphspy.sources.HoverFormat">
-<em>HoverFormat
-</em>
-</a>
-</p>
-
-</dd>
-
-</dl>
-
-</dd>
-</dl>
-
-
-<dl class="py function">
-
 <dt class="sig sig-object py" id="somegraphspy.sources.get_matrix_names_data">
 
 <span class="sig-prename descclassname">
@@ -6314,6 +6171,178 @@ for details.
 
 <dl class="py function">
 
+<dt class="sig sig-object py" id="somegraphspy.sources.number_format">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.sources.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">number_format
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">digits
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">sigdigits
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">separated
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">True
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/sources.html#number_format">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.sources.number_format" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A 
+<code class="docutils literal notranslate">
+<span class="pre">hover_format
+</span>
+</code> showing each value as a number, with either a fixed number of 
+<code class="docutils literal notranslate">
+<span class="pre">digits
+</span>
+</code> after the decimal point,
+or 
+<code class="docutils literal notranslate">
+<span class="pre">sigdigits
+</span>
+</code> significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them
+must be given. If 
+<code class="docutils literal notranslate">
+<span class="pre">separated
+</span>
+</code>, the digits are grouped by 3 with a narrow no-break space. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.number_format">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>digits
+</strong> (
+<em>int
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>sigdigits
+</strong> (
+<em>int
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>separated
+</strong> (
+<em>bool
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>
+<a class="reference internal" href="#somegraphspy.sources.HoverFormat" title="somegraphspy.sources.HoverFormat">
+<em>HoverFormat
+</em>
+</a>
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
 <dt class="sig sig-object py" id="somegraphspy.sources.percent_format">
 
 <span class="sig-prename descclassname">
@@ -6337,6 +6366,28 @@ for details.
 <em class="sig-param">
 <span class="n">
 <span class="pre">digits
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">sigdigits
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
 </span>
 </span>
 </em>, 
@@ -6371,22 +6422,14 @@ for details.
 <code class="docutils literal notranslate">
 <span class="pre">hover_format
 </span>
-</code> showing each value (a fraction) as a percent, with a fixed number of 
-<code class="docutils literal notranslate">
-<span class="pre">digits
-</span>
-</code> after the decimal
-point. The 
-<code class="docutils literal notranslate">
-<span class="pre">separated
-</span>
-</code> is as in 
-<a class="reference internal" href="#somegraphspy.sources.fixed_format" title="somegraphspy.sources.fixed_format">
+</code> showing each value (a fraction) as a percent, by 
+<a class="reference internal" href="#somegraphspy.sources.number_format" title="somegraphspy.sources.number_format">
 <code class="xref py py-func docutils literal notranslate">
-<span class="pre">fixed_format()
+<span class="pre">number_format()
 </span>
 </code>
-</a>. See the Julia
+</a> of the percent with
+the same keywords. See the Julia
 
 <a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format">documentation
 </a>
@@ -6408,6 +6451,23 @@ for details.
 <strong>digits
 </strong> (
 <em>int
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>sigdigits
+</strong> (
+<em>int
+</em>
+<em> | 
+</em>
+<em>None
 </em>)
 </p>
 </li>
@@ -8840,9 +8900,9 @@ for details.
 <span class="pre">separated
 </span>
 </code> is as in 
-<a class="reference internal" href="#somegraphspy.sources.fixed_format" title="somegraphspy.sources.fixed_format">
+<a class="reference internal" href="#somegraphspy.sources.number_format" title="somegraphspy.sources.number_format">
 <code class="xref py py-func docutils literal notranslate">
-<span class="pre">fixed_format()
+<span class="pre">number_format()
 </span>
 </code>
 </a>. See the Julia
@@ -8865,140 +8925,6 @@ for details.
 <li>
 <p>
 <strong>digits
-</strong> (
-<em>int
-</em>)
-</p>
-</li>
-
-<li>
-<p>
-<strong>separated
-</strong> (
-<em>bool
-</em>)
-</p>
-</li>
-
-</ul>
-
-</dd>
-
-<dt class="field-even">Return type
-<span class="colon">:
-</span>
-</dt>
-
-<dd class="field-even">
-<p>
-<a class="reference internal" href="#somegraphspy.sources.HoverFormat" title="somegraphspy.sources.HoverFormat">
-<em>HoverFormat
-</em>
-</a>
-</p>
-
-</dd>
-
-</dl>
-
-</dd>
-</dl>
-
-
-<dl class="py function">
-
-<dt class="sig sig-object py" id="somegraphspy.sources.significant_format">
-
-<span class="sig-prename descclassname">
-<span class="pre">somegraphspy.sources.
-</span>
-</span>
-<span class="sig-name descname">
-<span class="pre">significant_format
-</span>
-</span>
-<span class="sig-paren">(
-</span>
-<em class="sig-param">
-<span class="keyword-only-separator o">
-<abbr title="Keyword-only parameters separator (PEP 3102)">
-<span class="pre">*
-</span>
-</abbr>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">sigdigits
-</span>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">separated
-</span>
-</span>
-<span class="o">
-<span class="pre">=
-</span>
-</span>
-<span class="default_value">
-<span class="pre">True
-</span>
-</span>
-</em>
-<span class="sig-paren">)
-</span>
-<a class="reference internal" href="_modules/somegraphspy/sources.html#significant_format">
-<span class="viewcode-link">
-<span class="pre">[source]
-</span>
-</span>
-</a>
-<a class="headerlink" href="#somegraphspy.sources.significant_format" title="Link to this definition">
-</a>
-</dt>
-
-<dd>
-<p>A 
-<code class="docutils literal notranslate">
-<span class="pre">hover_format
-</span>
-</code> showing each value with 
-<code class="docutils literal notranslate">
-<span class="pre">sigdigits
-</span>
-</code> significant digits. The 
-<code class="docutils literal notranslate">
-<span class="pre">separated
-</span>
-</code> is as in
-
-<a class="reference internal" href="#somegraphspy.sources.fixed_format" title="somegraphspy.sources.fixed_format">
-<code class="xref py py-func docutils literal notranslate">
-<span class="pre">fixed_format()
-</span>
-</code>
-</a>. See the Julia
-
-<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.significant_format">documentation
-</a>
-for details.
-</p>
-
-<dl class="field-list simple">
-
-<dt class="field-odd">Parameters
-<span class="colon">:
-</span>
-</dt>
-
-<dd class="field-odd">
-<ul class="simple">
-
-<li>
-<p>
-<strong>sigdigits
 </strong> (
 <em>int
 </em>)

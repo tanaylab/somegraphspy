@@ -157,9 +157,9 @@
     <span class="s2">"fill_entities"</span><span class="p">,</span>
     <span class="s2">"fill_placement"</span><span class="p">,</span>
     <span class="s2">"fill_side"</span><span class="p">,</span>
-    <span class="s2">"fixed_format"</span><span class="p">,</span>
     <span class="s2">"get_matrix_names_data"</span><span class="p">,</span>
     <span class="s2">"get_vector_names_data"</span><span class="p">,</span>
+    <span class="s2">"number_format"</span><span class="p">,</span>
     <span class="s2">"percent_format"</span><span class="p">,</span>
     <span class="s2">"put_matrix_data"</span><span class="p">,</span>
     <span class="s2">"put_matrix_names_data"</span><span class="p">,</span>
@@ -169,7 +169,6 @@
     <span class="s2">"put_vector_order_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_tree_data"</span><span class="p">,</span>
     <span class="s2">"scientific_format"</span><span class="p">,</span>
-    <span class="s2">"significant_format"</span><span class="p">,</span>
     <span class="s2">"visit_configuration_sinks"</span><span class="p">,</span>
     <span class="s2">"visit_data_sinks"</span><span class="p">,</span>
     <span class="s2">"visit_graph_parts"</span><span class="p">,</span>
@@ -515,33 +514,34 @@
 <span class="n">MatrixDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
 
 <span class="c1">#: How a put shows each value in a hover line. This is a Julia function, opaque to Python. Make one by</span>
-<span class="c1">#: :py:func:`fixed_format`, :py:func:`significant_format`, :py:func:`scientific_format` or :py:func:`percent_format`.</span>
+<span class="c1">#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`.</span>
 <span class="n">HoverFormat</span> <span class="o">=</span> <span class="n">NewType</span><span class="p">(</span><span class="s2">"HoverFormat"</span><span class="p">,</span> <span class="nb">object</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="fixed_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fixed_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">fixed_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
+<div class="viewcode-block" id="number_format">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.number_format">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">number_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sigdigits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value with a fixed number of ``digits`` after the decimal point. If ``separated``,</span>
-<span class="sd">    the digits are grouped by 3 with a narrow no-break space. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fixed_format&gt;`__</span>
+<span class="sd">    A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,</span>
+<span class="sd">    or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them</span>
+<span class="sd">    must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.number_format&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fixed_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
+    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">number_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">sigdigits</span><span class="o">=</span><span class="n">sigdigits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
 
 
 
-<div class="viewcode-block" id="significant_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.significant_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">significant_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">sigdigits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
+<div class="viewcode-block" id="percent_format">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.percent_format">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">percent_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sigdigits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value with ``sigdigits`` significant digits. The ``separated`` is as in</span>
-<span class="sd">    :py:func:`fixed_format`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.significant_format&gt;`__</span>
+<span class="sd">    A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with</span>
+<span class="sd">    the same keywords. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">significant_format</span><span class="p">(</span><span class="n">sigdigits</span><span class="o">=</span><span class="n">sigdigits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
+    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">percent_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">sigdigits</span><span class="o">=</span><span class="n">sigdigits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
 
 
 
@@ -550,24 +550,11 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">scientific_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The</span>
-<span class="sd">    ``separated`` is as in :py:func:`fixed_format`. See the Julia</span>
+<span class="sd">    ``separated`` is as in :py:func:`number_format`. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.scientific_format&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">scientific_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
-
-
-
-<div class="viewcode-block" id="percent_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.percent_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">percent_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value (a fraction) as a percent, with a fixed number of ``digits`` after the decimal</span>
-<span class="sd">    point. The ``separated`` is as in :py:func:`fixed_format`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format&gt;`__</span>
-<span class="sd">    for details.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">percent_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
 
 
 

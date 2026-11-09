@@ -296,11 +296,12 @@ def test_puts() -> None:
 def test_hover_formats() -> None:
     values = np.array([0.012345, 250000.0])
     for hover_format, hovers in (
-        (sg.fixed_format(digits=2), ["F: 0.01", f"F: 250{_SEPARATOR}000.00"]),
-        (sg.fixed_format(digits=2, separated=False), ["F: 0.01", "F: 250000.00"]),
-        (sg.significant_format(sigdigits=3), [f"F: 0.012{_SEPARATOR}3", "F: 2.5e+05"]),
+        (sg.number_format(digits=2), ["F: 0.01", f"F: 250{_SEPARATOR}000.00"]),
+        (sg.number_format(digits=2, separated=False), ["F: 0.01", "F: 250000.00"]),
+        (sg.number_format(sigdigits=3), [f"F: 0.012{_SEPARATOR}3", f"F: 250{_SEPARATOR}000"]),
         (sg.scientific_format(digits=2), ["F: 1.23e-02", "F: 2.50e+05"]),
         (sg.percent_format(digits=1), ["F: 1.2%", f"F: 25{_SEPARATOR}000{_SEPARATOR}000.0%"]),
+        (sg.percent_format(sigdigits=3), ["F: 1.23%", f"F: 25{_SEPARATOR}000{_SEPARATOR}000%"]),
     ):
         graph = _points_graph()
         sg.put_vector_data(graph.x_axis_vector_fields(), values, title="F", hover_format=hover_format)
