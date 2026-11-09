@@ -107,6 +107,8 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
     x_axis: AxisConfiguration
     #: The vertical axis.
     y_axis: AxisConfiguration
+    #: Give one unit the same length on both axes.
+    same_scale: bool
     #: How to show the points.
     points: ScattersConfiguration
     #: How to show the borders drawn under the points.
@@ -130,6 +132,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
         figure: FigureConfiguration | DefaultValue = DEFAULT,
         x_axis: AxisConfiguration | DefaultValue = DEFAULT,
         y_axis: AxisConfiguration | DefaultValue = DEFAULT,
+        same_scale: bool | DefaultValue = DEFAULT,
         points: ScattersConfiguration | DefaultValue = DEFAULT,
         borders: ScattersConfiguration | DefaultValue = DEFAULT,
         edges: ScattersConfiguration | DefaultValue = DEFAULT,
@@ -145,6 +148,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
                     figure=figure,
                     x_axis=x_axis,
                     y_axis=y_axis,
+                    same_scale=same_scale,
                     points=points,
                     borders=borders,
                     edges=edges,
@@ -483,6 +487,8 @@ class LineGraphConfiguration(AbstractGraphConfiguration):
     x_axis: AxisConfiguration
     #: The vertical axis.
     y_axis: AxisConfiguration
+    #: Give one unit the same length on both axes.
+    same_scale: bool
     #: How to show the line.
     line: LineConfiguration
     #: Show a point at each of the line's coordinates.
@@ -504,6 +510,7 @@ class LineGraphConfiguration(AbstractGraphConfiguration):
         figure: FigureConfiguration | DefaultValue = DEFAULT,
         x_axis: AxisConfiguration | DefaultValue = DEFAULT,
         y_axis: AxisConfiguration | DefaultValue = DEFAULT,
+        same_scale: bool | DefaultValue = DEFAULT,
         line: LineConfiguration | DefaultValue = DEFAULT,
         show_points: bool | DefaultValue = DEFAULT,
         points_size: float | None | DefaultValue = DEFAULT,
@@ -518,6 +525,7 @@ class LineGraphConfiguration(AbstractGraphConfiguration):
                     figure=figure,
                     x_axis=x_axis,
                     y_axis=y_axis,
+                    same_scale=same_scale,
                     line=line,
                     show_points=show_points,
                     points_size=points_size,
@@ -670,6 +678,8 @@ class LinesGraphConfiguration(AbstractGraphConfiguration):
     x_axis: AxisConfiguration
     #: The vertical axis.
     y_axis: AxisConfiguration
+    #: Give one unit the same length on both axes.
+    same_scale: bool
     #: How to show the lines.
     line: LineConfiguration
     #: Show a point at each of the lines' coordinates.
@@ -695,6 +705,7 @@ class LinesGraphConfiguration(AbstractGraphConfiguration):
         figure: FigureConfiguration | DefaultValue = DEFAULT,
         x_axis: AxisConfiguration | DefaultValue = DEFAULT,
         y_axis: AxisConfiguration | DefaultValue = DEFAULT,
+        same_scale: bool | DefaultValue = DEFAULT,
         line: LineConfiguration | DefaultValue = DEFAULT,
         show_points: bool | DefaultValue = DEFAULT,
         points_size: float | None | DefaultValue = DEFAULT,
@@ -711,6 +722,7 @@ class LinesGraphConfiguration(AbstractGraphConfiguration):
                     figure=figure,
                     x_axis=x_axis,
                     y_axis=y_axis,
+                    same_scale=same_scale,
                     line=line,
                     show_points=show_points,
                     points_size=points_size,

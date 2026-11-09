@@ -173,6 +173,18 @@ def test_legend_configuration() -> None:
     assert configuration.figure.legends_gap == 20
 
 
+def test_same_scale() -> None:
+    assert not sg.PointsGraphConfiguration().same_scale
+    assert sg.LineGraphConfiguration(same_scale=True).same_scale
+    assert sg.LinesGraphConfiguration(same_scale=True).same_scale
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        configuration=sg.PointsGraphConfiguration(same_scale=True),
+    )
+    assert graph.fig.layout.yaxis.scaleanchor == "x"
+
+
 def test_flip_axes() -> None:
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[4.0, 5.0, 6.0])
