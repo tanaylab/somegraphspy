@@ -136,6 +136,7 @@
     <span class="s2">"NumbersVector"</span><span class="p">,</span>
     <span class="s2">"Palette"</span><span class="p">,</span>
     <span class="s2">"PngImage"</span><span class="p">,</span>
+    <span class="s2">"SAME_SCALE_SCRIPT"</span><span class="p">,</span>
     <span class="s2">"ScaleConfiguration"</span><span class="p">,</span>
     <span class="s2">"SidePlacement"</span><span class="p">,</span>
     <span class="s2">"SizesConfiguration"</span><span class="p">,</span>
@@ -191,6 +192,12 @@
 <span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.NAMED_COLOR_SCALES&gt;`__</span>
 <span class="c1">#: for details.</span>
 <span class="n">NAMED_COLOR_SCALES</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">NAMED_COLOR_SCALES</span><span class="p">))</span>
+
+<span class="c1">#: The JavaScript which fits the plot area of a same scale graph to the width it is drawn at. It defines</span>
+<span class="c1">#: ``someGraphsFitSameScale(graph)``, for front ends showing the figure (e.g. a notebook widget). See the Julia</span>
+<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT&gt;`__</span>
+<span class="c1">#: for details.</span>
+<span class="n">SAME_SCALE_SCRIPT</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">SAME_SCALE_SCRIPT</span><span class="p">)</span>
 
 <span class="c1"># The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which</span>
 <span class="c1"># plotly.py bundles.</span>

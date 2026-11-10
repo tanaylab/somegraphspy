@@ -395,6 +395,10 @@ def test_standalone_html() -> None:
     assert '<script src="https://cdn.plot.ly' not in html
 
 
+def test_same_scale_script() -> None:
+    assert "function someGraphsFitSameScale(graph)" in sg.SAME_SCALE_SCRIPT
+
+
 def test_old_plotly_js_is_rejected() -> None:
     sg.common._check_plotly_js_version("4.1.1")  # pylint: disable=protected-access
     sg.common._check_plotly_js_version("3.1.0")  # pylint: disable=protected-access

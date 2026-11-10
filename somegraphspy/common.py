@@ -63,6 +63,7 @@ __all__ = [
     "NumbersVector",
     "Palette",
     "PngImage",
+    "SAME_SCALE_SCRIPT",
     "ScaleConfiguration",
     "SidePlacement",
     "SizesConfiguration",
@@ -118,6 +119,12 @@ CategoricalColors = Mapping[str, str]
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.NAMED_COLOR_SCALES>`__
 #: for details.
 NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_COLOR_SCALES))
+
+#: The JavaScript which fits the plot area of a same scale graph to the width it is drawn at. It defines
+#: ``someGraphsFitSameScale(graph)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
+#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT>`__
+#: for details.
+SAME_SCALE_SCRIPT = str(jl.SomeGraphs.SAME_SCALE_SCRIPT)
 
 # The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which
 # plotly.py bundles.
