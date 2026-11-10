@@ -198,6 +198,20 @@ def test_ticks_digits() -> None:
     assert graph.fig.layout.xaxis.tickformat == ".2f"
 
 
+def test_outline() -> None:
+    assert sg.ScattersConfiguration().outline_width == 1
+    assert sg.ScattersConfiguration().outline_color == "white"
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        configuration=sg.PointsGraphConfiguration(
+            points=sg.ScattersConfiguration(outline_width=2, outline_color="black")
+        ),
+    )
+    assert graph.fig.data[0].marker.line.width == 2
+    assert graph.fig.data[0].marker.line.color == "black"
+
+
 def test_flip_axes() -> None:
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[4.0, 5.0, 6.0])

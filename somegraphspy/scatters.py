@@ -81,14 +81,24 @@ class ScattersConfiguration(AbstractGraphConfiguration):
     colors: ColorsConfiguration
     #: How to size the entities.
     sizes: SizesConfiguration
+    #: The width (in pixels) of the outline of each entity, 0 for none.
+    outline_width: float
+    #: The color of the outline of each entity.
+    outline_color: str
 
     def __init__(
         self,
         *,
         colors: ColorsConfiguration | DefaultValue = DEFAULT,
         sizes: SizesConfiguration | DefaultValue = DEFAULT,
+        outline_width: float | DefaultValue = DEFAULT,
+        outline_color: str | DefaultValue = DEFAULT,
     ) -> None:
-        super().__init__(jl.SomeGraphs.ScattersConfiguration(**_given(colors=colors, sizes=sizes)))
+        super().__init__(
+            jl.SomeGraphs.ScattersConfiguration(
+                **_given(colors=colors, sizes=sizes, outline_width=outline_width, outline_color=outline_color)
+            )
+        )
 
 
 register_jl_type("ScattersConfiguration", ScattersConfiguration)
