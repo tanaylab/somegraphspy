@@ -337,7 +337,8 @@ class ScaleConfiguration(Validated):
     log_regularization: float
     #: Show the values as percents.
     percent: bool
-    #: The digits after the decimal point of the tick labels (on a log scale, only of its powers of 10).
+    #: The digits after the decimal point of the tick labels (on a log10 scale, only of its powers of 10; on a log2 scale,
+    #: of the exponents).
     ticks_digits: int | None
 
     def __init__(
