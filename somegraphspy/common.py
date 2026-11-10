@@ -337,6 +337,8 @@ class ScaleConfiguration(Validated):
     log_regularization: float
     #: Show the values as percents.
     percent: bool
+    #: The digits after the decimal point of the tick labels (on a log scale, only of its powers of 10).
+    ticks_digits: int | None
 
     def __init__(
         self,
@@ -347,6 +349,7 @@ class ScaleConfiguration(Validated):
         log_base: LogBase | None | DefaultValue = DEFAULT,
         log_regularization: float | DefaultValue = DEFAULT,
         percent: bool | DefaultValue = DEFAULT,
+        ticks_digits: int | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.ScaleConfiguration(
@@ -357,6 +360,7 @@ class ScaleConfiguration(Validated):
                     log_base=log_base,
                     log_regularization=log_regularization,
                     percent=percent,
+                    ticks_digits=ticks_digits,
                 )
             )
         )

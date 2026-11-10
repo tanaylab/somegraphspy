@@ -185,6 +185,19 @@ def test_same_scale() -> None:
     assert graph.fig.layout.yaxis.scaleanchor == "x"
 
 
+def test_ticks_digits() -> None:
+    assert sg.ScaleConfiguration().ticks_digits is None
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        configuration=sg.PointsGraphConfiguration(
+            x_axis=sg.AxisConfiguration(scale=sg.ScaleConfiguration(ticks_digits=2))
+        ),
+    )
+    assert graph.configuration.x_axis.scale.ticks_digits == 2
+    assert graph.fig.layout.xaxis.tickformat == ".2f"
+
+
 def test_flip_axes() -> None:
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[4.0, 5.0, 6.0])
