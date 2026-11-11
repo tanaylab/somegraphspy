@@ -395,6 +395,13 @@ def test_standalone_html() -> None:
     assert '<script src="https://cdn.plot.ly' not in html
 
 
+def test_fig_has_no_template() -> None:
+    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    template = graph.fig.layout.template
+    assert not template.data.bar
+    assert not template.layout.plot_bgcolor
+
+
 def test_same_scale_script() -> None:
     assert "function someGraphsFitSameScale(graph, plotly" in sg.SAME_SCALE_SCRIPT
 

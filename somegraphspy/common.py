@@ -1022,9 +1022,13 @@ class Graph(Validated):
     def fig(self) -> Figure:
         """
         Render the graph as a ``plotly`` figure, which can be displayed and further manipulated using the normal
-        ``plotly`` API. A Jupyter notebook shows it as the interactive figure when it is the value of a cell.
+        ``plotly`` API. A Jupyter notebook shows it as the interactive figure when it is the value of a cell. It has no
+        template (``plotly``'s ``"none"``), so it looks as the graph's ``svg``, ``png`` and ``html`` do, rather than
+        taking ``plotly``'s default template (which, e.g., outlines bars).
         """
-        return from_json(self.json)
+        figure = from_json(self.json)
+        figure.layout.template = "none"
+        return figure
 
     def show(self) -> None:
         """
