@@ -763,6 +763,15 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.sources.log_hover_format">
+<code class="docutils literal notranslate">
+<span class="pre">log_hover_format()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.sources.number_format">
 <code class="docutils literal notranslate">
 <span class="pre">number_format()
@@ -2282,6 +2291,13 @@ was needed.
 <a class="reference internal" href="#somegraphspy.sources.scientific_format" title="somegraphspy.sources.scientific_format">
 <code class="xref py py-func docutils literal notranslate">
 <span class="pre">scientific_format()
+</span>
+</code>
+</a>, and add a log exponent by
+
+<a class="reference internal" href="#somegraphspy.sources.log_hover_format" title="somegraphspy.sources.log_hover_format">
+<code class="xref py py-func docutils literal notranslate">
+<span class="pre">log_hover_format()
 </span>
 </code>
 </a>.
@@ -6159,6 +6175,170 @@ for details.
 <p>
 <em>ndarray
 </em> | None
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="somegraphspy.sources.log_hover_format">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.sources.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">log_hover_format
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">hover_format
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">log_base
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">percent
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">False
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/sources.html#log_hover_format">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.sources.log_hover_format" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A 
+<code class="docutils literal notranslate">
+<span class="pre">hover_format
+</span>
+</code> showing each value by the 
+<code class="docutils literal notranslate">
+<span class="pre">hover_format
+</span>
+</code>, followed by its exponent in the 
+<code class="docutils literal notranslate">
+<span class="pre">log_base
+</span>
+</code>, marked
+as the ticks of a log2 axis are. If 
+<code class="docutils literal notranslate">
+<span class="pre">percent
+</span>
+</code>, the exponent is of the percent. A value which isn’t positive has no
+exponent, and with no 
+<code class="docutils literal notranslate">
+<span class="pre">log_base
+</span>
+</code> this is the 
+<code class="docutils literal notranslate">
+<span class="pre">hover_format
+</span>
+</code> itself. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.log_hover_format">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>hover_format
+</strong> (
+<a class="reference internal" href="#somegraphspy.sources.HoverFormat" title="somegraphspy.sources.HoverFormat">
+<em>HoverFormat
+</em>
+</a>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>log_base
+</strong> (
+<a class="reference internal" href="common.html#somegraphspy.common.LogBase" title="somegraphspy.common.LogBase">
+<em>LogBase
+</em>
+</a>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>percent
+</strong> (
+<em>bool
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>
+<a class="reference internal" href="#somegraphspy.sources.HoverFormat" title="somegraphspy.sources.HoverFormat">
+<em>HoverFormat
+</em>
+</a>
 </p>
 
 </dd>

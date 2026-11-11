@@ -302,6 +302,10 @@ def test_hover_formats() -> None:
         (sg.scientific_format(digits=2), ["F: 1.23e-02", "F: 2.50e+05"]),
         (sg.percent_format(digits=1), ["F: 1.2%", f"F: 25{_SEPARATOR}000{_SEPARATOR}000.0%"]),
         (sg.percent_format(sigdigits=3), ["F: 1.23%", f"F: 25{_SEPARATOR}000{_SEPARATOR}000%"]),
+        (
+            sg.log_hover_format(sg.number_format(sigdigits=3), log_base=sg.LogBase.Log10Base),
+            [f"F: 0.012{_SEPARATOR}3 (<sub>10</sub>-1.91)", f"F: 250{_SEPARATOR}000 (<sub>10</sub>5.40)"],
+        ),
     ):
         graph = _points_graph()
         sg.put_vector_data(graph.x_axis_vector_fields(), values, title="F", hover_format=hover_format)

@@ -29,6 +29,7 @@ from .common import ColorsConfiguration
 from .common import Graph
 from .common import IntegersVector
 from .common import LinkageMatrix
+from .common import LogBase
 from .common import MatrixEntitiesData
 from .common import MatrixValuesData
 from .common import NumbersMatrix
@@ -86,6 +87,7 @@ __all__ = [
     "fill_side",
     "get_matrix_names_data",
     "get_vector_names_data",
+    "log_hover_format",
     "number_format",
     "percent_format",
     "put_matrix_data",
@@ -402,7 +404,8 @@ VectorDataSinks = AnyContainer | ConfigurationLeaf | VectorDataLeaf | Sequence[A
 MatrixDataSinks = AnyContainer | ConfigurationLeaf | MatrixDataLeaf | Sequence[AnySink]
 
 #: How a put shows each value in a hover line. This is a Julia function, opaque to Python. Make one by
-#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`.
+#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`, and add a log exponent by
+#: :py:func:`log_hover_format`.
 HoverFormat = NewType("HoverFormat", object)
 
 
@@ -425,6 +428,17 @@ def percent_format(*, digits: int | None = None, sigdigits: int | None = None, s
     for details.
     """
     return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, sigdigits=sigdigits, separated=separated))
+
+
+def log_hover_format(hover_format: HoverFormat, *, log_base: LogBase | None, percent: bool = False) -> HoverFormat:
+    """
+    A ``hover_format`` showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked
+    as the ticks of a log2 axis are. If ``percent``, the exponent is of the percent. A value which isn't positive has no
+    exponent, and with no ``log_base`` this is the ``hover_format`` itself. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.log_hover_format>`__
+    for details.
+    """
+    return HoverFormat(jl.SomeGraphs.log_hover_format(hover_format, log_base=_to_julia(log_base), percent=percent))
 
 
 def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
