@@ -396,7 +396,7 @@ def test_standalone_html() -> None:
 
 
 def test_same_scale_script() -> None:
-    assert "function someGraphsFitSameScale(graph)" in sg.SAME_SCALE_SCRIPT
+    assert "function someGraphsFitSameScale(graph, plotly" in sg.SAME_SCALE_SCRIPT
 
 
 def test_old_plotly_js_is_rejected() -> None:

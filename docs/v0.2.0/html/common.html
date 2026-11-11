@@ -8083,7 +8083,9 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">change.\n//\n//
 </span> 
-<span class="pre">`someGraphsFitSameScale(graph)`
+<span class="pre">`someGraphsFitSameScale(graph,
+</span> 
+<span class="pre">plotly)`
 </span> 
 <span class="pre">attaches
 </span> 
@@ -8093,25 +8095,131 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">a
 </span> 
-<span class="pre">drawn
-</span> 
 <span class="pre">Plotly
 </span> 
 <span class="pre">`graph`
 </span> 
-<span class="pre">element.
+<span class="pre">element,
 </span> 
-<span class="pre">It
+<span class="pre">once.
 </span> 
-<span class="pre">leaves
+<span class="pre">Each
 </span> 
-<span class="pre">any
+<span class="pre">render
 </span> 
-<span class="pre">other
+<span class="pre">checks
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">graph\n//
+</span> 
+<span class="pre">anew,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">element
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">be
+</span> 
+<span class="pre">redrawn
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">figure.
+</span> 
+<span class="pre">A
 </span> 
 <span class="pre">graph
 </span> 
-<span class="pre">alone.\n\n//
+<span class="pre">without
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">scale
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">explicit
+</span> 
+<span class="pre">ranges
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">left\n//
+</span> 
+<span class="pre">alone.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">page
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">hold
+</span> 
+<span class="pre">several
+</span> 
+<span class="pre">copies
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">Plotly,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">must
+</span> 
+<span class="pre">be
+</span> 
+<span class="pre">changed
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">copy
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">drew
+</span> 
+<span class="pre">it,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">this
+</span> 
+<span class="pre">takes\n//
+</span> 
+<span class="pre">that
+</span> 
+<span class="pre">copy
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">`plotly`
+</span> 
+<span class="pre">(by
+</span> 
+<span class="pre">default
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">global
+</span> 
+<span class="pre">`Plotly`).\n\n//
 </span> 
 <span class="pre">How
 </span> 
@@ -8150,6 +8258,56 @@ as the image when it is the value of a cell.
 <span class="pre">=
 </span> 
 <span class="pre">1e-4;\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">events
+</span> 
+<span class="pre">after
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">checked
+</span> 
+<span class="pre">again.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">resize
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">come
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">relayout
+</span> 
+<span class="pre">without
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">full
+</span> 
+<span class="pre">redraw.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_SAME_SCALE_EVENTS
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[&quot;plotly_afterplot&quot;,
+</span> 
+<span class="pre">&quot;plotly_relayout&quot;,
+</span> 
+<span class="pre">&quot;plotly_update&quot;];\n\n//
 </span> 
 <span class="pre">The
 </span> 
@@ -8409,7 +8567,9 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">someGraphsFitSameScaleDomains(graph,
 </span> 
-<span class="pre">items)
+<span class="pre">items,
+</span> 
+<span class="pre">plotly)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -8619,11 +8779,53 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
-<span class="pre">Plotly.relayout(graph,
+<span class="pre">plotly.relayout(graph,
 </span> 
-<span class="pre">update);\n}\n\nfunction
+<span class="pre">update);\n}\n\n//
 </span> 
-<span class="pre">someGraphsFitSameScale(graph)
+<span class="pre">Fit
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">drawn
+</span> 
+<span class="pre">now,
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">keeps
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">scale
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">explicit
+</span> 
+<span class="pre">ranges
+</span> 
+<span class="pre">on
+</span> 
+<span class="pre">both
+</span> 
+<span class="pre">axes.\nfunction
+</span> 
+<span class="pre">someGraphsFitSameScaleLayout(graph,
+</span> 
+<span class="pre">plotly)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -8661,7 +8863,15 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">!==
 </span> 
-<span class="pre">&quot;x&quot;)
+<span class="pre">&quot;x&quot;
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!graph._fullLayout
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!graph._fullLayout._size)
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160; 
@@ -8685,19 +8895,65 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">1])[1]);\n
 </span>&#160; 
-<span class="pre">graph.on(&quot;plotly_afterplot&quot;,
+<span class="pre">someGraphsFitSameScaleDomains(graph,
+</span> 
+<span class="pre">items,
+</span> 
+<span class="pre">plotly);\n}\n\nfunction
+</span> 
+<span class="pre">someGraphsFitSameScale(graph,
+</span> 
+<span class="pre">plotly
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">window.Plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._someGraphsIsSameScaleAttached)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">graph._someGraphsIsSameScaleAttached
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">event
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_SAME_SCALE_EVENTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph.on(event,
 </span> 
 <span class="pre">()
 </span> 
 <span class="pre">=&gt;
 </span> 
-<span class="pre">someGraphsFitSameScaleDomains(graph,
+<span class="pre">someGraphsFitSameScaleLayout(graph,
 </span> 
-<span class="pre">items));\n
+<span class="pre">plotly));\n
 </span>&#160; 
-<span class="pre">someGraphsFitSameScaleDomains(graph,
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">someGraphsFitSameScaleLayout(graph,
 </span> 
-<span class="pre">items);\n}\n'
+<span class="pre">plotly);\n}\n'
 </span>
 </span>
 <a class="headerlink" href="#somegraphspy.common.SAME_SCALE_SCRIPT" title="Link to this definition">
