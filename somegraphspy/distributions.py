@@ -95,6 +95,8 @@ class DistributionConfiguration(Validated):
     normalize: bool
     #: Show the cumulative distribution in descending order.
     cumulative_descending: bool
+    #: The title of the names of the values drawn as points in their hovers, as ``title: name``.
+    points_title: str | None
 
     def __init__(
         self,
@@ -104,6 +106,7 @@ class DistributionConfiguration(Validated):
         line: LineConfiguration | DefaultValue = DEFAULT,
         normalize: bool | DefaultValue = DEFAULT,
         cumulative_descending: bool | DefaultValue = DEFAULT,
+        points_title: str | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.DistributionConfiguration(
@@ -113,6 +116,7 @@ class DistributionConfiguration(Validated):
                     line=line,
                     normalize=normalize,
                     cumulative_descending=cumulative_descending,
+                    points_title=points_title,
                 )
             )
         )

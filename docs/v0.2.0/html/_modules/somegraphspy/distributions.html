@@ -173,6 +173,8 @@
     <span class="n">normalize</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: Show the cumulative distribution in descending order.</span>
     <span class="n">cumulative_descending</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: The title of the names of the values drawn as points in their hovers, as ``title: name``.</span>
+    <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -182,6 +184,7 @@
         <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">normalize</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">cumulative_descending</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">DistributionConfiguration</span><span class="p">(</span>
@@ -191,6 +194,7 @@
                     <span class="n">line</span><span class="o">=</span><span class="n">line</span><span class="p">,</span>
                     <span class="n">normalize</span><span class="o">=</span><span class="n">normalize</span><span class="p">,</span>
                     <span class="n">cumulative_descending</span><span class="o">=</span><span class="n">cumulative_descending</span><span class="p">,</span>
+                    <span class="n">points_title</span><span class="o">=</span><span class="n">points_title</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span></div>

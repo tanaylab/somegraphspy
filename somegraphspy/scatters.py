@@ -121,6 +121,8 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
     same_scale: bool
     #: How to show the points.
     points: ScattersConfiguration
+    #: The title of the names of the points in their hovers, as ``title: name``.
+    points_title: str | None
     #: How to show the borders drawn under the points.
     borders: ScattersConfiguration
     #: How to show the edges between points.
@@ -144,6 +146,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
         y_axis: AxisConfiguration | DefaultValue = DEFAULT,
         same_scale: bool | DefaultValue = DEFAULT,
         points: ScattersConfiguration | DefaultValue = DEFAULT,
+        points_title: str | None | DefaultValue = DEFAULT,
         borders: ScattersConfiguration | DefaultValue = DEFAULT,
         edges: ScattersConfiguration | DefaultValue = DEFAULT,
         edges_style: LineStyle | DefaultValue = DEFAULT,
@@ -160,6 +163,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
                     y_axis=y_axis,
                     same_scale=same_scale,
                     points=points,
+                    points_title=points_title,
                     borders=borders,
                     edges=edges,
                     edges_style=edges_style,
@@ -245,7 +249,7 @@ class EdgesData(JlObject):
     sizes: VectorValuesData
     #: The style of each edge.
     styles: Sequence[LineStyle] | None
-    #: The names, hovers, mask and draw order of the edges.
+    #: The names, mask and draw order of the edges. Their hovers are ignored.
     entities: VectorEntitiesData
 
     def __init__(
@@ -507,6 +511,8 @@ class LineGraphConfiguration(AbstractGraphConfiguration):
     points_size: float | None
     #: The color of the points.
     points_color: str | None
+    #: The title of the names of the points in their hovers, as ``title: name``.
+    points_title: str | None
     #: Bands partitioning the graph by the horizontal axis.
     vertical_bands: BandsConfiguration
     #: Bands partitioning the graph by the vertical axis.
@@ -525,6 +531,7 @@ class LineGraphConfiguration(AbstractGraphConfiguration):
         show_points: bool | DefaultValue = DEFAULT,
         points_size: float | None | DefaultValue = DEFAULT,
         points_color: str | None | DefaultValue = DEFAULT,
+        points_title: str | None | DefaultValue = DEFAULT,
         vertical_bands: BandsConfiguration | DefaultValue = DEFAULT,
         horizontal_bands: BandsConfiguration | DefaultValue = DEFAULT,
         diagonal_bands: BandsConfiguration | DefaultValue = DEFAULT,
@@ -540,6 +547,7 @@ class LineGraphConfiguration(AbstractGraphConfiguration):
                     show_points=show_points,
                     points_size=points_size,
                     points_color=points_color,
+                    points_title=points_title,
                     vertical_bands=vertical_bands,
                     horizontal_bands=horizontal_bands,
                     diagonal_bands=diagonal_bands,
@@ -698,6 +706,8 @@ class LinesGraphConfiguration(AbstractGraphConfiguration):
     points_size: float | None
     #: The color of the points.
     points_color: str | None
+    #: The title of the names of the points in their hovers, as ``title: name``.
+    points_title: str | None
     #: Bands partitioning the graph by the horizontal axis.
     vertical_bands: BandsConfiguration
     #: Bands partitioning the graph by the vertical axis.
@@ -720,6 +730,7 @@ class LinesGraphConfiguration(AbstractGraphConfiguration):
         show_points: bool | DefaultValue = DEFAULT,
         points_size: float | None | DefaultValue = DEFAULT,
         points_color: str | None | DefaultValue = DEFAULT,
+        points_title: str | None | DefaultValue = DEFAULT,
         vertical_bands: BandsConfiguration | DefaultValue = DEFAULT,
         horizontal_bands: BandsConfiguration | DefaultValue = DEFAULT,
         diagonal_bands: BandsConfiguration | DefaultValue = DEFAULT,
@@ -737,6 +748,7 @@ class LinesGraphConfiguration(AbstractGraphConfiguration):
                     show_points=show_points,
                     points_size=points_size,
                     points_color=points_color,
+                    points_title=points_title,
                     vertical_bands=vertical_bands,
                     horizontal_bands=horizontal_bands,
                     diagonal_bands=diagonal_bands,
