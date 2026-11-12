@@ -238,8 +238,8 @@ def test_enums_round_trip() -> None:
 
 
 def test_none_clears_a_non_nothing_default() -> None:
-    assert sg.HeatmapSideConfiguration().groups_gap == 1
-    assert sg.HeatmapSideConfiguration(groups_gap=None).groups_gap is None
+    assert sg.LineConfiguration().style == sg.LineStyle.SolidLine
+    assert sg.LineConfiguration(style=None).style is None
     assert sg.DistributionsGraphConfiguration(distributions_gap=None).distributions_gap is None
 
 

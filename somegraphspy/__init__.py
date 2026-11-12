@@ -13,8 +13,7 @@ This is a thin wrapper for the ``SomeGraphs.jl`` Julia package, with the followi
 
 * Constructor parameters default to ``DEFAULT`` rather than to ``None``, so that ``None`` can be passed to explicitly
   mean Julia's ``nothing``. This matters because some fields have a default which isn't ``nothing`` (e.g., the
-  ``rows_groups_gap`` of ``HeatmapGraphConfiguration`` is ``1``), so ``rows_groups_gap = None`` is the only way to ask
-  for no gap at all.
+  ``style`` of ``LineConfiguration`` is ``SolidLine``), so ``style = None`` is the only way to ask for no line at all.
 
 * In Julia, the API is defined as a set of functions which take the graph as the 1st parameter. In Python, these are
   member functions of the graph classes (e.g., Julia's ``save_graph(graph, "foo.png")`` becomes Python's

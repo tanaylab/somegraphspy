@@ -280,7 +280,7 @@
 
 <span class="sd">    Groups (and subgroups) constrain the clustering, and are separated by a gap. Each level is placed independently: a</span>
 <span class="sd">    level specified by numbers is laid out in the order of these numbers, and a level specified by names is laid out by</span>
-<span class="sd">    the clustering. The ``subgroups_gap`` defaults to ``None`` because the usual reason to specify subgroups is to</span>
+<span class="sd">    the clustering. The ``subgroups_gap`` defaults to 0 (no gap) because the usual reason to specify subgroups is to</span>
 <span class="sd">    constrain the clustering rather than to show gaps.</span>
 <span class="sd">    """</span>
 
@@ -302,12 +302,12 @@
     <span class="n">metric</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="c1">#: Whether entries hidden by the mask take part in a computed clustering.</span>
     <span class="n">include_hidden</span><span class="p">:</span> <span class="nb">bool</span>
-    <span class="c1">#: The gap between groups of entries, in entries.</span>
-    <span class="n">groups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="c1">#: The gap between subgroups of entries, in entries.</span>
-    <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="c1">#: Cap the total size of all the gaps to this fraction of the axis.</span>
-    <span class="n">total_gaps_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The gap between groups of entries, in entries; 0 is no gap.</span>
+    <span class="n">groups_gap</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The gap between subgroups of entries, in entries; 0 is no gap.</span>
+    <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: Widen all the gaps together until they take this fraction of the axis; 0 uses them as given.</span>
+    <span class="n">total_gaps_fraction</span><span class="p">:</span> <span class="nb">float</span>
     <span class="c1">#: The size of the dendogram, in pixels.</span>
     <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="c1">#: How to draw the dendogram.</span>
@@ -325,9 +325,9 @@
         <span class="n">linkage</span><span class="p">:</span> <span class="n">HeatmapLinkage</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">metric</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">include_hidden</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">groups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">total_gaps_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">groups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">total_gaps_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">dendogram_line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>

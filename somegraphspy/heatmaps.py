@@ -187,7 +187,7 @@ class HeatmapSideConfiguration(Validated):
 
     Groups (and subgroups) constrain the clustering, and are separated by a gap. Each level is placed independently: a
     level specified by numbers is laid out in the order of these numbers, and a level specified by names is laid out by
-    the clustering. The ``subgroups_gap`` defaults to ``None`` because the usual reason to specify subgroups is to
+    the clustering. The ``subgroups_gap`` defaults to 0 (no gap) because the usual reason to specify subgroups is to
     constrain the clustering rather than to show gaps.
     """
 
@@ -209,12 +209,12 @@ class HeatmapSideConfiguration(Validated):
     metric: Any | None
     #: Whether entries hidden by the mask take part in a computed clustering.
     include_hidden: bool
-    #: The gap between groups of entries, in entries.
-    groups_gap: int | None
-    #: The gap between subgroups of entries, in entries.
-    subgroups_gap: int | None
-    #: Cap the total size of all the gaps to this fraction of the axis.
-    total_gaps_fraction: float | None
+    #: The gap between groups of entries, in entries; 0 is no gap.
+    groups_gap: int
+    #: The gap between subgroups of entries, in entries; 0 is no gap.
+    subgroups_gap: int
+    #: Widen all the gaps together until they take this fraction of the axis; 0 uses them as given.
+    total_gaps_fraction: float
     #: The size of the dendogram, in pixels.
     dendogram_size: int | None
     #: How to draw the dendogram.
@@ -232,9 +232,9 @@ class HeatmapSideConfiguration(Validated):
         linkage: HeatmapLinkage | None | DefaultValue = DEFAULT,
         metric: Any | None | DefaultValue = DEFAULT,
         include_hidden: bool | DefaultValue = DEFAULT,
-        groups_gap: int | None | DefaultValue = DEFAULT,
-        subgroups_gap: int | None | DefaultValue = DEFAULT,
-        total_gaps_fraction: float | None | DefaultValue = DEFAULT,
+        groups_gap: int | DefaultValue = DEFAULT,
+        subgroups_gap: int | DefaultValue = DEFAULT,
+        total_gaps_fraction: float | DefaultValue = DEFAULT,
         dendogram_size: int | None | DefaultValue = DEFAULT,
         dendogram_line: LineConfiguration | DefaultValue = DEFAULT,
     ) -> None:

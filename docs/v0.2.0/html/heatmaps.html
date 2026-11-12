@@ -4105,11 +4105,7 @@ the clustering. The
 <code class="docutils literal notranslate">
 <span class="pre">subgroups_gap
 </span>
-</code> defaults to 
-<code class="docutils literal notranslate">
-<span class="pre">None
-</span>
-</code> because the usual reason to specify subgroups is to
+</code> defaults to 0 (no gap) because the usual reason to specify subgroups is to
 constrain the clustering rather than to show gaps.
 </p>
 
@@ -4241,10 +4237,6 @@ constrain the clustering rather than to show gaps.
 <strong>groups_gap
 </strong> (
 <em>int
-</em>
-<em> | 
-</em>
-<em>None
 </em>)
 </p>
 </li>
@@ -4254,10 +4246,6 @@ constrain the clustering rather than to show gaps.
 <strong>subgroups_gap
 </strong> (
 <em>int
-</em>
-<em> | 
-</em>
-<em>None
 </em>)
 </p>
 </li>
@@ -4267,10 +4255,6 @@ constrain the clustering rather than to show gaps.
 <strong>total_gaps_fraction
 </strong> (
 <em>float
-</em>
-<em> | 
-</em>
-<em>None
 </em>)
 </p>
 </li>
@@ -4664,23 +4648,13 @@ constrain the clustering rather than to show gaps.
 </span>
 <span class="pre">int
 </span>
-<span class="w"> 
-</span>
-<span class="p">
-<span class="pre">|
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">None
-</span>
 </span>
 <a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.groups_gap" title="Link to this definition">
 </a>
 </dt>
 
 <dd>
-<p>The gap between groups of entries, in entries.
+<p>The gap between groups of entries, in entries; 0 is no gap.
 </p>
 
 </dd>
@@ -4704,23 +4678,13 @@ constrain the clustering rather than to show gaps.
 </span>
 <span class="pre">int
 </span>
-<span class="w"> 
-</span>
-<span class="p">
-<span class="pre">|
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">None
-</span>
 </span>
 <a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.subgroups_gap" title="Link to this definition">
 </a>
 </dt>
 
 <dd>
-<p>The gap between subgroups of entries, in entries.
+<p>The gap between subgroups of entries, in entries; 0 is no gap.
 </p>
 
 </dd>
@@ -4744,23 +4708,13 @@ constrain the clustering rather than to show gaps.
 </span>
 <span class="pre">float
 </span>
-<span class="w"> 
-</span>
-<span class="p">
-<span class="pre">|
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">None
-</span>
 </span>
 <a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.total_gaps_fraction" title="Link to this definition">
 </a>
 </dt>
 
 <dd>
-<p>Cap the total size of all the gaps to this fraction of the axis.
+<p>Widen all the gaps together until they take this fraction of the axis; 0 uses them as given.
 </p>
 
 </dd>
