@@ -728,15 +728,6 @@
 </li>
 
 <li class="toctree-l4">
-<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.total_gaps_fraction">
-<code class="docutils literal notranslate">
-<span class="pre">HeatmapSideConfiguration.total_gaps_fraction
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.dendogram_size">
 <code class="docutils literal notranslate">
 <span class="pre">HeatmapSideConfiguration.dendogram_size
@@ -4039,20 +4030,6 @@ for details.
 </em>, 
 <em class="sig-param">
 <span class="n">
-<span class="pre">total_gaps_fraction
-</span>
-</span>
-<span class="o">
-<span class="pre">=
-</span>
-</span>
-<span class="default_value">
-<span class="pre">Ellipsis
-</span>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
 <span class="pre">dendogram_size
 </span>
 </span>
@@ -4246,15 +4223,6 @@ constrain the clustering rather than to show gaps.
 <strong>subgroups_gap
 </strong> (
 <em>int
-</em>)
-</p>
-</li>
-
-<li>
-<p>
-<strong>total_gaps_fraction
-</strong> (
-<em>float
 </em>)
 </p>
 </li>
@@ -4654,7 +4622,7 @@ constrain the clustering rather than to show gaps.
 </dt>
 
 <dd>
-<p>The gap between groups of entries, in entries; 0 is no gap.
+<p>The gap between groups of entries, in pixels; 0 is no gap.
 </p>
 
 </dd>
@@ -4684,37 +4652,7 @@ constrain the clustering rather than to show gaps.
 </dt>
 
 <dd>
-<p>The gap between subgroups of entries, in entries; 0 is no gap.
-</p>
-
-</dd>
-</dl>
-
-
-<dl class="py attribute">
-
-<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapSideConfiguration.total_gaps_fraction">
-
-<span class="sig-name descname">
-<span class="pre">total_gaps_fraction
-</span>
-</span>
-<span class="property">
-<span class="p">
-<span class="pre">:
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">float
-</span>
-</span>
-<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.total_gaps_fraction" title="Link to this definition">
-</a>
-</dt>
-
-<dd>
-<p>Widen all the gaps together until they take this fraction of the axis; 0 uses them as given.
+<p>The gap between subgroups of entries, in pixels; 0 is no gap.
 </p>
 
 </dd>

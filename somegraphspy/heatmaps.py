@@ -209,12 +209,10 @@ class HeatmapSideConfiguration(Validated):
     metric: Any | None
     #: Whether entries hidden by the mask take part in a computed clustering.
     include_hidden: bool
-    #: The gap between groups of entries, in entries; 0 is no gap.
+    #: The gap between groups of entries, in pixels; 0 is no gap.
     groups_gap: int
-    #: The gap between subgroups of entries, in entries; 0 is no gap.
+    #: The gap between subgroups of entries, in pixels; 0 is no gap.
     subgroups_gap: int
-    #: Widen all the gaps together until they take this fraction of the axis; 0 uses them as given.
-    total_gaps_fraction: float
     #: The size of the dendogram, in pixels.
     dendogram_size: int | None
     #: How to draw the dendogram.
@@ -234,7 +232,6 @@ class HeatmapSideConfiguration(Validated):
         include_hidden: bool | DefaultValue = DEFAULT,
         groups_gap: int | DefaultValue = DEFAULT,
         subgroups_gap: int | DefaultValue = DEFAULT,
-        total_gaps_fraction: float | DefaultValue = DEFAULT,
         dendogram_size: int | None | DefaultValue = DEFAULT,
         dendogram_line: LineConfiguration | DefaultValue = DEFAULT,
     ) -> None:
@@ -252,7 +249,6 @@ class HeatmapSideConfiguration(Validated):
                     include_hidden=include_hidden,
                     groups_gap=groups_gap,
                     subgroups_gap=subgroups_gap,
-                    total_gaps_fraction=total_gaps_fraction,
                     dendogram_size=dendogram_size,
                     dendogram_line=dendogram_line,
                 )
