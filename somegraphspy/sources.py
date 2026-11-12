@@ -488,15 +488,18 @@ def put_vector_data(
     *,
     title: str | None | DefaultValue = DEFAULT,
     hover_format: HoverFormat | None | DefaultValue = DEFAULT,
+    is_hovered: bool | DefaultValue = DEFAULT,
 ) -> None:
     """
     Put a ``value_per_entry`` into the ``sinks``: as the values of a role, and as a hover line on the entities, shown by
-    the ``hover_format`` (if any). See the Julia
+    the ``hover_format`` (if any), unless it isn't ``is_hovered``. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_data!>`__
     for details.
     """
     jl.SomeGraphs.put_vector_data_b(
-        _to_julia(sinks), _to_julia(value_per_entry), **_given(title=title, hover_format=hover_format)
+        _to_julia(sinks),
+        _to_julia(value_per_entry),
+        **_given(title=title, hover_format=hover_format, is_hovered=is_hovered),
     )
 
 
