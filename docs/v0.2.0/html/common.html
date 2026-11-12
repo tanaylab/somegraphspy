@@ -264,6 +264,15 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.ArrangementData.order_by">
+<code class="docutils literal notranslate">
+<span class="pre">ArrangementData.order_by
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.common.ArrangementData.arrange_by">
 <code class="docutils literal notranslate">
 <span class="pre">ArrangementData.arrange_by
@@ -2331,6 +2340,20 @@ for details.
 </em>, 
 <em class="sig-param">
 <span class="n">
+<span class="pre">order_by
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
 <span class="pre">arrange_by
 </span>
 </span>
@@ -2405,6 +2428,17 @@ for details.
 <li>
 <p>
 <strong>subgroups
+</strong> (
+<a class="reference internal" href="#somegraphspy.common.VectorValuesData" title="somegraphspy.common.VectorValuesData">
+<em>VectorValuesData
+</em>
+</a>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>order_by
 </strong> (
 <a class="reference internal" href="#somegraphspy.common.VectorValuesData" title="somegraphspy.common.VectorValuesData">
 <em>VectorValuesData
@@ -2536,6 +2570,43 @@ made by SciPy).
 <dd>
 <p>The subgroup of each entry, nested in its group. A subgroup of one group is unrelated to the same subgroup of
 another group, so the subgroups need not be unique. The subgroups have no title.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.ArrangementData.order_by">
+
+<span class="sig-name descname">
+<span class="pre">order_by
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<a class="reference internal" href="#somegraphspy.common.VectorValuesData" title="somegraphspy.common.VectorValuesData">
+<span class="pre">VectorValuesData
+</span>
+</a>
+</span>
+<a class="headerlink" href="#somegraphspy.common.ArrangementData.order_by" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The numbers to order the entries by, in ascending order, instead of the 
+<code class="docutils literal notranslate">
+<span class="pre">order
+</span>
+</code> of the entities. Entries with
+the same number keep their order. The values have no title.
 </p>
 
 </dd>

@@ -297,6 +297,13 @@ def test_heatmap_layout() -> None:
     except Exception as exception:  # pylint: disable=broad-exception-caught
         assert "arrangement.hclust" in str(exception)
 
+    # Values order the columns by ascending value, and entries with the same value keep their order.
+    ordered_graph = sg.heatmap_graph(
+        entries=sg.MatrixValuesData(matrix=values),
+        columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(order_by=sg.VectorValuesData(vector=[3, 1, 2, 1]))),
+    )
+    assert list(ordered_graph.placement.columns.order) == [2, 4, 3, 1]
+
 
 def test_linkage_matrix() -> None:
     values = np.array([[0.0, 5.0, 1.0, 6.0, 2.0], [0.0, 5.0, 1.0, 6.0, 3.0]])

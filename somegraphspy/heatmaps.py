@@ -458,6 +458,12 @@ class HeatmapGraph(Graph):
         """
         return _from_julia(jl.SomeGraphs.rows_subgroups_vector_data_fields(self.jl_obj))
 
+    def rows_order_by_vector_data_fields(self) -> VectorDataFields:
+        """
+        The data source view of the values to order the rows by.
+        """
+        return _from_julia(jl.SomeGraphs.rows_order_by_vector_data_fields(self.jl_obj))
+
     def columns_groups_vector_data_fields(self) -> VectorDataFields:
         """
         The data source view of the groups of the columns.
@@ -469,6 +475,12 @@ class HeatmapGraph(Graph):
         The data source view of the subgroups of the columns.
         """
         return _from_julia(jl.SomeGraphs.columns_subgroups_vector_data_fields(self.jl_obj))
+
+    def columns_order_by_vector_data_fields(self) -> VectorDataFields:
+        """
+        The data source view of the values to order the columns by.
+        """
+        return _from_julia(jl.SomeGraphs.columns_order_by_vector_data_fields(self.jl_obj))
 
     def rows_annotations_colors_vector_fields(self, index: int) -> ColorsVectorFields:
         """

@@ -594,8 +594,8 @@ def fill_entities(sinks: VectorDataSinks, source: HeatmapSide | VectorEntitiesDa
 
 def fill_arrangement(sinks: VectorDataSinks, source: HeatmapSide | ArrangementData) -> None:
     """
-    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups and ``arrange_by`` matrix of the
-    arrangement of the ``source``. See the Julia
+    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups, ``order_by`` values and
+    ``arrange_by`` matrix of the arrangement of the ``source``. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_arrangement!>`__
     for details.
     """
@@ -629,8 +629,8 @@ def fill_placement(target: HeatmapSide, source: HeatmapSide | SidePlacement) -> 
 
     Unlike the other fills, this does not copy an input of the graph. It turns what the inputs of the ``source``
     computed into inputs of the ``target``, so it also clears the inputs of the ``target`` which then have no effect:
-    the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``arrange_by`` of its
-    arrangement, and its groups and subgroups which are not drawn as gaps.
+    the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``order_by`` and
+    ``arrange_by`` of its arrangement, and its groups and subgroups which are not drawn as gaps.
     """
     jl.SomeGraphs.fill_placement_b(target.jl_obj, source.jl_obj)
 

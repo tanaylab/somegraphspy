@@ -762,6 +762,9 @@ class ArrangementData(JlObject):
     #: The subgroup of each entry, nested in its group. A subgroup of one group is unrelated to the same subgroup of
     #: another group, so the subgroups need not be unique. The subgroups have no title.
     subgroups: VectorValuesData
+    #: The numbers to order the entries by, in ascending order, instead of the ``order`` of the entities. Entries with
+    #: the same number keep their order. The values have no title.
+    order_by: VectorValuesData
     #: The features to cluster the entries by, instead of the entries values.
     arrange_by: NumbersMatrix | None
 
@@ -771,11 +774,18 @@ class ArrangementData(JlObject):
         hclust: LinkageMatrix | None | DefaultValue = DEFAULT,
         groups: VectorValuesData | DefaultValue = DEFAULT,
         subgroups: VectorValuesData | DefaultValue = DEFAULT,
+        order_by: VectorValuesData | DefaultValue = DEFAULT,
         arrange_by: NumbersMatrix | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.ArrangementData(
-                **_given(hclust=_tree_to_julia(hclust), groups=groups, subgroups=subgroups, arrange_by=arrange_by)
+                **_given(
+                    hclust=_tree_to_julia(hclust),
+                    groups=groups,
+                    subgroups=subgroups,
+                    order_by=order_by,
+                    arrange_by=arrange_by,
+                )
             )
         )
 

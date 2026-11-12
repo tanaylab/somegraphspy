@@ -903,6 +903,9 @@
     <span class="c1">#: The subgroup of each entry, nested in its group. A subgroup of one group is unrelated to the same subgroup of</span>
     <span class="c1">#: another group, so the subgroups need not be unique. The subgroups have no title.</span>
     <span class="n">subgroups</span><span class="p">:</span> <span class="n">VectorValuesData</span>
+    <span class="c1">#: The numbers to order the entries by, in ascending order, instead of the ``order`` of the entities. Entries with</span>
+    <span class="c1">#: the same number keep their order. The values have no title.</span>
+    <span class="n">order_by</span><span class="p">:</span> <span class="n">VectorValuesData</span>
     <span class="c1">#: The features to cluster the entries by, instead of the entries values.</span>
     <span class="n">arrange_by</span><span class="p">:</span> <span class="n">NumbersMatrix</span> <span class="o">|</span> <span class="kc">None</span>
 
@@ -912,11 +915,18 @@
         <span class="n">hclust</span><span class="p">:</span> <span class="n">LinkageMatrix</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">groups</span><span class="p">:</span> <span class="n">VectorValuesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">subgroups</span><span class="p">:</span> <span class="n">VectorValuesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">order_by</span><span class="p">:</span> <span class="n">VectorValuesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">arrange_by</span><span class="p">:</span> <span class="n">NumbersMatrix</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">ArrangementData</span><span class="p">(</span>
-                <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">hclust</span><span class="o">=</span><span class="n">_tree_to_julia</span><span class="p">(</span><span class="n">hclust</span><span class="p">),</span> <span class="n">groups</span><span class="o">=</span><span class="n">groups</span><span class="p">,</span> <span class="n">subgroups</span><span class="o">=</span><span class="n">subgroups</span><span class="p">,</span> <span class="n">arrange_by</span><span class="o">=</span><span class="n">arrange_by</span><span class="p">)</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">hclust</span><span class="o">=</span><span class="n">_tree_to_julia</span><span class="p">(</span><span class="n">hclust</span><span class="p">),</span>
+                    <span class="n">groups</span><span class="o">=</span><span class="n">groups</span><span class="p">,</span>
+                    <span class="n">subgroups</span><span class="o">=</span><span class="n">subgroups</span><span class="p">,</span>
+                    <span class="n">order_by</span><span class="o">=</span><span class="n">order_by</span><span class="p">,</span>
+                    <span class="n">arrange_by</span><span class="o">=</span><span class="n">arrange_by</span><span class="p">,</span>
+                <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span>
 

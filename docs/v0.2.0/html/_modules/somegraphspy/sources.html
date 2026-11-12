@@ -759,8 +759,8 @@
 <a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_arrangement">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fill_arrangement</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span> <span class="o">|</span> <span class="n">ArrangementData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups and ``arrange_by`` matrix of the</span>
-<span class="sd">    arrangement of the ``source``. See the Julia</span>
+<span class="sd">    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups, ``order_by`` values and</span>
+<span class="sd">    ``arrange_by`` matrix of the arrangement of the ``source``. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_arrangement!&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
@@ -803,8 +803,8 @@
 
 <span class="sd">    Unlike the other fills, this does not copy an input of the graph. It turns what the inputs of the ``source``</span>
 <span class="sd">    computed into inputs of the ``target``, so it also clears the inputs of the ``target`` which then have no effect:</span>
-<span class="sd">    the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``arrange_by`` of its</span>
-<span class="sd">    arrangement, and its groups and subgroups which are not drawn as gaps.</span>
+<span class="sd">    the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``order_by`` and</span>
+<span class="sd">    ``arrange_by`` of its arrangement, and its groups and subgroups which are not drawn as gaps.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fill_placement_b</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
 
