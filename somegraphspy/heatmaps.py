@@ -213,8 +213,8 @@ class HeatmapSideConfiguration(Validated):
     groups_gap: int
     #: The gap between subgroups of entries, in pixels; 0 is no gap.
     subgroups_gap: int
-    #: The size of the dendogram, in pixels.
-    dendogram_size: int | None
+    #: The size of the dendogram, in pixels; 0 is no dendogram.
+    dendogram_size: int
     #: How to draw the dendogram.
     dendogram_line: LineConfiguration
 
@@ -232,7 +232,7 @@ class HeatmapSideConfiguration(Validated):
         include_hidden: bool | DefaultValue = DEFAULT,
         groups_gap: int | DefaultValue = DEFAULT,
         subgroups_gap: int | DefaultValue = DEFAULT,
-        dendogram_size: int | None | DefaultValue = DEFAULT,
+        dendogram_size: int | DefaultValue = DEFAULT,
         dendogram_line: LineConfiguration | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(

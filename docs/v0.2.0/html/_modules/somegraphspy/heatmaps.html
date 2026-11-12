@@ -306,8 +306,8 @@
     <span class="n">groups_gap</span><span class="p">:</span> <span class="nb">int</span>
     <span class="c1">#: The gap between subgroups of entries, in pixels; 0 is no gap.</span>
     <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="c1">#: The size of the dendogram, in pixels.</span>
-    <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The size of the dendogram, in pixels; 0 is no dendogram.</span>
+    <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span>
     <span class="c1">#: How to draw the dendogram.</span>
     <span class="n">dendogram_line</span><span class="p">:</span> <span class="n">LineConfiguration</span>
 
@@ -325,7 +325,7 @@
         <span class="n">include_hidden</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">groups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">dendogram_line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
