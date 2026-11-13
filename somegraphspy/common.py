@@ -25,6 +25,7 @@ from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .julia_import import JlEnum
 from .julia_import import JlObject
+from .julia_import import _from_julia
 from .julia_import import _given
 from .julia_import import _to_julia
 from .julia_import import _tree_to_julia
@@ -48,6 +49,7 @@ __all__ = [
     "ContinuousColors",
     "FigureConfiguration",
     "Graph",
+    "GraphSizes",
     "HtmlText",
     "IntegersVector",
     "LegendConfiguration",
@@ -55,6 +57,7 @@ __all__ = [
     "LineStyle",
     "LinkageMatrix",
     "LogBase",
+    "MINIMAL_NET_PLOT_SIZE",
     "MarginsConfiguration",
     "MatrixEntitiesData",
     "MatrixValuesData",
@@ -125,6 +128,12 @@ NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_CO
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT>`__
 #: for details.
 SAME_SCALE_SCRIPT = str(jl.SomeGraphs.SAME_SCALE_SCRIPT)
+
+#: The least width and height, in pixels, of the net plot area of a graph: the plot's area less what it spends on
+#: annotations, dendograms and gaps. See the Julia
+#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MINIMAL_NET_PLOT_SIZE>`__
+#: for details.
+MINIMAL_NET_PLOT_SIZE = int(jl.SomeGraphs.MINIMAL_NET_PLOT_SIZE)
 
 # The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which
 # plotly.py bundles.
@@ -277,11 +286,36 @@ class MarginsConfiguration(Validated):
 register_jl_type("MarginsConfiguration", MarginsConfiguration)
 
 
+class GraphSizes(JlObject):
+    """
+    The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph's
+    ``sizes``. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes>`__
+    for details.
+    """
+
+    #: The final left, right, top and bottom margins (the right one includes the side panel of legends).
+    margins: Tuple[int, int, int, int]
+    #: The width of the plot's area, which the margins leave in the figure.
+    plot_width: int
+    #: The height of the plot's area, which the margins leave in the figure.
+    plot_height: int
+    #: The width of the smallest figure whose net plot area is large enough.
+    minimal_width: int
+    #: The height of the smallest figure whose net plot area is large enough.
+    minimal_height: int
+
+
+register_jl_type("GraphSizes", GraphSizes)
+
+
 class FigureConfiguration(Validated):
     """
     Configure the overall figure. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FigureConfiguration>`__
     for details.
+
+    A ``width`` or ``height`` too small for the graph's content is an error.
     """
 
     #: The margins around the graph.
@@ -297,6 +331,8 @@ class FigureConfiguration(Validated):
     #: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends
     #: of a column.
     legends_gap: int
+    #: The sizes of the graph's last figure; every figure refreshes it, and the graph's ``sizes`` reads it.
+    final_sizes: GraphSizes | None
 
     def __init__(
         self,
@@ -307,6 +343,7 @@ class FigureConfiguration(Validated):
         background_color: str | DefaultValue = DEFAULT,
         paper_color: str | DefaultValue = DEFAULT,
         legends_gap: int | DefaultValue = DEFAULT,
+        final_sizes: GraphSizes | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.FigureConfiguration(
@@ -317,6 +354,7 @@ class FigureConfiguration(Validated):
                     background_color=background_color,
                     paper_color=paper_color,
                     legends_gap=legends_gap,
+                    final_sizes=final_sizes,
                 )
             )
         )
@@ -1027,6 +1065,16 @@ class Graph(Validated):
         for details.
         """
         return HtmlText(jl.SomeGraphs.graph_to_html(self.jl_obj, standalone=True))
+
+    @property
+    def sizes(self) -> GraphSizes:
+        """
+        The sizes of the graph's figure in pixels, including the smallest figure it fits in. Asking for them makes the
+        figure if there is none yet. See the Julia
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes>`__
+        for details.
+        """
+        return _from_julia(jl.getproperty(self.jl_obj, jl.Symbol("sizes")))
 
     @property
     def fig(self) -> Figure:

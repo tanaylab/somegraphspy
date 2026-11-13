@@ -376,6 +376,22 @@ def test_invalid_graph_is_rejected() -> None:
         assert "y.vector" in str(exception)
 
 
+def test_sizes() -> None:
+    """
+    The sizes of the figure are kept in its configuration, and a figure too small for the graph is an error.
+    """
+    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    sizes = graph.sizes
+    assert isinstance(sizes, sg.GraphSizes)
+    left, right, top, bottom = sizes.margins
+    assert (sizes.plot_width, sizes.plot_height) == (700 - left - right, 450 - top - bottom)
+    assert sizes.minimal_width == left + right + sg.MINIMAL_NET_PLOT_SIZE
+    assert graph.configuration.figure.final_sizes is not None
+    graph.configuration.figure.width = sizes.minimal_width - 1
+    with pytest.raises(Exception, match="too low graph.configuration.figure.width"):
+        graph.fig  # pylint: disable=pointless-statement
+
+
 def test_save_html(tmp_path: object) -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
     path = str(tmp_path) + "/graph.html"  # type: ignore

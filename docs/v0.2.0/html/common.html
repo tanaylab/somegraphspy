@@ -629,6 +629,15 @@
 </a>
 </li>
 
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.FigureConfiguration.final_sizes">
+<code class="docutils literal notranslate">
+<span class="pre">FigureConfiguration.final_sizes
+</span>
+</code>
+</a>
+</li>
+
 </ul>
 
 </li>
@@ -706,6 +715,15 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.Graph.sizes">
+<code class="docutils literal notranslate">
+<span class="pre">Graph.sizes
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.common.Graph.fig">
 <code class="docutils literal notranslate">
 <span class="pre">Graph.fig
@@ -754,6 +772,64 @@
 <a class="reference internal" href="#somegraphspy.common.Graph.validate">
 <code class="docutils literal notranslate">
 <span class="pre">Graph.validate()
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.GraphSizes">
+<code class="docutils literal notranslate">
+<span class="pre">GraphSizes
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.GraphSizes.margins">
+<code class="docutils literal notranslate">
+<span class="pre">GraphSizes.margins
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.GraphSizes.plot_width">
+<code class="docutils literal notranslate">
+<span class="pre">GraphSizes.plot_width
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.GraphSizes.plot_height">
+<code class="docutils literal notranslate">
+<span class="pre">GraphSizes.plot_height
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.GraphSizes.minimal_width">
+<code class="docutils literal notranslate">
+<span class="pre">GraphSizes.minimal_width
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.GraphSizes.minimal_height">
+<code class="docutils literal notranslate">
+<span class="pre">GraphSizes.minimal_height
 </span>
 </code>
 </a>
@@ -975,6 +1051,15 @@
 
 </ul>
 
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.MINIMAL_NET_PLOT_SIZE">
+<code class="docutils literal notranslate">
+<span class="pre">MINIMAL_NET_PLOT_SIZE
+</span>
+</code>
+</a>
 </li>
 
 <li class="toctree-l3">
@@ -4643,6 +4728,20 @@ for details.
 <span class="pre">Ellipsis
 </span>
 </span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">final_sizes
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
 </em>
 <span class="sig-paren">)
 </span>
@@ -4662,6 +4761,17 @@ for details.
 <a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FigureConfiguration">documentation
 </a>
 for details.
+</p>
+
+<p>A 
+<code class="docutils literal notranslate">
+<span class="pre">width
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">height
+</span>
+</code> too small for the graph’s content is an error.
 </p>
 
 <dl class="field-list simple">
@@ -4734,6 +4844,21 @@ for details.
 <strong>legends_gap
 </strong> (
 <em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>final_sizes
+</strong> (
+<a class="reference internal" href="#somegraphspy.common.GraphSizes" title="somegraphspy.common.GraphSizes">
+<em>GraphSizes
+</em>
+</a>
+<em> | 
+</em>
+<em>None
 </em>)
 </p>
 </li>
@@ -4941,6 +5066,52 @@ for details.
 <dd>
 <p>The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends
 of a column.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.FigureConfiguration.final_sizes">
+
+<span class="sig-name descname">
+<span class="pre">final_sizes
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<a class="reference internal" href="#somegraphspy.common.GraphSizes" title="somegraphspy.common.GraphSizes">
+<span class="pre">GraphSizes
+</span>
+</a>
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">|
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">None
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.FigureConfiguration.final_sizes" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The sizes of the graph’s last figure; every figure refreshes it, and the graph’s 
+<code class="docutils literal notranslate">
+<span class="pre">sizes
+</span>
+</code> reads it.
 </p>
 
 </dd>
@@ -5349,6 +5520,51 @@ plotly.js (a few megabytes), so it works offline. This is what
 </code>. See the Julia
 
 <a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html">documentation
+</a>
+for details.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py property">
+
+<dt class="sig sig-object py" id="somegraphspy.common.Graph.sizes">
+
+<span class="property">
+<span class="k">
+<span class="pre">property
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">sizes
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<a class="reference internal" href="#somegraphspy.common.GraphSizes" title="somegraphspy.common.GraphSizes">
+<span class="pre">GraphSizes
+</span>
+</a>
+</span>
+<a class="headerlink" href="#somegraphspy.common.Graph.sizes" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The sizes of the graph’s figure in pixels, including the smallest figure it fits in. Asking for them makes the
+figure if there is none yet. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes">documentation
 </a>
 for details.
 </p>
@@ -5812,6 +6028,266 @@ for details.
 </dd>
 
 </dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">GraphSizes
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">jl_obj
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#GraphSizes">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.GraphSizes" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph’s
+
+<code class="docutils literal notranslate">
+<span class="pre">sizes
+</span>
+</code>. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<strong>jl_obj
+</strong> (
+<em>Any
+</em>)
+</p>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.margins">
+
+<span class="sig-name descname">
+<span class="pre">margins
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">Tuple
+</span>
+<span class="p">
+<span class="pre">[
+</span>
+</span>
+<span class="pre">int
+</span>
+<span class="p">
+<span class="pre">,
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+<span class="p">
+<span class="pre">,
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+<span class="p">
+<span class="pre">,
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+<span class="p">
+<span class="pre">]
+</span>
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.GraphSizes.margins" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The final left, right, top and bottom margins (the right one includes the side panel of legends).
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.plot_width">
+
+<span class="sig-name descname">
+<span class="pre">plot_width
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.GraphSizes.plot_width" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The width of the plot’s area, which the margins leave in the figure.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.plot_height">
+
+<span class="sig-name descname">
+<span class="pre">plot_height
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.GraphSizes.plot_height" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The height of the plot’s area, which the margins leave in the figure.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.minimal_width">
+
+<span class="sig-name descname">
+<span class="pre">minimal_width
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.GraphSizes.minimal_width" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The width of the smallest figure whose net plot area is large enough.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.minimal_height">
+
+<span class="sig-name descname">
+<span class="pre">minimal_height
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.GraphSizes.minimal_height" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The height of the smallest figure whose net plot area is large enough.
+</p>
 
 </dd>
 </dl>
@@ -6978,6 +7454,47 @@ for details.
 </dd>
 </dl>
 
+
+</dd>
+</dl>
+
+
+<dl class="py data">
+
+<dt class="sig sig-object py" id="somegraphspy.common.MINIMAL_NET_PLOT_SIZE">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">MINIMAL_NET_PLOT_SIZE
+</span>
+</span>
+<span class="property">
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">=
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">100
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.MINIMAL_NET_PLOT_SIZE" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The least width and height, in pixels, of the net plot area of a graph: the plot’s area less what it spends on
+annotations, dendograms and gaps. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MINIMAL_NET_PLOT_SIZE">documentation
+</a>
+for details.
+</p>
 
 </dd>
 </dl>

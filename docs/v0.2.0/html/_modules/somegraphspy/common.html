@@ -98,6 +98,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultValue</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">JlEnum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">JlObject</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_from_julia</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_given</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_to_julia</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_tree_to_julia</span>
@@ -121,6 +122,7 @@
     <span class="s2">"ContinuousColors"</span><span class="p">,</span>
     <span class="s2">"FigureConfiguration"</span><span class="p">,</span>
     <span class="s2">"Graph"</span><span class="p">,</span>
+    <span class="s2">"GraphSizes"</span><span class="p">,</span>
     <span class="s2">"HtmlText"</span><span class="p">,</span>
     <span class="s2">"IntegersVector"</span><span class="p">,</span>
     <span class="s2">"LegendConfiguration"</span><span class="p">,</span>
@@ -128,6 +130,7 @@
     <span class="s2">"LineStyle"</span><span class="p">,</span>
     <span class="s2">"LinkageMatrix"</span><span class="p">,</span>
     <span class="s2">"LogBase"</span><span class="p">,</span>
+    <span class="s2">"MINIMAL_NET_PLOT_SIZE"</span><span class="p">,</span>
     <span class="s2">"MarginsConfiguration"</span><span class="p">,</span>
     <span class="s2">"MatrixEntitiesData"</span><span class="p">,</span>
     <span class="s2">"MatrixValuesData"</span><span class="p">,</span>
@@ -198,6 +201,12 @@
 <span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT&gt;`__</span>
 <span class="c1">#: for details.</span>
 <span class="n">SAME_SCALE_SCRIPT</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">SAME_SCALE_SCRIPT</span><span class="p">)</span>
+
+<span class="c1">#: The least width and height, in pixels, of the net plot area of a graph: the plot's area less what it spends on</span>
+<span class="c1">#: annotations, dendograms and gaps. See the Julia</span>
+<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MINIMAL_NET_PLOT_SIZE&gt;`__</span>
+<span class="c1">#: for details.</span>
+<span class="n">MINIMAL_NET_PLOT_SIZE</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">MINIMAL_NET_PLOT_SIZE</span><span class="p">)</span>
 
 <span class="c1"># The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which</span>
 <span class="c1"># plotly.py bundles.</span>
@@ -374,6 +383,32 @@
 <span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"MarginsConfiguration"</span><span class="p">,</span> <span class="n">MarginsConfiguration</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="GraphSizes">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.GraphSizes">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GraphSizes</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph's</span>
+<span class="sd">    ``sizes``. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The final left, right, top and bottom margins (the right one includes the side panel of legends).</span>
+    <span class="n">margins</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+    <span class="c1">#: The width of the plot's area, which the margins leave in the figure.</span>
+    <span class="n">plot_width</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The height of the plot's area, which the margins leave in the figure.</span>
+    <span class="n">plot_height</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The width of the smallest figure whose net plot area is large enough.</span>
+    <span class="n">minimal_width</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The height of the smallest figure whose net plot area is large enough.</span>
+    <span class="n">minimal_height</span><span class="p">:</span> <span class="nb">int</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"GraphSizes"</span><span class="p">,</span> <span class="n">GraphSizes</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="FigureConfiguration">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.FigureConfiguration">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FigureConfiguration</span><span class="p">(</span><span class="n">Validated</span><span class="p">):</span>
@@ -381,6 +416,8 @@
 <span class="sd">    Configure the overall figure. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FigureConfiguration&gt;`__</span>
 <span class="sd">    for details.</span>
+
+<span class="sd">    A ``width`` or ``height`` too small for the graph's content is an error.</span>
 <span class="sd">    """</span>
 
     <span class="c1">#: The margins around the graph.</span>
@@ -396,6 +433,8 @@
     <span class="c1">#: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends</span>
     <span class="c1">#: of a column.</span>
     <span class="n">legends_gap</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The sizes of the graph's last figure; every figure refreshes it, and the graph's ``sizes`` reads it.</span>
+    <span class="n">final_sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -406,6 +445,7 @@
         <span class="n">background_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">paper_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">legends_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">final_sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">FigureConfiguration</span><span class="p">(</span>
@@ -416,6 +456,7 @@
                     <span class="n">background_color</span><span class="o">=</span><span class="n">background_color</span><span class="p">,</span>
                     <span class="n">paper_color</span><span class="o">=</span><span class="n">paper_color</span><span class="p">,</span>
                     <span class="n">legends_gap</span><span class="o">=</span><span class="n">legends_gap</span><span class="p">,</span>
+                    <span class="n">final_sizes</span><span class="o">=</span><span class="n">final_sizes</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span></div>
@@ -1201,6 +1242,16 @@
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">HtmlText</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_html</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">standalone</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GraphSizes</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The sizes of the graph's figure in pixels, including the smallest figure it fits in. Asking for them makes the</span>
+<span class="sd">        figure if there is none yet. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes&gt;`__</span>
+<span class="sd">        for details.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="s2">"sizes"</span><span class="p">)))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">fig</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Figure</span><span class="p">:</span>
