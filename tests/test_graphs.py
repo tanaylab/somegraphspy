@@ -160,8 +160,8 @@ def test_configuration_is_shared_with_the_graph() -> None:
         x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]), configuration=configuration
     )
 
-    configuration.figure.width = 700
-    assert graph.configuration.figure.width == 700
+    configuration.figure.size.width = 700
+    assert graph.configuration.figure.size.width == 700
 
 
 def test_legend_configuration() -> None:
@@ -384,12 +384,20 @@ def test_sizes() -> None:
     sizes = graph.sizes
     assert isinstance(sizes, sg.GraphSizes)
     left, right, top, bottom = sizes.margins
-    assert (sizes.plot_width, sizes.plot_height) == (700 - left - right, 450 - top - bottom)
-    assert sizes.minimal_width == left + right + sg.MINIMAL_NET_PLOT_SIZE
+    assert (sizes.figure.width, sizes.figure.height) == (700, 450)
+    assert (sizes.plot.width, sizes.plot.height) == (700 - left - right, 450 - top - bottom)
+    assert (sizes.data.width, sizes.net_data.width) == (sizes.plot.width, sizes.plot.width)
+    assert sizes.minimal.width == left + right + graph.configuration.figure.minimal_net_data_size.width
     assert graph.configuration.figure.final_sizes is not None
-    graph.configuration.figure.width = sizes.minimal_width - 1
-    with pytest.raises(Exception, match="too low graph.configuration.figure.width"):
+    graph.configuration.figure.size.width = sizes.minimal.width - 1
+    with pytest.raises(Exception, match="too low graph.configuration.figure.size.width"):
         graph.fig  # pylint: disable=pointless-statement
+
+    # The size of the data area may be given instead of the figure's.
+    graph.configuration.figure.size = sg.MaybePixelSize()
+    graph.configuration.figure.data_size = sg.MaybePixelSize(width=300)
+    graph.fig  # pylint: disable=pointless-statement
+    assert graph.sizes.data.width == 300
 
 
 def test_save_html(tmp_path: object) -> None:
@@ -449,7 +457,9 @@ def test_save_png(tmp_path: object) -> None:
 
 
 def test_images() -> None:
-    configuration = sg.PointsGraphConfiguration(figure=sg.FigureConfiguration(width=300, height=200))
+    configuration = sg.PointsGraphConfiguration(
+        figure=sg.FigureConfiguration(size=sg.MaybePixelSize(width=300, height=200))
+    )
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]), configuration=configuration
     )
@@ -475,7 +485,7 @@ def test_formats_show_in_a_notebook() -> None:
 
 
 def test_figure_is_a_plotly_figure() -> None:
-    configuration = sg.PointsGraphConfiguration(figure=sg.FigureConfiguration(width=800))
+    configuration = sg.PointsGraphConfiguration(figure=sg.FigureConfiguration(size=sg.MaybePixelSize(width=800)))
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
         y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),

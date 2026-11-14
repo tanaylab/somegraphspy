@@ -27,7 +27,11 @@ def test_complete_the_fields_of_a_configuration() -> None:
 
 def test_complete_through_nested_fields() -> None:
     names = _completions("sg.PointsGraphConfiguration().figure.")
-    for name in ("margins", "width", "height", "background_color"):
+    for name in ("margins", "size", "data_size", "background_color"):
+        assert name in names
+
+    names = _completions("sg.PointsGraphConfiguration().figure.size.")
+    for name in ("width", "height"):
         assert name in names
 
     names = _completions("sg.PointsGraphConfiguration().points.colors.scale.")
@@ -82,7 +86,11 @@ def test_dir_lists_the_fields_at_run_time() -> None:
         assert name in names
 
     names = dir(sg.PointsGraphConfiguration().figure)
-    for name in ("margins", "width", "height"):
+    for name in ("margins", "size", "data_size"):
+        assert name in names
+
+    names = dir(sg.PointsGraphConfiguration().figure.size)
+    for name in ("width", "height"):
         assert name in names
 
 

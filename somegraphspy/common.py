@@ -48,6 +48,7 @@ __all__ = [
     "ColorsConfiguration",
     "ContinuousColors",
     "FigureConfiguration",
+    "GenericSize",
     "Graph",
     "GraphSizes",
     "HtmlText",
@@ -57,14 +58,15 @@ __all__ = [
     "LineStyle",
     "LinkageMatrix",
     "LogBase",
-    "MINIMAL_NET_PLOT_SIZE",
     "MarginsConfiguration",
     "MatrixEntitiesData",
     "MatrixValuesData",
+    "MaybePixelSize",
     "NAMED_COLOR_SCALES",
     "NumbersMatrix",
     "NumbersVector",
     "Palette",
+    "PixelSize",
     "PngImage",
     "SAME_SCALE_SCRIPT",
     "ScaleConfiguration",
@@ -128,12 +130,6 @@ NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_CO
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT>`__
 #: for details.
 SAME_SCALE_SCRIPT = str(jl.SomeGraphs.SAME_SCALE_SCRIPT)
-
-#: The least width and height, in pixels, of the net plot area of a graph: the plot's area less what it spends on
-#: annotations, dendograms and gaps. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MINIMAL_NET_PLOT_SIZE>`__
-#: for details.
-MINIMAL_NET_PLOT_SIZE = int(jl.SomeGraphs.MINIMAL_NET_PLOT_SIZE)
 
 # The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which
 # plotly.py bundles.
@@ -286,24 +282,78 @@ class MarginsConfiguration(Validated):
 register_jl_type("MarginsConfiguration", MarginsConfiguration)
 
 
+class GenericSize(JlObject):
+    """
+    A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize` or
+    :py:obj:`MaybePixelSize`. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize>`__
+    for details.
+    """
+
+    #: The width.
+    width: Any
+    #: The height.
+    height: Any
+
+
+register_jl_type("GenericSize", GenericSize)
+
+
+class PixelSize(GenericSize):
+    """
+    A :py:obj:`GenericSize` in whole pixels, which are 1/96 of an inch. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.PixelSize>`__
+    for details.
+    """
+
+    #: The width in pixels.
+    width: int
+    #: The height in pixels.
+    height: int
+
+    def __init__(self, width: int, height: int) -> None:
+        super().__init__(jl.SomeGraphs.PixelSize(width, height))
+
+
+class MaybePixelSize(GenericSize):
+    """
+    A :py:obj:`GenericSize` in whole pixels, which may give either or both of the ``width`` and ``height``. A dimension
+    which is ``None`` isn't given. By default, neither is given. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MaybePixelSize>`__
+    for details.
+    """
+
+    #: The width in pixels, if given.
+    width: int | None
+    #: The height in pixels, if given.
+    height: int | None
+
+    def __init__(self, *, width: int | None = None, height: int | None = None) -> None:
+        super().__init__(jl.SomeGraphs.MaybePixelSize(width=width, height=height))
+
+
 class GraphSizes(JlObject):
     """
     The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph's
-    ``sizes``. See the Julia
+    ``sizes``. Along each axis the figure holds the margins, the plot's area they leave, and within it the data area,
+    beside the annotations and the dendogram (if any). See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes>`__
     for details.
     """
 
     #: The final left, right, top and bottom margins (the right one includes the side panel of legends).
     margins: Tuple[int, int, int, int]
-    #: The width of the plot's area, which the margins leave in the figure.
-    plot_width: int
-    #: The height of the plot's area, which the margins leave in the figure.
-    plot_height: int
-    #: The width of the smallest figure whose net plot area is large enough.
-    minimal_width: int
-    #: The height of the smallest figure whose net plot area is large enough.
-    minimal_height: int
+    #: The size of the whole figure.
+    figure: GenericSize
+    #: The size of the plot's area, which the margins leave in the figure.
+    plot: GenericSize
+    #: The size of the data area: the plot's area less the annotations and dendograms beside it. It includes the gaps
+    #: between groups of entries or between sub-graphs.
+    data: GenericSize
+    #: The size of the net data area: the data area less these gaps.
+    net_data: GenericSize
+    #: The size of the smallest figure whose net data area is large enough.
+    minimal: GenericSize
 
 
 register_jl_type("GraphSizes", GraphSizes)
@@ -315,15 +365,18 @@ class FigureConfiguration(Validated):
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FigureConfiguration>`__
     for details.
 
-    A ``width`` or ``height`` too small for the graph's content is an error.
+    A size too small for the graph's content is an error. Instead of the figure's ``size``, the ``data_size`` may be
+    given, and the figure's size is then whatever holds it.
     """
 
     #: The margins around the graph.
     margins: MarginsConfiguration
-    #: The width of the figure in pixels.
-    width: int | None
-    #: The height of the figure in pixels.
-    height: int | None
+    #: The size of the figure in pixels (either dimension may be ``None``).
+    size: GenericSize
+    #: The size of the data area in pixels, from which the figure's size is derived (either dimension may be ``None``).
+    data_size: GenericSize
+    #: The least size of the net data area in pixels.
+    minimal_net_data_size: GenericSize
     #: The color of the area behind the graph itself.
     background_color: str
     #: The color of the area around the graph.
@@ -338,8 +391,9 @@ class FigureConfiguration(Validated):
         self,
         *,
         margins: MarginsConfiguration | DefaultValue = DEFAULT,
-        width: int | None | DefaultValue = DEFAULT,
-        height: int | None | DefaultValue = DEFAULT,
+        size: MaybePixelSize | DefaultValue = DEFAULT,
+        data_size: MaybePixelSize | DefaultValue = DEFAULT,
+        minimal_net_data_size: PixelSize | DefaultValue = DEFAULT,
         background_color: str | DefaultValue = DEFAULT,
         paper_color: str | DefaultValue = DEFAULT,
         legends_gap: int | DefaultValue = DEFAULT,
@@ -349,8 +403,9 @@ class FigureConfiguration(Validated):
             jl.SomeGraphs.FigureConfiguration(
                 **_given(
                     margins=margins,
-                    width=width,
-                    height=height,
+                    size=size,
+                    data_size=data_size,
+                    minimal_net_data_size=minimal_net_data_size,
                     background_color=background_color,
                     paper_color=paper_color,
                     legends_gap=legends_gap,

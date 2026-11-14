@@ -310,6 +310,8 @@
     <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span>
     <span class="c1">#: How to draw the dendogram.</span>
     <span class="n">dendogram_line</span><span class="p">:</span> <span class="n">LineConfiguration</span>
+    <span class="c1">#: The most shown entries per pixel of the net data area; a smaller figure is an error.</span>
+    <span class="n">max_entries_per_pixel</span><span class="p">:</span> <span class="nb">int</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -327,6 +329,7 @@
         <span class="n">subgroups_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">dendogram_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">dendogram_line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">max_entries_per_pixel</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">HeatmapSideConfiguration</span><span class="p">(</span>
@@ -344,6 +347,7 @@
                     <span class="n">subgroups_gap</span><span class="o">=</span><span class="n">subgroups_gap</span><span class="p">,</span>
                     <span class="n">dendogram_size</span><span class="o">=</span><span class="n">dendogram_size</span><span class="p">,</span>
                     <span class="n">dendogram_line</span><span class="o">=</span><span class="n">dendogram_line</span><span class="p">,</span>
+                    <span class="n">max_entries_per_pixel</span><span class="o">=</span><span class="n">max_entries_per_pixel</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span></div>

@@ -217,6 +217,8 @@ class HeatmapSideConfiguration(Validated):
     dendogram_size: int
     #: How to draw the dendogram.
     dendogram_line: LineConfiguration
+    #: The most shown entries per pixel of the net data area; a smaller figure is an error.
+    max_entries_per_pixel: int
 
     def __init__(
         self,
@@ -234,6 +236,7 @@ class HeatmapSideConfiguration(Validated):
         subgroups_gap: int | DefaultValue = DEFAULT,
         dendogram_size: int | DefaultValue = DEFAULT,
         dendogram_line: LineConfiguration | DefaultValue = DEFAULT,
+        max_entries_per_pixel: int | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.HeatmapSideConfiguration(
@@ -251,6 +254,7 @@ class HeatmapSideConfiguration(Validated):
                     subgroups_gap=subgroups_gap,
                     dendogram_size=dendogram_size,
                     dendogram_line=dendogram_line,
+                    max_entries_per_pixel=max_entries_per_pixel,
                 )
             )
         )

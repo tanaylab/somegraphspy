@@ -80,24 +80,24 @@ def test_read_and_write_fields() -> None:
 
 def test_nested_fields_are_shared() -> None:
     configuration = _configuration()
-    configuration.figure.width = 800
-    assert configuration.figure.width == 800
+    configuration.figure.size.width = 800
+    assert configuration.figure.size.width == 800
 
     other = _configuration()
     other.figure = configuration.figure
-    other.figure.width = 400
-    assert configuration.figure.width == 400, "assignment should share the figure, exactly as it does in Julia"
+    other.figure.size.width = 400
+    assert configuration.figure.size.width == 400, "assignment should share the figure, exactly as it does in Julia"
 
 
 def test_copy_is_independent() -> None:
     configuration = _configuration()
-    configuration.figure.width = 800
+    configuration.figure.size.width = 800
 
     duplicate = configuration.copy()
-    duplicate.figure.width = 400
+    duplicate.figure.size.width = 400
 
-    assert configuration.figure.width == 800
-    assert duplicate.figure.width == 400
+    assert configuration.figure.size.width == 800
+    assert duplicate.figure.size.width == 400
 
 
 def test_julia_validates_written_fields() -> None:
