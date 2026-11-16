@@ -13,6 +13,7 @@ from typing import Sequence
 import numpy as np
 
 import somegraphspy as sg
+from somegraphspy.julia_import import _from_julia
 from somegraphspy.julia_import import jl
 
 _IS_SAME = jl.seval("(a, b) -> a === b")
@@ -24,10 +25,14 @@ def _is_same(left: Any, right: Any) -> bool:
     return bool(_IS_SAME(left.jl_obj, right.jl_obj))
 
 
+def _hover_texts(entities: sg.VectorEntitiesData | sg.MatrixEntitiesData) -> np.ndarray:
+    texts = _from_julia(jl.SomeGraphs.Common.hover_lines_texts(entities.jl_obj.hover_lines))
+    assert texts is not None
+    return texts
+
+
 def _hovers(entities: sg.VectorEntitiesData) -> List[str]:
-    hovers = entities.hovers
-    assert hovers is not None
-    return list(hovers)
+    return list(_hover_texts(entities))
 
 
 def _values(values_data: sg.VectorValuesData) -> List[Any]:
@@ -191,8 +196,7 @@ def test_add_hovers() -> None:
 def test_add_matrix_hovers() -> None:
     heatmap = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])))
     heatmap.data.cells.add_hovers(np.array([["a", "b", "c"], ["d", "e", "f"]]), title="L")
-    hovers = heatmap.data.cells.hovers
-    assert hovers is not None
+    hovers = _hover_texts(heatmap.data.cells)
     assert hovers.shape == (2, 3)
     assert hovers[0, 2] == "L: c"
     assert hovers[1, 0] == "L: d"
@@ -218,8 +222,8 @@ def test_python_source_function() -> None:
         'y = SomeGraphs.VectorValuesData(; vector = [1.0, 4.0, 9.0], title = "Y"), '
         "points = SomeGraphs.PointsData(; "
         'colors = SomeGraphs.VectorValuesData(; vector = [0.0, 1.0, 2.0], title = "C"), '
-        'entities = SomeGraphs.VectorEntitiesData(; hovers = ["X: 1.0<br>Y: 1.0<br>C: 0.0", '
-        '"X: 2.0<br>Y: 4.0<br>C: 1.0", "X: 3.0<br>Y: 9.0<br>C: 2.0"]))))'
+        'entities = SomeGraphs.VectorEntitiesData(; hover_lines = [["X: 1.0<br>Y: 1.0<br>C: 0.0", '
+        '"X: 2.0<br>Y: 4.0<br>C: 1.0", "X: 3.0<br>Y: 9.0<br>C: 2.0"]]))))'
     )
     assert graph.json == str(julia_json)
 
@@ -322,9 +326,7 @@ def test_hover_formats() -> None:
         np.array([[0.25, 1.0], [0.5, 0.0]]),
         hover_format=sg.percent_format(digits=1),
     )
-    cells_hovers = heatmap.data.cells.hovers
-    assert cells_hovers is not None
-    assert cells_hovers[0, 1] == "100.0%"
+    assert _hover_texts(heatmap.data.cells)[0, 1] == "100.0%"
 
 
 def test_gets() -> None:

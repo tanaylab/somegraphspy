@@ -85,7 +85,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NewType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
 
@@ -100,9 +99,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoolsVector</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">HoverFormat</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegersVector</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinkageMatrix</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogBase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixEntitiesData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixValuesData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">NumbersMatrix</span>
@@ -138,7 +137,6 @@
     <span class="s2">"DataLeaf"</span><span class="p">,</span>
     <span class="s2">"DataSink"</span><span class="p">,</span>
     <span class="s2">"HeatmapSide"</span><span class="p">,</span>
-    <span class="s2">"HoverFormat"</span><span class="p">,</span>
     <span class="s2">"MatrixConfigurationFields"</span><span class="p">,</span>
     <span class="s2">"MatrixDataFields"</span><span class="p">,</span>
     <span class="s2">"MatrixDataLeaf"</span><span class="p">,</span>
@@ -160,9 +158,6 @@
     <span class="s2">"fill_side"</span><span class="p">,</span>
     <span class="s2">"get_matrix_names_data"</span><span class="p">,</span>
     <span class="s2">"get_vector_names_data"</span><span class="p">,</span>
-    <span class="s2">"log_hover_format"</span><span class="p">,</span>
-    <span class="s2">"number_format"</span><span class="p">,</span>
-    <span class="s2">"percent_format"</span><span class="p">,</span>
     <span class="s2">"put_matrix_data"</span><span class="p">,</span>
     <span class="s2">"put_matrix_names_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_data"</span><span class="p">,</span>
@@ -170,7 +165,6 @@
     <span class="s2">"put_vector_names_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_order_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_tree_data"</span><span class="p">,</span>
-    <span class="s2">"scientific_format"</span><span class="p">,</span>
     <span class="s2">"visit_configuration_sinks"</span><span class="p">,</span>
     <span class="s2">"visit_data_sinks"</span><span class="p">,</span>
     <span class="s2">"visit_graph_parts"</span><span class="p">,</span>
@@ -514,65 +508,6 @@
 <span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataSinks&gt;`__</span>
 <span class="c1">#: for details.</span>
 <span class="n">MatrixDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
-
-<span class="c1">#: How a put shows each value in a hover line. This is a Julia function, opaque to Python. Make one by</span>
-<span class="c1">#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`, and add a log exponent by</span>
-<span class="c1">#: :py:func:`log_hover_format`.</span>
-<span class="n">HoverFormat</span> <span class="o">=</span> <span class="n">NewType</span><span class="p">(</span><span class="s2">"HoverFormat"</span><span class="p">,</span> <span class="nb">object</span><span class="p">)</span>
-
-
-<div class="viewcode-block" id="number_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.number_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">number_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sigdigits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,</span>
-<span class="sd">    or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them</span>
-<span class="sd">    must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.number_format&gt;`__</span>
-<span class="sd">    for details.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">number_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">sigdigits</span><span class="o">=</span><span class="n">sigdigits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
-
-
-
-<div class="viewcode-block" id="percent_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.percent_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">percent_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sigdigits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with</span>
-<span class="sd">    the same keywords. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format&gt;`__</span>
-<span class="sd">    for details.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">percent_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">sigdigits</span><span class="o">=</span><span class="n">sigdigits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
-
-
-
-<div class="viewcode-block" id="log_hover_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.log_hover_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">log_hover_format</span><span class="p">(</span><span class="n">hover_format</span><span class="p">:</span> <span class="n">HoverFormat</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">log_base</span><span class="p">:</span> <span class="n">LogBase</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">percent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked</span>
-<span class="sd">    as the ticks of a log2 axis are. If ``percent``, the exponent is of the percent. A value which isn't positive has no</span>
-<span class="sd">    exponent, and with no ``log_base`` this is the ``hover_format`` itself. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.log_hover_format&gt;`__</span>
-<span class="sd">    for details.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">log_hover_format</span><span class="p">(</span><span class="n">hover_format</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">log_base</span><span class="p">),</span> <span class="n">percent</span><span class="o">=</span><span class="n">percent</span><span class="p">))</span></div>
-
-
-
-<div class="viewcode-block" id="scientific_format">
-<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.scientific_format">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">scientific_format</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">separated</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HoverFormat</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The</span>
-<span class="sd">    ``separated`` is as in :py:func:`number_format`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.scientific_format&gt;`__</span>
-<span class="sd">    for details.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">HoverFormat</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">scientific_format</span><span class="p">(</span><span class="n">digits</span><span class="o">=</span><span class="n">digits</span><span class="p">,</span> <span class="n">separated</span><span class="o">=</span><span class="n">separated</span><span class="p">))</span></div>
-
 
 
 <div class="viewcode-block" id="visit_graph_parts">

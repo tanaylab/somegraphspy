@@ -66,7 +66,7 @@ def test_complete_the_fields_of_a_graph() -> None:
         assert name in names
 
     names = _completions("sg.points_graph().data.points.entities.")
-    for name in ("names", "hovers", "mask", "order"):
+    for name in ("names", "hover_lines", "mask", "order"):
         assert name in names
 
 

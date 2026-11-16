@@ -12,6 +12,7 @@ Common data types for specifying graphs. See the Julia
 import re
 from typing import Any
 from typing import Mapping
+from typing import NewType
 from typing import Sequence
 from typing import Tuple
 
@@ -47,10 +48,12 @@ __all__ = [
     "CategoricalColors",
     "ColorsConfiguration",
     "ContinuousColors",
+    "DEFAULT_HOVER_FORMAT",
     "FigureConfiguration",
     "GenericSize",
     "Graph",
     "GraphSizes",
+    "HoverFormat",
     "HtmlText",
     "IntegersVector",
     "LegendConfiguration",
@@ -60,6 +63,8 @@ __all__ = [
     "LogBase",
     "MarginsConfiguration",
     "MatrixEntitiesData",
+    "MatrixHoverLine",
+    "MatrixHoverValues",
     "MatrixValuesData",
     "MaybePixelSize",
     "NAMED_COLOR_SCALES",
@@ -79,8 +84,14 @@ __all__ = [
     "Validated",
     "ValuesOrientation",
     "VectorEntitiesData",
+    "VectorHoverLine",
+    "VectorHoverValues",
     "VectorValuesData",
     "categorical_palette",
+    "log_hover_format",
+    "number_format",
+    "percent_format",
+    "scientific_format",
 ]
 
 #: A vector of numbers.
@@ -798,6 +809,131 @@ class VectorValuesData(JlObject):
 register_jl_type("VectorValuesData", VectorValuesData)
 
 
+#: How a put shows each value in a hover line. This is a Julia object, opaque to Python. Make one by
+#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`, and add a log exponent by
+#: :py:func:`log_hover_format`. See the Julia
+#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.HoverFormat>`__
+#: for details.
+HoverFormat = NewType("HoverFormat", object)
+
+
+def number_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
+    """
+    A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,
+    or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them
+    must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.number_format>`__
+    for details.
+    """
+    return HoverFormat(jl.SomeGraphs.number_format(digits=digits, sigdigits=sigdigits, separated=separated))
+
+
+def percent_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
+    """
+    A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with
+    the same keywords. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.percent_format>`__
+    for details.
+    """
+    return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, sigdigits=sigdigits, separated=separated))
+
+
+def log_hover_format(hover_format: HoverFormat, *, log_base: LogBase | None, percent: bool = False) -> HoverFormat:
+    """
+    A ``hover_format`` showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked
+    as the ticks of a log2 axis are. If ``percent``, the exponent is of the percent. A value which isn't positive has no
+    exponent, and with no ``log_base`` this is the ``hover_format`` itself. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.log_hover_format>`__
+    for details.
+    """
+    return HoverFormat(jl.SomeGraphs.log_hover_format(hover_format, log_base=_to_julia(log_base), percent=percent))
+
+
+def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
+    """
+    A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The
+    ``separated`` is as in :py:func:`number_format`. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.scientific_format>`__
+    for details.
+    """
+    return HoverFormat(jl.SomeGraphs.scientific_format(digits=digits, separated=separated))
+
+
+#: The ``hover_format`` of a value when none is given: a float has 3 significant digits, and anything else is as Julia
+#: prints it. See the Julia
+#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.DEFAULT_HOVER_FORMAT>`__
+#: for details.
+DEFAULT_HOVER_FORMAT = HoverFormat(jl.SomeGraphs.DEFAULT_HOVER_FORMAT)
+
+
+class VectorHoverValues(JlObject):
+    """
+    A line of the hover of each of some :py:obj:`VectorEntitiesData`: its entry of the ``values`` as text, by the
+    ``hover_format`` (if any), prefixed by the ``title`` (if any). See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.VectorHoverValues>`__
+    for details.
+    """
+
+    #: The value of each entity.
+    values: NumbersVector | StringsVector
+    #: The title of the line.
+    title: str | None
+    #: How to show each value.
+    hover_format: HoverFormat | None
+
+    def __init__(
+        self,
+        values: NumbersVector | StringsVector,
+        *,
+        title: str | None | DefaultValue = DEFAULT,
+        hover_format: HoverFormat | None | DefaultValue = DEFAULT,
+    ) -> None:
+        super().__init__(
+            jl.SomeGraphs.VectorHoverValues(**_given(values=values, title=title, hover_format=hover_format))
+        )
+
+
+register_jl_type("VectorHoverValues", VectorHoverValues)
+
+#: A line of the hover of each of some :py:obj:`VectorEntitiesData`: either the text of each entity, or
+#: :py:obj:`VectorHoverValues` to show as text.
+VectorHoverLine = StringsVector | VectorHoverValues
+
+
+class MatrixHoverValues(JlObject):
+    """
+    The :py:obj:`VectorHoverValues` of a matrix, a line of the hover of each of the cells of
+    :py:obj:`MatrixEntitiesData`. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MatrixHoverValues>`__
+    for details.
+    """
+
+    #: The value of each cell.
+    values: NumbersMatrix | StringsMatrix
+    #: The title of the line.
+    title: str | None
+    #: How to show each value.
+    hover_format: HoverFormat | None
+
+    def __init__(
+        self,
+        values: NumbersMatrix | StringsMatrix,
+        *,
+        title: str | None | DefaultValue = DEFAULT,
+        hover_format: HoverFormat | None | DefaultValue = DEFAULT,
+    ) -> None:
+        super().__init__(
+            jl.SomeGraphs.MatrixHoverValues(**_given(values=values, title=title, hover_format=hover_format))
+        )
+
+
+register_jl_type("MatrixHoverValues", MatrixHoverValues)
+
+#: A line of the hover of each of the cells of :py:obj:`MatrixEntitiesData`: either the text of each cell, or
+#: :py:obj:`MatrixHoverValues` to show as text.
+MatrixHoverLine = StringsMatrix | MatrixHoverValues
+
+
 class VectorEntitiesData(JlObject):
     """
     The names, hovers and mask of one set of entities of a graph (the points, the bars, ...), shared by all the roles of
@@ -808,8 +944,8 @@ class VectorEntitiesData(JlObject):
 
     #: The name of each entity.
     names: StringsVector | None
-    #: The hover text of each entity.
-    hovers: StringsVector | None
+    #: The lines of the hover of each entity, joined when the figure is built.
+    hover_lines: list[VectorHoverLine]
     #: Which entities to show.
     mask: BoolsVector | None
     #: The (1-based) order of the entities. What it means depends on the graph: the draw order of points and edges,
@@ -820,11 +956,13 @@ class VectorEntitiesData(JlObject):
         self,
         *,
         names: StringsVector | None | DefaultValue = DEFAULT,
-        hovers: StringsVector | None | DefaultValue = DEFAULT,
+        hover_lines: Sequence[VectorHoverLine] | DefaultValue = DEFAULT,
         mask: BoolsVector | None | DefaultValue = DEFAULT,
         order: IntegersVector | None | DefaultValue = DEFAULT,
     ) -> None:
-        super().__init__(jl.SomeGraphs.VectorEntitiesData(**_given(names=names, hovers=hovers, mask=mask, order=order)))
+        super().__init__(
+            jl.SomeGraphs.VectorEntitiesData(**_given(names=names, hover_lines=hover_lines, mask=mask, order=order))
+        )
 
     def add_hovers(self, hovers: StringsVector, title: str | None | DefaultValue = DEFAULT) -> None:
         """
@@ -948,11 +1086,11 @@ class MatrixEntitiesData(JlObject):
     for details.
     """
 
-    #: The hover text of each entity.
-    hovers: StringsMatrix | None
+    #: The lines of the hover of each entity, joined when the figure is built.
+    hover_lines: list[MatrixHoverLine]
 
-    def __init__(self, *, hovers: StringsMatrix | None | DefaultValue = DEFAULT) -> None:
-        super().__init__(jl.SomeGraphs.MatrixEntitiesData(**_given(hovers=hovers)))
+    def __init__(self, *, hover_lines: Sequence[MatrixHoverLine] | DefaultValue = DEFAULT) -> None:
+        super().__init__(jl.SomeGraphs.MatrixEntitiesData(**_given(hover_lines=hover_lines)))
 
     def add_hovers(self, hovers: StringsMatrix, title: str | None | DefaultValue = DEFAULT) -> None:
         """

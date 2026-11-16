@@ -12,7 +12,6 @@ They reference the graph's own objects, so writing into them changes the graph.
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
-from typing import NewType
 from typing import Sequence
 from typing import Tuple
 
@@ -27,9 +26,9 @@ from .common import AxisConfiguration
 from .common import BoolsVector
 from .common import ColorsConfiguration
 from .common import Graph
+from .common import HoverFormat
 from .common import IntegersVector
 from .common import LinkageMatrix
-from .common import LogBase
 from .common import MatrixEntitiesData
 from .common import MatrixValuesData
 from .common import NumbersMatrix
@@ -65,7 +64,6 @@ __all__ = [
     "DataLeaf",
     "DataSink",
     "HeatmapSide",
-    "HoverFormat",
     "MatrixConfigurationFields",
     "MatrixDataFields",
     "MatrixDataLeaf",
@@ -87,9 +85,6 @@ __all__ = [
     "fill_side",
     "get_matrix_names_data",
     "get_vector_names_data",
-    "log_hover_format",
-    "number_format",
-    "percent_format",
     "put_matrix_data",
     "put_matrix_names_data",
     "put_vector_data",
@@ -97,7 +92,6 @@ __all__ = [
     "put_vector_names_data",
     "put_vector_order_data",
     "put_vector_tree_data",
-    "scientific_format",
     "visit_configuration_sinks",
     "visit_data_sinks",
     "visit_graph_parts",
@@ -402,53 +396,6 @@ VectorDataSinks = AnyContainer | ConfigurationLeaf | VectorDataLeaf | Sequence[A
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataSinks>`__
 #: for details.
 MatrixDataSinks = AnyContainer | ConfigurationLeaf | MatrixDataLeaf | Sequence[AnySink]
-
-#: How a put shows each value in a hover line. This is a Julia function, opaque to Python. Make one by
-#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`, and add a log exponent by
-#: :py:func:`log_hover_format`.
-HoverFormat = NewType("HoverFormat", object)
-
-
-def number_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,
-    or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them
-    must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.number_format>`__
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.number_format(digits=digits, sigdigits=sigdigits, separated=separated))
-
-
-def percent_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with
-    the same keywords. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.percent_format>`__
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, sigdigits=sigdigits, separated=separated))
-
-
-def log_hover_format(hover_format: HoverFormat, *, log_base: LogBase | None, percent: bool = False) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked
-    as the ticks of a log2 axis are. If ``percent``, the exponent is of the percent. A value which isn't positive has no
-    exponent, and with no ``log_base`` this is the ``hover_format`` itself. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.log_hover_format>`__
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.log_hover_format(hover_format, log_base=_to_julia(log_base), percent=percent))
-
-
-def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The
-    ``separated`` is as in :py:func:`number_format`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.scientific_format>`__
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.scientific_format(digits=digits, separated=separated))
 
 
 def visit_graph_parts(visitor: Callable[[Any], None], target: Sinks | Graph) -> None:

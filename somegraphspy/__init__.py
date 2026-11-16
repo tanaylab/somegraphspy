@@ -48,6 +48,7 @@ __version__ = "0.2.0"
 import os as _os  # isort: skip
 
 from .julia_import import *  # isort: skip
+from .number_texts import *  # isort: skip
 from .common import *  # isort: skip
 from .sources import *  # isort: skip
 from .distributions import *  # isort: skip

@@ -86,17 +86,21 @@ GRAPHS = {
         sg.series_bars_graph(
             series=[
                 sg.SeriesData(
-                    values=sg.VectorValuesData(vector=[1.0, 2.0]), bars=sg.VectorEntitiesData(hovers=["a1", "b1"])
+                    values=sg.VectorValuesData(vector=[1.0, 2.0]),
+                    bars=sg.VectorEntitiesData(hover_lines=[["a1", "b1"]]),
                 ),
                 sg.SeriesData(
-                    values=sg.VectorValuesData(vector=[3.0, 4.0]), bars=sg.VectorEntitiesData(hovers=["a2", "b2"])
+                    values=sg.VectorValuesData(vector=[3.0, 4.0]),
+                    bars=sg.VectorEntitiesData(hover_lines=[["a2", "b2"]]),
                 ),
             ],
             bars=sg.VectorEntitiesData(names=["a", "b"]),
         ),
         "series_bars_graph(; series = ["
-        'SeriesData(; values = VectorValuesData([1.0, 2.0]), bars = VectorEntitiesData(; hovers = ["a1", "b1"])), '
-        'SeriesData(; values = VectorValuesData([3.0, 4.0]), bars = VectorEntitiesData(; hovers = ["a2", "b2"]))], '
+        "SeriesData(; values = VectorValuesData([1.0, 2.0]), "
+        'bars = VectorEntitiesData(; hover_lines = [["a1", "b1"]])), '
+        "SeriesData(; values = VectorValuesData([3.0, 4.0]), "
+        'bars = VectorEntitiesData(; hover_lines = [["a2", "b2"]]))], '
         'bars = VectorEntitiesData(; names = ["a", "b"]))',
     ),
     "distribution": (

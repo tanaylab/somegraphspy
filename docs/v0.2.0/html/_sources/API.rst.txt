@@ -6,6 +6,7 @@ API
 .. toctree::
 
   julia_import
+  number_texts
   common
   distributions
   scatters
