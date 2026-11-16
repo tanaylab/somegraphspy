@@ -733,6 +733,15 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.Graph.scripted_json">
+<code class="docutils literal notranslate">
+<span class="pre">Graph.scripted_json
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.common.Graph.svg">
 <code class="docutils literal notranslate">
 <span class="pre">Graph.svg
@@ -1393,9 +1402,9 @@
 </li>
 
 <li class="toctree-l3">
-<a class="reference internal" href="#somegraphspy.common.SAME_SCALE_SCRIPT">
+<a class="reference internal" href="#somegraphspy.common.SOME_GRAPHS_SCRIPT">
 <code class="docutils literal notranslate">
-<span class="pre">SAME_SCALE_SCRIPT
+<span class="pre">SOME_GRAPHS_SCRIPT
 </span>
 </code>
 </a>
@@ -4897,7 +4906,7 @@ for details.
 </span>
 <span class="pre">Julia:
 </span> 
-<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#144#145&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#131#132&quot;{Nothing,
+<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#145#146&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#132#133&quot;{Nothing,
 </span> 
 <span class="pre">Int64,
 </span> 
@@ -8651,6 +8660,56 @@ for details.
 <p>Render the graph as a JSON string describing the Plotly figure. See the Julia
 
 <a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_json">documentation
+</a>
+for details.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py property">
+
+<dt class="sig sig-object py" id="somegraphspy.common.Graph.scripted_json">
+
+<span class="property">
+<span class="k">
+<span class="pre">property
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">scripted_json
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">str
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.Graph.scripted_json" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs
+
+<a class="reference internal" href="#somegraphspy.common.SOME_GRAPHS_SCRIPT" title="somegraphspy.common.SOME_GRAPHS_SCRIPT">
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">SOME_GRAPHS_SCRIPT
+</span>
+</code>
+</a> where it draws the figure. It leaves out what the script builds in the browser (the
+hover of each cell of a heatmap), so it may be much smaller. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_figure">documentation
 </a>
 for details.
 </p>
@@ -12664,14 +12723,14 @@ as the image when it is the value of a cell.
 
 <dl class="py data">
 
-<dt class="sig sig-object py" id="somegraphspy.common.SAME_SCALE_SCRIPT">
+<dt class="sig sig-object py" id="somegraphspy.common.SOME_GRAPHS_SCRIPT">
 
 <span class="sig-prename descclassname">
 <span class="pre">somegraphspy.common.
 </span>
 </span>
 <span class="sig-name descname">
-<span class="pre">SAME_SCALE_SCRIPT
+<span class="pre">SOME_GRAPHS_SCRIPT
 </span>
 </span>
 <span class="property">
@@ -12685,7 +12744,135 @@ as the image when it is the value of a cell.
 </span>
 <span class="pre">'//
 </span> 
-<span class="pre">Keep
+<span class="pre">Complete
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">scripted
+</span> 
+<span class="pre">SomeGraphs
+</span> 
+<span class="pre">figure
+</span> 
+<span class="pre">once
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">browser
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">it.
+</span> 
+<span class="pre">`someGraphsAttach(graph,
+</span> 
+<span class="pre">plotly)`
+</span> 
+<span class="pre">applies
+</span> 
+<span class="pre">this
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">a\n//
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">element.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">page
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">hold
+</span> 
+<span class="pre">several
+</span> 
+<span class="pre">copies
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">Plotly,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">must
+</span> 
+<span class="pre">be
+</span> 
+<span class="pre">changed
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">copy
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">drew\n//
+</span> 
+<span class="pre">it,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">this
+</span> 
+<span class="pre">takes
+</span> 
+<span class="pre">that
+</span> 
+<span class="pre">copy
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">`plotly`
+</span> 
+<span class="pre">(by
+</span> 
+<span class="pre">default
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">global
+</span> 
+<span class="pre">`Plotly`).
+</span> 
+<span class="pre">It
+</span> 
+<span class="pre">does
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">things,
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">graph\n//
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">needs
+</span> 
+<span class="pre">it.\n//\n//
+</span> 
+<span class="pre">It
+</span> 
+<span class="pre">keeps
 </span> 
 <span class="pre">the
 </span> 
@@ -12729,9 +12916,9 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">scale
 </span> 
-<span class="pre">allows,
+<span class="pre">allows,\n//
 </span> 
-<span class="pre">at\n//
+<span class="pre">at
 </span> 
 <span class="pre">the
 </span> 
@@ -12837,29 +13024,17 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">may
 </span> 
-<span class="pre">change.\n//\n//
+<span class="pre">change.
 </span> 
-<span class="pre">`someGraphsFitSameScale(graph,
+<span class="pre">It
 </span> 
-<span class="pre">plotly)`
+<span class="pre">is\n//
 </span> 
-<span class="pre">attaches
+<span class="pre">attached
 </span> 
-<span class="pre">this
+<span class="pre">once;
 </span> 
-<span class="pre">to
-</span> 
-<span class="pre">a
-</span> 
-<span class="pre">Plotly
-</span> 
-<span class="pre">`graph`
-</span> 
-<span class="pre">element,
-</span> 
-<span class="pre">once.
-</span> 
-<span class="pre">Each
+<span class="pre">each
 </span> 
 <span class="pre">render
 </span> 
@@ -12867,7 +13042,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">the
 </span> 
-<span class="pre">graph\n//
+<span class="pre">graph
 </span> 
 <span class="pre">anew,
 </span> 
@@ -12887,95 +13062,75 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">another
 </span> 
-<span class="pre">figure.
+<span class="pre">figure.\n//\n//
 </span> 
-<span class="pre">A
+<span class="pre">It
 </span> 
-<span class="pre">graph
+<span class="pre">builds
 </span> 
-<span class="pre">without
+<span class="pre">the
+</span> 
+<span class="pre">hover
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">cell
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">heatmap,
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">scripted
+</span> 
+<span class="pre">figure
+</span> 
+<span class="pre">doesn\'t
+</span> 
+<span class="pre">hold,
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">trace\'s
+</span> 
+<span class="pre">`meta`\n//
+</span> 
+<span class="pre">holds
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`heatmap_scripted_hovers`).
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">is
 </span> 
 <span class="pre">the
 </span> 
 <span class="pre">same
 </span> 
-<span class="pre">scale
-</span> 
-<span class="pre">and
-</span> 
-<span class="pre">explicit
-</span> 
-<span class="pre">ranges
-</span> 
-<span class="pre">is
-</span> 
-<span class="pre">left\n//
-</span> 
-<span class="pre">alone.
-</span> 
-<span class="pre">A
-</span> 
-<span class="pre">page
-</span> 
-<span class="pre">may
-</span> 
-<span class="pre">hold
-</span> 
-<span class="pre">several
-</span> 
-<span class="pre">copies
-</span> 
-<span class="pre">of
-</span> 
-<span class="pre">Plotly,
-</span> 
-<span class="pre">and
+<span class="pre">as
 </span> 
 <span class="pre">a
 </span> 
-<span class="pre">graph
+<span class="pre">full
 </span> 
-<span class="pre">must
-</span> 
-<span class="pre">be
-</span> 
-<span class="pre">changed
-</span> 
-<span class="pre">by
-</span> 
-<span class="pre">the
-</span> 
-<span class="pre">copy
-</span> 
-<span class="pre">which
-</span> 
-<span class="pre">drew
-</span> 
-<span class="pre">it,
-</span> 
-<span class="pre">so
-</span> 
-<span class="pre">this
-</span> 
-<span class="pre">takes\n//
-</span> 
-<span class="pre">that
-</span> 
-<span class="pre">copy
-</span> 
-<span class="pre">as
-</span> 
-<span class="pre">`plotly`
-</span> 
-<span class="pre">(by
-</span> 
-<span class="pre">default
-</span> 
-<span class="pre">the
-</span> 
-<span class="pre">global
-</span> 
-<span class="pre">`Plotly`).\n\n//
+<span class="pre">figure\'s.\n\n//
 </span> 
 <span class="pre">How
 </span> 
@@ -13709,22 +13864,907 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">someGraphsFitSameScaleLayout(graph,
 </span> 
+<span class="pre">plotly);\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">key
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">trace\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">holding
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hovers
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">cells
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">built
+</span> 
+<span class="pre">from.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_HOVERS_KEY
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;some_graphs_hovers&quot;;\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">cell\'s
+</span> 
+<span class="pre">`z`
+</span> 
+<span class="pre">was
+</span> 
+<span class="pre">scaled
+</span> 
+<span class="pre">from,
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">colors
+</span> 
+<span class="pre">`scale`
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">heatmap
+</span> 
+<span class="pre">(the
+</span> 
+<span class="pre">inverse
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">`scale_axis_value`).\nfunction
+</span> 
+<span class="pre">someGraphsUnscaledValue(z,
+</span> 
+<span class="pre">scale)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">factor
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">scale.percent
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">100
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">1;\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">An
+</span> 
+<span class="pre">absent
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">left
+</span> 
+<span class="pre">out
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">figure\'s
+</span> 
+<span class="pre">JSON,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">`undefined`
+</span> 
+<span class="pre">here.\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(scale.log_base
+</span> 
+<span class="pre">==
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">(z
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">scale.regularization)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">factor;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">Math.pow(scale.log_base,
+</span> 
+<span class="pre">z)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">factor
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">scale.regularization;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">cell\'s
+</span> 
+<span class="pre">hover
+</span> 
+<span class="pre">`line`
+</span> 
+<span class="pre">(an
+</span> 
+<span class="pre">entry
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">`hovers.cells`),
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`row`
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`column`
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">trace.
+</span> 
+<span class="pre">The\n//
+</span> 
+<span class="pre">matrices
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">trace
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">given
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">column
+</span> 
+<span class="pre">(it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">transposed).\nfunction
+</span> 
+<span class="pre">someGraphsCellLineText(line,
+</span> 
+<span class="pre">hovers,
+</span> 
+<span class="pre">z,
+</span> 
+<span class="pre">row,
+</span> 
+<span class="pre">column)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(line.texts
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">undefined)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">line.texts[column][row];\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">line.z
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">someGraphsUnscaledValue(z[column][row],
+</span> 
+<span class="pre">hovers.z_scale)
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">line.values[column][row];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">line.format(value);\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">line.title
+</span> 
+<span class="pre">==
+</span> 
+<span class="pre">null
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">`${line.title}:
+</span> 
+<span class="pre">${text}`;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">hover
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">cell
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">heatmap
+</span> 
+<span class="pre">`trace`,
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">row
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">column,
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">full
+</span> 
+<span class="pre">figure
+</span> 
+<span class="pre">holds
+</span> 
+<span class="pre">it:
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">cell\'s
+</span> 
+<span class="pre">lines\n//
+</span> 
+<span class="pre">(each
+</span> 
+<span class="pre">but
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">already
+</span> 
+<span class="pre">has),
+</span> 
+<span class="pre">then
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">row\'s
+</span> 
+<span class="pre">hover,
+</span> 
+<span class="pre">then
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">column\'s.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">gap
+</span> 
+<span class="pre">cell
+</span> 
+<span class="pre">has
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">empty
+</span> 
+<span class="pre">hover.\nfunction
+</span> 
+<span class="pre">someGraphsCellsTexts(trace,
+</span> 
+<span class="pre">hovers)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">z
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">trace.z;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">lines
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">hovers.cells.map((line)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">line.format
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">...line,
+</span> 
+<span class="pre">format:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Function(`return
+</span> 
+<span class="pre">${line.format};`)()
+</span> 
+<span class="pre">});\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">texts
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[];\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">row
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">row
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">z[0].length;
+</span> 
+<span class="pre">row++)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">rowTexts
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">column
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">column
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">z.length;
+</span> 
+<span class="pre">column++)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(z[column][row]
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">rowTexts.push(&quot;&quot;);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">cellText
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">null;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">lines)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">someGraphsCellLineText(line,
+</span> 
+<span class="pre">hovers,
+</span> 
+<span class="pre">z,
+</span> 
+<span class="pre">row,
+</span> 
+<span class="pre">column);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(cellText
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">cellText
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">text;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(!cellText.split(&quot;&lt;br&gt;&quot;).includes(text))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">cellText
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">`${cellText}&lt;br&gt;${text}`;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">parts
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[cellText,
+</span> 
+<span class="pre">hovers.rows
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">hovers.rows[row],
+</span> 
+<span class="pre">hovers.columns
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">hovers.columns[column]];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">rowTexts.push(parts.filter((part)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">part
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">null
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">part
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">undefined
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">part
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">&quot;&quot;).join(&quot;&lt;br&gt;&quot;));\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">texts.push(rowTexts);\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">texts;\n}\n\n//
+</span> 
+<span class="pre">Build
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hovers
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">cells
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">heatmap
+</span> 
+<span class="pre">trace
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">holds
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">built
+</span> 
+<span class="pre">from,
+</span> 
+<span class="pre">unless
+</span> 
+<span class="pre">they\n//
+</span> 
+<span class="pre">were
+</span> 
+<span class="pre">built
+</span> 
+<span class="pre">already.\nfunction
+</span> 
+<span class="pre">someGraphsBuildHovers(graph,
+</span> 
+<span class="pre">plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">(graph.data
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">[]).forEach((trace,
+</span> 
+<span class="pre">index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">hovers
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">trace.meta
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">trace.meta[SOME_GRAPHS_HOVERS_KEY];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(hovers
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">trace.text
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">texts
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">someGraphsCellsTexts(trace,
+</span> 
+<span class="pre">hovers);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">notebook
+</span> 
+<span class="pre">widget
+</span> 
+<span class="pre">sends
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">change
+</span> 
+<span class="pre">made
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">browser
+</span> 
+<span class="pre">back
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">Python,
+</span> 
+<span class="pre">unless
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">marked
+</span> 
+<span class="pre">this
+</span> 
+<span class="pre">way.
+</span> 
+<span class="pre">The\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">texts
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">made
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">Python
+</span> 
+<span class="pre">already
+</span> 
+<span class="pre">has,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">sending
+</span> 
+<span class="pre">them
+</span> 
+<span class="pre">back
+</span> 
+<span class="pre">would
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">transfer.\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">text:
+</span> 
+<span class="pre">[texts],
+</span> 
+<span class="pre">hovertemplate:
+</span> 
+<span class="pre">&quot;%{text}&lt;extra&gt;&lt;/extra&gt;&quot;,
+</span> 
+<span class="pre">hoverinfo:
+</span> 
+<span class="pre">null,
+</span> 
+<span class="pre">_doNotReportToPy:
+</span> 
+<span class="pre">true
+</span> 
+<span class="pre">};\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">plotly.restyle(graph,
+</span> 
+<span class="pre">update,
+</span> 
+<span class="pre">[index]);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">});\n}\n\nfunction
+</span> 
+<span class="pre">someGraphsAttach(graph,
+</span> 
+<span class="pre">plotly
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">window.Plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">someGraphsFitSameScale(graph,
+</span> 
+<span class="pre">plotly);\n
+</span>&#160; 
+<span class="pre">someGraphsBuildHovers(graph,
+</span> 
 <span class="pre">plotly);\n}\n'
 </span>
 </span>
-<a class="headerlink" href="#somegraphspy.common.SAME_SCALE_SCRIPT" title="Link to this definition">
+<a class="headerlink" href="#somegraphspy.common.SOME_GRAPHS_SCRIPT" title="Link to this definition">
 </a>
 </dt>
 
 <dd>
-<p>The JavaScript which fits the plot area of a same scale graph to the width it is drawn at. It defines
+<p>The JavaScript which completes a scripted figure (see 
+<code class="docutils literal notranslate">
+<span class="pre">Graph.scripted_json
+</span>
+</code>) once a browser draws it: it fits the
+plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap’s cells. It defines
 
 <code class="docutils literal notranslate">
-<span class="pre">someGraphsFitSameScale(graph)
+<span class="pre">someGraphsAttach(graph,
+</span> 
+<span class="pre">plotly)
 </span>
 </code>, for front ends showing the figure (e.g. a notebook widget). See the Julia
 
-<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT">documentation
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT">documentation
 </a>
 for details.
 </p>

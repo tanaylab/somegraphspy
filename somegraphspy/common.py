@@ -73,7 +73,7 @@ __all__ = [
     "Palette",
     "PixelSize",
     "PngImage",
-    "SAME_SCALE_SCRIPT",
+    "SOME_GRAPHS_SCRIPT",
     "ScaleConfiguration",
     "SidePlacement",
     "SizesConfiguration",
@@ -136,11 +136,12 @@ CategoricalColors = Mapping[str, str]
 #: for details.
 NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_COLOR_SCALES))
 
-#: The JavaScript which fits the plot area of a same scale graph to the width it is drawn at. It defines
-#: ``someGraphsFitSameScale(graph)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT>`__
+#: The JavaScript which completes a scripted figure (see ``Graph.scripted_json``) once a browser draws it: it fits the
+#: plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap's cells. It defines
+#: ``someGraphsAttach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
+#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT>`__
 #: for details.
-SAME_SCALE_SCRIPT = str(jl.SomeGraphs.SAME_SCALE_SCRIPT)
+SOME_GRAPHS_SCRIPT = str(jl.SomeGraphs.SOME_GRAPHS_SCRIPT)
 
 # The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which
 # plotly.py bundles.
@@ -1212,6 +1213,17 @@ class Graph(Validated):
         for details.
         """
         return str(jl.SomeGraphs.graph_to_json(self.jl_obj))
+
+    @property
+    def scripted_json(self) -> str:
+        """
+        Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs
+        :py:obj:`SOME_GRAPHS_SCRIPT` where it draws the figure. It leaves out what the script builds in the browser (the
+        hover of each cell of a heatmap), so it may be much smaller. See the Julia
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_figure>`__
+        for details.
+        """
+        return str(jl.SomeGraphs.graph_to_json(self.jl_obj, scripted=True))
 
     @property
     def svg(self) -> SvgImage:

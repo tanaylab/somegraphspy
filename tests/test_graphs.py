@@ -437,8 +437,16 @@ def test_fig_has_no_template() -> None:
     assert not template.layout.plot_bgcolor
 
 
-def test_same_scale_script() -> None:
-    assert "function someGraphsFitSameScale(graph, plotly" in sg.SAME_SCALE_SCRIPT
+def test_some_graphs_script() -> None:
+    assert "function someGraphsAttach(graph, plotly" in sg.SOME_GRAPHS_SCRIPT
+
+
+def test_scripted_json() -> None:
+    graph = sg.heatmap_graph()
+    sg.put_matrix_data(graph.entries_matrix_fields(), np.array([[1.0, 2.0], [3.0, 4.0]]), title="V")
+    assert '"text"' in graph.json
+    assert '"text"' not in graph.scripted_json
+    assert "some_graphs_hovers" in graph.scripted_json
 
 
 def test_old_plotly_js_is_rejected() -> None:

@@ -146,7 +146,7 @@
     <span class="s2">"Palette"</span><span class="p">,</span>
     <span class="s2">"PixelSize"</span><span class="p">,</span>
     <span class="s2">"PngImage"</span><span class="p">,</span>
-    <span class="s2">"SAME_SCALE_SCRIPT"</span><span class="p">,</span>
+    <span class="s2">"SOME_GRAPHS_SCRIPT"</span><span class="p">,</span>
     <span class="s2">"ScaleConfiguration"</span><span class="p">,</span>
     <span class="s2">"SidePlacement"</span><span class="p">,</span>
     <span class="s2">"SizesConfiguration"</span><span class="p">,</span>
@@ -209,11 +209,12 @@
 <span class="c1">#: for details.</span>
 <span class="n">NAMED_COLOR_SCALES</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">NAMED_COLOR_SCALES</span><span class="p">))</span>
 
-<span class="c1">#: The JavaScript which fits the plot area of a same scale graph to the width it is drawn at. It defines</span>
-<span class="c1">#: ``someGraphsFitSameScale(graph)``, for front ends showing the figure (e.g. a notebook widget). See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SAME_SCALE_SCRIPT&gt;`__</span>
+<span class="c1">#: The JavaScript which completes a scripted figure (see ``Graph.scripted_json``) once a browser draws it: it fits the</span>
+<span class="c1">#: plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap's cells. It defines</span>
+<span class="c1">#: ``someGraphsAttach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia</span>
+<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT&gt;`__</span>
 <span class="c1">#: for details.</span>
-<span class="n">SAME_SCALE_SCRIPT</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">SAME_SCALE_SCRIPT</span><span class="p">)</span>
+<span class="n">SOME_GRAPHS_SCRIPT</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">SOME_GRAPHS_SCRIPT</span><span class="p">)</span>
 
 <span class="c1"># The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which</span>
 <span class="c1"># plotly.py bundles.</span>
@@ -1416,6 +1417,17 @@
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scripted_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs</span>
+<span class="sd">        :py:obj:`SOME_GRAPHS_SCRIPT` where it draws the figure. It leaves out what the script builds in the browser (the</span>
+<span class="sd">        hover of each cell of a heatmap), so it may be much smaller. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_figure&gt;`__</span>
+<span class="sd">        for details.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">scripted</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">svg</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SvgImage</span><span class="p">:</span>
