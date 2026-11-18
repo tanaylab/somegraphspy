@@ -71,6 +71,7 @@ __all__ = [
     "NumbersMatrix",
     "NumbersVector",
     "Palette",
+    "PixelRectangle",
     "PixelSize",
     "PngImage",
     "SOME_GRAPHS_SCRIPT",
@@ -344,6 +345,30 @@ class MaybePixelSize(GenericSize):
         super().__init__(jl.SomeGraphs.MaybePixelSize(width=width, height=height))
 
 
+class PixelRectangle(JlObject):
+    """
+    A rectangle in a figure, in whole pixels. Its ``left`` and ``top`` are measured from the figure's top-left corner.
+    See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.PixelRectangle>`__
+    for details.
+    """
+
+    #: The left edge, from the figure's left edge.
+    left: int
+    #: The top edge, from the figure's top edge.
+    top: int
+    #: The width.
+    width: int
+    #: The height.
+    height: int
+
+    def __init__(self, *, left: int, top: int, width: int, height: int) -> None:
+        super().__init__(jl.SomeGraphs.PixelRectangle(left=left, top=top, width=width, height=height))
+
+
+register_jl_type("PixelRectangle", PixelRectangle)
+
+
 class GraphSizes(JlObject):
     """
     The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph's
@@ -353,15 +378,13 @@ class GraphSizes(JlObject):
     for details.
     """
 
-    #: The final left, right, top and bottom margins (the right one includes the side panel of legends).
-    margins: Tuple[int, int, int, int]
     #: The size of the whole figure.
     figure: GenericSize
-    #: The size of the plot's area, which the margins leave in the figure.
-    plot: GenericSize
-    #: The size of the data area: the plot's area less the annotations and dendograms beside it. It includes the gaps
-    #: between groups of entries or between sub-graphs.
-    data: GenericSize
+    #: The plot's area, which the margins leave in the figure. Its ``left`` and ``top`` are the left and top margins.
+    plot: PixelRectangle
+    #: The data area: the plot's area less the annotations and dendograms beside it. It includes the gaps between groups
+    #: of entries or between sub-graphs. SVG and PNG images and HTML pages hold it.
+    data: PixelRectangle
     #: The size of the net data area: the data area less these gaps.
     net_data: GenericSize
     #: The size of the smallest figure whose net data area is large enough.

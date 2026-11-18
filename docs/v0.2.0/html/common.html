@@ -854,15 +854,6 @@
 <ul>
 
 <li class="toctree-l4">
-<a class="reference internal" href="#somegraphspy.common.GraphSizes.margins">
-<code class="docutils literal notranslate">
-<span class="pre">GraphSizes.margins
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.common.GraphSizes.figure">
 <code class="docutils literal notranslate">
 <span class="pre">GraphSizes.figure
@@ -1359,6 +1350,55 @@
 </span>
 </code>
 </a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle">
+<code class="docutils literal notranslate">
+<span class="pre">PixelRectangle
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle.left">
+<code class="docutils literal notranslate">
+<span class="pre">PixelRectangle.left
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle.top">
+<code class="docutils literal notranslate">
+<span class="pre">PixelRectangle.top
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle.width">
+<code class="docutils literal notranslate">
+<span class="pre">PixelRectangle.width
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle.height">
+<code class="docutils literal notranslate">
+<span class="pre">PixelRectangle.height
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
 </li>
 
 <li class="toctree-l3">
@@ -4906,7 +4946,7 @@ for details.
 </span>
 <span class="pre">Julia:
 </span> 
-<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#145#146&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#132#133&quot;{Nothing,
+<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#150#151&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#137#138&quot;{Nothing,
 </span> 
 <span class="pre">Int64,
 </span> 
@@ -9535,70 +9575,6 @@ for details.
 
 <dl class="py attribute">
 
-<dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.margins">
-
-<span class="sig-name descname">
-<span class="pre">margins
-</span>
-</span>
-<span class="property">
-<span class="p">
-<span class="pre">:
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">Tuple
-</span>
-<span class="p">
-<span class="pre">[
-</span>
-</span>
-<span class="pre">int
-</span>
-<span class="p">
-<span class="pre">,
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">int
-</span>
-<span class="p">
-<span class="pre">,
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">int
-</span>
-<span class="p">
-<span class="pre">,
-</span>
-</span>
-<span class="w"> 
-</span>
-<span class="pre">int
-</span>
-<span class="p">
-<span class="pre">]
-</span>
-</span>
-</span>
-<a class="headerlink" href="#somegraphspy.common.GraphSizes.margins" title="Link to this definition">
-</a>
-</dt>
-
-<dd>
-<p>The final left, right, top and bottom margins (the right one includes the side panel of legends).
-</p>
-
-</dd>
-</dl>
-
-
-<dl class="py attribute">
-
 <dt class="sig sig-object py" id="somegraphspy.common.GraphSizes.figure">
 
 <span class="sig-name descname">
@@ -9644,8 +9620,8 @@ for details.
 </span>
 <span class="w"> 
 </span>
-<a class="reference internal" href="#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
-<span class="pre">GenericSize
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle" title="somegraphspy.common.PixelRectangle">
+<span class="pre">PixelRectangle
 </span>
 </a>
 </span>
@@ -9654,7 +9630,15 @@ for details.
 </dt>
 
 <dd>
-<p>The size of the plot’s area, which the margins leave in the figure.
+<p>The plot’s area, which the margins leave in the figure. Its 
+<code class="docutils literal notranslate">
+<span class="pre">left
+</span>
+</code> and 
+<code class="docutils literal notranslate">
+<span class="pre">top
+</span>
+</code> are the left and top margins.
 </p>
 
 </dd>
@@ -9676,8 +9660,8 @@ for details.
 </span>
 <span class="w"> 
 </span>
-<a class="reference internal" href="#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
-<span class="pre">GenericSize
+<a class="reference internal" href="#somegraphspy.common.PixelRectangle" title="somegraphspy.common.PixelRectangle">
+<span class="pre">PixelRectangle
 </span>
 </a>
 </span>
@@ -9686,8 +9670,8 @@ for details.
 </dt>
 
 <dd>
-<p>The size of the data area: the plot’s area less the annotations and dendograms beside it. It includes the gaps
-between groups of entries or between sub-graphs.
+<p>The data area: the plot’s area less the annotations and dendograms beside it. It includes the gaps between groups
+of entries or between sub-graphs. SVG and PNG images and HTML pages hold it.
 </p>
 
 </dd>
@@ -12534,6 +12518,265 @@ layout of the array is.
 
 <dl class="py class">
 
+<dt class="sig sig-object py" id="somegraphspy.common.PixelRectangle">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">PixelRectangle
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">left
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">top
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">width
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">height
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#PixelRectangle">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.PixelRectangle" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A rectangle in a figure, in whole pixels. Its 
+<code class="docutils literal notranslate">
+<span class="pre">left
+</span>
+</code> and 
+<code class="docutils literal notranslate">
+<span class="pre">top
+</span>
+</code> are measured from the figure’s top-left corner.
+See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.PixelRectangle">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>left
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>top
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>width
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>height
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.PixelRectangle.left">
+
+<span class="sig-name descname">
+<span class="pre">left
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.PixelRectangle.left" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The left edge, from the figure’s left edge.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.PixelRectangle.top">
+
+<span class="sig-name descname">
+<span class="pre">top
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.PixelRectangle.top" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The top edge, from the figure’s top edge.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.PixelRectangle.width">
+
+<span class="sig-name descname">
+<span class="pre">width
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.PixelRectangle.width" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The width.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.PixelRectangle.height">
+
+<span class="sig-name descname">
+<span class="pre">height
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.PixelRectangle.height" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The height.
+</p>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
 <dt class="sig sig-object py" id="somegraphspy.common.PixelSize">
 
 <span class="property">
@@ -12862,7 +13105,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">does
 </span> 
-<span class="pre">two
+<span class="pre">three
 </span> 
 <span class="pre">things,
 </span> 
@@ -12881,6 +13124,126 @@ as the image when it is the value of a cell.
 <span class="pre">needs
 </span> 
 <span class="pre">it.\n//\n//
+</span> 
+<span class="pre">It
+</span> 
+<span class="pre">keeps
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">sizes
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">SomeGraphs
+</span> 
+<span class="pre">gives
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">pixels
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">gaps
+</span> 
+<span class="pre">between
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">groups
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">heatmap)
+</span> 
+<span class="pre">exact,
+</span> 
+<span class="pre">whatever\n//
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">size
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">drawn
+</span> 
+<span class="pre">at.
+</span> 
+<span class="pre">SomeGraphs
+</span> 
+<span class="pre">lays
+</span> 
+<span class="pre">out
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">size,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">records
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">layout\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">how\n//
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">field
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">depends
+</span> 
+<span class="pre">on
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot\'s
+</span> 
+<span class="pre">size
+</span> 
+<span class="pre">follows
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`PixelPatches`).
+</span> 
+<span class="pre">This
+</span> 
+<span class="pre">applies
+</span> 
+<span class="pre">them
+</span> 
+<span class="pre">after
+</span> 
+<span class="pre">every
+</span> 
+<span class="pre">render.\n//\n//
 </span> 
 <span class="pre">It
 </span> 
@@ -13222,7 +13585,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">redraw.\nconst
 </span> 
-<span class="pre">SOME_GRAPHS_SAME_SCALE_EVENTS
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS
 </span> 
 <span class="pre">=
 </span> 
@@ -13858,7 +14221,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">of
 </span> 
-<span class="pre">SOME_GRAPHS_SAME_SCALE_EVENTS)
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS)
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160; 
@@ -13875,6 +14238,906 @@ as the image when it is the value of a cell.
 <span class="pre">}\n
 </span>&#160; 
 <span class="pre">some_graphs_fit_same_scale_layout(graph,
+</span> 
+<span class="pre">plotly);\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">key
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">layout\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">holding
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">keeps
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">graph\'s
+</span> 
+<span class="pre">pixel
+</span> 
+<span class="pre">sizes
+</span> 
+<span class="pre">exact
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`PixelPatches`).\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_PIXELS_KEY
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;some_graphs_pixels&quot;;\n\n//
+</span> 
+<span class="pre">How
+</span> 
+<span class="pre">close
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">patched
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">must
+</span> 
+<span class="pre">be
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">replaces
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">count
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same,
+</span> 
+<span class="pre">relative
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">size.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_PIXELS_TOLERANCE
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">1e-6;\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">`scalar`
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">pixel
+</span> 
+<span class="pre">patches
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`add_pixel_scalar!`),
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot\'s
+</span> 
+<span class="pre">`size`
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">drawn
+</span> 
+<span class="pre">(Plotly\'s\n//
+</span> 
+<span class="pre">`_fullLayout._size`).\nfunction
+</span> 
+<span class="pre">some_graphs_pixel_scalar(scalar,
+</span> 
+<span class="pre">size)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">length
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">scalar.axis
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">&quot;x&quot;
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">size.w
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">size.h;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(scalar.entries
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">1
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">length;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">scalar.entries
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">(scalar.part[0]
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">length
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">scalar.part[1]
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">scalar.gap_pixels);\n}\n\n//
+</span> 
+<span class="pre">Apply
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">pixel
+</span> 
+<span class="pre">patches
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`add_pixel_patch!`)
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">size
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">drawn
+</span> 
+<span class="pre">at,
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">update,
+</span> 
+<span class="pre">unless\n//
+</span> 
+<span class="pre">none
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">them
+</span> 
+<span class="pre">changes
+</span> 
+<span class="pre">anything.\nfunction
+</span> 
+<span class="pre">some_graphs_apply_pixels(graph,
+</span> 
+<span class="pre">plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">pixels
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph.layout
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">graph.layout.meta
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">graph.layout.meta[SOME_GRAPHS_PIXELS_KEY];\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!pixels
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!graph._fullLayout
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!graph._fullLayout._size)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">scalars
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{};\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">[name,
+</span> 
+<span class="pre">scalar]
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">Object.entries(pixels.scalars))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">scalars[name]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_pixel_scalar(scalar,
+</span> 
+<span class="pre">graph._fullLayout._size);\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">patched
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(base,
+</span> 
+<span class="pre">rate,
+</span> 
+<span class="pre">scalar)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">Array.isArray(base)\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">?
+</span> 
+<span class="pre">base.map((each,
+</span> 
+<span class="pre">index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">(each
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">null
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">rate[index]
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">scalar))\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">:
+</span> 
+<span class="pre">base
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">rate
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">scalar;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">is_close
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(current,
+</span> 
+<span class="pre">value)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">current
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">?
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">value\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">:
+</span> 
+<span class="pre">Math.abs(current
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">value)
+</span> 
+<span class="pre">&lt;=
+</span> 
+<span class="pre">SOME_GRAPHS_PIXELS_TOLERANCE
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">Math.max(1,
+</span> 
+<span class="pre">Math.abs(value));\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">is_same
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(current,
+</span> 
+<span class="pre">value)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">Array.isArray(value)\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">?
+</span> 
+<span class="pre">Boolean(current)
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">current.length
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">value.length
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">value.every((each,
+</span> 
+<span class="pre">index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">is_close(current[index],
+</span> 
+<span class="pre">each))\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">:
+</span> 
+<span class="pre">is_close(current,
+</span> 
+<span class="pre">value);\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">`path`
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">layout,
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">`update`
+</span> 
+<span class="pre">takes
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">`xaxis2.range`
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">`shapes[3].x0`).\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">layout_value
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(path)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">path\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">.split(/[.[\\]]/)\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">.filter((part)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">part
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">&quot;&quot;)\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">.reduce((value,
+</span> 
+<span class="pre">part)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">(value
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">undefined
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">value[part]),
+</span> 
+<span class="pre">graph.layout);\n\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">values_per_trace
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Map();\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">layout_update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">_doNotReportToPy:
+</span> 
+<span class="pre">true
+</span> 
+<span class="pre">};\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">is_changed
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">false;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">patch
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">pixels.patches)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">patched(patch.base,
+</span> 
+<span class="pre">patch.rate,
+</span> 
+<span class="pre">scalars[patch.scalar]);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(patch.trace
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">is_changed
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">is_changed
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!is_same(layout_value(patch.path),
+</span> 
+<span class="pre">value);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">layout_update[patch.path]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">value;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">is_changed
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">is_changed
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!is_same(graph.data[patch.trace][patch.path],
+</span> 
+<span class="pre">value);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!values_per_trace.has(patch.trace))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">values_per_trace.set(patch.trace,
+</span> 
+<span class="pre">{});\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">values_per_trace.get(patch.trace)[patch.path]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">value;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!is_changed)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">`update`
+</span> 
+<span class="pre">gives
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">trace
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">field\'s
+</span> 
+<span class="pre">array,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">trace
+</span> 
+<span class="pre">without
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">patch
+</span> 
+<span class="pre">of\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">field
+</span> 
+<span class="pre">gets
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">value.
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">notebook
+</span> 
+<span class="pre">widget
+</span> 
+<span class="pre">doesn\'t
+</span> 
+<span class="pre">send
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">change
+</span> 
+<span class="pre">back
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">Python
+</span> 
+<span class="pre">(as
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">hovers).\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">traces
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[...values_per_trace.keys()];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">data_update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">_doNotReportToPy:
+</span> 
+<span class="pre">true
+</span> 
+<span class="pre">};\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">path
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Set(traces.flatMap((trace)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">Object.keys(values_per_trace.get(trace)))))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">data_update[path]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">traces.map((trace)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">values_per_trace.get(trace)[path]
+</span> 
+<span class="pre">??
+</span> 
+<span class="pre">graph.data[trace][path]);\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">plotly.update(graph,
+</span> 
+<span class="pre">data_update,
+</span> 
+<span class="pre">layout_update,
+</span> 
+<span class="pre">traces);\n}\n\nfunction
+</span> 
+<span class="pre">some_graphs_keep_pixels(graph,
+</span> 
+<span class="pre">plotly
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">window.Plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_is_keeping_pixels)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">graph._some_graphs_is_keeping_pixels
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">event
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph.on(event,
+</span> 
+<span class="pre">()
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">some_graphs_apply_pixels(graph,
+</span> 
+<span class="pre">plotly));\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">some_graphs_apply_pixels(graph,
 </span> 
 <span class="pre">plotly);\n}\n\n//
 </span> 
@@ -14492,13 +15755,61 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">z.n_rows;\n
 </span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">figure
+</span> 
+<span class="pre">leaves
+</span> 
+<span class="pre">out
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">empty
+</span> 
+<span class="pre">list,
+</span> 
+<span class="pre">such
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">lines
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">cells
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">have
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">hover
+</span> 
+<span class="pre">lines
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">own.\n
+</span>&#160; 
 <span class="pre">const
 </span> 
 <span class="pre">lines
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">hovers.cells.map((line)
+<span class="pre">(hovers.cells
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">[]).map((line)
 </span> 
 <span class="pre">=&gt;
 </span> 
@@ -14993,6 +16304,10 @@ as the image when it is the value of a cell.
 <span class="pre">window.Plotly)
 </span> 
 <span class="pre">{\n
+</span>&#160; 
+<span class="pre">some_graphs_keep_pixels(graph,
+</span> 
+<span class="pre">plotly);\n
 </span>&#160; 
 <span class="pre">some_graphs_fit_same_scale(graph,
 </span> 

@@ -144,6 +144,7 @@
     <span class="s2">"NumbersMatrix"</span><span class="p">,</span>
     <span class="s2">"NumbersVector"</span><span class="p">,</span>
     <span class="s2">"Palette"</span><span class="p">,</span>
+    <span class="s2">"PixelRectangle"</span><span class="p">,</span>
     <span class="s2">"PixelSize"</span><span class="p">,</span>
     <span class="s2">"PngImage"</span><span class="p">,</span>
     <span class="s2">"SOME_GRAPHS_SCRIPT"</span><span class="p">,</span>
@@ -450,6 +451,33 @@
 
 
 
+<div class="viewcode-block" id="PixelRectangle">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.PixelRectangle">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PixelRectangle</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A rectangle in a figure, in whole pixels. Its ``left`` and ``top`` are measured from the figure's top-left corner.</span>
+<span class="sd">    See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.PixelRectangle&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The left edge, from the figure's left edge.</span>
+    <span class="n">left</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The top edge, from the figure's top edge.</span>
+    <span class="n">top</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The width.</span>
+    <span class="n">width</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The height.</span>
+    <span class="n">height</span><span class="p">:</span> <span class="nb">int</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">left</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">top</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">PixelRectangle</span><span class="p">(</span><span class="n">left</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="n">top</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">))</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"PixelRectangle"</span><span class="p">,</span> <span class="n">PixelRectangle</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="GraphSizes">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.GraphSizes">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GraphSizes</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
@@ -461,15 +489,13 @@
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
-    <span class="c1">#: The final left, right, top and bottom margins (the right one includes the side panel of legends).</span>
-    <span class="n">margins</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
     <span class="c1">#: The size of the whole figure.</span>
     <span class="n">figure</span><span class="p">:</span> <span class="n">GenericSize</span>
-    <span class="c1">#: The size of the plot's area, which the margins leave in the figure.</span>
-    <span class="n">plot</span><span class="p">:</span> <span class="n">GenericSize</span>
-    <span class="c1">#: The size of the data area: the plot's area less the annotations and dendograms beside it. It includes the gaps</span>
-    <span class="c1">#: between groups of entries or between sub-graphs.</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">GenericSize</span>
+    <span class="c1">#: The plot's area, which the margins leave in the figure. Its ``left`` and ``top`` are the left and top margins.</span>
+    <span class="n">plot</span><span class="p">:</span> <span class="n">PixelRectangle</span>
+    <span class="c1">#: The data area: the plot's area less the annotations and dendograms beside it. It includes the gaps between groups</span>
+    <span class="c1">#: of entries or between sub-graphs. SVG and PNG images and HTML pages hold it.</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">PixelRectangle</span>
     <span class="c1">#: The size of the net data area: the data area less these gaps.</span>
     <span class="n">net_data</span><span class="p">:</span> <span class="n">GenericSize</span>
     <span class="c1">#: The size of the smallest figure whose net data area is large enough.</span>

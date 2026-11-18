@@ -387,11 +387,16 @@ def test_sizes() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
     sizes = graph.sizes
     assert isinstance(sizes, sg.GraphSizes)
-    left, right, top, bottom = sizes.margins
     assert (sizes.figure.width, sizes.figure.height) == (700, 450)
-    assert (sizes.plot.width, sizes.plot.height) == (700 - left - right, 450 - top - bottom)
-    assert (sizes.data.width, sizes.net_data.width) == (sizes.plot.width, sizes.plot.width)
-    assert sizes.minimal.width == left + right + graph.configuration.figure.minimal_net_data_size.width
+    plot = sizes.plot
+    assert isinstance(plot, sg.PixelRectangle)
+    assert 0 < plot.left and plot.left + plot.width < 700 and 0 < plot.top and plot.top + plot.height < 450
+    data = sizes.data
+    assert (data.left, data.top, data.width, data.height) == (plot.left, plot.top, plot.width, plot.height)
+    assert sizes.net_data.width == plot.width
+    assert sizes.minimal.width == 700 - plot.width + graph.configuration.figure.minimal_net_data_size.width
+    rectangle = sg.PixelRectangle(left=1, top=2, width=3, height=4)
+    assert (rectangle.left, rectangle.top, rectangle.width, rectangle.height) == (1, 2, 3, 4)
     assert graph.configuration.figure.final_sizes is not None
     graph.configuration.figure.size.width = sizes.minimal.width - 1
     with pytest.raises(Exception, match="too low graph.configuration.figure.size.width"):
