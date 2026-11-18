@@ -438,7 +438,7 @@ def test_fig_has_no_template() -> None:
 
 
 def test_some_graphs_script() -> None:
-    assert "function someGraphsAttach(graph, plotly" in sg.SOME_GRAPHS_SCRIPT
+    assert "function some_graphs_attach(graph, plotly" in sg.SOME_GRAPHS_SCRIPT
 
 
 def test_scripted_json() -> None:

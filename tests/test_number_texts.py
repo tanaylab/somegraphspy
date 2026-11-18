@@ -25,4 +25,4 @@ def test_scientific_text() -> None:
 
 
 def test_number_texts_javascript() -> None:
-    assert "numberText" in sg.NUMBER_TEXTS_JAVASCRIPT
+    assert "function number_text(" in sg.NUMBER_TEXTS_JAVASCRIPT

@@ -138,7 +138,7 @@ NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_CO
 
 #: The JavaScript which completes a scripted figure (see ``Graph.scripted_json``) once a browser draws it: it fits the
 #: plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap's cells. It defines
-#: ``someGraphsAttach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
+#: ``some_graphs_attach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT>`__
 #: for details.
 SOME_GRAPHS_SCRIPT = str(jl.SomeGraphs.SOME_GRAPHS_SCRIPT)

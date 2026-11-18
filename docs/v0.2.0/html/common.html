@@ -4932,24 +4932,6 @@ for details.
 </span> 
 <span class="pre">``SomeGraphs.NumberTexts``:
 </span> 
-<span class="pre">``numberText``,
-</span> 
-<span class="pre">``percentText``
-</span> 
-<span class="pre">and
-</span> 
-<span class="pre">``scientificText``
-</span> 
-<span class="pre">give
-</span> 
-<span class="pre">the
-</span> 
-<span class="pre">same\n//
-</span> 
-<span class="pre">text
-</span> 
-<span class="pre">as
-</span> 
 <span class="pre">``number_text``,
 </span> 
 <span class="pre">``percent_text``
@@ -4957,6 +4939,30 @@ for details.
 <span class="pre">and
 </span> 
 <span class="pre">``scientific_text``
+</span> 
+<span class="pre">give
+</span> 
+<span class="pre">the\n//
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">Julia
+</span> 
+<span class="pre">functions
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">names
 </span> 
 <span class="pre">for
 </span> 
@@ -4974,11 +4980,11 @@ for details.
 </span> 
 <span class="pre">is
 </span> 
-<span class="pre">``null``.\n//
+<span class="pre">``null``.
 </span> 
 <span class="pre">Both
 </span> 
-<span class="pre">halves
+<span class="pre">halves\n//
 </span> 
 <span class="pre">round
 </span> 
@@ -5042,9 +5048,9 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">\&quot; \&quot;;\n\nfunction
+<span class="pre">\&quot;\\u{202F}\&quot;;\n\nfunction
 </span> 
-<span class="pre">numberExactParts(value)
+<span class="pre">number_exact_parts(value)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -5220,7 +5226,7 @@ for details.
 </span> 
 <span class="pre">exponent];\n}\n\nfunction
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals)
 </span> 
@@ -5272,7 +5278,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberExactParts(value);\n
+<span class="pre">number_exact_parts(value);\n
 </span>&#160; 
 <span class="pre">let
 </span> 
@@ -5368,7 +5374,7 @@ for details.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">=
 </span> 
@@ -5384,7 +5390,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">?
 </span> 
@@ -5434,7 +5440,7 @@ for details.
 </span>&#160; 
 <span class="pre">return
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">?
 </span> 
@@ -5444,7 +5450,7 @@ for details.
 </span> 
 <span class="pre">rounded;\n}\n\nfunction
 </span> 
-<span class="pre">numberPlacePoint(scaled,
+<span class="pre">number_place_point(scaled,
 </span> 
 <span class="pre">decimals)
 </span> 
@@ -5602,7 +5608,7 @@ for details.
 </span> 
 <span class="pre">-decimals)}.\${digits.slice(-decimals)}`;\n}\n\nfunction
 </span> 
-<span class="pre">numberSeparateDigits(text)
+<span class="pre">number_separate_digits(text)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -5762,7 +5768,7 @@ for details.
 </span> 
 <span class="pre">`\${sign}\${grouped}.\${fraction.match(/.{1,3}/g).join(NUMBER_DIGITS_SEPARATOR)}\${rest}`;\n}\n\nfunction
 </span> 
-<span class="pre">numberSpecialText(value)
+<span class="pre">number_special_text(value)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -5836,7 +5842,7 @@ for details.
 </span> 
 <span class="pre">null;\n}\n\nfunction
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">digits)
 </span> 
@@ -5936,7 +5942,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals);\n
 </span>&#160;&#160;&#160; 
@@ -6022,7 +6028,7 @@ for details.
 </span>&#160; 
 <span class="pre">}\n}\n\nfunction
 </span> 
-<span class="pre">numberText(value,
+<span class="pre">number_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -6038,7 +6044,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">if
 </span> 
@@ -6074,7 +6080,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(numberRoundScaled(value,
+<span class="pre">number_place_point(number_round_scaled(value,
 </span> 
 <span class="pre">digits),
 </span> 
@@ -6098,7 +6104,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(0n,
+<span class="pre">number_place_point(0n,
 </span> 
 <span class="pre">sigdigits
 </span> 
@@ -6118,7 +6124,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">sigdigits);\n
 </span>&#160;&#160;&#160; 
@@ -6126,7 +6132,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(numberRoundScaled(value,
+<span class="pre">number_place_point(number_round_scaled(value,
 </span> 
 <span class="pre">decimals),
 </span> 
@@ -6140,13 +6146,13 @@ for details.
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">numberSeparateDigits(text)
+<span class="pre">number_separate_digits(text)
 </span> 
 <span class="pre">:
 </span> 
 <span class="pre">text;\n}\n\nfunction
 </span> 
-<span class="pre">percentText(value,
+<span class="pre">percent_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -6162,7 +6168,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">return
 </span> 
@@ -6178,7 +6184,7 @@ for details.
 </span> 
 <span class="pre">:
 </span> 
-<span class="pre">`\${numberText(100
+<span class="pre">`\${number_text(100
 </span> 
 <span class="pre">*
 </span> 
@@ -6190,7 +6196,7 @@ for details.
 </span> 
 <span class="pre">separated)}%`;\n}\n\nfunction
 </span> 
-<span class="pre">scientificText(value,
+<span class="pre">scientific_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -6204,7 +6210,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">if
 </span> 
@@ -6254,7 +6260,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">digits
 </span> 
@@ -6266,7 +6272,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals);\n
 </span>&#160;&#160;&#160; 
@@ -6288,7 +6294,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(scaled,
+<span class="pre">number_place_point(scaled,
 </span> 
 <span class="pre">digits);\n
 </span>&#160; 
@@ -6320,7 +6326,7 @@ for details.
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">numberSeparateDigits(mantissa)
+<span class="pre">number_separate_digits(mantissa)
 </span> 
 <span class="pre">:
 </span> 
@@ -6330,7 +6336,7 @@ for details.
 </span> 
 <span class="pre">=&gt;
 </span> 
-<span class="pre">numberText(value,
+<span class="pre">number_text(value,
 </span> 
 <span class="pre">null,
 </span> 
@@ -6356,24 +6362,6 @@ for details.
 </span> 
 <span class="pre">``SomeGraphs.NumberTexts``:
 </span> 
-<span class="pre">``numberText``,
-</span> 
-<span class="pre">``percentText``
-</span> 
-<span class="pre">and
-</span> 
-<span class="pre">``scientificText``
-</span> 
-<span class="pre">give
-</span> 
-<span class="pre">the
-</span> 
-<span class="pre">same\n//
-</span> 
-<span class="pre">text
-</span> 
-<span class="pre">as
-</span> 
 <span class="pre">``number_text``,
 </span> 
 <span class="pre">``percent_text``
@@ -6381,6 +6369,30 @@ for details.
 <span class="pre">and
 </span> 
 <span class="pre">``scientific_text``
+</span> 
+<span class="pre">give
+</span> 
+<span class="pre">the\n//
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">Julia
+</span> 
+<span class="pre">functions
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">names
 </span> 
 <span class="pre">for
 </span> 
@@ -6398,11 +6410,11 @@ for details.
 </span> 
 <span class="pre">is
 </span> 
-<span class="pre">``null``.\n//
+<span class="pre">``null``.
 </span> 
 <span class="pre">Both
 </span> 
-<span class="pre">halves
+<span class="pre">halves\n//
 </span> 
 <span class="pre">round
 </span> 
@@ -6466,9 +6478,9 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">\&quot; \&quot;;\n\nfunction
+<span class="pre">\&quot;\\u{202F}\&quot;;\n\nfunction
 </span> 
-<span class="pre">numberExactParts(value)
+<span class="pre">number_exact_parts(value)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -6644,7 +6656,7 @@ for details.
 </span> 
 <span class="pre">exponent];\n}\n\nfunction
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals)
 </span> 
@@ -6696,7 +6708,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberExactParts(value);\n
+<span class="pre">number_exact_parts(value);\n
 </span>&#160; 
 <span class="pre">let
 </span> 
@@ -6792,7 +6804,7 @@ for details.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">=
 </span> 
@@ -6808,7 +6820,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">?
 </span> 
@@ -6858,7 +6870,7 @@ for details.
 </span>&#160; 
 <span class="pre">return
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">?
 </span> 
@@ -6868,7 +6880,7 @@ for details.
 </span> 
 <span class="pre">rounded;\n}\n\nfunction
 </span> 
-<span class="pre">numberPlacePoint(scaled,
+<span class="pre">number_place_point(scaled,
 </span> 
 <span class="pre">decimals)
 </span> 
@@ -7026,7 +7038,7 @@ for details.
 </span> 
 <span class="pre">-decimals)}.\${digits.slice(-decimals)}`;\n}\n\nfunction
 </span> 
-<span class="pre">numberSeparateDigits(text)
+<span class="pre">number_separate_digits(text)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -7186,7 +7198,7 @@ for details.
 </span> 
 <span class="pre">`\${sign}\${grouped}.\${fraction.match(/.{1,3}/g).join(NUMBER_DIGITS_SEPARATOR)}\${rest}`;\n}\n\nfunction
 </span> 
-<span class="pre">numberSpecialText(value)
+<span class="pre">number_special_text(value)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -7260,7 +7272,7 @@ for details.
 </span> 
 <span class="pre">null;\n}\n\nfunction
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">digits)
 </span> 
@@ -7360,7 +7372,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals);\n
 </span>&#160;&#160;&#160; 
@@ -7446,7 +7458,7 @@ for details.
 </span>&#160; 
 <span class="pre">}\n}\n\nfunction
 </span> 
-<span class="pre">numberText(value,
+<span class="pre">number_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -7462,7 +7474,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">if
 </span> 
@@ -7498,7 +7510,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(numberRoundScaled(value,
+<span class="pre">number_place_point(number_round_scaled(value,
 </span> 
 <span class="pre">digits),
 </span> 
@@ -7522,7 +7534,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(0n,
+<span class="pre">number_place_point(0n,
 </span> 
 <span class="pre">sigdigits
 </span> 
@@ -7542,7 +7554,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">sigdigits);\n
 </span>&#160;&#160;&#160; 
@@ -7550,7 +7562,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(numberRoundScaled(value,
+<span class="pre">number_place_point(number_round_scaled(value,
 </span> 
 <span class="pre">decimals),
 </span> 
@@ -7564,13 +7576,13 @@ for details.
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">numberSeparateDigits(text)
+<span class="pre">number_separate_digits(text)
 </span> 
 <span class="pre">:
 </span> 
 <span class="pre">text;\n}\n\nfunction
 </span> 
-<span class="pre">percentText(value,
+<span class="pre">percent_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -7586,7 +7598,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">return
 </span> 
@@ -7602,7 +7614,7 @@ for details.
 </span> 
 <span class="pre">:
 </span> 
-<span class="pre">`\${numberText(100
+<span class="pre">`\${number_text(100
 </span> 
 <span class="pre">*
 </span> 
@@ -7614,7 +7626,7 @@ for details.
 </span> 
 <span class="pre">separated)}%`;\n}\n\nfunction
 </span> 
-<span class="pre">scientificText(value,
+<span class="pre">scientific_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -7628,7 +7640,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">if
 </span> 
@@ -7678,7 +7690,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">digits
 </span> 
@@ -7690,7 +7702,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals);\n
 </span>&#160;&#160;&#160; 
@@ -7712,7 +7724,7 @@ for details.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(scaled,
+<span class="pre">number_place_point(scaled,
 </span> 
 <span class="pre">digits);\n
 </span>&#160; 
@@ -7744,7 +7756,7 @@ for details.
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">numberSeparateDigits(mantissa)
+<span class="pre">number_separate_digits(mantissa)
 </span> 
 <span class="pre">:
 </span> 
@@ -7754,7 +7766,7 @@ for details.
 </span> 
 <span class="pre">=&gt;
 </span> 
-<span class="pre">numberText(value,
+<span class="pre">number_text(value,
 </span> 
 <span class="pre">null,
 </span> 
@@ -12764,7 +12776,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">it.
 </span> 
-<span class="pre">`someGraphsAttach(graph,
+<span class="pre">`some_graphs_attach(graph,
 </span> 
 <span class="pre">plotly)`
 </span> 
@@ -13104,9 +13116,9 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">the
 </span> 
-<span class="pre">trace\'s
+<span class="pre">trace\'s\n//
 </span> 
-<span class="pre">`meta`\n//
+<span class="pre">`meta`
 </span> 
 <span class="pre">holds
 </span> 
@@ -13274,7 +13286,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">takes.\nfunction
 </span> 
-<span class="pre">someGraphsRightEdgeItems(graph,
+<span class="pre">some_graphs_right_edge_items(graph,
 </span> 
 <span class="pre">edge)
 </span> 
@@ -13476,7 +13488,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">it.\nfunction
 </span> 
-<span class="pre">someGraphsFitSameScaleDomains(graph,
+<span class="pre">some_graphs_fit_same_scale_domains(graph,
 </span> 
 <span class="pre">items,
 </span> 
@@ -13494,7 +13506,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">xRange
+<span class="pre">x_range
 </span> 
 <span class="pre">=
 </span> 
@@ -13502,7 +13514,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">yRange
+<span class="pre">y_range
 </span> 
 <span class="pre">=
 </span> 
@@ -13510,31 +13522,31 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">xSpan
+<span class="pre">x_span
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">Math.abs(xRange[1]
+<span class="pre">Math.abs(x_range[1]
 </span> 
 <span class="pre">-
 </span> 
-<span class="pre">xRange[0]);\n
+<span class="pre">x_range[0]);\n
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">ySpan
+<span class="pre">y_span
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">Math.abs(yRange[1]
+<span class="pre">Math.abs(y_range[1]
 </span> 
 <span class="pre">-
 </span> 
-<span class="pre">yRange[0]);\n
+<span class="pre">y_range[0]);\n
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">pixelsPerUnit
+<span class="pre">pixels_per_unit
 </span> 
 <span class="pre">=
 </span> 
@@ -13542,25 +13554,25 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">/
 </span> 
-<span class="pre">xSpan,
+<span class="pre">x_span,
 </span> 
 <span class="pre">full._size.h
 </span> 
 <span class="pre">/
 </span> 
-<span class="pre">ySpan);\n
+<span class="pre">y_span);\n
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">xFraction
+<span class="pre">x_fraction
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">(xSpan
+<span class="pre">(x_span
 </span> 
 <span class="pre">*
 </span> 
-<span class="pre">pixelsPerUnit)
+<span class="pre">pixels_per_unit)
 </span> 
 <span class="pre">/
 </span> 
@@ -13568,15 +13580,15 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">yFraction
+<span class="pre">y_fraction
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">(ySpan
+<span class="pre">(y_span
 </span> 
 <span class="pre">*
 </span> 
-<span class="pre">pixelsPerUnit)
+<span class="pre">pixels_per_unit)
 </span> 
 <span class="pre">/
 </span> 
@@ -13584,7 +13596,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">xDomain
+<span class="pre">x_domain
 </span> 
 <span class="pre">=
 </span> 
@@ -13598,7 +13610,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">yDomain
+<span class="pre">y_domain
 </span> 
 <span class="pre">=
 </span> 
@@ -13612,11 +13624,11 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">if
 </span> 
-<span class="pre">(Math.abs(xDomain[1]
+<span class="pre">(Math.abs(x_domain[1]
 </span> 
 <span class="pre">-
 </span> 
-<span class="pre">xFraction)
+<span class="pre">x_fraction)
 </span> 
 <span class="pre">&lt;
 </span> 
@@ -13624,7 +13636,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">&amp;&amp;\n
 </span>&#160;&#160;&#160;&#160;&#160; 
-<span class="pre">Math.abs(yDomain[0]
+<span class="pre">Math.abs(y_domain[0]
 </span> 
 <span class="pre">-
 </span> 
@@ -13632,7 +13644,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">-
 </span> 
-<span class="pre">yFraction))
+<span class="pre">y_fraction))
 </span> 
 <span class="pre">&lt;
 </span> 
@@ -13656,7 +13668,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">[0,
 </span> 
-<span class="pre">xFraction],
+<span class="pre">x_fraction],
 </span> 
 <span class="pre">&quot;yaxis.domain&quot;:
 </span> 
@@ -13664,7 +13676,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">-
 </span> 
-<span class="pre">yFraction,
+<span class="pre">y_fraction,
 </span> 
 <span class="pre">1]
 </span> 
@@ -13686,7 +13698,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">xFraction;\n
+<span class="pre">x_fraction;\n
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
@@ -13734,7 +13746,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">axes.\nfunction
 </span> 
-<span class="pre">someGraphsFitSameScaleLayout(graph,
+<span class="pre">some_graphs_fit_same_scale_layout(graph,
 </span> 
 <span class="pre">plotly)
 </span> 
@@ -13796,7 +13808,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">someGraphsRightEdgeItems(graph,
+<span class="pre">some_graphs_right_edge_items(graph,
 </span> 
 <span class="pre">(layout.xaxis.domain
 </span> 
@@ -13806,13 +13818,13 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">1])[1]);\n
 </span>&#160; 
-<span class="pre">someGraphsFitSameScaleDomains(graph,
+<span class="pre">some_graphs_fit_same_scale_domains(graph,
 </span> 
 <span class="pre">items,
 </span> 
 <span class="pre">plotly);\n}\n\nfunction
 </span> 
-<span class="pre">someGraphsFitSameScale(graph,
+<span class="pre">some_graphs_fit_same_scale(graph,
 </span> 
 <span class="pre">plotly
 </span> 
@@ -13824,7 +13836,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">if
 </span> 
-<span class="pre">(graph._someGraphsIsSameScaleAttached)
+<span class="pre">(graph._some_graphs_is_same_scale_attached)
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160; 
@@ -13832,7 +13844,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
-<span class="pre">graph._someGraphsIsSameScaleAttached
+<span class="pre">graph._some_graphs_is_same_scale_attached
 </span> 
 <span class="pre">=
 </span> 
@@ -13856,13 +13868,13 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=&gt;
 </span> 
-<span class="pre">someGraphsFitSameScaleLayout(graph,
+<span class="pre">some_graphs_fit_same_scale_layout(graph,
 </span> 
 <span class="pre">plotly));\n
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
-<span class="pre">someGraphsFitSameScaleLayout(graph,
+<span class="pre">some_graphs_fit_same_scale_layout(graph,
 </span> 
 <span class="pre">plotly);\n}\n\n//
 </span> 
@@ -13942,7 +13954,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">`scale_axis_value`).\nfunction
 </span> 
-<span class="pre">someGraphsUnscaledValue(z,
+<span class="pre">some_graphs_unscaled_value(z,
 </span> 
 <span class="pre">scale)
 </span> 
@@ -14166,7 +14178,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">`z`.\nfunction
 </span> 
-<span class="pre">someGraphsMatrix(matrix)
+<span class="pre">some_graphs_matrix(matrix)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -14186,7 +14198,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">nRows
+<span class="pre">n_rows
 </span> 
 <span class="pre">=
 </span> 
@@ -14202,7 +14214,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">SOME_GRAPHS_DTYPES[matrix.dtype](bytes.buffer),
 </span> 
-<span class="pre">nRows
+<span class="pre">n_rows
 </span> 
 <span class="pre">};\n}\n\n//
 </span> 
@@ -14278,7 +14290,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">transposed).\nfunction
 </span> 
-<span class="pre">someGraphsCellLineText(line,
+<span class="pre">some_graphs_cell_line_text(line,
 </span> 
 <span class="pre">hovers,
 </span> 
@@ -14316,7 +14328,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">*
 </span> 
-<span class="pre">z.nRows
+<span class="pre">z.n_rows
 </span> 
 <span class="pre">+
 </span> 
@@ -14332,7 +14344,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">someGraphsUnscaledValue(z.elements[index],
+<span class="pre">some_graphs_unscaled_value(z.elements[index],
 </span> 
 <span class="pre">hovers.z_scale)
 </span> 
@@ -14454,7 +14466,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">hover.\nfunction
 </span> 
-<span class="pre">someGraphsCellsTexts(trace,
+<span class="pre">some_graphs_cells_texts(trace,
 </span> 
 <span class="pre">hovers)
 </span> 
@@ -14466,11 +14478,11 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">someGraphsMatrix(trace.z);\n
+<span class="pre">some_graphs_matrix(trace.z);\n
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">nColumns
+<span class="pre">n_columns
 </span> 
 <span class="pre">=
 </span> 
@@ -14478,7 +14490,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">/
 </span> 
-<span class="pre">z.nRows;\n
+<span class="pre">z.n_rows;\n
 </span>&#160; 
 <span class="pre">const
 </span> 
@@ -14544,7 +14556,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">values:
 </span> 
-<span class="pre">someGraphsMatrix(line.values)
+<span class="pre">some_graphs_matrix(line.values)
 </span> 
 <span class="pre">};\n
 </span>&#160; 
@@ -14572,7 +14584,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">&lt;
 </span> 
-<span class="pre">z.nRows;
+<span class="pre">z.n_rows;
 </span> 
 <span class="pre">row++)
 </span> 
@@ -14580,7 +14592,7 @@ as the image when it is the value of a cell.
 </span>&#160;&#160;&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">rowTexts
+<span class="pre">row_texts
 </span> 
 <span class="pre">=
 </span> 
@@ -14600,7 +14612,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">&lt;
 </span> 
-<span class="pre">nColumns;
+<span class="pre">n_columns;
 </span> 
 <span class="pre">column++)
 </span> 
@@ -14612,7 +14624,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">*
 </span> 
-<span class="pre">z.nRows
+<span class="pre">z.n_rows
 </span> 
 <span class="pre">+
 </span> 
@@ -14620,7 +14632,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
-<span class="pre">rowTexts.push(&quot;&quot;);\n
+<span class="pre">row_texts.push(&quot;&quot;);\n
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">continue;\n
 </span>&#160;&#160;&#160;&#160;&#160; 
@@ -14628,7 +14640,7 @@ as the image when it is the value of a cell.
 </span>&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">let
 </span> 
-<span class="pre">cellText
+<span class="pre">cell_text
 </span> 
 <span class="pre">=
 </span> 
@@ -14652,7 +14664,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">someGraphsCellLineText(line,
+<span class="pre">some_graphs_cell_line_text(line,
 </span> 
 <span class="pre">hovers,
 </span> 
@@ -14664,7 +14676,7 @@ as the image when it is the value of a cell.
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">if
 </span> 
-<span class="pre">(cellText
+<span class="pre">(cell_text
 </span> 
 <span class="pre">===
 </span> 
@@ -14672,7 +14684,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
-<span class="pre">cellText
+<span class="pre">cell_text
 </span> 
 <span class="pre">=
 </span> 
@@ -14684,15 +14696,15 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">if
 </span> 
-<span class="pre">(!cellText.split(&quot;&lt;br&gt;&quot;).includes(text))
+<span class="pre">(!cell_text.split(&quot;&lt;br&gt;&quot;).includes(text))
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
-<span class="pre">cellText
+<span class="pre">cell_text
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">`${cellText}&lt;br&gt;${text}`;\n
+<span class="pre">`${cell_text}&lt;br&gt;${text}`;\n
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">}\n
 </span>&#160;&#160;&#160;&#160;&#160; 
@@ -14704,7 +14716,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">[cellText,
+<span class="pre">[cell_text,
 </span> 
 <span class="pre">hovers.rows
 </span> 
@@ -14718,7 +14730,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">hovers.columns[column]];\n
 </span>&#160;&#160;&#160;&#160;&#160; 
-<span class="pre">rowTexts.push(parts.filter((part)
+<span class="pre">row_texts.push(parts.filter((part)
 </span> 
 <span class="pre">=&gt;
 </span> 
@@ -14746,7 +14758,7 @@ as the image when it is the value of a cell.
 </span>&#160;&#160;&#160; 
 <span class="pre">}\n
 </span>&#160;&#160;&#160; 
-<span class="pre">texts.push(rowTexts);\n
+<span class="pre">texts.push(row_texts);\n
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
@@ -14804,7 +14816,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">already.\nfunction
 </span> 
-<span class="pre">someGraphsBuildHovers(graph,
+<span class="pre">some_graphs_build_hovers(graph,
 </span> 
 <span class="pre">plotly)
 </span> 
@@ -14854,7 +14866,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">someGraphsCellsTexts(trace,
+<span class="pre">some_graphs_cells_texts(trace,
 </span> 
 <span class="pre">hovers);\n
 </span>&#160;&#160;&#160;&#160;&#160; 
@@ -14942,24 +14954,24 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">{
-</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">text:
 </span> 
-<span class="pre">[texts],
-</span> 
+<span class="pre">[texts],\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">hovertemplate:
 </span> 
-<span class="pre">&quot;%{text}&lt;extra&gt;&lt;/extra&gt;&quot;,
-</span> 
+<span class="pre">&quot;%{text}&lt;extra&gt;&lt;/extra&gt;&quot;,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">hoverinfo:
 </span> 
-<span class="pre">null,
-</span> 
+<span class="pre">null,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">_doNotReportToPy:
 </span> 
-<span class="pre">true
-</span> 
+<span class="pre">true,\n
+</span>&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">};\n
 </span>&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">plotly.restyle(graph,
@@ -14972,7 +14984,7 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">});\n}\n\nfunction
 </span> 
-<span class="pre">someGraphsAttach(graph,
+<span class="pre">some_graphs_attach(graph,
 </span> 
 <span class="pre">plotly
 </span> 
@@ -14982,11 +14994,11 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">{\n
 </span>&#160; 
-<span class="pre">someGraphsFitSameScale(graph,
+<span class="pre">some_graphs_fit_same_scale(graph,
 </span> 
 <span class="pre">plotly);\n
 </span>&#160; 
-<span class="pre">someGraphsBuildHovers(graph,
+<span class="pre">some_graphs_build_hovers(graph,
 </span> 
 <span class="pre">plotly);\n}\n'
 </span>
@@ -15004,7 +15016,7 @@ as the image when it is the value of a cell.
 plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap’s cells. It defines
 
 <code class="docutils literal notranslate">
-<span class="pre">someGraphsAttach(graph,
+<span class="pre">some_graphs_attach(graph,
 </span> 
 <span class="pre">plotly)
 </span>

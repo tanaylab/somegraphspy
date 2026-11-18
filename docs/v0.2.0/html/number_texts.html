@@ -300,24 +300,6 @@
 </span> 
 <span class="pre">``SomeGraphs.NumberTexts``:
 </span> 
-<span class="pre">``numberText``,
-</span> 
-<span class="pre">``percentText``
-</span> 
-<span class="pre">and
-</span> 
-<span class="pre">``scientificText``
-</span> 
-<span class="pre">give
-</span> 
-<span class="pre">the
-</span> 
-<span class="pre">same\n//
-</span> 
-<span class="pre">text
-</span> 
-<span class="pre">as
-</span> 
 <span class="pre">``number_text``,
 </span> 
 <span class="pre">``percent_text``
@@ -325,6 +307,30 @@
 <span class="pre">and
 </span> 
 <span class="pre">``scientific_text``
+</span> 
+<span class="pre">give
+</span> 
+<span class="pre">the\n//
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">text
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">Julia
+</span> 
+<span class="pre">functions
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">names
 </span> 
 <span class="pre">for
 </span> 
@@ -342,11 +348,11 @@
 </span> 
 <span class="pre">is
 </span> 
-<span class="pre">``null``.\n//
+<span class="pre">``null``.
 </span> 
 <span class="pre">Both
 </span> 
-<span class="pre">halves
+<span class="pre">halves\n//
 </span> 
 <span class="pre">round
 </span> 
@@ -410,9 +416,9 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">&quot;\u202f&quot;;\n\nfunction
+<span class="pre">&quot;\\u{202F}&quot;;\n\nfunction
 </span> 
-<span class="pre">numberExactParts(value)
+<span class="pre">number_exact_parts(value)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -588,7 +594,7 @@
 </span> 
 <span class="pre">exponent];\n}\n\nfunction
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals)
 </span> 
@@ -640,7 +646,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberExactParts(value);\n
+<span class="pre">number_exact_parts(value);\n
 </span>&#160; 
 <span class="pre">let
 </span> 
@@ -736,7 +742,7 @@
 </span>&#160; 
 <span class="pre">const
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">=
 </span> 
@@ -752,7 +758,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">?
 </span> 
@@ -802,7 +808,7 @@
 </span>&#160; 
 <span class="pre">return
 </span> 
-<span class="pre">isNegative
+<span class="pre">is_negative
 </span> 
 <span class="pre">?
 </span> 
@@ -812,7 +818,7 @@
 </span> 
 <span class="pre">rounded;\n}\n\nfunction
 </span> 
-<span class="pre">numberPlacePoint(scaled,
+<span class="pre">number_place_point(scaled,
 </span> 
 <span class="pre">decimals)
 </span> 
@@ -970,7 +976,7 @@
 </span> 
 <span class="pre">-decimals)}.${digits.slice(-decimals)}`;\n}\n\nfunction
 </span> 
-<span class="pre">numberSeparateDigits(text)
+<span class="pre">number_separate_digits(text)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -1130,7 +1136,7 @@
 </span> 
 <span class="pre">`${sign}${grouped}.${fraction.match(/.{1,3}/g).join(NUMBER_DIGITS_SEPARATOR)}${rest}`;\n}\n\nfunction
 </span> 
-<span class="pre">numberSpecialText(value)
+<span class="pre">number_special_text(value)
 </span> 
 <span class="pre">{\n
 </span>&#160; 
@@ -1204,7 +1210,7 @@
 </span> 
 <span class="pre">null;\n}\n\nfunction
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">digits)
 </span> 
@@ -1304,7 +1310,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals);\n
 </span>&#160;&#160;&#160; 
@@ -1390,7 +1396,7 @@
 </span>&#160; 
 <span class="pre">}\n}\n\nfunction
 </span> 
-<span class="pre">numberText(value,
+<span class="pre">number_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -1406,7 +1412,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">if
 </span> 
@@ -1442,7 +1448,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(numberRoundScaled(value,
+<span class="pre">number_place_point(number_round_scaled(value,
 </span> 
 <span class="pre">digits),
 </span> 
@@ -1466,7 +1472,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(0n,
+<span class="pre">number_place_point(0n,
 </span> 
 <span class="pre">sigdigits
 </span> 
@@ -1486,7 +1492,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">sigdigits);\n
 </span>&#160;&#160;&#160; 
@@ -1494,7 +1500,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(numberRoundScaled(value,
+<span class="pre">number_place_point(number_round_scaled(value,
 </span> 
 <span class="pre">decimals),
 </span> 
@@ -1508,13 +1514,13 @@
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">numberSeparateDigits(text)
+<span class="pre">number_separate_digits(text)
 </span> 
 <span class="pre">:
 </span> 
 <span class="pre">text;\n}\n\nfunction
 </span> 
-<span class="pre">percentText(value,
+<span class="pre">percent_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -1530,7 +1536,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">return
 </span> 
@@ -1546,7 +1552,7 @@
 </span> 
 <span class="pre">:
 </span> 
-<span class="pre">`${numberText(100
+<span class="pre">`${number_text(100
 </span> 
 <span class="pre">*
 </span> 
@@ -1558,7 +1564,7 @@
 </span> 
 <span class="pre">separated)}%`;\n}\n\nfunction
 </span> 
-<span class="pre">scientificText(value,
+<span class="pre">scientific_text(value,
 </span> 
 <span class="pre">digits,
 </span> 
@@ -1572,7 +1578,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberSpecialText(value);\n
+<span class="pre">number_special_text(value);\n
 </span>&#160; 
 <span class="pre">if
 </span> 
@@ -1622,7 +1628,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberDigitsDecimals(value,
+<span class="pre">number_digits_decimals(value,
 </span> 
 <span class="pre">digits
 </span> 
@@ -1634,7 +1640,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberRoundScaled(value,
+<span class="pre">number_round_scaled(value,
 </span> 
 <span class="pre">decimals);\n
 </span>&#160;&#160;&#160; 
@@ -1656,7 +1662,7 @@
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">numberPlacePoint(scaled,
+<span class="pre">number_place_point(scaled,
 </span> 
 <span class="pre">digits);\n
 </span>&#160; 
@@ -1688,7 +1694,7 @@
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">numberSeparateDigits(mantissa)
+<span class="pre">number_separate_digits(mantissa)
 </span> 
 <span class="pre">:
 </span> 
