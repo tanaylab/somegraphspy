@@ -8709,7 +8709,7 @@ for details.
 </a> where it draws the figure. It leaves out what the script builds in the browser (the
 hover of each cell of a heatmap), so it may be much smaller. See the Julia
 
-<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_figure">documentation
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.FigureKind">documentation
 </a>
 for details.
 </p>
@@ -14036,6 +14036,178 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">The
 </span> 
+<span class="pre">typed
+</span> 
+<span class="pre">array
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">type
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">elements
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">binary
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">array
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`binary_matrix`).\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_DTYPES
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">f4:
+</span> 
+<span class="pre">Float32Array,\n
+</span>&#160; 
+<span class="pre">f8:
+</span> 
+<span class="pre">Float64Array,\n
+</span>&#160; 
+<span class="pre">i1:
+</span> 
+<span class="pre">Int8Array,\n
+</span>&#160; 
+<span class="pre">u1:
+</span> 
+<span class="pre">Uint8Array,\n
+</span>&#160; 
+<span class="pre">i2:
+</span> 
+<span class="pre">Int16Array,\n
+</span>&#160; 
+<span class="pre">u2:
+</span> 
+<span class="pre">Uint16Array,\n
+</span>&#160; 
+<span class="pre">i4:
+</span> 
+<span class="pre">Int32Array,\n
+</span>&#160; 
+<span class="pre">u4:
+</span> 
+<span class="pre">Uint32Array,\n};\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">elements
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">binary
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">`matrix`
+</span> 
+<span class="pre">(column
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">column),
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">number
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">rows.
+</span> 
+<span class="pre">This
+</span> 
+<span class="pre">decodes
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">itself,
+</span> 
+<span class="pre">since\n//
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">keeps
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">private
+</span> 
+<span class="pre">copy
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">decoded
+</span> 
+<span class="pre">`z`.\nfunction
+</span> 
+<span class="pre">someGraphsMatrix(matrix)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">bytes
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Uint8Array.from(atob(matrix.bdata),
+</span> 
+<span class="pre">(character)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">character.charCodeAt(0));\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">nRows
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Number(matrix.shape.split(&quot;,&quot;)[1]);\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">elements:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">SOME_GRAPHS_DTYPES[matrix.dtype](bytes.buffer),
+</span> 
+<span class="pre">nRows
+</span> 
+<span class="pre">};\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
 <span class="pre">text
 </span> 
 <span class="pre">of
@@ -14072,9 +14244,17 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">the
 </span> 
-<span class="pre">trace.
+<span class="pre">trace,
 </span> 
-<span class="pre">The\n//
+<span class="pre">whose
+</span> 
+<span class="pre">`z`\n//
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">given.
+</span> 
+<span class="pre">The
 </span> 
 <span class="pre">matrices
 </span> 
@@ -14128,6 +14308,22 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">const
 </span> 
+<span class="pre">index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">column
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">z.nRows
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">row;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
 <span class="pre">value
 </span> 
 <span class="pre">=
@@ -14136,13 +14332,13 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">someGraphsUnscaledValue(z[column][row],
+<span class="pre">someGraphsUnscaledValue(z.elements[index],
 </span> 
 <span class="pre">hovers.z_scale)
 </span> 
 <span class="pre">:
 </span> 
-<span class="pre">line.values[column][row];\n
+<span class="pre">line.values.elements[index];\n
 </span>&#160; 
 <span class="pre">const
 </span> 
@@ -14270,7 +14466,19 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">=
 </span> 
-<span class="pre">trace.z;\n
+<span class="pre">someGraphsMatrix(trace.z);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">nColumns
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">z.elements.length
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">z.nRows;\n
 </span>&#160; 
 <span class="pre">const
 </span> 
@@ -14280,17 +14488,51 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">hovers.cells.map((line)
 </span> 
-<span class="pre">=&gt;\n
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
 </span>&#160;&#160;&#160; 
-<span class="pre">line.format
+<span class="pre">if
+</span> 
+<span class="pre">(line.format
 </span> 
 <span class="pre">===
 </span> 
-<span class="pre">undefined
+<span class="pre">undefined)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">line;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">format
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Function(`return
+</span> 
+<span class="pre">${line.format};`)();\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">line.z
 </span> 
 <span class="pre">?
 </span> 
-<span class="pre">line
+<span class="pre">{
+</span> 
+<span class="pre">...line,
+</span> 
+<span class="pre">format
+</span> 
+<span class="pre">}
 </span> 
 <span class="pre">:
 </span> 
@@ -14298,14 +14540,14 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">...line,
 </span> 
-<span class="pre">format:
+<span class="pre">format,
 </span> 
-<span class="pre">new
+<span class="pre">values:
 </span> 
-<span class="pre">Function(`return
+<span class="pre">someGraphsMatrix(line.values)
 </span> 
-<span class="pre">${line.format};`)()
-</span> 
+<span class="pre">};\n
+</span>&#160; 
 <span class="pre">});\n
 </span>&#160; 
 <span class="pre">const
@@ -14330,7 +14572,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">&lt;
 </span> 
-<span class="pre">z[0].length;
+<span class="pre">z.nRows;
 </span> 
 <span class="pre">row++)
 </span> 
@@ -14358,7 +14600,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">&lt;
 </span> 
-<span class="pre">z.length;
+<span class="pre">nColumns;
 </span> 
 <span class="pre">column++)
 </span> 
@@ -14366,11 +14608,15 @@ as the image when it is the value of a cell.
 </span>&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">if
 </span> 
-<span class="pre">(z[column][row]
+<span class="pre">(Number.isNaN(z.elements[column
 </span> 
-<span class="pre">===
+<span class="pre">*
 </span> 
-<span class="pre">null)
+<span class="pre">z.nRows
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">row]))
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 

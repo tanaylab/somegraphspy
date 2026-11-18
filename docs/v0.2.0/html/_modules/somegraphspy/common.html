@@ -1424,10 +1424,10 @@
 <span class="sd">        Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs</span>
 <span class="sd">        :py:obj:`SOME_GRAPHS_SCRIPT` where it draws the figure. It leaves out what the script builds in the browser (the</span>
 <span class="sd">        hover of each cell of a heatmap), so it may be much smaller. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_figure&gt;`__</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.FigureKind&gt;`__</span>
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">scripted</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">ScriptedFigure</span><span class="p">))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">svg</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SvgImage</span><span class="p">:</span>

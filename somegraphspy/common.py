@@ -1220,10 +1220,10 @@ class Graph(Validated):
         Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs
         :py:obj:`SOME_GRAPHS_SCRIPT` where it draws the figure. It leaves out what the script builds in the browser (the
         hover of each cell of a heatmap), so it may be much smaller. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_figure>`__
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.FigureKind>`__
         for details.
         """
-        return str(jl.SomeGraphs.graph_to_json(self.jl_obj, scripted=True))
+        return str(jl.SomeGraphs.graph_to_json(self.jl_obj, kind=jl.SomeGraphs.ScriptedFigure))
 
     @property
     def svg(self) -> SvgImage:
