@@ -244,7 +244,20 @@ def test_enums_round_trip() -> None:
 def test_none_clears_a_non_nothing_default() -> None:
     assert sg.LineConfiguration().style == sg.LineStyle.SolidLine
     assert sg.LineConfiguration(style=None).style is None
-    assert sg.DistributionsGraphConfiguration(distributions_gap=None).distributions_gap is None
+
+
+def test_sub_graphs() -> None:
+    assert not sg.SeriesBarsGraphConfiguration().sub_graphs.separate
+    sub_graphs = sg.DistributionsGraphConfiguration().sub_graphs
+    assert sub_graphs.separate
+    assert sub_graphs.gap == 10
+    assert sub_graphs.minimal_size == 10
+    configuration = sg.SeriesBarsGraphConfiguration(
+        sub_graphs=sg.SubGraphsConfiguration(separate=True, gap=20, minimal_size=30)
+    )
+    assert configuration.sub_graphs.separate
+    assert configuration.sub_graphs.gap == 20
+    assert configuration.sub_graphs.minimal_size == 30
 
 
 def test_annotations() -> None:

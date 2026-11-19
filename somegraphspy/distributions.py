@@ -18,6 +18,7 @@ from .common import FigureConfiguration
 from .common import Graph
 from .common import IntegersVector
 from .common import LineConfiguration
+from .common import SubGraphsConfiguration
 from .common import Validated
 from .common import ValuesOrientation
 from .common import VectorEntitiesData
@@ -331,8 +332,8 @@ class DistributionsGraphConfiguration(AbstractGraphConfiguration):
     density_axis: AxisConfiguration
     #: The axis listing the distributions.
     series_axis: AxisConfiguration
-    #: The gap between the distributions, in pixels.
-    distributions_gap: int | None
+    #: Whether each distribution has a sub-graph of its own, the gap between them, and their minimal size.
+    sub_graphs: SubGraphsConfiguration
 
     def __init__(
         self,
@@ -343,7 +344,7 @@ class DistributionsGraphConfiguration(AbstractGraphConfiguration):
         value_bands: BandsConfiguration | DefaultValue = DEFAULT,
         density_axis: AxisConfiguration | DefaultValue = DEFAULT,
         series_axis: AxisConfiguration | DefaultValue = DEFAULT,
-        distributions_gap: int | None | DefaultValue = DEFAULT,
+        sub_graphs: SubGraphsConfiguration | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.DistributionsGraphConfiguration(
@@ -354,7 +355,7 @@ class DistributionsGraphConfiguration(AbstractGraphConfiguration):
                     value_bands=value_bands,
                     density_axis=density_axis,
                     series_axis=series_axis,
-                    distributions_gap=distributions_gap,
+                    sub_graphs=sub_graphs,
                 )
             )
         )

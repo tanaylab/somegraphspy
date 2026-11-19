@@ -1674,6 +1674,46 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.SubGraphsConfiguration">
+<code class="docutils literal notranslate">
+<span class="pre">SubGraphsConfiguration
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.SubGraphsConfiguration.separate">
+<code class="docutils literal notranslate">
+<span class="pre">SubGraphsConfiguration.separate
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.SubGraphsConfiguration.gap">
+<code class="docutils literal notranslate">
+<span class="pre">SubGraphsConfiguration.gap
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.SubGraphsConfiguration.minimal_size">
+<code class="docutils literal notranslate">
+<span class="pre">SubGraphsConfiguration.minimal_size
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.common.SvgImage">
 <code class="docutils literal notranslate">
 <span class="pre">SvgImage
@@ -17655,6 +17695,236 @@ layout of the array is.
 </span>
 </code>]
 </p>
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.common.SubGraphsConfiguration">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">SubGraphsConfiguration
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">separate
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">gap
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">minimal_size
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#SubGraphsConfiguration">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.SubGraphsConfiguration" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Configure whether the parts of a graph (e.g., its series or distributions) are shown in separate sub-graphs, the gap
+between them, and the minimal size of each. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.SubGraphsConfiguration">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>separate
+</strong> (
+<em>bool
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>gap
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>minimal_size
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.SubGraphsConfiguration.separate">
+
+<span class="sig-name descname">
+<span class="pre">separate
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">bool
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.SubGraphsConfiguration.separate" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Whether each part is shown in its own sub-graph.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.SubGraphsConfiguration.gap">
+
+<span class="sig-name descname">
+<span class="pre">gap
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.SubGraphsConfiguration.gap" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The gap between the sub-graphs, in pixels.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.SubGraphsConfiguration.minimal_size">
+
+<span class="sig-name descname">
+<span class="pre">minimal_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.SubGraphsConfiguration.minimal_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The least size of each sub-graph, in pixels, along the axis the sub-graphs are placed along.
+</p>
+
+</dd>
+</dl>
+
 
 </dd>
 </dl>

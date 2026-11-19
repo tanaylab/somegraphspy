@@ -81,6 +81,7 @@ __all__ = [
     "Stacking",
     "StringsMatrix",
     "StringsVector",
+    "SubGraphsConfiguration",
     "SvgImage",
     "Validated",
     "ValuesOrientation",
@@ -806,6 +807,36 @@ class AnnotationSize(Validated):
 
 
 register_jl_type("AnnotationSize", AnnotationSize)
+
+
+class SubGraphsConfiguration(Validated):
+    """
+    Configure whether the parts of a graph (e.g., its series or distributions) are shown in separate sub-graphs, the gap
+    between them, and the minimal size of each. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.SubGraphsConfiguration>`__
+    for details.
+    """
+
+    #: Whether each part is shown in its own sub-graph.
+    separate: bool
+    #: The gap between the sub-graphs, in pixels.
+    gap: int
+    #: The least size of each sub-graph, in pixels, along the axis the sub-graphs are placed along.
+    minimal_size: int
+
+    def __init__(
+        self,
+        *,
+        separate: bool | DefaultValue = DEFAULT,
+        gap: int | DefaultValue = DEFAULT,
+        minimal_size: int | DefaultValue = DEFAULT,
+    ) -> None:
+        super().__init__(
+            jl.SomeGraphs.SubGraphsConfiguration(**_given(separate=separate, gap=gap, minimal_size=minimal_size))
+        )
+
+
+register_jl_type("SubGraphsConfiguration", SubGraphsConfiguration)
 
 
 class VectorValuesData(JlObject):

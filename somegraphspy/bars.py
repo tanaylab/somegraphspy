@@ -17,6 +17,7 @@ from .common import FigureConfiguration
 from .common import Graph
 from .common import IntegersVector
 from .common import Stacking
+from .common import SubGraphsConfiguration
 from .common import Validated
 from .common import ValuesOrientation
 from .common import VectorEntitiesData
@@ -276,8 +277,8 @@ class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
     bars: BarsConfiguration
     #: The size of the annotations shown next to the bars.
     annotations: AnnotationSize
-    #: The gap between the sub-graphs of the series, in pixels (if any, each series has a sub-graph of its own).
-    series_gap: int | None
+    #: Whether each series (or mirrored pair) has a sub-graph of its own, the gap between them, and their minimal size.
+    sub_graphs: SubGraphsConfiguration
     #: Stack the series on top of each other.
     stacking: Stacking | None
     #: Show the series in pairs, the 1st of each pair growing away from the bar axis in the opposite direction.
@@ -292,7 +293,7 @@ class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
         values_orientation: ValuesOrientation | DefaultValue = DEFAULT,
         bars: BarsConfiguration | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
-        series_gap: int | None | DefaultValue = DEFAULT,
+        sub_graphs: SubGraphsConfiguration | DefaultValue = DEFAULT,
         stacking: Stacking | None | DefaultValue = DEFAULT,
         mirrored: bool | DefaultValue = DEFAULT,
     ) -> None:
@@ -305,7 +306,7 @@ class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
                     values_orientation=values_orientation,
                     bars=bars,
                     annotations=annotations,
-                    series_gap=series_gap,
+                    sub_graphs=sub_graphs,
                     stacking=stacking,
                     mirrored=mirrored,
                 )
