@@ -201,7 +201,7 @@ def wrap_package(package_name: str) -> None:
 
 def wrap_class(cls: type) -> None:
     """
-    Wrap the public methods of a class in place (for internal use).
+    Wrap the public methods and properties of a class in place (for internal use).
     """
     for name, value in list(vars(cls).items()):
         if name.startswith("_") and name not in WRAPPED_DUNDERS:
@@ -210,6 +210,10 @@ def wrap_class(cls: type) -> None:
             setattr(cls, name, staticmethod(wrapped(value.__func__)))
         elif isinstance(value, classmethod):
             setattr(cls, name, classmethod(wrapped(value.__func__)))
+        elif isinstance(value, property):
+            # Some of our API is properties (e.g., a graph's ``svg``), so their getters are wrapped too.
+            if value.fget is not None and not getattr(value.fget, "__wrapped_for_tracing__", False):
+                setattr(cls, name, property(wrapped(value.fget), value.fset, value.fdel, value.__doc__))
         elif inspect.isfunction(value) and not getattr(value, "__wrapped_for_tracing__", False):
             setattr(cls, name, wrapped(value))
 
