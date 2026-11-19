@@ -379,6 +379,77 @@ value of a cell. Outside a notebook, call
 
 </section>
 
+<section id="reporting-slow-first-runs">
+
+<h2>Reporting slow first runs
+<a class="headerlink" href="#reporting-slow-first-runs" title="Link to this heading">
+</a>
+</h2>
+
+<p>Calls into Julia should be fast from the start, since the code they need is compiled when the package is installed. If
+a call is slow the first time you make it in a session, it probably had to compile code we didn’t anticipate. Please
+tell us, so we cover your case too:
+</p>
+
+<ol class="arabic simple">
+
+<li>
+<p>Set 
+<code class="docutils literal notranslate">
+<span class="pre">METACELLS_TRACE_COMPILE=1
+</span>
+</code> before importing 
+<code class="docutils literal notranslate">
+<span class="pre">somegraphspy
+</span>
+</code> (or any of our packages). In a notebook, put
+
+<code class="docutils literal notranslate">
+<span class="pre">%env
+</span> 
+<span class="pre">METACELLS_TRACE_COMPILE=1
+</span>
+</code> in the first cell, and restart the kernel.
+</p>
+</li>
+
+<li>
+<p>Work as usual. Each call which had to compile shows a warning.
+</p>
+</li>
+
+<li>
+<p>If 
+<code class="docutils literal notranslate">
+<span class="pre">dafpy
+</span>
+</code> is installed too, call 
+<code class="docutils literal notranslate">
+<span class="pre">dafpy.compile_report()
+</span>
+</code>. Otherwise, run
+
+<code class="docutils literal notranslate">
+<span class="pre">python
+</span> 
+<span class="pre">-m
+</span> 
+<span class="pre">somegraphspy.compile_tracing
+</span> 
+<span class="pre">metacells_compiles
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">report.txt
+</span>
+</code>. Send us the report.
+</p>
+</li>
+
+</ol>
+
+</section>
+
 <section id="status">
 
 <h2>Status

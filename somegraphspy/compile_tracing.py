@@ -1,27 +1,34 @@
 """
 Record what Julia compiles while our public functions run (for internal use).
 
-Set ``METACELLS_TRACE_COMPILE`` to a directory before importing any of our packages to enable this. Each process then
-writes two files there. ``<pid>.trace.jl`` is Julia's own compile trace. ``<pid>.compiles.jsonl`` holds one JSON line
-per outermost call of a public function which compiled something. Each line says which function was called, with what
-kind of arguments, from where, and what Julia compiled for it. Calls which compiled nothing are not written.
+Set ``METACELLS_TRACE_COMPILE`` to a directory before importing any of our packages to enable this (``1`` means the
+directory ``metacells_compiles`` in the working directory). Each process then writes two files there. ``<pid>.trace.jl``
+is Julia's own compile trace. ``<pid>.compiles.jsonl`` holds one JSON line per outermost call of a public function which
+compiled something. Each line says which function was called, with what kind of arguments, from where, and what Julia
+compiled for it. Calls which compiled nothing are not written. What happens at a call which compiled is up to the
+compile handler (see ``dafpy.compile_handler``): by default, a warning.
 
-To summarize the records of a directory, run ``python -m dafpy.compile_tracing <directory>``, or
-``python -m somegraphspy.compile_tracing <directory>`` where only ``somegraphspy`` is installed. What it lists is what the
-precompiled workloads do not cover yet. It lists it twice. First per call of our Python packages, for their
-``workloads.py``, which serves Python users. Then per method of our Julia packages, with Python types as Julia ones, for
-their ``Workloads`` module, which serves Julia users.
+To summarize the records of a directory, call ``dafpy.compile_report()``, or run
+``python -m dafpy.compile_tracing <directory>`` (``python -m somegraphspy.compile_tracing <directory>`` where only
+``somegraphspy`` is installed). What it lists is what the precompiled workloads do not cover yet. It lists it twice.
+First per call of our Python packages, for their ``workloads.py``, which serves Python users. Then per method of our
+Julia packages, with Python types as Julia ones, for their ``Workloads`` module, which serves Julia users.
 
-``dafpy`` and ``somegraphspy`` each hold an identical copy of this module, since neither depends on the other.
+``dafpy`` and ``somegraphspy`` each hold an identical copy of this module, since neither depends on the other. The state
+both copies use is shared, in the one namespace Python holds for what our sibling packages share (``SHARED``).
 """
 
+import builtins
 import functools
+import importlib.metadata
 import inspect
 import json
 import os
+import platform
 import re
 import sys
 import threading
+import types
 import warnings
 from collections import defaultdict
 from typing import Any
@@ -30,10 +37,32 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-__all__ = ["configure_julia", "wrap_package", "report"]
+__all__ = ["configure_julia", "wrap_package", "report", "set_handler"]
 
 #: The environment variable which enables this, naming the directory to write to.
 SWITCH = "METACELLS_TRACE_COMPILE"
+
+# The value of the ``SWITCH`` which means the directory ``DEFAULT_DIRECTORY`` in the working directory.
+ENABLED = "1"
+
+# The directory used when the ``SWITCH`` is ``ENABLED``.
+DEFAULT_DIRECTORY = "metacells_compiles"
+
+# What our sibling packages share: Python holds ``builtins`` once, so every copy of this line finds the same namespace.
+SHARED = builtins.__dict__.setdefault("_metacells_shared", types.SimpleNamespace())
+
+# The state of compile tracing, shared by both copies of this module: whether a call of a wrapped function is in progress
+# in each thread (``thread``, so only the outermost call is recorded, through whichever copy wrapped it), the Julia
+# function which returns the total compile time so far (``compile_seconds``, created when the first package is wrapped),
+# and the name of the compile handler (``handler``).
+if not hasattr(SHARED, "compile_tracing"):
+    SHARED.compile_tracing = types.SimpleNamespace(
+        thread=threading.local(), compile_seconds=None, handler="WarnHandler"
+    )
+STATE = SHARED.compile_tracing
+
+# The names of the compile handlers (as ``dafpy.AbnormalHandler`` names them).
+HANDLERS = ("IgnoreHandler", "WarnHandler", "ErrorHandler")
 
 # Our packages. A call site is the first frame of the stack which is outside all of them.
 OUR_PACKAGES = ("dafpy", "somegraphspy", "metacellspy", "metacellsgraphspy", "metacellswidgets")
@@ -41,6 +70,9 @@ OUR_PACKAGES = ("dafpy", "somegraphspy", "metacellspy", "metacellsgraphspy", "me
 # The methods of a class which are wrapped beside its public ones, since some of our API goes through them (e.g.,
 # ``daf["@ cell : age"]``, or constructing a wrapper of a Julia value).
 WRAPPED_DUNDERS = ("__init__", "__getitem__", "__setitem__", "__contains__", "__call__")
+
+# The public functions which are not wrapped, since they are about compile tracing itself.
+UNWRAPPED = ("compile_handler", "compile_report")
 
 # A call which compiled for less than this, and wrote no trace lines, is taken to have compiled nothing.
 MIN_COMPILE_SECONDS = 0.001
@@ -59,18 +91,26 @@ JULIA_TYPE_OF_PYTHON_TYPE = (
 # A line of Julia's compile trace, when it is written with its timing.
 TRACE_LINE = re.compile(r"^#=\s*([0-9.]+) ms =# (precompile\(.*\))( # recompile)?$")
 
-# Whether a call of a wrapped function is in progress in this thread, so only the outermost call is recorded.
-STATE = threading.local()
-
-# The Julia function which returns the total compile time so far, created when the package is wrapped.
-COMPILE_SECONDS: List[Any] = []
-
 
 def trace_directory() -> str | None:
     """
     The directory to write to, if tracing is enabled (for internal use).
     """
-    return os.environ.get(SWITCH) or None
+    directory = os.environ.get(SWITCH) or None
+    if directory == ENABLED:
+        directory = os.path.abspath(DEFAULT_DIRECTORY)
+    return directory
+
+
+def set_handler(handler: str) -> str:
+    """
+    Set the compile handler by its name (one of ``HANDLERS``), and return the previous one (for internal use).
+    """
+    if handler not in HANDLERS:
+        raise ValueError(f"invalid compile handler: {handler}")
+    previous = STATE.handler
+    STATE.handler = handler
+    return previous
 
 
 def trace_path(directory: str) -> str:
@@ -104,6 +144,8 @@ def configure_julia() -> None:
             )
         return
 
+    # The working directory may change later, so the switch keeps the directory it means now.
+    os.environ[SWITCH] = directory
     os.makedirs(directory, exist_ok=True)
     os.environ["PYTHON_JULIACALL_TRACE_COMPILE"] = trace_path(directory)
     os.environ["PYTHON_JULIACALL_TRACE_COMPILE_TIMING"] = "yes"
@@ -128,11 +170,12 @@ def wrap_package(package_name: str) -> None:
     if not is_tracing():
         return
 
-    from juliacall import Main  # type: ignore # pylint: disable=import-outside-toplevel
+    if STATE.compile_seconds is None:
+        from juliacall import Main  # type: ignore # pylint: disable=import-outside-toplevel
 
-    Main.seval("Base.cumulative_compile_timing(true)")
-    COMPILE_SECONDS.append(Main.seval("() -> sum(Base.cumulative_compile_time_ns()) / 1e9"))
-    COMPILE_SECONDS[0]()
+        Main.seval("Base.cumulative_compile_timing(true)")
+        STATE.compile_seconds = Main.seval("() -> sum(Base.cumulative_compile_time_ns()) / 1e9")
+        STATE.compile_seconds()
 
     modules = [
         module
@@ -144,7 +187,7 @@ def wrap_package(package_name: str) -> None:
     for module in modules:
         for name in getattr(module, "__all__", []):
             value = getattr(module, name, None)
-            if inspect.isfunction(value) and id(value) not in wrapper_of_function:
+            if inspect.isfunction(value) and name not in UNWRAPPED and id(value) not in wrapper_of_function:
                 wrapper_of_function[id(value)] = wrapped(value)
             elif inspect.isclass(value) and value.__module__.startswith(package_name):
                 wrap_class(value)
@@ -179,29 +222,60 @@ def wrapped(function: Callable) -> Callable:
 
     @functools.wraps(function)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        if getattr(STATE, "is_in_call", False):
+        if getattr(STATE.thread, "is_in_call", False):
             return function(*args, **kwargs)
 
         directory = trace_directory()
         assert directory is not None
-        STATE.is_in_call = True
+        STATE.thread.is_in_call = True
         offset = trace_size(directory)
-        compile_seconds = COMPILE_SECONDS[0]()
+        compile_seconds = STATE.compile_seconds()
         try:
-            return function(*args, **kwargs)
-        finally:
-            STATE.is_in_call = False
+            result = function(*args, **kwargs)
+        except BaseException:
+            # The call's own exception is what matters, so what it compiled is only recorded.
+            STATE.thread.is_in_call = False
             record(
                 directory,
                 function,
                 args=args,
                 kwargs=kwargs,
                 offset=offset,
-                compile_seconds=float(COMPILE_SECONDS[0]() - compile_seconds),
+                compile_seconds=float(STATE.compile_seconds() - compile_seconds),
             )
+            raise
+        STATE.thread.is_in_call = False
+        entry = record(
+            directory,
+            function,
+            args=args,
+            kwargs=kwargs,
+            offset=offset,
+            compile_seconds=float(STATE.compile_seconds() - compile_seconds),
+        )
+        if entry is not None:
+            handle_compile(entry)
+        return result
 
     setattr(wrapper, "__wrapped_for_tracing__", True)
     return wrapper
+
+
+def handle_compile(entry: Dict[str, Any]) -> None:
+    """
+    Act on a call which compiled, as the compile handler says: nothing, a warning, or an error (for internal use).
+    """
+    if STATE.handler == "IgnoreHandler":
+        return
+    message = (
+        f"{entry['callable']} compiled Julia code for {entry['compile_seconds']:.2f} s "
+        f"(see dafpy.compile_report(), or: python -m dafpy.compile_tracing {trace_directory()})"
+    )
+    if STATE.handler == "WarnHandler":
+        warnings.warn(message, stacklevel=3)
+        return
+    assert STATE.handler == "ErrorHandler"
+    raise RuntimeError(message)
 
 
 def trace_size(directory: str) -> int:
@@ -220,13 +294,13 @@ def record(
     kwargs: Dict[str, Any],
     offset: int,
     compile_seconds: float,
-) -> None:
+) -> Dict[str, Any] | None:
     """
-    Write the record of a call, if it compiled anything (for internal use).
+    Write the record of a call, if it compiled anything, and return it (for internal use).
     """
     path = trace_path(directory)
     if not os.path.exists(path):
-        return
+        return None
     with open(path, encoding="utf8") as file:
         file.seek(offset)
         trace = file.read()
@@ -243,7 +317,7 @@ def record(
                 }
             )
     if not compiled and compile_seconds < MIN_COMPILE_SECONDS:
-        return
+        return None
 
     entry = {
         "callable": f"{function.__module__}.{function.__qualname__}",
@@ -254,6 +328,7 @@ def record(
     }
     with open(records_path(directory), "a", encoding="utf8") as file:
         file.write(json.dumps(entry) + "\n")
+    return entry
 
 
 def arguments_summary(function: Callable, args: Tuple[Any, ...], kwargs: Dict[str, Any]) -> Dict[str, str]:
@@ -318,12 +393,34 @@ def report(directory: str) -> str:
                     entry = json.loads(line)
                     calls[entry["callable"]].append(entry)
 
-    lines = ["What compiled in each call of our Python packages (for their workloads.py):"]
+    lines = versions_report() + [""]
+    if not calls:
+        lines.append("Nothing compiled.")
+        return "\n".join(lines)
+    lines.append("What compiled in each call of our Python packages (for their workloads.py):")
     for callable_name, entries in sorted(calls.items(), key=lambda item: -total_compile_seconds(item[1])):
         lines += callable_report(callable_name, entries)
     lines += ["", "What compiled of each of our Julia packages, with Python types as Julia ones (for their Workloads):"]
     lines += julia_report(calls)
     return "\n".join(lines)
+
+
+def versions_report() -> List[str]:
+    """
+    The lines of the report saying the versions of Python, Julia and our packages (for internal use).
+    """
+    julia_version = "(not started)"
+    if "juliacall" in sys.modules:
+        from juliacall import Main  # type: ignore # pylint: disable=import-outside-toplevel
+
+        julia_version = str(Main.string(Main.VERSION))
+    lines = [f"Python: {platform.python_version()}", f"Julia: {julia_version}"]
+    for package in OUR_PACKAGES:
+        try:
+            lines.append(f"{package}: {importlib.metadata.version(package)}")
+        except importlib.metadata.PackageNotFoundError:
+            pass
+    return lines
 
 
 def julia_report(calls: Dict[str, List[Dict[str, Any]]]) -> List[str]:
