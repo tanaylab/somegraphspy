@@ -17,6 +17,7 @@ from .distributions import DistributionData
 from .distributions import distribution_graph
 from .distributions import distributions_graph
 from .heatmaps import heatmap_graph
+from .julia_import import jl
 from .scatters import LineData
 from .scatters import line_graph
 from .scatters import lines_graph
@@ -60,4 +61,11 @@ def run_workload() -> None:
         graph.validate()
         _ = graph.json
         _ = graph.fig
+        _ = graph.scripted_json
+        _ = graph.sizes
+        _ = graph.svg
+        _ = graph.png
         _ = graph.html
+        _ = graph.standalone_html
+    # Julia can't finish precompiling while the Kaleido process the images started is running.
+    jl.SomeGraphs.Common.stop_kaleido()
