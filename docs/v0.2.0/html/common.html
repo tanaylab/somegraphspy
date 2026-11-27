@@ -318,9 +318,18 @@
 </li>
 
 <li class="toctree-l4">
-<a class="reference internal" href="#somegraphspy.common.AxisConfiguration.expand_fraction">
+<a class="reference internal" href="#somegraphspy.common.AxisConfiguration.position">
 <code class="docutils literal notranslate">
-<span class="pre">AxisConfiguration.expand_fraction
+<span class="pre">AxisConfiguration.position
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisConfiguration.position_value">
+<code class="docutils literal notranslate">
+<span class="pre">AxisConfiguration.position_value
 </span>
 </code>
 </a>
@@ -339,6 +348,15 @@
 <a class="reference internal" href="#somegraphspy.common.AxisConfiguration.ticks_angle">
 <code class="docutils literal notranslate">
 <span class="pre">AxisConfiguration.ticks_angle
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisConfiguration.ticks_font_size">
+<code class="docutils literal notranslate">
+<span class="pre">AxisConfiguration.ticks_font_size
 </span>
 </code>
 </a>
@@ -366,6 +384,64 @@
 <a class="reference internal" href="#somegraphspy.common.AxisConfiguration.title">
 <code class="docutils literal notranslate">
 <span class="pre">AxisConfiguration.title
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisConfiguration.title_font_size">
+<code class="docutils literal notranslate">
+<span class="pre">AxisConfiguration.title_font_size
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.AxisPosition">
+<code class="docutils literal notranslate">
+<span class="pre">AxisPosition
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisPosition.EdgePosition">
+<code class="docutils literal notranslate">
+<span class="pre">AxisPosition.EdgePosition
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisPosition.MinimumPosition">
+<code class="docutils literal notranslate">
+<span class="pre">AxisPosition.MinimumPosition
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisPosition.ZeroPosition">
+<code class="docutils literal notranslate">
+<span class="pre">AxisPosition.ZeroPosition
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.AxisPosition.ValuePosition">
+<code class="docutils literal notranslate">
+<span class="pre">AxisPosition.ValuePosition
 </span>
 </code>
 </a>
@@ -638,6 +714,15 @@
 <a class="reference internal" href="#somegraphspy.common.FigureConfiguration.paper_color">
 <code class="docutils literal notranslate">
 <span class="pre">FigureConfiguration.paper_color
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.FigureConfiguration.title_font_size">
+<code class="docutils literal notranslate">
+<span class="pre">FigureConfiguration.title_font_size
 </span>
 </code>
 </a>
@@ -978,6 +1063,24 @@
 <a class="reference internal" href="#somegraphspy.common.LegendConfiguration.order">
 <code class="docutils literal notranslate">
 <span class="pre">LegendConfiguration.order
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.LegendConfiguration.font_size">
+<code class="docutils literal notranslate">
+<span class="pre">LegendConfiguration.font_size
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.LegendConfiguration.title_font_size">
+<code class="docutils literal notranslate">
+<span class="pre">LegendConfiguration.title_font_size
 </span>
 </code>
 </a>
@@ -3193,7 +3296,21 @@ for details.
 </em>, 
 <em class="sig-param">
 <span class="n">
-<span class="pre">expand_fraction
+<span class="pre">position
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">position_value
 </span>
 </span>
 <span class="o">
@@ -3222,6 +3339,20 @@ for details.
 <em class="sig-param">
 <span class="n">
 <span class="pre">ticks_angle
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">ticks_font_size
 </span>
 </span>
 <span class="o">
@@ -3264,6 +3395,20 @@ for details.
 <em class="sig-param">
 <span class="n">
 <span class="pre">title
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">title_font_size
 </span>
 </span>
 <span class="o">
@@ -3318,9 +3463,24 @@ for details.
 
 <li>
 <p>
-<strong>expand_fraction
+<strong>position
+</strong> (
+<a class="reference internal" href="#somegraphspy.common.AxisPosition" title="somegraphspy.common.AxisPosition">
+<em>AxisPosition
+</em>
+</a>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>position_value
 </strong> (
 <em>float
+</em>
+<em> | 
+</em>
+<em>None
 </em>)
 </p>
 </li>
@@ -3343,6 +3503,15 @@ for details.
 <em> | 
 </em>
 <em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>ticks_font_size
+</strong> (
+<em>int
 </em>)
 </p>
 </li>
@@ -3374,6 +3543,15 @@ for details.
 <em> | 
 </em>
 <em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>title_font_size
+</strong> (
+<em>int
 </em>)
 </p>
 </li>
@@ -3418,10 +3596,42 @@ for details.
 
 <dl class="py attribute">
 
-<dt class="sig sig-object py" id="somegraphspy.common.AxisConfiguration.expand_fraction">
+<dt class="sig sig-object py" id="somegraphspy.common.AxisConfiguration.position">
 
 <span class="sig-name descname">
-<span class="pre">expand_fraction
+<span class="pre">position
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<a class="reference internal" href="#somegraphspy.common.AxisPosition" title="somegraphspy.common.AxisPosition">
+<span class="pre">AxisPosition
+</span>
+</a>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisConfiguration.position" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Where the line of the axis is drawn, with its ticks and their labels, across the other axis.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisConfiguration.position_value">
+
+<span class="sig-name descname">
+<span class="pre">position_value
 </span>
 </span>
 <span class="property">
@@ -3433,13 +3643,27 @@ for details.
 </span>
 <span class="pre">float
 </span>
+<span class="w"> 
 </span>
-<a class="headerlink" href="#somegraphspy.common.AxisConfiguration.expand_fraction" title="Link to this definition">
+<span class="p">
+<span class="pre">|
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">None
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisConfiguration.position_value" title="Link to this definition">
 </a>
 </dt>
 
 <dd>
-<p>Expand the axis range by this fraction of the data range.
+<p>The value of the other axis the line is drawn at, given only with 
+<code class="docutils literal notranslate">
+<span class="pre">ValuePosition
+</span>
+</code>.
 </p>
 
 </dd>
@@ -3518,6 +3742,36 @@ for details.
 
 <dl class="py attribute">
 
+<dt class="sig sig-object py" id="somegraphspy.common.AxisConfiguration.ticks_font_size">
+
+<span class="sig-name descname">
+<span class="pre">ticks_font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisConfiguration.ticks_font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the tick labels, in pixels.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
 <dt class="sig sig-object py" id="somegraphspy.common.AxisConfiguration.show_grid">
 
 <span class="sig-name descname">
@@ -3539,7 +3793,7 @@ for details.
 </dt>
 
 <dd>
-<p>Show the grid lines.
+<p>Show the grid lines (across the plot at the ticks).
 </p>
 
 </dd>
@@ -3610,6 +3864,224 @@ for details.
 
 <dd>
 <p>The title of the axis.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisConfiguration.title_font_size">
+
+<span class="sig-name descname">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisConfiguration.title_font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the title, in pixels.
+</p>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisPosition">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">AxisPosition
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="o">
+<span class="pre">*
+</span>
+</span>
+<span class="n">
+<span class="pre">values
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#AxisPosition">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.AxisPosition" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Where the line of an axis is drawn, with its ticks and their labels, across the other axis. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AxisPosition">documentation
+</a>
+for details.
+</p>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisPosition.EdgePosition">
+
+<span class="sig-name descname">
+<span class="pre">EdgePosition
+</span>
+</span>
+<span class="property">
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">=
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">'EdgePosition'
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisPosition.EdgePosition" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>No line. The ticks and labels are at the edge of the plot.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisPosition.MinimumPosition">
+
+<span class="sig-name descname">
+<span class="pre">MinimumPosition
+</span>
+</span>
+<span class="property">
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">=
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">'MinimumPosition'
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisPosition.MinimumPosition" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>At the minimum of the other axis’ values.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisPosition.ZeroPosition">
+
+<span class="sig-name descname">
+<span class="pre">ZeroPosition
+</span>
+</span>
+<span class="property">
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">=
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">'ZeroPosition'
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisPosition.ZeroPosition" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>At the other axis’ 0, which is forced into its range (if it can’t be shown, at the minimum).
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.AxisPosition.ValuePosition">
+
+<span class="sig-name descname">
+<span class="pre">ValuePosition
+</span>
+</span>
+<span class="property">
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">=
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">'ValuePosition'
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.AxisPosition.ValuePosition" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>At the 
+<code class="docutils literal notranslate">
+<span class="pre">position_value
+</span>
+</code> of the other axis, which must be in its range.
 </p>
 
 </dd>
@@ -4986,7 +5458,7 @@ for details.
 </span>
 <span class="pre">Julia:
 </span> 
-<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#150#151&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#137#138&quot;{Nothing,
+<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#166#167&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#153#154&quot;{Nothing,
 </span> 
 <span class="pre">Int64,
 </span> 
@@ -7994,6 +8466,20 @@ for details.
 </em>, 
 <em class="sig-param">
 <span class="n">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
 <span class="pre">legends_gap
 </span>
 </span>
@@ -8120,6 +8606,15 @@ given, and the figure’s size is then whatever holds it.
 <strong>paper_color
 </strong> (
 <em>str
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>title_font_size
+</strong> (
+<em>int
 </em>)
 </p>
 </li>
@@ -8344,6 +8839,36 @@ given, and the figure’s size is then whatever holds it.
 
 <dd>
 <p>The color of the area around the graph.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.FigureConfiguration.title_font_size">
+
+<span class="sig-name descname">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.FigureConfiguration.title_font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the figure’s title, in pixels.
 </p>
 
 </dd>
@@ -10036,6 +10561,34 @@ as the page when it is the value of a cell.
 <span class="pre">Ellipsis
 </span>
 </span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">font_size
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
 </em>
 <span class="sig-paren">)
 </span>
@@ -10124,6 +10677,24 @@ for details.
 <em> | 
 </em>
 <em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>font_size
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>title_font_size
+</strong> (
+<em>int
 </em>)
 </p>
 </li>
@@ -10318,6 +10889,66 @@ for details.
 
 <dd>
 <p>The order of the legend in its column.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.LegendConfiguration.font_size">
+
+<span class="sig-name descname">
+<span class="pre">font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.LegendConfiguration.font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the entries (or of a color scale’s tick labels), in pixels.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.LegendConfiguration.title_font_size">
+
+<span class="sig-name descname">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.LegendConfiguration.title_font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the title, in pixels.
 </p>
 
 </dd>
@@ -13145,7 +13776,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">does
 </span> 
-<span class="pre">three
+<span class="pre">five
 </span> 
 <span class="pre">things,
 </span> 
@@ -13481,6 +14112,126 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">It
 </span> 
+<span class="pre">keeps
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">positioned
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">scale
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">axis,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">titles
+</span> 
+<span class="pre">of\n//
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axes
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">edges
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">widen
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">range,
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">shrink
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">domain,
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">keep
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">scale,
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">moves\n//
+</span> 
+<span class="pre">that
+</span> 
+<span class="pre">value;
+</span> 
+<span class="pre">SomeGraphs
+</span> 
+<span class="pre">records
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">values
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">layout\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`axis_line_place`).\n//\n//
+</span> 
+<span class="pre">It
+</span> 
 <span class="pre">builds
 </span> 
 <span class="pre">the
@@ -13545,7 +14296,75 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">full
 </span> 
-<span class="pre">figure\'s.\n\n//
+<span class="pre">figure\'s.\n//\n//
+</span> 
+<span class="pre">It
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">points
+</span> 
+<span class="pre">again
+</span> 
+<span class="pre">after
+</span> 
+<span class="pre">every
+</span> 
+<span class="pre">render,
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">it,
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">the\n//
+</span> 
+<span class="pre">layout\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">holds
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`set_layout_point_labels_meta!`).
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">placement
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">SomeGraphs\'.\n\n//
 </span> 
 <span class="pre">How
 </span> 
@@ -14278,6 +15097,480 @@ as the image when it is the value of a cell.
 <span class="pre">}\n
 </span>&#160; 
 <span class="pre">some_graphs_fit_same_scale_layout(graph,
+</span> 
+<span class="pre">plotly);\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">key
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">layout\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">holding
+</span> 
+<span class="pre">where
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">positioned
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">is,
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">values
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">axis.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_AXIS_LINES_KEY
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;some_graphs_axis_lines&quot;;\n\n//
+</span> 
+<span class="pre">Place
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">positioned
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">axis,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">titles
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axes
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the\n//
+</span> 
+<span class="pre">edges
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area,
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axes
+</span> 
+<span class="pre">now.\nfunction
+</span> 
+<span class="pre">some_graphs_place_axis_lines(graph,
+</span> 
+<span class="pre">plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">lines
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph.layout?.meta?.[SOME_GRAPHS_AXIS_LINES_KEY];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">full
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph._fullLayout;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!lines
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!full
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!full.xaxis
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!full.yaxis)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{};\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">change
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(path,
+</span> 
+<span class="pre">current,
+</span> 
+<span class="pre">value)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(current
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">undefined
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">Math.abs(current
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">value)
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">SOME_GRAPHS_SAME_SCALE_TOLERANCE)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">update[path]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">value;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">};\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">[axis,
+</span> 
+<span class="pre">value]
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">Object.entries(lines))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">full[axis
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">&quot;xaxis&quot;
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">&quot;yaxis&quot;
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">&quot;xaxis&quot;];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">[low,
+</span> 
+<span class="pre">high]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">other.range;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">[start,
+</span> 
+<span class="pre">end]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">other.domain;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">change(`${axis}.position`,
+</span> 
+<span class="pre">graph.layout[axis].position,
+</span> 
+<span class="pre">start
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">((value
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">low)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">(high
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">low))
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(end
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start));\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">[x_start,
+</span> 
+<span class="pre">x_end]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">full.xaxis.domain;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">[y_start,
+</span> 
+<span class="pre">y_end]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">full.yaxis.domain;\n
+</span>&#160; 
+<span class="pre">(graph.layout.annotations
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">[]).forEach((annotation,
+</span> 
+<span class="pre">index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(annotation.name
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">&quot;xaxis
+</span> 
+<span class="pre">title&quot;)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">change(`annotations[${index}].x`,
+</span> 
+<span class="pre">annotation.x,
+</span> 
+<span class="pre">(x_start
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">x_end)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">change(`annotations[${index}].y`,
+</span> 
+<span class="pre">annotation.y,
+</span> 
+<span class="pre">y_start);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(annotation.name
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">&quot;yaxis
+</span> 
+<span class="pre">title&quot;)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">change(`annotations[${index}].x`,
+</span> 
+<span class="pre">annotation.x,
+</span> 
+<span class="pre">x_start);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">change(`annotations[${index}].y`,
+</span> 
+<span class="pre">annotation.y,
+</span> 
+<span class="pre">(y_start
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">y_end)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">});\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(Object.keys(update).length
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plotly.relayout(graph,
+</span> 
+<span class="pre">update);\n
+</span>&#160; 
+<span class="pre">}\n}\n\nfunction
+</span> 
+<span class="pre">some_graphs_keep_axis_lines(graph,
+</span> 
+<span class="pre">plotly
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">window.Plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_is_axis_lines_attached)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">graph._some_graphs_is_axis_lines_attached
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">event
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph.on(event,
+</span> 
+<span class="pre">()
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">some_graphs_place_axis_lines(graph,
+</span> 
+<span class="pre">plotly));\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">some_graphs_place_axis_lines(graph,
 </span> 
 <span class="pre">plotly);\n}\n\n//
 </span> 
@@ -16333,7 +17626,5735 @@ as the image when it is the value of a cell.
 </span>&#160;&#160;&#160; 
 <span class="pre">}\n
 </span>&#160; 
-<span class="pre">});\n}\n\nfunction
+<span class="pre">});\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">key
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">layout\'s
+</span> 
+<span class="pre">`meta`
+</span> 
+<span class="pre">holding
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">points
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">placed
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">(see\n//
+</span> 
+<span class="pre">`set_layout_point_labels_meta!`).\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABELS_KEY
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;some_graphs_labels&quot;;\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">placement
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">points
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">SomeGraphs\'
+</span> 
+<span class="pre">(`place_point_labels`
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">functions
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">uses,\n//
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">ported
+</span> 
+<span class="pre">here
+</span> 
+<span class="pre">under
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">name
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">`some_graphs_`
+</span> 
+<span class="pre">prefix),
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">both
+</span> 
+<span class="pre">give
+</span> 
+<span class="pre">identical
+</span> 
+<span class="pre">offsets
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">identical\n//
+</span> 
+<span class="pre">inputs.
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">arithmetic
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">done
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">order,
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">(64-bit)
+</span> 
+<span class="pre">floating
+</span> 
+<span class="pre">point
+</span> 
+<span class="pre">numbers.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_ANGLES_COUNT
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">24;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_LENGTHS
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[10,
+</span> 
+<span class="pre">20,
+</span> 
+<span class="pre">35,
+</span> 
+<span class="pre">55,
+</span> 
+<span class="pre">80,
+</span> 
+<span class="pre">110];\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_BOX_SHIFTS
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[0,
+</span> 
+<span class="pre">1,
+</span> 
+<span class="pre">-1];\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_JOINT_PLACES_COUNT
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">30;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_OUTSIDE_PIXEL_COST
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">2.0;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_CROSSING_COST
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">100.0;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_TURN_COST
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0.5;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_ANY_TURN_COST
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0.1;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LENGTH_COST
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">1.0;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_MARKERS_GRID_SIZE
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">32;\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_PLACEMENT_MAX_ROUNDS
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">20;\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">fixed
+</span> 
+<span class="pre">angles
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">directions
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">every
+</span> 
+<span class="pre">point.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_FIXED_LABEL_ANGLES
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">AnyDirection:
+</span> 
+<span class="pre">90.0,\n
+</span>&#160; 
+<span class="pre">UpDirection:
+</span> 
+<span class="pre">90.0,\n
+</span>&#160; 
+<span class="pre">UpRightDirection:
+</span> 
+<span class="pre">45.0,\n
+</span>&#160; 
+<span class="pre">RightDirection:
+</span> 
+<span class="pre">0.0,\n
+</span>&#160; 
+<span class="pre">DownRightDirection:
+</span> 
+<span class="pre">-45.0,\n
+</span>&#160; 
+<span class="pre">DownDirection:
+</span> 
+<span class="pre">-90.0,\n
+</span>&#160; 
+<span class="pre">DownLeftDirection:
+</span> 
+<span class="pre">-135.0,\n
+</span>&#160; 
+<span class="pre">LeftDirection:
+</span> 
+<span class="pre">180.0,\n
+</span>&#160; 
+<span class="pre">UpLeftDirection:
+</span> 
+<span class="pre">135.0,\n};\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">screen
+</span> 
+<span class="pre">angle
+</span> 
+<span class="pre">(in
+</span> 
+<span class="pre">degrees,
+</span> 
+<span class="pre">counterclockwise
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">right)
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">label\'s
+</span> 
+<span class="pre">`direction`
+</span> 
+<span class="pre">(the
+</span> 
+<span class="pre">name
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a\n//
+</span> 
+<span class="pre">`LabelDirection`),
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">point
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">`point_x`,
+</span> 
+<span class="pre">`point_y`
+</span> 
+<span class="pre">(in
+</span> 
+<span class="pre">pixels
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">top
+</span> 
+<span class="pre">left
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area).\nfunction
+</span> 
+<span class="pre">some_graphs_label_direction_angle(direction,
+</span> 
+<span class="pre">point_x,
+</span> 
+<span class="pre">point_y,
+</span> 
+<span class="pre">plot_width,
+</span> 
+<span class="pre">plot_height)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(direction
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">SOME_GRAPHS_FIXED_LABEL_ANGLES)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">SOME_GRAPHS_FIXED_LABEL_ANGLES[direction];\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">point_up
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">plot_height
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">point_y;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">direction.startsWith(&quot;AwayFrom&quot;)
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">1.0
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">-1.0;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">delta_x;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">delta_y;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;CenterDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_width
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_up
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_height
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2);\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;RisingDiagonalDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">side
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.sign(point_up
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_width
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">point_x
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_height);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">-orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">side
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_height;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">side
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_width;\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;FallingDiagonalDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">side
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.sign(point_x
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_height
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">point_up
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_width
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_width
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_height);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">side
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_height;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">side
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">plot_width;\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;TopLeftDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">point_x;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_up
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_height);\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;TopRightDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_width);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_up
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_height);\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;BottomLeftDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">point_x;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">point_up;\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction.endsWith(&quot;BottomRightDirection&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">plot_width);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">orientation
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">point_up;\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">throw
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Error(&quot;unknown
+</span> 
+<span class="pre">label
+</span> 
+<span class="pre">direction:
+</span> 
+<span class="pre">&quot;
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">direction);\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(delta_x
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">delta_y
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">90.0;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Adding
+</span> 
+<span class="pre">zero
+</span> 
+<span class="pre">turns
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">negative
+</span> 
+<span class="pre">zero
+</span> 
+<span class="pre">into
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">zero,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">straight
+</span> 
+<span class="pre">left
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">180
+</span> 
+<span class="pre">rather
+</span> 
+<span class="pre">than
+</span> 
+<span class="pre">-180.\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">(Math.atan2(delta_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">0.0,
+</span> 
+<span class="pre">delta_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">0.0)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">180)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">Math.PI;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">distance
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">center
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">(of
+</span> 
+<span class="pre">`half_width`
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">`half_height`)
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">edge,
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">direction
+</span> 
+<span class="pre">(a
+</span> 
+<span class="pre">unit
+</span> 
+<span class="pre">vector).\nfunction
+</span> 
+<span class="pre">some_graphs_box_edge_distance(direction_x,
+</span> 
+<span class="pre">direction_y,
+</span> 
+<span class="pre">half_width,
+</span> 
+<span class="pre">half_height)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(direction_x
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">half_height;\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(direction_y
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">half_width;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">Math.min(half_width
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">Math.abs(direction_x),
+</span> 
+<span class="pre">half_height
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">Math.abs(direction_y));\n}\n\n//
+</span> 
+<span class="pre">Julia\'s
+</span> 
+<span class="pre">`mod`
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">number
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">positive
+</span> 
+<span class="pre">`modulus`.\nfunction
+</span> 
+<span class="pre">some_graphs_mod(value,
+</span> 
+<span class="pre">modulus)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">remainder
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">%
+</span> 
+<span class="pre">modulus;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(remainder
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">remainder
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">remainder
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">modulus;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">remainder;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">candidate
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">label,
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">flat
+</span> 
+<span class="pre">arrays
+</span> 
+<span class="pre">indexed
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">`label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">candidate_index`.\nfunction
+</span> 
+<span class="pre">some_graphs_label_candidates(inputs)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">n_labels
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.x_per_label.length;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160; 
+<span class="pre">SOME_GRAPHS_LABEL_ANGLES_COUNT
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_LENGTHS.length
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_BOX_SHIFTS.length;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">angle_step
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">360
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_ANGLES_COUNT;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">shortest_line_length
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(...SOME_GRAPHS_LABEL_LINE_LENGTHS);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">size
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_labels;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">candidates
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">n_candidates,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">n_labels,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">ax:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Int32Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">ay:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Int32Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">left:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">top:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">right:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">bottom:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">line_start_x:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">line_start_y:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">line_end_x:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">line_end_y:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">cost:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Float64Array(size),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">is_clear:
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Array(size).fill(true),\n
+</span>&#160; 
+<span class="pre">};\n\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">point_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.x_per_label[label_index];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">point_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.y_per_label[label_index];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">half_width
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.width_per_label[label_index]
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">half_height
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.height_per_label[label_index]
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">standoff
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.standoff_per_label[label_index];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">angle
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.angle_per_label[label_index];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">turn_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.turn_cost_per_label[label_index];\n\n
+</span>&#160;&#160;&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">candidate_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">turn_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">1;
+</span> 
+<span class="pre">turn_index
+</span> 
+<span class="pre">&lt;=
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_ANGLES_COUNT;
+</span> 
+<span class="pre">turn_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">steps
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">direction
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">0,
+</span> 
+<span class="pre">-1,
+</span> 
+<span class="pre">1,
+</span> 
+<span class="pre">-2,
+</span> 
+<span class="pre">2,
+</span> 
+<span class="pre">...\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">turn_steps
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.floor(turn_index
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">2);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(turn_index
+</span> 
+<span class="pre">%
+</span> 
+<span class="pre">2
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">turn_steps
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">-turn_steps;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">radians
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">((angle
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">turn_steps
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">angle_step)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">Math.PI)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">180;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">direction_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.cos(radians);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">direction_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">-Math.sin(radians);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">slide
+</span> 
+<span class="pre">sideways
+</span> 
+<span class="pre">(across
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">direction),
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">far
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">extent
+</span> 
+<span class="pre">across
+</span> 
+<span class="pre">it.\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">across_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">-direction_y;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">across_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">direction_x;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">across_extent
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">half_width
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">Math.abs(across_x)
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">half_height
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">Math.abs(across_y);\n\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">line_length
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_LENGTHS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">box_shift
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_BOX_SHIFTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">position
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">candidate_index;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidate_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">center_distance
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">standoff
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">line_length
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">some_graphs_box_edge_distance(direction_x,
+</span> 
+<span class="pre">direction_y,
+</span> 
+<span class="pre">half_width,
+</span> 
+<span class="pre">half_height);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">ax
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.round(center_distance
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">direction_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">box_shift
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">across_extent
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">across_x);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">ay
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.round(center_distance
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">direction_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">box_shift
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">across_extent
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">across_y);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">center_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">point_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">ax;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">center_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">point_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">ay;\n\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">point
+</span> 
+<span class="pre">towards
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box\'s
+</span> 
+<span class="pre">center,
+</span> 
+<span class="pre">up
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box\'s
+</span> 
+<span class="pre">edge.\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">offset_length
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.sqrt(ax
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">ax
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">ay
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">ay);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_direction_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ax
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">offset_length;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_direction_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ay
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">offset_length;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">edge_distance
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_box_edge_distance(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">line_direction_x,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">line_direction_y,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">half_width,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">half_height,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">);\n\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.ax[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ax;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.ay[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ay;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.left[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">center_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">half_width;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.top[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">center_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">half_height;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.right[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">center_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">half_width;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.bottom[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">center_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">half_height;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.line_start_x[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">point_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">standoff
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">line_direction_x;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.line_start_y[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">point_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">standoff
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">line_direction_y;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.line_end_x[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">center_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">edge_distance
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">line_direction_x;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.line_end_y[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">center_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">edge_distance
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">line_direction_y;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">turn
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">(towards
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box\'s
+</span> 
+<span class="pre">center),
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">sideways
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">bends
+</span> 
+<span class="pre">away
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">ray.\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_angle
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(Math.atan2(-ay,
+</span> 
+<span class="pre">ax)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">180)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">Math.PI;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">turn
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.abs(some_graphs_mod(line_angle
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">angle
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">180,
+</span> 
+<span class="pre">360)
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">180);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.cost[position]
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">turn
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">turn_cost
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">(line_length
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">shortest_line_length)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LENGTH_COST;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">candidates;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">(in
+</span> 
+<span class="pre">square
+</span> 
+<span class="pre">pixels)
+</span> 
+<span class="pre">where
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">boxes
+</span> 
+<span class="pre">overlap,
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">don\'t
+</span> 
+<span class="pre">(touching
+</span> 
+<span class="pre">doesn\'t
+</span> 
+<span class="pre">count).\nfunction
+</span> 
+<span class="pre">some_graphs_overlap_area(\n
+</span>&#160; 
+<span class="pre">first_left,\n
+</span>&#160; 
+<span class="pre">first_top,\n
+</span>&#160; 
+<span class="pre">first_right,\n
+</span>&#160; 
+<span class="pre">first_bottom,\n
+</span>&#160; 
+<span class="pre">second_left,\n
+</span>&#160; 
+<span class="pre">second_top,\n
+</span>&#160; 
+<span class="pre">second_right,\n
+</span>&#160; 
+<span class="pre">second_bottom,\n)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">overlap_width
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(first_right,
+</span> 
+<span class="pre">second_right)
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">Math.max(first_left,
+</span> 
+<span class="pre">second_left);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">overlap_height
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(first_bottom,
+</span> 
+<span class="pre">second_bottom)
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">Math.max(first_top,
+</span> 
+<span class="pre">second_top);\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(overlap_width
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">overlap_height
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">overlap_width
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">overlap_height;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">0.0;\n}\n\n//
+</span> 
+<span class="pre">Whether
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">segment
+</span> 
+<span class="pre">passes
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">circle
+</span> 
+<span class="pre">(touching
+</span> 
+<span class="pre">doesn\'t
+</span> 
+<span class="pre">count).\nfunction
+</span> 
+<span class="pre">some_graphs_is_segment_over_circle(start_x,
+</span> 
+<span class="pre">start_y,
+</span> 
+<span class="pre">end_x,
+</span> 
+<span class="pre">end_y,
+</span> 
+<span class="pre">center_x,
+</span> 
+<span class="pre">center_y,
+</span> 
+<span class="pre">radius)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">end_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_x;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">end_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_y;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">squared_length
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">delta_x
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">delta_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">delta_y
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">delta_y;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">fraction;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(squared_length
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0.0;\n
+</span>&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">Math.max(((center_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_x)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">delta_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">(center_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_y)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">delta_y)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">squared_length,
+</span> 
+<span class="pre">0),\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">1,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">);\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">nearest_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">start_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">fraction
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">delta_x;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">nearest_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">start_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">fraction
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">delta_y;\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">(\n
+</span>&#160;&#160;&#160; 
+<span class="pre">(nearest_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">center_x)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(nearest_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">center_x)
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">(nearest_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">center_y)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(nearest_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">center_y)
+</span> 
+<span class="pre">&lt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">radius
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">radius\n
+</span>&#160; 
+<span class="pre">);\n}\n\n//
+</span> 
+<span class="pre">Add
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">candidate
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">label
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">penalties
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">don\'t
+</span> 
+<span class="pre">depend
+</span> 
+<span class="pre">on
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">labels.
+</span> 
+<span class="pre">A\n//
+</span> 
+<span class="pre">label\'s
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">marker
+</span> 
+<span class="pre">(whose
+</span> 
+<span class="pre">center
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">point,
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">thousandth
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">pixel)
+</span> 
+<span class="pre">doesn\'t
+</span> 
+<span class="pre">count.\nfunction
+</span> 
+<span class="pre">some_graphs_add_labels_static_costs(candidates,
+</span> 
+<span class="pre">inputs)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">n_markers
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.x_per_marker.length;\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">indices
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">markers
+</span> 
+<span class="pre">whose
+</span> 
+<span class="pre">centers
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">grid
+</span> 
+<span class="pre">cell.\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">markers_per_cell
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Map();\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">marker_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">marker_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_markers;
+</span> 
+<span class="pre">marker_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">cell
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">Math.floor(inputs.x_per_marker[marker_index]
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_MARKERS_GRID_SIZE)
+</span> 
+<span class="pre">+\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">&quot;,&quot;
+</span> 
+<span class="pre">+\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">Math.floor(inputs.y_per_marker[marker_index]
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_MARKERS_GRID_SIZE);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!markers_per_cell.has(cell))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">markers_per_cell.set(cell,
+</span> 
+<span class="pre">[]);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">markers_per_cell.get(cell).push(marker_index);\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">largest_radius
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">n_markers
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">0.0
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">Math.max(...inputs.radius_per_marker);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">grid_size
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_MARKERS_GRID_SIZE;\n\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">n_candidates,
+</span> 
+<span class="pre">n_labels
+</span> 
+<span class="pre">}
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">candidate_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">candidate_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_candidates;
+</span> 
+<span class="pre">candidate_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">position
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">candidate_index;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">left
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.left[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">top
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.top[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">right
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.right[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">bottom
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.bottom[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_start_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_x[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_start_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_y[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_end_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_x[position];\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">line_end_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_y[position];\n\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">box_area
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(right
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">left)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(bottom
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">top);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">SOME_GRAPHS_LABEL_OUTSIDE_PIXEL_COST
+</span> 
+<span class="pre">*\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">(box_area
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">some_graphs_overlap_area(left,
+</span> 
+<span class="pre">top,
+</span> 
+<span class="pre">right,
+</span> 
+<span class="pre">bottom,
+</span> 
+<span class="pre">0,
+</span> 
+<span class="pre">0,
+</span> 
+<span class="pre">inputs.plot_width,
+</span> 
+<span class="pre">inputs.plot_height));\n\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">ends
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">search
+</span> 
+<span class="pre">covers
+</span> 
+<span class="pre">both.\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_cell_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.floor((Math.min(left,
+</span> 
+<span class="pre">line_start_x)
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">largest_radius)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">grid_size);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">last_cell_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.floor((Math.max(right,
+</span> 
+<span class="pre">line_start_x)
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">largest_radius)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">grid_size);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_cell_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.floor((Math.min(top,
+</span> 
+<span class="pre">line_start_y)
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">largest_radius)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">grid_size);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">last_cell_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.floor((Math.max(bottom,
+</span> 
+<span class="pre">line_start_y)
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">largest_radius)
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">grid_size);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">cell_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">first_cell_x;
+</span> 
+<span class="pre">cell_x
+</span> 
+<span class="pre">&lt;=
+</span> 
+<span class="pre">last_cell_x;
+</span> 
+<span class="pre">cell_x
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">cell_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">first_cell_y;
+</span> 
+<span class="pre">cell_y
+</span> 
+<span class="pre">&lt;=
+</span> 
+<span class="pre">last_cell_y;
+</span> 
+<span class="pre">cell_y
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">marker_index
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">markers_per_cell.get(cell_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">&quot;,&quot;
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">cell_y)
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">[])
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">marker_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.x_per_marker[marker_index];\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">marker_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.y_per_marker[marker_index];\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">Math.abs(marker_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">inputs.x_per_label[label_index])
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">1e-3
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">Math.abs(marker_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">inputs.y_per_label[label_index])
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">1e-3\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">radius
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">inputs.radius_per_marker[marker_index];\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">cost
+</span> 
+<span class="pre">+=\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">(some_graphs_overlap_area(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">left,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">top,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">right,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">bottom,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">marker_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">radius,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">marker_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">radius,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">marker_x
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">radius,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">marker_y
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">radius,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">)
+</span> 
+<span class="pre">*\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">Math.PI)
+</span> 
+<span class="pre">/\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">4;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_is_segment_over_circle(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">line_start_x,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">line_start_y,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">line_end_x,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">line_end_y,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">marker_x,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">marker_y,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">radius,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">)\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">cost
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_CROSSING_COST;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.cost[position]
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">cost;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates.is_clear[position]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">sign
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">turn
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">segment
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">(`start_x`,
+</span> 
+<span class="pre">`start_y`)
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">(`end_x`,
+</span> 
+<span class="pre">`end_y`)
+</span> 
+<span class="pre">towards
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">point.\nfunction
+</span> 
+<span class="pre">some_graphs_turn_sign(start_x,
+</span> 
+<span class="pre">start_y,
+</span> 
+<span class="pre">end_x,
+</span> 
+<span class="pre">end_y,
+</span> 
+<span class="pre">point_x,
+</span> 
+<span class="pre">point_y)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">Math.sign((end_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_x)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_y)
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">(end_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_y)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">(point_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_x));\n}\n\n//
+</span> 
+<span class="pre">Whether
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">lines
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">(positions
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">candidates\'
+</span> 
+<span class="pre">arrays)
+</span> 
+<span class="pre">cross.\nfunction
+</span> 
+<span class="pre">some_graphs_do_lines_cross(candidates,
+</span> 
+<span class="pre">first_position,
+</span> 
+<span class="pre">second_position)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_start_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_x[first_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_start_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_y[first_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_end_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_x[first_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_end_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_y[first_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_start_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_x[second_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_start_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_y[second_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_end_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_x[second_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_end_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_y[second_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_turns
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_turn_sign(first_start_x,
+</span> 
+<span class="pre">first_start_y,
+</span> 
+<span class="pre">first_end_x,
+</span> 
+<span class="pre">first_end_y,
+</span> 
+<span class="pre">second_start_x,
+</span> 
+<span class="pre">second_start_y)
+</span> 
+<span class="pre">*\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_turn_sign(first_start_x,
+</span> 
+<span class="pre">first_start_y,
+</span> 
+<span class="pre">first_end_x,
+</span> 
+<span class="pre">first_end_y,
+</span> 
+<span class="pre">second_end_x,
+</span> 
+<span class="pre">second_end_y);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_turns
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_turn_sign(second_start_x,
+</span> 
+<span class="pre">second_start_y,
+</span> 
+<span class="pre">second_end_x,
+</span> 
+<span class="pre">second_end_y,
+</span> 
+<span class="pre">first_start_x,
+</span> 
+<span class="pre">first_start_y)
+</span> 
+<span class="pre">*\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_turn_sign(second_start_x,
+</span> 
+<span class="pre">second_start_y,
+</span> 
+<span class="pre">second_end_x,
+</span> 
+<span class="pre">second_end_y,
+</span> 
+<span class="pre">first_end_x,
+</span> 
+<span class="pre">first_end_y);\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">first_turns
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">second_turns
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">0;\n}\n\n//
+</span> 
+<span class="pre">Whether
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">label
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">passes
+</span> 
+<span class="pre">through
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">label
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">place.\nfunction
+</span> 
+<span class="pre">some_graphs_does_line_cross_box(candidates,
+</span> 
+<span class="pre">line_position,
+</span> 
+<span class="pre">box_position)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">start_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_x[line_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">start_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_start_y[line_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">delta_x
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_x[line_position]
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_x;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">delta_y
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.line_end_y[line_position]
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_y;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">left
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.left[box_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">top
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.top[box_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">right
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.right[box_position];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">bottom
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.bottom[box_position];\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Clip
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">(Liang-Barsky).
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">part
+</span> 
+<span class="pre">inside
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">`low_fraction`
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">`high_fraction`.\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">low_fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0.0;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">high_fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">1.0;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">[delta,
+</span> 
+<span class="pre">distance]
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">[\n
+</span>&#160;&#160;&#160; 
+<span class="pre">[-delta_x,
+</span> 
+<span class="pre">start_x
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">left],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">[delta_x,
+</span> 
+<span class="pre">right
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_x],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">[-delta_y,
+</span> 
+<span class="pre">start_y
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">top],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">[delta_y,
+</span> 
+<span class="pre">bottom
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">start_y],\n
+</span>&#160; 
+<span class="pre">])
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(delta
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(distance
+</span> 
+<span class="pre">&lt;=
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">false;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(delta
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">low_fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.max(low_fraction,
+</span> 
+<span class="pre">distance
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">delta);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">high_fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(high_fraction,
+</span> 
+<span class="pre">distance
+</span> 
+<span class="pre">/
+</span> 
+<span class="pre">delta);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">low_fraction
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">high_fraction;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">places.\nfunction
+</span> 
+<span class="pre">some_graphs_labels_pair_cost(\n
+</span>&#160; 
+<span class="pre">candidates,\n
+</span>&#160; 
+<span class="pre">first_place_index,\n
+</span>&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160; 
+<span class="pre">second_place_index,\n
+</span>&#160; 
+<span class="pre">second_label_index,\n)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_position
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">first_label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">candidates.n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">first_place_index;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_position
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">second_label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">candidates.n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">second_place_index;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_overlap_area(\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.left[first_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.top[first_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.right[first_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.bottom[first_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.left[second_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.top[second_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.right[second_position],\n
+</span>&#160;&#160;&#160; 
+<span class="pre">candidates.bottom[second_position],\n
+</span>&#160; 
+<span class="pre">);\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_do_lines_cross(candidates,
+</span> 
+<span class="pre">first_position,
+</span> 
+<span class="pre">second_position))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">cost
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_CROSSING_COST;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_does_line_cross_box(candidates,
+</span> 
+<span class="pre">first_position,
+</span> 
+<span class="pre">second_position))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">cost
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_CROSSING_COST;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_does_line_cross_box(candidates,
+</span> 
+<span class="pre">second_position,
+</span> 
+<span class="pre">first_position))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">cost
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_LINE_CROSSING_COST;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">cost;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">label
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">place,
+</span> 
+<span class="pre">given
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">(ignoring
+</span> 
+<span class="pre">those
+</span> 
+<span class="pre">not
+</span> 
+<span class="pre">placed
+</span> 
+<span class="pre">yet,
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">-1).\nfunction
+</span> 
+<span class="pre">some_graphs_label_place_cost(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">label_index,
+</span> 
+<span class="pre">place_index)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates.cost[label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">candidates.n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">place_index];\n
+</span>&#160; 
+<span class="pre">place_per_label.forEach((other_place_index,
+</span> 
+<span class="pre">other_label_index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(other_label_index
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">other_place_index
+</span> 
+<span class="pre">&gt;=
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">cost
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">some_graphs_labels_pair_cost(candidates,
+</span> 
+<span class="pre">place_index,
+</span> 
+<span class="pre">label_index,
+</span> 
+<span class="pre">other_place_index,
+</span> 
+<span class="pre">other_label_index);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">});\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">cost;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">cheapest
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">label,
+</span> 
+<span class="pre">given
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">labels,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">cost.\nfunction
+</span> 
+<span class="pre">some_graphs_cheapest_label_place(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">label_index)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">best_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">-1;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">best_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Infinity;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">candidates.n_candidates;
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_label_place_cost(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">label_index,
+</span> 
+<span class="pre">place_index);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(cost
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">best_cost)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">best_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">place_index;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">best_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">cost;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">[best_place_index,
+</span> 
+<span class="pre">best_cost];\n}\n\n//
+</span> 
+<span class="pre">Whether
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">interact:
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">something
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">places,
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">way
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">of\n//
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other\'s
+</span> 
+<span class="pre">cheapest
+</span> 
+<span class="pre">places.\nfunction
+</span> 
+<span class="pre">some_graphs_do_labels_interact(\n
+</span>&#160; 
+<span class="pre">candidates,\n
+</span>&#160; 
+<span class="pre">place_per_label,\n
+</span>&#160; 
+<span class="pre">joint_places_per_label,\n
+</span>&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160; 
+<span class="pre">second_label_index,\n)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">place_per_label[first_label_index];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">place_per_label[second_label_index];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">pair_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">(first_place,
+</span> 
+<span class="pre">second_place)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_labels_pair_cost(candidates,
+</span> 
+<span class="pre">first_place,
+</span> 
+<span class="pre">first_label_index,
+</span> 
+<span class="pre">second_place,
+</span> 
+<span class="pre">second_label_index);\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(pair_cost(first_place_index,
+</span> 
+<span class="pre">second_place_index)
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">joint_places_per_label[first_label_index])
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(pair_cost(place_index,
+</span> 
+<span class="pre">second_place_index)
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">true;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">joint_places_per_label[second_label_index])
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(pair_cost(first_place_index,
+</span> 
+<span class="pre">place_index)
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">true;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">false;\n}\n\n//
+</span> 
+<span class="pre">Move
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">together
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">cheapest
+</span> 
+<span class="pre">pair
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">places,
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">cheaper
+</span> 
+<span class="pre">than
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">places.
+</span> 
+<span class="pre">Return\n//
+</span> 
+<span class="pre">whether
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">moved.\nfunction
+</span> 
+<span class="pre">some_graphs_move_labels_together(\n
+</span>&#160; 
+<span class="pre">candidates,\n
+</span>&#160; 
+<span class="pre">place_per_label,\n
+</span>&#160; 
+<span class="pre">joint_places_per_label,\n
+</span>&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160; 
+<span class="pre">second_label_index,\n)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">current_first_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">place_per_label[first_label_index];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">current_second_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">place_per_label[second_label_index];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_places
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[current_first_place_index,
+</span> 
+<span class="pre">...joint_places_per_label[first_label_index]];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_places
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[current_second_place_index,
+</span> 
+<span class="pre">...joint_places_per_label[second_label_index]];\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">tried
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">labels,
+</span> 
+<span class="pre">without
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">pair
+</span> 
+<span class="pre">itself.\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">first_cost_per_place
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">first_places.map(\n
+</span>&#160;&#160;&#160; 
+<span class="pre">(place_index)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_label_place_cost(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">first_label_index,
+</span> 
+<span class="pre">place_index)
+</span> 
+<span class="pre">-\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_labels_pair_cost(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">current_second_place_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">),\n
+</span>&#160; 
+<span class="pre">);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">second_cost_per_place
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">second_places.map(\n
+</span>&#160;&#160;&#160; 
+<span class="pre">(place_index)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_label_place_cost(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">second_label_index,
+</span> 
+<span class="pre">place_index)
+</span> 
+<span class="pre">-\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_labels_pair_cost(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">current_first_place_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">),\n
+</span>&#160; 
+<span class="pre">);\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">come
+</span> 
+<span class="pre">first,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">win
+</span> 
+<span class="pre">ties.\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">best_first_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">current_first_place_index;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">best_second_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">current_second_place_index;\n
+</span>&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">best_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Infinity;\n
+</span>&#160; 
+<span class="pre">first_places.forEach((first_place_index,
+</span> 
+<span class="pre">first_position)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">second_places.forEach((second_place_index,
+</span> 
+<span class="pre">second_position)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">cost
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_cost_per_place[first_position]
+</span> 
+<span class="pre">+\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_cost_per_place[second_position]
+</span> 
+<span class="pre">+\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_labels_pair_cost(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_place_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_place_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(cost
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">best_cost)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">best_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">cost;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">best_first_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">first_place_index;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">best_second_place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">second_place_index;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">});\n
+</span>&#160; 
+<span class="pre">});\n\n
+</span>&#160; 
+<span class="pre">place_per_label[first_label_index]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">best_first_place_index;\n
+</span>&#160; 
+<span class="pre">place_per_label[second_label_index]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">best_second_place_index;\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">best_first_place_index
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">current_first_place_index
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">best_second_place_index
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">current_second_place_index;\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">indices
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`values`,
+</span> 
+<span class="pre">sorted
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">values,
+</span> 
+<span class="pre">ties
+</span> 
+<span class="pre">keeping
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">indices\'
+</span> 
+<span class="pre">order
+</span> 
+<span class="pre">(as
+</span> 
+<span class="pre">Julia\'s
+</span> 
+<span class="pre">`sortperm`).\nfunction
+</span> 
+<span class="pre">some_graphs_sort_permutation(values)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">Array.from(values.keys()).sort((first,
+</span> 
+<span class="pre">second)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">values[first]
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">values[second]
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">first
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">second);\n}\n\n//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">offset
+</span> 
+<span class="pre">(`ax`,
+</span> 
+<span class="pre">`ay`,
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">pixels)
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">label\'s
+</span> 
+<span class="pre">center
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">point
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`place_point_labels`).
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">`inputs`\n//
+</span> 
+<span class="pre">hold
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">keywords.\nfunction
+</span> 
+<span class="pre">some_graphs_place_point_labels(inputs)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">candidates
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_label_candidates(inputs);\n
+</span>&#160; 
+<span class="pre">some_graphs_add_labels_static_costs(candidates,
+</span> 
+<span class="pre">inputs);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">n_candidates,
+</span> 
+<span class="pre">n_labels
+</span> 
+<span class="pre">}
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">candidates;\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">index
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">label,
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">-1
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">isn\'t
+</span> 
+<span class="pre">placed
+</span> 
+<span class="pre">yet.\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">place_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">Array(n_labels).fill(-1);\n\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">The
+</span> 
+<span class="pre">cheapest
+</span> 
+<span class="pre">places
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">label
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">costs,
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">joint
+</span> 
+<span class="pre">move
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">tries.\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">n_joint_places
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(SOME_GRAPHS_LABEL_JOINT_PLACES_COUNT,
+</span> 
+<span class="pre">n_candidates);\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">joint_places_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[];\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">costs
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Array.from(candidates.cost.slice(label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates,
+</span> 
+<span class="pre">(label_index
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates));\n
+</span>&#160;&#160;&#160; 
+<span class="pre">joint_places_per_label.push(some_graphs_sort_permutation(costs).slice(0,
+</span> 
+<span class="pre">n_joint_places));\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">n_clear_places_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[];\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">n_clear_places
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_candidates;
+</span> 
+<span class="pre">place_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(candidates.is_clear[label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">place_index])
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">n_clear_places
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">n_clear_places_per_label.push(n_clear_places);\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">some_graphs_sort_permutation(n_clear_places_per_label))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">place_per_label[label_index]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_cheapest_label_place(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">label_index)[0];\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">round
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">round
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_PLACEMENT_MAX_ROUNDS;
+</span> 
+<span class="pre">round
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">let
+</span> 
+<span class="pre">did_move
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">false;\n\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">current_cost
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_label_place_cost(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_per_label,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_per_label[label_index],\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">[place_index,
+</span> 
+<span class="pre">place_cost]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_cheapest_label_place(candidates,
+</span> 
+<span class="pre">place_per_label,
+</span> 
+<span class="pre">label_index);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(place_cost
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">current_cost)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_per_label[label_index]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">place_index;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">did_move
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">first_label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">0;
+</span> 
+<span class="pre">first_label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">first_label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(let
+</span> 
+<span class="pre">second_label_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">first_label_index
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">1;
+</span> 
+<span class="pre">second_label_index
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">n_labels;
+</span> 
+<span class="pre">second_label_index
+</span> 
+<span class="pre">+=
+</span> 
+<span class="pre">1)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">are_interacting
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_do_labels_interact(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_per_label,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">joint_places_per_label,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">);\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">are_interacting
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_move_labels_together(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">candidates,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">place_per_label,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">joint_places_per_label,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">first_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">second_label_index,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">)\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">did_move
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!did_move)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">break;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">ax_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">ay_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[];\n
+</span>&#160; 
+<span class="pre">place_per_label.forEach((place_index,
+</span> 
+<span class="pre">label_index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">ax_per_label.push(candidates.ax[label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">place_index]);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">ay_per_label.push(candidates.ay[label_index
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">n_candidates
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">place_index]);\n
+</span>&#160; 
+<span class="pre">});\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">[ax_per_label,
+</span> 
+<span class="pre">ay_per_label];\n}\n\n//
+</span> 
+<span class="pre">Place
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">labels
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">points
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">again,
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">now
+</span> 
+<span class="pre">(its
+</span> 
+<span class="pre">ranges
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">domains,\n//
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">have
+</span> 
+<span class="pre">widened
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">narrowed),
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">move
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">annotations
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">any
+</span> 
+<span class="pre">offset
+</span> 
+<span class="pre">changed.\nfunction
+</span> 
+<span class="pre">some_graphs_place_labels(graph,
+</span> 
+<span class="pre">plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">meta
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph.layout
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">graph.layout.meta
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">graph.layout.meta[SOME_GRAPHS_LABELS_KEY];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">full_layout
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph._fullLayout;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!meta
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!full_layout
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!full_layout.xaxis
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!full_layout.yaxis)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">x_axis
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">full_layout.xaxis;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">y_axis
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">full_layout.yaxis;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">plot_width
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">x_axis._length;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">plot_height
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">y_axis._length;\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">x_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">meta.x_per_label.map((value)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">x_axis.l2p(value));\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">y_per_label
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">meta.y_per_label.map((value)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">y_axis.l2p(value));\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">inputs
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">x_per_label,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">y_per_label,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">angle_per_label:
+</span> 
+<span class="pre">meta.direction_per_label.map((direction,
+</span> 
+<span class="pre">label_index)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">some_graphs_label_direction_angle(\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">direction,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">x_per_label[label_index],\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">y_per_label[label_index],\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">plot_width,\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">plot_height,\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">turn_cost_per_label:
+</span> 
+<span class="pre">meta.direction_per_label.map((direction)
+</span> 
+<span class="pre">=&gt;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">direction
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">&quot;AnyDirection&quot;
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_ANY_TURN_COST
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">SOME_GRAPHS_LABEL_TURN_COST,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">width_per_label:
+</span> 
+<span class="pre">meta.width_per_label,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">height_per_label:
+</span> 
+<span class="pre">meta.height_per_label,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">standoff_per_label:
+</span> 
+<span class="pre">meta.standoff_per_label,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">x_per_marker:
+</span> 
+<span class="pre">meta.x_per_marker.map((value)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">x_axis.l2p(value)),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">y_per_marker:
+</span> 
+<span class="pre">meta.y_per_marker.map((value)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">y_axis.l2p(value)),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">radius_per_marker:
+</span> 
+<span class="pre">meta.radius_per_marker,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plot_width,\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plot_height,\n
+</span>&#160; 
+<span class="pre">};\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">[ax_per_label,
+</span> 
+<span class="pre">ay_per_label]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">some_graphs_place_point_labels(inputs);\n\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">annotations
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph.layout.annotations
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">[];\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{};\n
+</span>&#160; 
+<span class="pre">ax_per_label.forEach((ax,
+</span> 
+<span class="pre">label_index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">ay
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ay_per_label[label_index];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">annotation_index
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">meta.first_annotation
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">label_index;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">annotation
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">annotations[annotation_index]
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">{};\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(meta.has_line)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(annotation.ax
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">ax
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">annotation.ay
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">ay)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">update[&quot;annotations[&quot;
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">annotation_index
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">&quot;].ax&quot;]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ax;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">update[&quot;annotations[&quot;
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">annotation_index
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">&quot;].ay&quot;]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ay;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}
+</span> 
+<span class="pre">else
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">(annotation.xshift
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">ax
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">annotation.yshift
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">-ay)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">update[&quot;annotations[&quot;
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">annotation_index
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">&quot;].xshift&quot;]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">ax;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">update[&quot;annotations[&quot;
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">annotation_index
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">&quot;].yshift&quot;]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">-ay;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">});\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(Object.keys(update).length
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plotly.relayout(graph,
+</span> 
+<span class="pre">update);\n
+</span>&#160; 
+<span class="pre">}\n}\n\nfunction
+</span> 
+<span class="pre">some_graphs_keep_point_labels(graph,
+</span> 
+<span class="pre">plotly
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">window.Plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_is_keeping_point_labels)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">graph._some_graphs_is_keeping_point_labels
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">event
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph.on(event,
+</span> 
+<span class="pre">()
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">some_graphs_place_labels(graph,
+</span> 
+<span class="pre">plotly));\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">some_graphs_place_labels(graph,
+</span> 
+<span class="pre">plotly);\n}\n\nfunction
 </span> 
 <span class="pre">some_graphs_attach(graph,
 </span> 
@@ -16353,7 +23374,15 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">plotly);\n
 </span>&#160; 
+<span class="pre">some_graphs_keep_axis_lines(graph,
+</span> 
+<span class="pre">plotly);\n
+</span>&#160; 
 <span class="pre">some_graphs_build_hovers(graph,
+</span> 
+<span class="pre">plotly);\n
+</span>&#160; 
+<span class="pre">some_graphs_keep_point_labels(graph,
 </span> 
 <span class="pre">plotly);\n}\n'
 </span>

@@ -114,6 +114,7 @@
     <span class="s2">"ArrangementData"</span><span class="p">,</span>
     <span class="s2">"AutomaticColors"</span><span class="p">,</span>
     <span class="s2">"AxisConfiguration"</span><span class="p">,</span>
+    <span class="s2">"AxisPosition"</span><span class="p">,</span>
     <span class="s2">"BandConfiguration"</span><span class="p">,</span>
     <span class="s2">"BandsConfiguration"</span><span class="p">,</span>
     <span class="s2">"BandsData"</span><span class="p">,</span>
@@ -338,6 +339,29 @@
 <span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"Stacking"</span><span class="p">,</span> <span class="n">Stacking</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="AxisPosition">
+<a class="viewcode-back" href="../../enums.html#somegraphspy.common.AxisPosition">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AxisPosition</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Where the line of an axis is drawn, with its ticks and their labels, across the other axis. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AxisPosition&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: No line. The ticks and labels are at the edge of the plot.</span>
+    <span class="n">EdgePosition</span> <span class="o">=</span> <span class="s2">"EdgePosition"</span>
+    <span class="c1">#: At the minimum of the other axis' values.</span>
+    <span class="n">MinimumPosition</span> <span class="o">=</span> <span class="s2">"MinimumPosition"</span>
+    <span class="c1">#: At the other axis' 0, which is forced into its range (if it can't be shown, at the minimum).</span>
+    <span class="n">ZeroPosition</span> <span class="o">=</span> <span class="s2">"ZeroPosition"</span>
+    <span class="c1">#: At the ``position_value`` of the other axis, which must be in its range.</span>
+    <span class="n">ValuePosition</span> <span class="o">=</span> <span class="s2">"ValuePosition"</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"AxisPosition"</span><span class="p">,</span> <span class="n">AxisPosition</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="AutomaticColors">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.AutomaticColors">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AutomaticColors</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
@@ -531,6 +555,8 @@
     <span class="n">background_color</span><span class="p">:</span> <span class="nb">str</span>
     <span class="c1">#: The color of the area around the graph.</span>
     <span class="n">paper_color</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1">#: The size of the figure's title, in pixels.</span>
+    <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span>
     <span class="c1">#: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends</span>
     <span class="c1">#: of a column.</span>
     <span class="n">legends_gap</span><span class="p">:</span> <span class="nb">int</span>
@@ -546,6 +572,7 @@
         <span class="n">minimal_net_data_size</span><span class="p">:</span> <span class="n">PixelSize</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">background_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">paper_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">legends_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">final_sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -558,6 +585,7 @@
                     <span class="n">minimal_net_data_size</span><span class="o">=</span><span class="n">minimal_net_data_size</span><span class="p">,</span>
                     <span class="n">background_color</span><span class="o">=</span><span class="n">background_color</span><span class="p">,</span>
                     <span class="n">paper_color</span><span class="o">=</span><span class="n">paper_color</span><span class="p">,</span>
+                    <span class="n">title_font_size</span><span class="o">=</span><span class="n">title_font_size</span><span class="p">,</span>
                     <span class="n">legends_gap</span><span class="o">=</span><span class="n">legends_gap</span><span class="p">,</span>
                     <span class="n">final_sizes</span><span class="o">=</span><span class="n">final_sizes</span><span class="p">,</span>
                 <span class="p">)</span>
@@ -643,6 +671,10 @@
     <span class="n">column</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="c1">#: The order of the legend in its column.</span>
     <span class="n">order</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The size of the entries (or of a color scale's tick labels), in pixels.</span>
+    <span class="n">font_size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The size of the title, in pixels.</span>
+    <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -652,10 +684,20 @@
         <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">column</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">order</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LegendConfiguration</span><span class="p">(</span>
-                <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">show</span><span class="o">=</span><span class="n">show</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">)</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">show</span><span class="o">=</span><span class="n">show</span><span class="p">,</span>
+                    <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span>
+                    <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span>
+                    <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
+                    <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+                    <span class="n">font_size</span><span class="o">=</span><span class="n">font_size</span><span class="p">,</span>
+                    <span class="n">title_font_size</span><span class="o">=</span><span class="n">title_font_size</span><span class="p">,</span>
+                <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span></div>
 
@@ -718,40 +760,52 @@
 
     <span class="c1">#: How to scale the values shown in the axis.</span>
     <span class="n">scale</span><span class="p">:</span> <span class="n">ScaleConfiguration</span>
-    <span class="c1">#: Expand the axis range by this fraction of the data range.</span>
-    <span class="n">expand_fraction</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Where the line of the axis is drawn, with its ticks and their labels, across the other axis.</span>
+    <span class="n">position</span><span class="p">:</span> <span class="n">AxisPosition</span>
+    <span class="c1">#: The value of the other axis the line is drawn at, given only with ``ValuePosition``.</span>
+    <span class="n">position_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="c1">#: Show the tick labels.</span>
     <span class="n">show_ticks</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: Rotate the tick labels by this angle, in degrees.</span>
     <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="c1">#: Show the grid lines.</span>
+    <span class="c1">#: The size of the tick labels, in pixels.</span>
+    <span class="n">ticks_font_size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: Show the grid lines (across the plot at the ticks).</span>
     <span class="n">show_grid</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: The color of the grid lines.</span>
     <span class="n">grid_color</span><span class="p">:</span> <span class="nb">str</span>
     <span class="c1">#: The title of the axis.</span>
     <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The size of the title, in pixels.</span>
+    <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">scale</span><span class="p">:</span> <span class="n">ScaleConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">expand_fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">position</span><span class="p">:</span> <span class="n">AxisPosition</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">position_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">show_ticks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">ticks_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">show_grid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">grid_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">AxisConfiguration</span><span class="p">(</span>
                 <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
                     <span class="n">scale</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span>
-                    <span class="n">expand_fraction</span><span class="o">=</span><span class="n">expand_fraction</span><span class="p">,</span>
+                    <span class="n">position</span><span class="o">=</span><span class="n">position</span><span class="p">,</span>
+                    <span class="n">position_value</span><span class="o">=</span><span class="n">position_value</span><span class="p">,</span>
                     <span class="n">show_ticks</span><span class="o">=</span><span class="n">show_ticks</span><span class="p">,</span>
                     <span class="n">ticks_angle</span><span class="o">=</span><span class="n">ticks_angle</span><span class="p">,</span>
+                    <span class="n">ticks_font_size</span><span class="o">=</span><span class="n">ticks_font_size</span><span class="p">,</span>
                     <span class="n">show_grid</span><span class="o">=</span><span class="n">show_grid</span><span class="p">,</span>
                     <span class="n">grid_color</span><span class="o">=</span><span class="n">grid_color</span><span class="p">,</span>
                     <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
+                    <span class="n">title_font_size</span><span class="o">=</span><span class="n">title_font_size</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span></div>

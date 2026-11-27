@@ -56,10 +56,10 @@ class BarsConfiguration(Validated):
     for details.
     """
 
-    #: The gap between the bars, as a fraction of the total graph size.
-    gap: float
+    #: The gap between the bars, in pixels.
+    gap: int
 
-    def __init__(self, *, gap: float | DefaultValue = DEFAULT) -> None:
+    def __init__(self, *, gap: int | DefaultValue = DEFAULT) -> None:
         super().__init__(jl.SomeGraphs.BarsConfiguration(**_given(gap=gap)))
 
 

@@ -260,6 +260,73 @@ def test_sub_graphs() -> None:
     assert configuration.sub_graphs.minimal_size == 30
 
 
+def test_axis_position() -> None:
+    assert sg.AxisConfiguration().position == sg.AxisPosition.EdgePosition
+    assert sg.PointsGraphConfiguration().x_axis.position == sg.AxisPosition.MinimumPosition
+    assert sg.enums.AxisPosition.ValuePosition == sg.AxisPosition.ValuePosition
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        configuration=sg.PointsGraphConfiguration(
+            y_axis=sg.AxisConfiguration(position=sg.AxisPosition.ValuePosition, position_value=2.0)
+        ),
+    )
+    assert graph.configuration.y_axis.position == sg.AxisPosition.ValuePosition
+    assert graph.configuration.y_axis.position_value == 2.0
+    assert graph.fig.layout.yaxis.anchor == "free"
+
+
+def test_font_sizes() -> None:
+    assert (sg.AxisConfiguration().ticks_font_size, sg.AxisConfiguration().title_font_size) == (12, 14)
+    assert sg.FigureConfiguration().title_font_size == 17
+    assert (sg.LegendConfiguration().font_size, sg.LegendConfiguration().title_font_size) == (12, 14)
+    side = sg.HeatmapSideConfiguration(ticks_font_size=8, title_font_size=10)
+    assert (side.ticks_font_size, side.title_font_size) == (8, 10)
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        configuration=sg.PointsGraphConfiguration(x_axis=sg.AxisConfiguration(ticks_font_size=20)),
+    )
+    assert graph.fig.layout.xaxis.tickfont.size == 20
+
+
+def test_alternate_names() -> None:
+    assert not sg.HeatmapSideConfiguration().alternate_names
+    graph = sg.heatmap_graph(
+        entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])),
+        rows=sg.HeatmapSideData(entities=sg.VectorEntitiesData(names=["R1", "R2"])),
+        columns=sg.HeatmapSideData(entities=sg.VectorEntitiesData(names=["C1", "C2", "C3"])),
+        configuration=sg.HeatmapGraphConfiguration(columns=sg.HeatmapSideConfiguration(alternate_names=True)),
+    )
+    assert graph.configuration.columns.alternate_names
+    assert list(graph.fig.layout.xaxis.ticktext) == ["C1", "C3"]
+
+
+def test_bars_gap() -> None:
+    assert sg.BarsConfiguration().gap == 2
+    assert sg.BarsConfiguration(gap=5).gap == 5
+
+
+def test_point_labels() -> None:
+    assert [member.name for member in sg.LabelDirection][:2] == ["AnyDirection", "UpDirection"]
+    labels = sg.PointsGraphConfiguration().labels
+    assert (labels.font_size, labels.color, labels.background_color) == (12, "black", None)
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        points=sg.PointsData(
+            entities=sg.VectorEntitiesData(names=["A", "B", "C"]),
+            label_directions=[sg.LabelDirection.UpDirection, None, sg.LabelDirection.AnyDirection],
+        ),
+        configuration=sg.PointsGraphConfiguration(labels=sg.LabelsConfiguration(font_size=10)),
+    )
+    label_directions = graph.data.points.label_directions
+    assert label_directions is not None
+    assert list(label_directions) == [sg.LabelDirection.UpDirection, None, sg.LabelDirection.AnyDirection]
+    assert sorted(annotation.text for annotation in graph.fig.layout.annotations) == ["A", "C"]
+    assert graph.fig.layout.annotations[0].font.size == 10
+
+
 def test_annotations() -> None:
     graph = sg.heatmap_graph(
         entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])),

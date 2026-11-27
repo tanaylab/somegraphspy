@@ -6,6 +6,7 @@ target), the practical way to discover them is ``somegraphspy.enums.<TAB>`` for 
 for the values of the chosen one. The same types are also available directly, e.g. ``somegraphspy.LineStyle``.
 """
 
+from .common import AxisPosition
 from .common import LineStyle
 from .common import LogBase
 from .common import Stacking
@@ -15,11 +16,14 @@ from .heatmaps import HeatmapLinkage
 from .heatmaps import HeatmapOrigin
 from .heatmaps import OrderSource
 from .heatmaps import TreeSource
+from .scatters import LabelDirection
 
 __all__ = [
+    "AxisPosition",
     "DistributionStyle",
     "HeatmapLinkage",
     "HeatmapOrigin",
+    "LabelDirection",
     "LineStyle",
     "LogBase",
     "OrderSource",

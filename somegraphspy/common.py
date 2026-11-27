@@ -41,6 +41,7 @@ __all__ = [
     "ArrangementData",
     "AutomaticColors",
     "AxisConfiguration",
+    "AxisPosition",
     "BandConfiguration",
     "BandsConfiguration",
     "BandsData",
@@ -247,6 +248,26 @@ class Stacking(JlEnum):
 register_jl_type("Stacking", Stacking)
 
 
+class AxisPosition(JlEnum):
+    """
+    Where the line of an axis is drawn, with its ticks and their labels, across the other axis. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AxisPosition>`__
+    for details.
+    """
+
+    #: No line. The ticks and labels are at the edge of the plot.
+    EdgePosition = "EdgePosition"
+    #: At the minimum of the other axis' values.
+    MinimumPosition = "MinimumPosition"
+    #: At the other axis' 0, which is forced into its range (if it can't be shown, at the minimum).
+    ZeroPosition = "ZeroPosition"
+    #: At the ``position_value`` of the other axis, which must be in its range.
+    ValuePosition = "ValuePosition"
+
+
+register_jl_type("AxisPosition", AxisPosition)
+
+
 class AutomaticColors(JlObject):
     """
     A marker for the ``palette`` of a :py:obj:`ColorsConfiguration`, specifying that string color values are
@@ -417,6 +438,8 @@ class FigureConfiguration(Validated):
     background_color: str
     #: The color of the area around the graph.
     paper_color: str
+    #: The size of the figure's title, in pixels.
+    title_font_size: int
     #: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends
     #: of a column.
     legends_gap: int
@@ -432,6 +455,7 @@ class FigureConfiguration(Validated):
         minimal_net_data_size: PixelSize | DefaultValue = DEFAULT,
         background_color: str | DefaultValue = DEFAULT,
         paper_color: str | DefaultValue = DEFAULT,
+        title_font_size: int | DefaultValue = DEFAULT,
         legends_gap: int | DefaultValue = DEFAULT,
         final_sizes: GraphSizes | None | DefaultValue = DEFAULT,
     ) -> None:
@@ -444,6 +468,7 @@ class FigureConfiguration(Validated):
                     minimal_net_data_size=minimal_net_data_size,
                     background_color=background_color,
                     paper_color=paper_color,
+                    title_font_size=title_font_size,
                     legends_gap=legends_gap,
                     final_sizes=final_sizes,
                 )
@@ -523,6 +548,10 @@ class LegendConfiguration(Validated):
     column: int | None
     #: The order of the legend in its column.
     order: float | None
+    #: The size of the entries (or of a color scale's tick labels), in pixels.
+    font_size: int
+    #: The size of the title, in pixels.
+    title_font_size: int
 
     def __init__(
         self,
@@ -532,10 +561,20 @@ class LegendConfiguration(Validated):
         height: float | None | DefaultValue = DEFAULT,
         column: int | None | DefaultValue = DEFAULT,
         order: float | None | DefaultValue = DEFAULT,
+        font_size: int | DefaultValue = DEFAULT,
+        title_font_size: int | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.LegendConfiguration(
-                **_given(show=show, width=width, height=height, column=column, order=order)
+                **_given(
+                    show=show,
+                    width=width,
+                    height=height,
+                    column=column,
+                    order=order,
+                    font_size=font_size,
+                    title_font_size=title_font_size,
+                )
             )
         )
 
@@ -592,40 +631,52 @@ class AxisConfiguration(Validated):
 
     #: How to scale the values shown in the axis.
     scale: ScaleConfiguration
-    #: Expand the axis range by this fraction of the data range.
-    expand_fraction: float
+    #: Where the line of the axis is drawn, with its ticks and their labels, across the other axis.
+    position: AxisPosition
+    #: The value of the other axis the line is drawn at, given only with ``ValuePosition``.
+    position_value: float | None
     #: Show the tick labels.
     show_ticks: bool
     #: Rotate the tick labels by this angle, in degrees.
     ticks_angle: float | None
-    #: Show the grid lines.
+    #: The size of the tick labels, in pixels.
+    ticks_font_size: int
+    #: Show the grid lines (across the plot at the ticks).
     show_grid: bool
     #: The color of the grid lines.
     grid_color: str
     #: The title of the axis.
     title: str | None
+    #: The size of the title, in pixels.
+    title_font_size: int
 
     def __init__(
         self,
         *,
         scale: ScaleConfiguration | DefaultValue = DEFAULT,
-        expand_fraction: float | DefaultValue = DEFAULT,
+        position: AxisPosition | DefaultValue = DEFAULT,
+        position_value: float | None | DefaultValue = DEFAULT,
         show_ticks: bool | DefaultValue = DEFAULT,
         ticks_angle: float | None | DefaultValue = DEFAULT,
+        ticks_font_size: int | DefaultValue = DEFAULT,
         show_grid: bool | DefaultValue = DEFAULT,
         grid_color: str | DefaultValue = DEFAULT,
         title: str | None | DefaultValue = DEFAULT,
+        title_font_size: int | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.AxisConfiguration(
                 **_given(
                     scale=scale,
-                    expand_fraction=expand_fraction,
+                    position=position,
+                    position_value=position_value,
                     show_ticks=show_ticks,
                     ticks_angle=ticks_angle,
+                    ticks_font_size=ticks_font_size,
                     show_grid=show_grid,
                     grid_color=grid_color,
                     title=title,
+                    title_font_size=title_font_size,
                 )
             )
         )

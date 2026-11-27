@@ -286,10 +286,16 @@
 
     <span class="c1">#: The title of the axis.</span>
     <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The size of the title, in pixels.</span>
+    <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span>
     <span class="c1">#: Show the tick labels (the names of the entries).</span>
     <span class="n">show_ticks</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: Rotate the tick labels by this angle, in degrees.</span>
     <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The size of the tick labels, in pixels.</span>
+    <span class="n">ticks_font_size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: Put every other name on the opposite side, so the names have twice the room.</span>
+    <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: The size of the annotations shown next to the entries.</span>
     <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span>
     <span class="c1">#: Where the tree of the entries comes from, if one is needed; by default, inferred from what is given.</span>
@@ -317,8 +323,11 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">show_ticks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">ticks_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">tree_source</span><span class="p">:</span> <span class="n">TreeSource</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">order_source</span><span class="p">:</span> <span class="n">OrderSource</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
@@ -335,8 +344,11 @@
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">HeatmapSideConfiguration</span><span class="p">(</span>
                 <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
                     <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
+                    <span class="n">title_font_size</span><span class="o">=</span><span class="n">title_font_size</span><span class="p">,</span>
                     <span class="n">show_ticks</span><span class="o">=</span><span class="n">show_ticks</span><span class="p">,</span>
                     <span class="n">ticks_angle</span><span class="o">=</span><span class="n">ticks_angle</span><span class="p">,</span>
+                    <span class="n">ticks_font_size</span><span class="o">=</span><span class="n">ticks_font_size</span><span class="p">,</span>
+                    <span class="n">alternate_names</span><span class="o">=</span><span class="n">alternate_names</span><span class="p">,</span>
                     <span class="n">annotations</span><span class="o">=</span><span class="n">annotations</span><span class="p">,</span>
                     <span class="n">tree_source</span><span class="o">=</span><span class="n">tree_source</span><span class="p">,</span>
                     <span class="n">order_source</span><span class="o">=</span><span class="n">order_source</span><span class="p">,</span>

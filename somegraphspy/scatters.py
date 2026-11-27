@@ -3,6 +3,12 @@ Scatter graphs: points and lines. See the Julia
 `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html>`__ for details.
 """
 
+# The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
+# pylint: disable=invalid-name
+
+# This mirrors the Julia ``Scatters`` module, so it is one module.
+# pylint: disable=too-many-lines
+
 from typing import Sequence
 from typing import Tuple
 
@@ -22,10 +28,12 @@ from .common import LineStyle
 from .common import NumbersVector
 from .common import SizesConfiguration
 from .common import Stacking
+from .common import Validated
 from .common import VectorEntitiesData
 from .common import VectorValuesData
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
+from .julia_import import JlEnum
 from .julia_import import JlObject
 from .julia_import import _from_julia
 from .julia_import import _given
@@ -41,6 +49,8 @@ from .sources import SizesVectorFields
 __all__ = [
     "BordersData",
     "EdgesData",
+    "LabelDirection",
+    "LabelsConfiguration",
     "LineData",
     "LineGraph",
     "LineGraphConfiguration",
@@ -104,6 +114,109 @@ class ScattersConfiguration(AbstractGraphConfiguration):
 register_jl_type("ScattersConfiguration", ScattersConfiguration)
 
 
+class LabelDirection(JlEnum):
+    """
+    The general direction of a point's label from the point, on the screen (see :py:obj:`LabelsConfiguration`). See the
+    Julia `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LabelDirection>`__
+    for details.
+
+    The up, down, left and right directions are the same for every point. The others depend on where the point is in
+    the rectangle of the shown values: its center, its rising diagonal (from its bottom left corner to its top right
+    corner), its falling diagonal (from its top left corner to its bottom right corner), or one of its corners. A point exactly at the center, on the diagonal, or at the corner, has its label above
+    it.
+    """
+
+    #: Wherever the label fits best, preferring places closer to above the point.
+    AnyDirection = "AnyDirection"
+    #: Above the point.
+    UpDirection = "UpDirection"
+    #: Above and right of the point.
+    UpRightDirection = "UpRightDirection"
+    #: Right of the point.
+    RightDirection = "RightDirection"
+    #: Below and right of the point.
+    DownRightDirection = "DownRightDirection"
+    #: Below the point.
+    DownDirection = "DownDirection"
+    #: Below and left of the point.
+    DownLeftDirection = "DownLeftDirection"
+    #: Left of the point.
+    LeftDirection = "LeftDirection"
+    #: Above and left of the point.
+    UpLeftDirection = "UpLeftDirection"
+    #: Away from the center of the shown values.
+    AwayFromCenterDirection = "AwayFromCenterDirection"
+    #: Towards the center of the shown values.
+    TowardsCenterDirection = "TowardsCenterDirection"
+    #: Perpendicular to the rising diagonal, away from it.
+    AwayFromRisingDiagonalDirection = "AwayFromRisingDiagonalDirection"
+    #: Perpendicular to the rising diagonal, towards it.
+    TowardsRisingDiagonalDirection = "TowardsRisingDiagonalDirection"
+    #: Perpendicular to the falling diagonal, away from it.
+    AwayFromFallingDiagonalDirection = "AwayFromFallingDiagonalDirection"
+    #: Perpendicular to the falling diagonal, towards it.
+    TowardsFallingDiagonalDirection = "TowardsFallingDiagonalDirection"
+    #: Away from the top left corner.
+    AwayFromTopLeftDirection = "AwayFromTopLeftDirection"
+    #: Towards the top left corner.
+    TowardsTopLeftDirection = "TowardsTopLeftDirection"
+    #: Away from the top right corner.
+    AwayFromTopRightDirection = "AwayFromTopRightDirection"
+    #: Towards the top right corner.
+    TowardsTopRightDirection = "TowardsTopRightDirection"
+    #: Away from the bottom left corner.
+    AwayFromBottomLeftDirection = "AwayFromBottomLeftDirection"
+    #: Towards the bottom left corner.
+    TowardsBottomLeftDirection = "TowardsBottomLeftDirection"
+    #: Away from the bottom right corner.
+    AwayFromBottomRightDirection = "AwayFromBottomRightDirection"
+    #: Towards the bottom right corner.
+    TowardsBottomRightDirection = "TowardsBottomRightDirection"
+
+
+register_jl_type("LabelDirection", LabelDirection)
+
+
+class LabelsConfiguration(Validated):
+    """
+    Configure the labels of the points which have a direction in the ``label_directions`` of their
+    :py:obj:`PointsData`. Each label is the name of its point, placed near its direction, and connected to it by a
+    ``line``. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LabelsConfiguration>`__
+    for details.
+    """
+
+    #: The size of the text, in pixels.
+    font_size: int
+    #: The color of the text; ``None`` is the color of each label's point.
+    color: str | None
+    #: The color filling the box of each label; ``None`` is no background.
+    background_color: str | None
+    #: The border around the box of each label; a ``style`` of ``None`` is no border.
+    border: LineConfiguration
+    #: The line from each label to its point; a ``color`` of ``None`` is the point's color, and a ``style`` of ``None``
+    #: is no line.
+    line: LineConfiguration
+
+    def __init__(
+        self,
+        *,
+        font_size: int | DefaultValue = DEFAULT,
+        color: str | None | DefaultValue = DEFAULT,
+        background_color: str | None | DefaultValue = DEFAULT,
+        border: LineConfiguration | DefaultValue = DEFAULT,
+        line: LineConfiguration | DefaultValue = DEFAULT,
+    ) -> None:
+        super().__init__(
+            jl.SomeGraphs.LabelsConfiguration(
+                **_given(font_size=font_size, color=color, background_color=background_color, border=border, line=line)
+            )
+        )
+
+
+register_jl_type("LabelsConfiguration", LabelsConfiguration)
+
+
 class PointsGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing a scatter of points and/or edges. See the Julia
@@ -123,6 +236,8 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
     points: ScattersConfiguration
     #: The title of the names of the points in their hovers, as ``title: name``.
     points_title: str | None
+    #: How to show the labels of the points.
+    labels: LabelsConfiguration
     #: How to show the borders drawn under the points.
     borders: ScattersConfiguration
     #: How to show the edges between points.
@@ -147,6 +262,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
         same_scale: bool | DefaultValue = DEFAULT,
         points: ScattersConfiguration | DefaultValue = DEFAULT,
         points_title: str | None | DefaultValue = DEFAULT,
+        labels: LabelsConfiguration | DefaultValue = DEFAULT,
         borders: ScattersConfiguration | DefaultValue = DEFAULT,
         edges: ScattersConfiguration | DefaultValue = DEFAULT,
         edges_style: LineStyle | DefaultValue = DEFAULT,
@@ -164,6 +280,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
                     same_scale=same_scale,
                     points=points,
                     points_title=points_title,
+                    labels=labels,
                     borders=borders,
                     edges=edges,
                     edges_style=edges_style,
@@ -192,6 +309,8 @@ class PointsData(JlObject):
     sizes: VectorValuesData
     #: The names, hovers, mask and draw order of the points.
     entities: VectorEntitiesData
+    #: The direction of the label of each point, or ``None`` for no label; the label is the point's name.
+    label_directions: Sequence[LabelDirection | None] | None
 
     def __init__(
         self,
@@ -199,8 +318,13 @@ class PointsData(JlObject):
         colors: VectorValuesData | DefaultValue = DEFAULT,
         sizes: VectorValuesData | DefaultValue = DEFAULT,
         entities: VectorEntitiesData | DefaultValue = DEFAULT,
+        label_directions: Sequence[LabelDirection | None] | None | DefaultValue = DEFAULT,
     ) -> None:
-        super().__init__(jl.SomeGraphs.PointsData(**_given(colors=colors, sizes=sizes, entities=entities)))
+        super().__init__(
+            jl.SomeGraphs.PointsData(
+                **_given(colors=colors, sizes=sizes, entities=entities, label_directions=label_directions)
+            )
+        )
 
 
 register_jl_type("PointsData", PointsData)

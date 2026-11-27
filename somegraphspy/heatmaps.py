@@ -193,10 +193,16 @@ class HeatmapSideConfiguration(Validated):
 
     #: The title of the axis.
     title: str | None
+    #: The size of the title, in pixels.
+    title_font_size: int
     #: Show the tick labels (the names of the entries).
     show_ticks: bool
     #: Rotate the tick labels by this angle, in degrees.
     ticks_angle: float | None
+    #: The size of the tick labels, in pixels.
+    ticks_font_size: int
+    #: Put every other name on the opposite side, so the names have twice the room.
+    alternate_names: bool
     #: The size of the annotations shown next to the entries.
     annotations: AnnotationSize
     #: Where the tree of the entries comes from, if one is needed; by default, inferred from what is given.
@@ -224,8 +230,11 @@ class HeatmapSideConfiguration(Validated):
         self,
         *,
         title: str | None | DefaultValue = DEFAULT,
+        title_font_size: int | DefaultValue = DEFAULT,
         show_ticks: bool | DefaultValue = DEFAULT,
         ticks_angle: float | None | DefaultValue = DEFAULT,
+        ticks_font_size: int | DefaultValue = DEFAULT,
+        alternate_names: bool | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
         tree_source: TreeSource | None | DefaultValue = DEFAULT,
         order_source: OrderSource | None | DefaultValue = DEFAULT,
@@ -242,8 +251,11 @@ class HeatmapSideConfiguration(Validated):
             jl.SomeGraphs.HeatmapSideConfiguration(
                 **_given(
                     title=title,
+                    title_font_size=title_font_size,
                     show_ticks=show_ticks,
                     ticks_angle=ticks_angle,
+                    ticks_font_size=ticks_font_size,
+                    alternate_names=alternate_names,
                     annotations=annotations,
                     tree_source=tree_source,
                     order_source=order_source,

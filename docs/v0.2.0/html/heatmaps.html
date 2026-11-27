@@ -643,6 +643,15 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.title_font_size">
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapSideConfiguration.title_font_size
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.show_ticks">
 <code class="docutils literal notranslate">
 <span class="pre">HeatmapSideConfiguration.show_ticks
@@ -655,6 +664,24 @@
 <a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.ticks_angle">
 <code class="docutils literal notranslate">
 <span class="pre">HeatmapSideConfiguration.ticks_angle
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.ticks_font_size">
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapSideConfiguration.ticks_font_size
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.alternate_names">
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapSideConfiguration.alternate_names
 </span>
 </code>
 </a>
@@ -3904,6 +3931,20 @@ for details.
 </em>, 
 <em class="sig-param">
 <span class="n">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
 <span class="pre">show_ticks
 </span>
 </span>
@@ -3919,6 +3960,34 @@ for details.
 <em class="sig-param">
 <span class="n">
 <span class="pre">ticks_angle
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">ticks_font_size
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">Ellipsis
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">alternate_names
 </span>
 </span>
 <span class="o">
@@ -4139,6 +4208,15 @@ constrain the clustering rather than to show gaps.
 
 <li>
 <p>
+<strong>title_font_size
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
 <strong>show_ticks
 </strong> (
 <em>bool
@@ -4155,6 +4233,24 @@ constrain the clustering rather than to show gaps.
 <em> | 
 </em>
 <em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>ticks_font_size
+</strong> (
+<em>int
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>alternate_names
+</strong> (
+<em>bool
 </em>)
 </p>
 </li>
@@ -4332,6 +4428,36 @@ constrain the clustering rather than to show gaps.
 
 <dl class="py attribute">
 
+<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapSideConfiguration.title_font_size">
+
+<span class="sig-name descname">
+<span class="pre">title_font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.title_font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the title, in pixels.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
 <dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapSideConfiguration.show_ticks">
 
 <span class="sig-name descname">
@@ -4394,6 +4520,66 @@ constrain the clustering rather than to show gaps.
 
 <dd>
 <p>Rotate the tick labels by this angle, in degrees.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapSideConfiguration.ticks_font_size">
+
+<span class="sig-name descname">
+<span class="pre">ticks_font_size
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">int
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.ticks_font_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the tick labels, in pixels.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapSideConfiguration.alternate_names">
+
+<span class="sig-name descname">
+<span class="pre">alternate_names
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">bool
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapSideConfiguration.alternate_names" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Put every other name on the opposite side, so the names have twice the room.
 </p>
 
 </dd>
