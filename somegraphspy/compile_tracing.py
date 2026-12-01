@@ -2,8 +2,8 @@
 Record what Julia compiles while our public functions run (for internal use).
 
 Set ``METACELLS_TRACE_COMPILE`` to a directory before importing any of our packages to enable this (``1`` means the
-directory ``metacells_compiles`` in the working directory). Each process then writes two files there. ``<pid>.trace.jl``
-is Julia's own compile trace. ``<pid>.compiles.jsonl`` holds one JSON line per outermost call of a public function which
+directory ``metacells_compiles`` in the working directory). Each process then writes two files there. ``trace.<pid>.jl``
+is Julia's own compile trace. ``compiles.<pid>.jsonl`` holds one JSON line per outermost call of a public function which
 compiled something. Each line says which function was called, with what kind of arguments, from where, and what Julia
 compiled for it. Calls which compiled nothing are not written. What happens at a call which compiled is up to the
 compile handler (see ``dafpy.compile_handler``): by default, a warning.
@@ -117,14 +117,14 @@ def trace_path(directory: str) -> str:
     """
     The path of Julia's compile trace of this process (for internal use).
     """
-    return os.path.join(directory, f"{os.getpid()}.trace.jl")
+    return os.path.join(directory, f"trace.{os.getpid()}.jl")
 
 
 def records_path(directory: str) -> str:
     """
     The path of the records of this process (for internal use).
     """
-    return os.path.join(directory, f"{os.getpid()}.compiles.jsonl")
+    return os.path.join(directory, f"compiles.{os.getpid()}.jsonl")
 
 
 def configure_julia() -> None:
@@ -391,7 +391,7 @@ def report(directory: str) -> str:
     """
     calls: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for name in sorted(os.listdir(directory)):
-        if name.endswith(".compiles.jsonl"):
+        if name.startswith("compiles.") and name.endswith(".jsonl"):
             with open(os.path.join(directory, name), encoding="utf8") as file:
                 for line in file:
                     entry = json.loads(line)

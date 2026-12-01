@@ -30,8 +30,8 @@ def test_compile_tracing(tmp_path) -> None:
     subprocess.run([sys.executable, "-c", SESSION], env=dict(os.environ, **{SWITCH: str(tmp_path)}), check=True)
 
     names = os.listdir(tmp_path)
-    assert any(name.endswith(".trace.jl") for name in names)
-    records_names = [name for name in names if name.endswith(".compiles.jsonl")]
+    assert any(name.startswith("trace.") and name.endswith(".jl") for name in names)
+    records_names = [name for name in names if name.startswith("compiles.") and name.endswith(".jsonl")]
     assert len(records_names) == 1
 
     with open(tmp_path / records_names[0], encoding="utf8") as file:
