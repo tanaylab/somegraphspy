@@ -58,6 +58,8 @@ def run_workload() -> None:
         heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32"))),
     ]
     for graph in graphs:
+        # An editor reads a graph's data, and the entities of a points graph (to select points).
+        _ = graph.data
         graph.validate()
         _ = graph.json
         _ = graph.fig
@@ -67,5 +69,6 @@ def run_workload() -> None:
         _ = graph.png
         _ = graph.html
         _ = graph.standalone_html
+    _ = graphs[0].data.points.entities
     # Julia can't finish precompiling while the Kaleido process the images started is running.
     jl.SomeGraphs.Common.stop_kaleido()
