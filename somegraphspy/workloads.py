@@ -11,6 +11,8 @@ from .bars import SeriesData
 from .bars import bars_graph
 from .bars import series_bars_graph
 from .common import MatrixValuesData
+from .common import MaybeFloatSize
+from .common import PixelSize
 from .common import VectorEntitiesData
 from .common import VectorValuesData
 from .distributions import DistributionData
@@ -70,5 +72,18 @@ def run_workload() -> None:
         _ = graph.html
         _ = graph.standalone_html
     _ = graphs[0].data.points.entities
+
+    # An editor converts between the sizes of a heatmap's data area and of its cells.
+    heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
+    data_size = heatmap.sizes.data
+    cell_size = heatmap.cell_size(data_size=PixelSize(data_size.width, data_size.height))
+    _ = heatmap.data_size(cell_size=cell_size)
+    for maybe_cell_size in (
+        MaybeFloatSize(width=2.5, height=3.5),
+        MaybeFloatSize(width=2.5),
+        MaybeFloatSize(height=3.5),
+    ):
+        _ = heatmap.data_size(cell_size=maybe_cell_size)
+
     # Julia can't finish precompiling while the Kaleido process the images started is running.
     jl.SomeGraphs.Common.stop_kaleido()
