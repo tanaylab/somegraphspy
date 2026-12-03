@@ -67,6 +67,7 @@ __all__ = [
     "MatrixHoverLine",
     "MatrixHoverValues",
     "MatrixValuesData",
+    "MaybeFloatSize",
     "MaybePixelSize",
     "NAMED_COLOR_SCALES",
     "NumbersMatrix",
@@ -319,8 +320,8 @@ register_jl_type("MarginsConfiguration", MarginsConfiguration)
 
 class GenericSize(JlObject):
     """
-    A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize` or
-    :py:obj:`MaybePixelSize`. See the Julia
+    A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize`,
+    :py:obj:`MaybePixelSize` or :py:obj:`MaybeFloatSize`. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize>`__
     for details.
     """
@@ -365,6 +366,24 @@ class MaybePixelSize(GenericSize):
 
     def __init__(self, *, width: int | None = None, height: int | None = None) -> None:
         super().__init__(jl.SomeGraphs.MaybePixelSize(width=width, height=height))
+
+
+class MaybeFloatSize(GenericSize):
+    """
+    A :py:obj:`GenericSize` in pixels, which may be fractions of a pixel. It may give either or both of the ``width``
+    and ``height``. A dimension which is ``None`` isn't given. By default, neither is given. In Julia, this is a
+    ``GenericSize{Maybe{Float32}}``. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize>`__
+    for details.
+    """
+
+    #: The width in pixels, if given.
+    width: float | None
+    #: The height in pixels, if given.
+    height: float | None
+
+    def __init__(self, *, width: float | None = None, height: float | None = None) -> None:
+        super().__init__(jl.SomeGraphs.GenericSize[jl.Union[jl.Nothing, jl.Float32]](width, height))
 
 
 class PixelRectangle(JlObject):

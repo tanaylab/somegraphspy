@@ -389,6 +389,29 @@ def test_heatmap_layout() -> None:
     assert list(ordered_graph.placement.columns.order) == [2, 4, 3, 1]
 
 
+def test_heatmap_cell_size() -> None:
+    # The two groups of columns are separated by a gap of 5 pixels.
+    graph = sg.heatmap_graph(
+        entries=sg.MatrixValuesData(matrix=np.zeros((3, 4))),
+        columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(groups=sg.VectorValuesData(vector=[1, 1, 2, 2]))),
+    )
+
+    data_size = graph.data_size(cell_size=sg.MaybeFloatSize(width=2.5, height=3.3))
+    assert (data_size.width, data_size.height) == (15, 10)
+
+    cell_size = graph.cell_size(data_size=sg.PixelSize(15, 10))
+    assert (cell_size.width, cell_size.height) == (2.5, float(np.float32(10.0 / 3)))
+
+    data_size = graph.data_size(cell_size=cell_size)
+    assert (data_size.width, data_size.height) == (15, 10)
+
+    data_size = graph.data_size(cell_size=sg.MaybeFloatSize(width=50.0))
+    assert (data_size.width, data_size.height) == (205, None)
+
+    graph.configuration.figure.data_size = data_size
+    assert graph.sizes.data.width == 205
+
+
 def test_linkage_matrix() -> None:
     values = np.array([[0.0, 5.0, 1.0, 6.0, 2.0], [0.0, 5.0, 1.0, 6.0, 3.0]])
 

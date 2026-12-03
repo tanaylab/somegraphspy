@@ -16,6 +16,7 @@ from .common import AnnotationSize
 from .common import ArrangementData
 from .common import ColorsConfiguration
 from .common import FigureConfiguration
+from .common import GenericSize
 from .common import Graph
 from .common import IntegersVector
 from .common import LineConfiguration
@@ -451,6 +452,28 @@ class HeatmapGraph(Graph):
         for details.
         """
         jl.SomeGraphs.reset_placement_b(self.jl_obj)
+
+    def data_size(self, *, cell_size: GenericSize) -> GenericSize:
+        """
+        The size of the data area which gives each cell the ``cell_size``, in pixels (e.g. a :py:obj:`MaybeFloatSize`).
+        The columns give the width, and the rows give the height. A dimension whose cell size is ``None`` is ``None``
+        in the result. The data area also holds the gaps between the groups of the shown entries, so it is more than
+        the cell size times the number of entries. See the Julia
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size>`__
+        for details.
+        """
+        return _from_julia(jl.SomeGraphs.heatmap_data_size(self.jl_obj, cell_size=cell_size.jl_obj))
+
+    def cell_size(self, *, data_size: GenericSize) -> GenericSize:
+        """
+        The size of each cell, in pixels, if the data area has the ``data_size``, in whole pixels (e.g. a
+        :py:obj:`PixelSize`). The columns give the width, and the rows give the height. The gaps between the groups of
+        the shown entries are taken out first. A cell may be a fraction of a pixel. This is the reverse of
+        :py:obj:`data_size`. See the Julia
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size>`__
+        for details.
+        """
+        return _from_julia(jl.SomeGraphs.heatmap_cell_size(self.jl_obj, data_size=data_size.jl_obj))
 
     def entries_matrix_fields(self) -> MatrixFields:
         """
