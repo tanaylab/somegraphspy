@@ -140,6 +140,7 @@
     <span class="s2">"MatrixHoverLine"</span><span class="p">,</span>
     <span class="s2">"MatrixHoverValues"</span><span class="p">,</span>
     <span class="s2">"MatrixValuesData"</span><span class="p">,</span>
+    <span class="s2">"MaybeFloatSize"</span><span class="p">,</span>
     <span class="s2">"MaybePixelSize"</span><span class="p">,</span>
     <span class="s2">"NAMED_COLOR_SCALES"</span><span class="p">,</span>
     <span class="s2">"NumbersMatrix"</span><span class="p">,</span>
@@ -421,8 +422,8 @@
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.GenericSize">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GenericSize</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize` or</span>
-<span class="sd">    :py:obj:`MaybePixelSize`. See the Julia</span>
+<span class="sd">    A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize`,</span>
+<span class="sd">    :py:obj:`MaybePixelSize` or :py:obj:`MaybeFloatSize`. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
@@ -473,6 +474,27 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">MaybePixelSize</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="MaybeFloatSize">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.MaybeFloatSize">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MaybeFloatSize</span><span class="p">(</span><span class="n">GenericSize</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A :py:obj:`GenericSize` in pixels, which may be fractions of a pixel. It may give either or both of the ``width``</span>
+<span class="sd">    and ``height``. A dimension which is ``None`` isn't given. By default, neither is given. In Julia, this is a</span>
+<span class="sd">    ``GenericSize{Maybe{Float32}}``. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The width in pixels, if given.</span>
+    <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The height in pixels, if given.</span>
+    <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">GenericSize</span><span class="p">[</span><span class="n">jl</span><span class="o">.</span><span class="n">Union</span><span class="p">[</span><span class="n">jl</span><span class="o">.</span><span class="n">Nothing</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Float32</span><span class="p">]](</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">))</span></div>
 
 
 

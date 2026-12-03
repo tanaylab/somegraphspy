@@ -205,6 +205,24 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph.data_size">
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapGraph.data_size()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph.cell_size">
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapGraph.cell_size()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph.entries_matrix_fields">
 <code class="docutils literal notranslate">
 <span class="pre">HeatmapGraph.entries_matrix_fields()
@@ -1553,6 +1571,210 @@ for details.
 
 <dd class="field-odd">
 <p>None
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py method">
+
+<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapGraph.data_size">
+
+<span class="sig-name descname">
+<span class="pre">data_size
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">cell_size
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/heatmaps.html#HeatmapGraph.data_size">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapGraph.data_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of the data area which gives each cell the 
+<code class="docutils literal notranslate">
+<span class="pre">cell_size
+</span>
+</code>, in pixels (e.g. a 
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">MaybeFloatSize
+</span>
+</code>).
+The columns give the width, and the rows give the height. A dimension whose cell size is 
+<code class="docutils literal notranslate">
+<span class="pre">None
+</span>
+</code> is 
+<code class="docutils literal notranslate">
+<span class="pre">None
+</span>
+</code>
+in the result. The data area also holds the gaps between the groups of the shown entries, so it is more than
+the cell size times the number of entries. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<strong>cell_size
+</strong> (
+<a class="reference internal" href="common.html#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
+<em>GenericSize
+</em>
+</a>)
+</p>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>
+<a class="reference internal" href="common.html#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
+<em>GenericSize
+</em>
+</a>
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py method">
+
+<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapGraph.cell_size">
+
+<span class="sig-name descname">
+<span class="pre">cell_size
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">data_size
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/heatmaps.html#HeatmapGraph.cell_size">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapGraph.cell_size" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The size of each cell, in pixels, if the data area has the 
+<code class="docutils literal notranslate">
+<span class="pre">data_size
+</span>
+</code>, in whole pixels (e.g. a
+
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">PixelSize
+</span>
+</code>). The columns give the width, and the rows give the height. The gaps between the groups of
+the shown entries are taken out first. A cell may be a fraction of a pixel. This is the reverse of
+
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph.data_size" title="somegraphspy.heatmaps.HeatmapGraph.data_size">
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">data_size
+</span>
+</code>
+</a>. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<strong>data_size
+</strong> (
+<a class="reference internal" href="common.html#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
+<em>GenericSize
+</em>
+</a>)
+</p>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>
+<a class="reference internal" href="common.html#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
+<em>GenericSize
+</em>
+</a>
 </p>
 
 </dd>

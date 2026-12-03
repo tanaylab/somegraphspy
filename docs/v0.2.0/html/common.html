@@ -1389,6 +1389,37 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.MaybeFloatSize">
+<code class="docutils literal notranslate">
+<span class="pre">MaybeFloatSize
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.MaybeFloatSize.width">
+<code class="docutils literal notranslate">
+<span class="pre">MaybeFloatSize.width
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.MaybeFloatSize.height">
+<code class="docutils literal notranslate">
+<span class="pre">MaybeFloatSize.height
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.common.MaybePixelSize">
 <code class="docutils literal notranslate">
 <span class="pre">MaybePixelSize
@@ -9003,11 +9034,17 @@ of a column.
 <span class="pre">PixelSize
 </span>
 </code>
-</a> or
+</a>,
 
 <a class="reference internal" href="#somegraphspy.common.MaybePixelSize" title="somegraphspy.common.MaybePixelSize">
 <code class="xref py py-obj docutils literal notranslate">
 <span class="pre">MaybePixelSize
+</span>
+</code>
+</a> or 
+<a class="reference internal" href="#somegraphspy.common.MaybeFloatSize" title="somegraphspy.common.MaybeFloatSize">
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">MaybeFloatSize
 </span>
 </code>
 </a>. See the Julia
@@ -12716,6 +12753,234 @@ for details.
 
 <dd>
 <p>The title of the values.
+</p>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.common.MaybeFloatSize">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">MaybeFloatSize
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">width
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">height
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#MaybeFloatSize">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.MaybeFloatSize" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A 
+<a class="reference internal" href="#somegraphspy.common.GenericSize" title="somegraphspy.common.GenericSize">
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">GenericSize
+</span>
+</code>
+</a> in pixels, which may be fractions of a pixel. It may give either or both of the 
+<code class="docutils literal notranslate">
+<span class="pre">width
+</span>
+</code>
+and 
+<code class="docutils literal notranslate">
+<span class="pre">height
+</span>
+</code>. A dimension which is 
+<code class="docutils literal notranslate">
+<span class="pre">None
+</span>
+</code> isn’t given. By default, neither is given. In Julia, this is a
+
+<code class="docutils literal notranslate">
+<span class="pre">GenericSize{Maybe{Float32}}
+</span>
+</code>. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>width
+</strong> (
+<em>float
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>height
+</strong> (
+<em>float
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.MaybeFloatSize.width">
+
+<span class="sig-name descname">
+<span class="pre">width
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">float
+</span>
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">|
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">None
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.MaybeFloatSize.width" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The width in pixels, if given.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.MaybeFloatSize.height">
+
+<span class="sig-name descname">
+<span class="pre">height
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">float
+</span>
+<span class="w"> 
+</span>
+<span class="p">
+<span class="pre">|
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">None
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.MaybeFloatSize.height" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The height in pixels, if given.
 </p>
 
 </dd>

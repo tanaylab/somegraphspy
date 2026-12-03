@@ -89,6 +89,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrangementData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">FigureConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">GenericSize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegersVector</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineConfiguration</span>
@@ -558,6 +559,34 @@
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
         <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">reset_placement_b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="HeatmapGraph.data_size">
+<a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraph.data_size">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">:</span> <span class="n">GenericSize</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GenericSize</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The size of the data area which gives each cell the ``cell_size``, in pixels (e.g. a :py:obj:`MaybeFloatSize`).</span>
+<span class="sd">        The columns give the width, and the rows give the height. A dimension whose cell size is ``None`` is ``None``</span>
+<span class="sd">        in the result. The data area also holds the gaps between the groups of the shown entries, so it is more than</span>
+<span class="sd">        the cell size times the number of entries. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size&gt;`__</span>
+<span class="sd">        for details.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">heatmap_data_size</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="HeatmapGraph.cell_size">
+<a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraph.cell_size">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cell_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">data_size</span><span class="p">:</span> <span class="n">GenericSize</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GenericSize</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The size of each cell, in pixels, if the data area has the ``data_size``, in whole pixels (e.g. a</span>
+<span class="sd">        :py:obj:`PixelSize`). The columns give the width, and the rows give the height. The gaps between the groups of</span>
+<span class="sd">        the shown entries are taken out first. A cell may be a fraction of a pixel. This is the reverse of</span>
+<span class="sd">        :py:obj:`data_size`. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size&gt;`__</span>
+<span class="sd">        for details.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">heatmap_cell_size</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">data_size</span><span class="o">=</span><span class="n">data_size</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="HeatmapGraph.entries_matrix_fields">
