@@ -35,6 +35,7 @@ in all our Python packages that invoke Julia.
 """
 
 import builtins
+import errno
 import os
 import shutil
 import sys
@@ -43,6 +44,7 @@ import warnings
 from enum import Enum
 from types import EllipsisType
 from typing import Any
+from typing import List
 from typing import Mapping
 from typing import MutableMapping
 from typing import Sequence
@@ -95,6 +97,42 @@ def _default_julia_project(julia_exe: str) -> str:
         ) from exception
 
 
+def _blocking_standard_descriptors() -> List[int]:
+    """
+    Return those of the standard descriptors (input, output and error) which are blocking (for internal use).
+
+    Starting Julia makes them non-blocking, since Julia does its input and output through ``libuv``. A Python write to a
+    full pipe then fails with ``BlockingIOError`` instead of waiting. So the descriptors returned here are made blocking
+    again once Julia started (see ``_make_blocking``). This applies only to POSIX systems. A closed descriptor is
+    skipped.
+    """
+    if os.name != "posix":
+        return []
+    import fcntl  # pylint: disable=import-outside-toplevel
+
+    descriptors = []
+    for descriptor in (0, 1, 2):
+        try:
+            if not fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_NONBLOCK:
+                descriptors.append(descriptor)
+        except OSError as error:
+            if error.errno != errno.EBADF:
+                raise
+    return descriptors
+
+
+def _make_blocking(descriptors: Sequence[int]) -> None:
+    """
+    Make the ``descriptors`` blocking (for internal use).
+    """
+    if len(descriptors) > 0:
+        import fcntl  # pylint: disable=import-outside-toplevel
+
+        for descriptor in descriptors:
+            flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
+            fcntl.fcntl(descriptor, fcntl.F_SETFL, flags & ~os.O_NONBLOCK)
+
+
 # Expand the ``@default`` we accept in the two variables ``juliacall`` uses to locate Julia. It has no notion of "the
 # Julia I already have": ``PYTHON_JULIACALL_EXE`` must be an executable and ``PYTHON_JULIACALL_PROJECT`` a directory
 # which exists, and if neither is given then ``juliapkg`` installs a Julia and an environment of its own.
@@ -132,8 +170,14 @@ if os.environ.get("METACELLS_TRACE_COMPILE"):
 
     configure_julia()
 
+# Starting Julia makes the standard descriptors non-blocking (see ``_blocking_standard_descriptors``), so those which
+# were blocking are made blocking again.
+_BLOCKING_STANDARD_DESCRIPTORS = _blocking_standard_descriptors()
+
 from juliacall import AnyValue  # type: ignore # isort: skip
 from juliacall import Main  # type: ignore # isort: skip
+
+_make_blocking(_BLOCKING_STANDARD_DESCRIPTORS)
 
 # Our Julia code is the Julia package ``SomeGraphsPy``, in ``julia/SomeGraphsPy`` beside this file. It also caches the
 # code our calls compile. Its ``Project.toml`` lists the Julia packages we use.

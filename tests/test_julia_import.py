@@ -8,6 +8,8 @@ Test the Julia environment set up by ``SomeGraphs``, and the delegation to the w
 import copy
 import json
 import os
+import subprocess
+import sys
 import tomllib
 from typing import Any
 from typing import Collection
@@ -127,6 +129,17 @@ def test_default_is_the_ellipsis() -> None:
 def test_copied_default_is_default() -> None:
     assert copy.copy(DEFAULT) is DEFAULT
     assert copy.deepcopy({"palette": DEFAULT})["palette"] is DEFAULT
+
+
+def test_standard_descriptors_stay_blocking() -> None:
+    # Starting Julia makes the standard descriptors non-blocking, and importing ``somegraphspy`` makes them blocking
+    # again. So a large write to a slow pipe waits instead of failing. Here the output and the error are pipes.
+    program = (
+        "import fcntl, os, somegraphspy; "
+        "print([bool(fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_NONBLOCK) for descriptor in (1, 2)])"
+    )
+    result = subprocess.run([sys.executable, "-c", program], check=True, capture_output=True, text=True)
+    assert result.stdout.strip() == "[False, False]"
 
 
 def _is_julia_strings_vector(value: Any) -> bool:
