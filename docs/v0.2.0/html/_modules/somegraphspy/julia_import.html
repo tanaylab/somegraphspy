@@ -108,6 +108,7 @@
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">builtins</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">errno</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -116,6 +117,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EllipsisType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">MutableMapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
@@ -168,6 +170,42 @@
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exception</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_blocking_standard_descriptors</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return those of the standard descriptors (input, output and error) which are blocking (for internal use).</span>
+
+<span class="sd">    Starting Julia makes them non-blocking, since Julia does its input and output through ``libuv``. A Python write to a</span>
+<span class="sd">    full pipe then fails with ``BlockingIOError`` instead of waiting. So the descriptors returned here are made blocking</span>
+<span class="sd">    again once Julia started (see ``_make_blocking``). This applies only to POSIX systems. A closed descriptor is</span>
+<span class="sd">    skipped.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"posix"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+    <span class="n">descriptors</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">descriptor</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_GETFL</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">os</span><span class="o">.</span><span class="n">O_NONBLOCK</span><span class="p">:</span>
+                <span class="n">descriptors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">descriptor</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">error</span><span class="o">.</span><span class="n">errno</span> <span class="o">!=</span> <span class="n">errno</span><span class="o">.</span><span class="n">EBADF</span><span class="p">:</span>
+                <span class="k">raise</span>
+    <span class="k">return</span> <span class="n">descriptors</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_blocking</span><span class="p">(</span><span class="n">descriptors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Make the ``descriptors`` blocking (for internal use).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">descriptors</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+        <span class="k">for</span> <span class="n">descriptor</span> <span class="ow">in</span> <span class="n">descriptors</span><span class="p">:</span>
+            <span class="n">flags</span> <span class="o">=</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_GETFL</span><span class="p">)</span>
+            <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_SETFL</span><span class="p">,</span> <span class="n">flags</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">os</span><span class="o">.</span><span class="n">O_NONBLOCK</span><span class="p">)</span>
+
+
 <span class="c1"># Expand the ``@default`` we accept in the two variables ``juliacall`` uses to locate Julia. It has no notion of "the</span>
 <span class="c1"># Julia I already have": ``PYTHON_JULIACALL_EXE`` must be an executable and ``PYTHON_JULIACALL_PROJECT`` a directory</span>
 <span class="c1"># which exists, and if neither is given then ``juliapkg`` installs a Julia and an environment of its own.</span>
@@ -205,8 +243,14 @@
 
     <span class="n">configure_julia</span><span class="p">()</span>
 
+<span class="c1"># Starting Julia makes the standard descriptors non-blocking (see ``_blocking_standard_descriptors``), so those which</span>
+<span class="c1"># were blocking are made blocking again.</span>
+<span class="n">_BLOCKING_STANDARD_DESCRIPTORS</span> <span class="o">=</span> <span class="n">_blocking_standard_descriptors</span><span class="p">()</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyValue</span>  <span class="c1"># type: ignore # isort: skip</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">Main</span>  <span class="c1"># type: ignore # isort: skip</span>
+
+<span class="n">_make_blocking</span><span class="p">(</span><span class="n">_BLOCKING_STANDARD_DESCRIPTORS</span><span class="p">)</span>
 
 <span class="c1"># Our Julia code is the Julia package ``SomeGraphsPy``, in ``julia/SomeGraphsPy`` beside this file. It also caches the</span>
 <span class="c1"># code our calls compile. Its ``Project.toml`` lists the Julia packages we use.</span>
