@@ -349,7 +349,7 @@ def test_fill_side() -> None:
     base.data.columns.entities.names = ["A", "B", "C", "D"]
     base.data.columns.arrangement.subgroups.vector = ["P", "Q", "R", "S"]
     base.data.columns.arrangement.groups.vector = [1, 1, 2, 2]
-    base.configuration.columns.order_source = sg.OrderSource.OptimalTreeReorder
+    base.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     base.configuration.columns.dendogram_size = 40
 
     other = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[9.0, 8.0, 7.0, 6.0], [5.0, 4.0, 3.0, 2.0]])))

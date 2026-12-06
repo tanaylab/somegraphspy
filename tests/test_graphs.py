@@ -352,8 +352,8 @@ def test_heatmap_layout() -> None:
     assert graph.configuration.columns.tree_source is None
     assert graph.configuration.columns.order_source is None
 
-    graph.configuration.columns.order_source = sg.OrderSource.OptimalTreeReorder
-    assert graph.configuration.columns.order_source == sg.OrderSource.OptimalTreeReorder
+    graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    assert graph.configuration.columns.order_source == sg.OrderSource.GruvaeusWainerTreeReorder
     clustered_order = list(graph.placement.columns.order)
     assert clustered_order in ([1, 3, 2, 4], [4, 2, 3, 1])
     tree = graph.placement.columns.hclust
@@ -417,7 +417,7 @@ def test_linkage_matrix() -> None:
 
     # A tree computed by Julia is a valid SciPy tree, whose leaves are the order the graph is shown in.
     graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
-    graph.configuration.columns.order_source = sg.OrderSource.OptimalTreeReorder
+    graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     julia_tree = graph.placement.columns.hclust
     assert isinstance(julia_tree, np.ndarray)
     assert julia_tree.shape == (4, 4)

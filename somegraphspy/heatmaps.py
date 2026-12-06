@@ -85,9 +85,9 @@ class OrderSource(JlEnum):
 
     #: The leaves of the given tree, as they are.
     GivenTreeOrder = "GivenTreeOrder"
-    #: The leaves of the tree after reordering its branches using the (better) Bar-Joseph method.
-    OptimalTreeReorder = "OptimalTreeReorder"
-    #: The leaves of the tree after reordering its branches in the same (bad) way that R does.
+    #: The leaves of the tree after reordering its branches using the (better) Gruvaeus and Wainer method.
+    GruvaeusWainerTreeReorder = "GruvaeusWainerTreeReorder"
+    #: The leaves of the tree after reordering its branches in the same (bad) way that R's ``hclust`` does.
     RCompatibleTreeReorder = "RCompatibleTreeReorder"
     #: The ``order`` of the entities.
     GivenOrder = "GivenOrder"
