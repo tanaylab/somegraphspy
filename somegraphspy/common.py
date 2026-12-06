@@ -424,8 +424,12 @@ class GraphSizes(JlObject):
     #: The plot's area, which the margins leave in the figure. Its ``left`` and ``top`` are the left and top margins.
     plot: PixelRectangle
     #: The data area: the plot's area less the annotations and dendograms beside it. It includes the gaps between groups
-    #: of entries or between sub-graphs. SVG and PNG images and HTML pages hold it.
+    #: of entries or between sub-graphs. A configured ``data_size`` is the size of this area.
     data: PixelRectangle
+    #: The part of the data area which the data is drawn in. Usually this is all of it. With the ``same_scale``, explicit
+    #: ranges on both axes and a known figure size, it is the part which keeps a unit the same length on both axes. SVG
+    #: and PNG images and HTML pages hold it.
+    used_data: PixelRectangle
     #: The size of the net data area: the data area less these gaps.
     net_data: GenericSize
     #: The size of the smallest figure whose net data area is large enough.

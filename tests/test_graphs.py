@@ -496,6 +496,14 @@ def test_sizes() -> None:
     assert 0 < plot.left and plot.left + plot.width < 700 and 0 < plot.top and plot.top + plot.height < 450
     data = sizes.data
     assert (data.left, data.top, data.width, data.height) == (plot.left, plot.top, plot.width, plot.height)
+    used_data = sizes.used_data
+    assert isinstance(used_data, sg.PixelRectangle)
+    assert (used_data.left, used_data.top, used_data.width, used_data.height) == (
+        data.left,
+        data.top,
+        data.width,
+        data.height,
+    )
     assert sizes.net_data.width == plot.width
     assert sizes.minimal.width == 700 - plot.width + graph.configuration.figure.minimal_net_data_size.width
     rectangle = sg.PixelRectangle(left=1, top=2, width=3, height=4)
