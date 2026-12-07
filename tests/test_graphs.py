@@ -449,6 +449,21 @@ def test_reuse_placement() -> None:
     assert other_graph.configuration.final_placement is None
 
 
+def test_shared_data_copy() -> None:
+    graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [1.0, 6.0, 0.0, 5.0]])))
+    graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    copied_graph = graph.shared_data_copy()
+    assert isinstance(copied_graph, sg.HeatmapGraph)
+    clustered_order = list(graph.placement.columns.order)
+
+    # The look of the copy changes alone, and the copy reuses the placement.
+    copied_graph.configuration.columns.ticks_angle = 45
+    assert graph.configuration.columns.ticks_angle is None
+    copied_graph.reuse_placement(graph)
+    assert copied_graph.configuration.final_placement is not None
+    assert list(copied_graph.placement.columns.order) == clustered_order
+
+
 def test_heatmap_cell_size() -> None:
     # The two groups of columns are separated by a gap of 5 pixels.
     graph = sg.heatmap_graph(

@@ -1485,6 +1485,16 @@ class Graph(Validated):
         """
         return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_axes_b(self.jl_obj))
 
+    def shared_data_copy(self) -> "Graph":
+        """
+        Return a copy of the graph which shares its data values (its vectors, matrices, trees, ...) and nothing else.
+        Any field of the copy can be set without changing this graph, but changing a data value in place changes both.
+        See the Julia
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.shared_data_copy>`__
+        for details.
+        """
+        return self.__class__.wrap_jl_object(jl.SomeGraphs.shared_data_copy(self.jl_obj))
+
     def validate(self, name: str = "graph") -> None:
         """
         Validate the graph, raising an exception describing the problem if it isn't valid.

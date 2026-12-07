@@ -75,6 +75,7 @@ def run_workload() -> None:
 
     # An editor converts between the sizes of a heatmap's data area and of its cells.
     heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
+    copied_heatmap = heatmap.shared_data_copy()
     data_size = heatmap.sizes.data
     cell_size = heatmap.cell_size(data_size=PixelSize(data_size.width, data_size.height))
     _ = heatmap.data_size(cell_size=cell_size)
@@ -84,6 +85,9 @@ def run_workload() -> None:
         MaybeFloatSize(height=3.5),
     ):
         _ = heatmap.data_size(cell_size=maybe_cell_size)
+
+    # An editor changes only the look of a copy of a heatmap, which reuses its placement.
+    copied_heatmap.reuse_placement(heatmap)
 
     # Julia can't finish precompiling while the Kaleido process the images started is running.
     jl.SomeGraphs.Common.stop_kaleido()

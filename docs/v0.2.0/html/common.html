@@ -957,6 +957,15 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.Graph.shared_data_copy">
+<code class="docutils literal notranslate">
+<span class="pre">Graph.shared_data_copy()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.common.Graph.validate">
 <code class="docutils literal notranslate">
 <span class="pre">Graph.validate()
@@ -10280,6 +10289,61 @@ for details.
 <p>Flip the axes of the graph in-place and return it. See the Julia
 
 <a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_axes!">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<a class="reference internal" href="#somegraphspy.common.Graph" title="somegraphspy.common.Graph">
+<em>Graph
+</em>
+</a>
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py method">
+
+<dt class="sig sig-object py" id="somegraphspy.common.Graph.shared_data_copy">
+
+<span class="sig-name descname">
+<span class="pre">shared_data_copy
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#Graph.shared_data_copy">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.Graph.shared_data_copy" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Return a copy of the graph which shares its data values (its vectors, matrices, trees, …) and nothing else.
+Any field of the copy can be set without changing this graph, but changing a data value in place changes both.
+See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.shared_data_copy">documentation
 </a>
 for details.
 </p>
