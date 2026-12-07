@@ -51,6 +51,7 @@ __all__ = [
     "ContinuousColors",
     "DEFAULT_HOVER_FORMAT",
     "FigureConfiguration",
+    "FontConfiguration",
     "GenericSize",
     "Graph",
     "GraphSizes",
@@ -318,6 +319,33 @@ class MarginsConfiguration(Validated):
 register_jl_type("MarginsConfiguration", MarginsConfiguration)
 
 
+class FontConfiguration(Validated):
+    """
+    Configure the font of some text of the graph. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FontConfiguration>`__
+    for details.
+    """
+
+    #: The size of the text, in pixels.
+    size: int
+    #: Whether the text is bold.
+    is_bold: bool
+    #: Whether the text is italic.
+    is_italic: bool
+
+    def __init__(
+        self,
+        *,
+        size: int | DefaultValue = DEFAULT,
+        is_bold: bool | DefaultValue = DEFAULT,
+        is_italic: bool | DefaultValue = DEFAULT,
+    ) -> None:
+        super().__init__(jl.SomeGraphs.FontConfiguration(**_given(size=size, is_bold=is_bold, is_italic=is_italic)))
+
+
+register_jl_type("FontConfiguration", FontConfiguration)
+
+
 class GenericSize(JlObject):
     """
     A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize`,
@@ -461,8 +489,8 @@ class FigureConfiguration(Validated):
     background_color: str
     #: The color of the area around the graph.
     paper_color: str
-    #: The size of the figure's title, in pixels.
-    title_font_size: int
+    #: The font of the figure's title.
+    title_font: FontConfiguration
     #: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends
     #: of a column.
     legends_gap: int
@@ -478,7 +506,7 @@ class FigureConfiguration(Validated):
         minimal_net_data_size: PixelSize | DefaultValue = DEFAULT,
         background_color: str | DefaultValue = DEFAULT,
         paper_color: str | DefaultValue = DEFAULT,
-        title_font_size: int | DefaultValue = DEFAULT,
+        title_font: FontConfiguration | DefaultValue = DEFAULT,
         legends_gap: int | DefaultValue = DEFAULT,
         final_sizes: GraphSizes | None | DefaultValue = DEFAULT,
     ) -> None:
@@ -491,7 +519,7 @@ class FigureConfiguration(Validated):
                     minimal_net_data_size=minimal_net_data_size,
                     background_color=background_color,
                     paper_color=paper_color,
-                    title_font_size=title_font_size,
+                    title_font=title_font,
                     legends_gap=legends_gap,
                     final_sizes=final_sizes,
                 )
@@ -571,10 +599,10 @@ class LegendConfiguration(Validated):
     column: int | None
     #: The order of the legend in its column.
     order: float | None
-    #: The size of the entries (or of a color scale's tick labels), in pixels.
-    font_size: int
-    #: The size of the title, in pixels.
-    title_font_size: int
+    #: The font of the entries (or of a color scale's tick labels).
+    font: FontConfiguration
+    #: The font of the title.
+    title_font: FontConfiguration
 
     def __init__(
         self,
@@ -584,8 +612,8 @@ class LegendConfiguration(Validated):
         height: float | None | DefaultValue = DEFAULT,
         column: int | None | DefaultValue = DEFAULT,
         order: float | None | DefaultValue = DEFAULT,
-        font_size: int | DefaultValue = DEFAULT,
-        title_font_size: int | DefaultValue = DEFAULT,
+        font: FontConfiguration | DefaultValue = DEFAULT,
+        title_font: FontConfiguration | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.LegendConfiguration(
@@ -595,8 +623,8 @@ class LegendConfiguration(Validated):
                     height=height,
                     column=column,
                     order=order,
-                    font_size=font_size,
-                    title_font_size=title_font_size,
+                    font=font,
+                    title_font=title_font,
                 )
             )
         )
@@ -662,16 +690,16 @@ class AxisConfiguration(Validated):
     show_ticks: bool
     #: Rotate the tick labels by this angle, in degrees.
     ticks_angle: float | None
-    #: The size of the tick labels, in pixels.
-    ticks_font_size: int
+    #: The font of the tick labels.
+    ticks_font: FontConfiguration
     #: Show the grid lines (across the plot at the ticks).
     show_grid: bool
     #: The color of the grid lines.
     grid_color: str
     #: The title of the axis.
     title: str | None
-    #: The size of the title, in pixels.
-    title_font_size: int
+    #: The font of the title.
+    title_font: FontConfiguration
 
     def __init__(
         self,
@@ -681,11 +709,11 @@ class AxisConfiguration(Validated):
         position_value: float | None | DefaultValue = DEFAULT,
         show_ticks: bool | DefaultValue = DEFAULT,
         ticks_angle: float | None | DefaultValue = DEFAULT,
-        ticks_font_size: int | DefaultValue = DEFAULT,
+        ticks_font: FontConfiguration | DefaultValue = DEFAULT,
         show_grid: bool | DefaultValue = DEFAULT,
         grid_color: str | DefaultValue = DEFAULT,
         title: str | None | DefaultValue = DEFAULT,
-        title_font_size: int | DefaultValue = DEFAULT,
+        title_font: FontConfiguration | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.AxisConfiguration(
@@ -695,11 +723,11 @@ class AxisConfiguration(Validated):
                     position_value=position_value,
                     show_ticks=show_ticks,
                     ticks_angle=ticks_angle,
-                    ticks_font_size=ticks_font_size,
+                    ticks_font=ticks_font,
                     show_grid=show_grid,
                     grid_color=grid_color,
                     title=title,
-                    title_font_size=title_font_size,
+                    title_font=title_font,
                 )
             )
         )

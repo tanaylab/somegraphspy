@@ -20,6 +20,7 @@ from .common import BandsData
 from .common import BoolsVector
 from .common import ColorsConfiguration
 from .common import FigureConfiguration
+from .common import FontConfiguration
 from .common import Graph
 from .common import IntegersVector
 from .common import LegendConfiguration
@@ -186,8 +187,8 @@ class LabelsConfiguration(Validated):
     for details.
     """
 
-    #: The size of the text, in pixels.
-    font_size: int
+    #: The font of the text.
+    font: FontConfiguration
     #: The color of the text; ``None`` is the color of each label's point.
     color: str | None
     #: The color filling the box of each label; ``None`` is no background.
@@ -201,7 +202,7 @@ class LabelsConfiguration(Validated):
     def __init__(
         self,
         *,
-        font_size: int | DefaultValue = DEFAULT,
+        font: FontConfiguration | DefaultValue = DEFAULT,
         color: str | None | DefaultValue = DEFAULT,
         background_color: str | None | DefaultValue = DEFAULT,
         border: LineConfiguration | DefaultValue = DEFAULT,
@@ -209,7 +210,7 @@ class LabelsConfiguration(Validated):
     ) -> None:
         super().__init__(
             jl.SomeGraphs.LabelsConfiguration(
-                **_given(font_size=font_size, color=color, background_color=background_color, border=border, line=line)
+                **_given(font=font, color=color, background_color=background_color, border=border, line=line)
             )
         )
 

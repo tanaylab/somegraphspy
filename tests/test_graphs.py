@@ -276,18 +276,25 @@ def test_axis_position() -> None:
     assert graph.fig.layout.yaxis.anchor == "free"
 
 
-def test_font_sizes() -> None:
-    assert (sg.AxisConfiguration().ticks_font_size, sg.AxisConfiguration().title_font_size) == (12, 14)
-    assert sg.FigureConfiguration().title_font_size == 17
-    assert (sg.LegendConfiguration().font_size, sg.LegendConfiguration().title_font_size) == (12, 14)
-    side = sg.HeatmapSideConfiguration(ticks_font_size=8, title_font_size=10)
-    assert (side.ticks_font_size, side.title_font_size) == (8, 10)
+def test_fonts() -> None:
+    font = sg.FontConfiguration()
+    assert (font.size, font.is_bold, font.is_italic) == (12, False, False)
+    assert (sg.AxisConfiguration().ticks_font.size, sg.AxisConfiguration().title_font.size) == (12, 14)
+    assert sg.FigureConfiguration().title_font.size == 17
+    assert (sg.LegendConfiguration().font.size, sg.LegendConfiguration().title_font.size) == (12, 14)
+    side = sg.HeatmapSideConfiguration(
+        ticks_font=sg.FontConfiguration(size=8), title_font=sg.FontConfiguration(size=10, is_bold=True)
+    )
+    assert (side.ticks_font.size, side.title_font.size, side.title_font.is_bold) == (8, 10, True)
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0]),
         y=sg.VectorValuesData(vector=[1.0, 4.0]),
-        configuration=sg.PointsGraphConfiguration(x_axis=sg.AxisConfiguration(ticks_font_size=20)),
+        configuration=sg.PointsGraphConfiguration(
+            x_axis=sg.AxisConfiguration(ticks_font=sg.FontConfiguration(size=20, is_italic=True))
+        ),
     )
-    assert graph.fig.layout.xaxis.tickfont.size == 20
+    tick_font = graph.fig.layout.xaxis.tickfont
+    assert (tick_font.size, tick_font.weight, tick_font.style) == (20, "normal", "italic")
 
 
 def test_alternate_names() -> None:
@@ -310,7 +317,7 @@ def test_bars_gap() -> None:
 def test_point_labels() -> None:
     assert [member.name for member in sg.LabelDirection][:2] == ["AnyDirection", "UpDirection"]
     labels = sg.PointsGraphConfiguration().labels
-    assert (labels.font_size, labels.color, labels.background_color) == (12, "black", None)
+    assert (labels.font.size, labels.color, labels.background_color) == (12, "black", None)
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
         y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
@@ -318,13 +325,15 @@ def test_point_labels() -> None:
             entities=sg.VectorEntitiesData(names=["A", "B", "C"]),
             label_directions=[sg.LabelDirection.UpDirection, None, sg.LabelDirection.AnyDirection],
         ),
-        configuration=sg.PointsGraphConfiguration(labels=sg.LabelsConfiguration(font_size=10)),
+        configuration=sg.PointsGraphConfiguration(
+            labels=sg.LabelsConfiguration(font=sg.FontConfiguration(size=10, is_bold=True))
+        ),
     )
     label_directions = graph.data.points.label_directions
     assert label_directions is not None
     assert list(label_directions) == [sg.LabelDirection.UpDirection, None, sg.LabelDirection.AnyDirection]
     assert sorted(annotation.text for annotation in graph.fig.layout.annotations) == ["A", "C"]
-    assert graph.fig.layout.annotations[0].font.size == 10
+    assert (graph.fig.layout.annotations[0].font.size, graph.fig.layout.annotations[0].font.weight) == (10, "bold")
 
 
 def test_annotations() -> None:

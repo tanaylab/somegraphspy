@@ -16,6 +16,7 @@ from .common import AnnotationSize
 from .common import ArrangementData
 from .common import ColorsConfiguration
 from .common import FigureConfiguration
+from .common import FontConfiguration
 from .common import GenericSize
 from .common import Graph
 from .common import IntegersVector
@@ -194,14 +195,14 @@ class HeatmapSideConfiguration(Validated):
 
     #: The title of the axis.
     title: str | None
-    #: The size of the title, in pixels.
-    title_font_size: int
+    #: The font of the title.
+    title_font: FontConfiguration
     #: Show the tick labels (the names of the entries).
     show_ticks: bool
     #: Rotate the tick labels by this angle, in degrees.
     ticks_angle: float | None
-    #: The size of the tick labels, in pixels.
-    ticks_font_size: int
+    #: The font of the tick labels.
+    ticks_font: FontConfiguration
     #: Put every other name on the opposite side, so the names have twice the room.
     alternate_names: bool
     #: The size of the annotations shown next to the entries.
@@ -231,10 +232,10 @@ class HeatmapSideConfiguration(Validated):
         self,
         *,
         title: str | None | DefaultValue = DEFAULT,
-        title_font_size: int | DefaultValue = DEFAULT,
+        title_font: FontConfiguration | DefaultValue = DEFAULT,
         show_ticks: bool | DefaultValue = DEFAULT,
         ticks_angle: float | None | DefaultValue = DEFAULT,
-        ticks_font_size: int | DefaultValue = DEFAULT,
+        ticks_font: FontConfiguration | DefaultValue = DEFAULT,
         alternate_names: bool | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
         tree_source: TreeSource | None | DefaultValue = DEFAULT,
@@ -252,10 +253,10 @@ class HeatmapSideConfiguration(Validated):
             jl.SomeGraphs.HeatmapSideConfiguration(
                 **_given(
                     title=title,
-                    title_font_size=title_font_size,
+                    title_font=title_font,
                     show_ticks=show_ticks,
                     ticks_angle=ticks_angle,
-                    ticks_font_size=ticks_font_size,
+                    ticks_font=ticks_font,
                     alternate_names=alternate_names,
                     annotations=annotations,
                     tree_source=tree_source,
