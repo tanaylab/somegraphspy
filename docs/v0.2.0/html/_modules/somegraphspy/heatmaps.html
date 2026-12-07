@@ -300,6 +300,8 @@
     <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: The size of the annotations shown next to the entries.</span>
     <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span>
+    <span class="c1">#: The font of the titles of the annotations.</span>
+    <span class="n">annotations_font</span><span class="p">:</span> <span class="n">FontConfiguration</span>
     <span class="c1">#: Where the tree of the entries comes from, if one is needed; by default, inferred from what is given.</span>
     <span class="n">tree_source</span><span class="p">:</span> <span class="n">TreeSource</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="c1">#: Where the order of the entries comes from; by default, inferred from what is given.</span>
@@ -331,6 +333,7 @@
         <span class="n">ticks_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">annotations_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">tree_source</span><span class="p">:</span> <span class="n">TreeSource</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">order_source</span><span class="p">:</span> <span class="n">OrderSource</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">linkage</span><span class="p">:</span> <span class="n">HeatmapLinkage</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
@@ -352,6 +355,7 @@
                     <span class="n">ticks_font</span><span class="o">=</span><span class="n">ticks_font</span><span class="p">,</span>
                     <span class="n">alternate_names</span><span class="o">=</span><span class="n">alternate_names</span><span class="p">,</span>
                     <span class="n">annotations</span><span class="o">=</span><span class="n">annotations</span><span class="p">,</span>
+                    <span class="n">annotations_font</span><span class="o">=</span><span class="n">annotations_font</span><span class="p">,</span>
                     <span class="n">tree_source</span><span class="o">=</span><span class="n">tree_source</span><span class="p">,</span>
                     <span class="n">order_source</span><span class="o">=</span><span class="n">order_source</span><span class="p">,</span>
                     <span class="n">linkage</span><span class="o">=</span><span class="n">linkage</span><span class="p">,</span>
