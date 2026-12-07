@@ -21,6 +21,15 @@ for name in readdir(SOMEGRAPHSPY_DIRECTORY)
     end
 end
 
+# A vector of strings from Python holds PythonCall's `StaticString`s, each padded with zeros to the longest one.
+# PythonCall counts the padding in their `ncodeunits`, so `Base.isempty` is false for an empty one. Our code tests
+# strings with `isempty`, so this defines it for them, unless PythonCall (or another package) already does it right.
+# `DafPy` does the same, for sessions without `SomeGraphsPy`, with a wider signature: identical methods in two packages
+# fail the precompilation of any package which uses both.
+if !isempty(PythonCall.Utils.StaticString{UInt32, 1}(""))
+    Base.isempty(text::PythonCall.Utils.StaticString{T, N}) where {T <: Unsigned, N} = iterate(text) === nothing
+end
+
 function pyconvert_rule_jl_object(::Type{T}, x::Py) where {T}
     return PythonCall.pyconvert_return(pyconvert(T, x.jl_obj))
 end

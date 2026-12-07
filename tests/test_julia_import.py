@@ -153,6 +153,17 @@ def test_to_julia_of_strings() -> None:
         assert [str(entry) for entry in converted] == ["a", "b"]
 
 
+def test_empty_strings_are_empty_in_julia() -> None:
+    is_empty_per_entry = jl.seval("strings -> Bool[isempty(text) for text in strings]")
+    for value in (
+        ["a", "", "bc"],
+        np.array(["a", "", "bc"]),
+        np.array(["a", "", "bc"], dtype=object),
+        np.array([b"a", b"", b"bc"]),
+    ):
+        assert list(is_empty_per_entry(_to_julia(value))) == [False, True, False], f"for: {type(value)}"
+
+
 def test_to_julia_of_pandas_strings() -> None:
     pd = pytest.importorskip("pandas")
     for value in (pd.Series(["a", "b"]), pd.Index(["a", "b"]), pd.Categorical(["a", "b"])):
