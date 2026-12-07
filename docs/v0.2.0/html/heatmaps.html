@@ -205,6 +205,15 @@
 </li>
 
 <li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph.reuse_placement">
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapGraph.reuse_placement()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
 <a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph.data_size">
 <code class="docutils literal notranslate">
 <span class="pre">HeatmapGraph.data_size()
@@ -1579,6 +1588,100 @@ for details.
 </dt>
 
 <dd class="field-odd">
+<p>None
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py method">
+
+<dt class="sig sig-object py" id="somegraphspy.heatmaps.HeatmapGraph.reuse_placement">
+
+<span class="sig-name descname">
+<span class="pre">reuse_placement
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">previous_graph
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/heatmaps.html#HeatmapGraph.reuse_placement">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.heatmaps.HeatmapGraph.reuse_placement" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Reuse the placement cached in the 
+<code class="docutils literal notranslate">
+<span class="pre">previous_graph
+</span>
+</code> for each side of this graph which would be placed the same
+way. This saves clustering or slanting a side again when the graph changed only in other ways (for example, its
+colors or its titles). If only one side is placed the same way, the placement is computed right away, keeping
+that side’s placement. Nothing is done if this graph already has its placement, or if the 
+<code class="docutils literal notranslate">
+<span class="pre">previous_graph
+</span>
+</code>
+doesn’t have one. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!">documentation
+</a>
+for details.
+</p>
+
+<div class="admonition note">
+
+<p class="admonition-title">Note
+</p>
+
+<p>The data is compared by identity, so changing it in place isn’t noticed. Give this graph new data instead.
+</p>
+
+</div>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<strong>previous_graph
+</strong> (
+<a class="reference internal" href="#somegraphspy.heatmaps.HeatmapGraph" title="somegraphspy.heatmaps.HeatmapGraph">
+<em>HeatmapGraph
+</em>
+</a>)
+</p>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
 <p>None
 </p>
 

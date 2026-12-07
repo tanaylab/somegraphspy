@@ -566,6 +566,25 @@
         <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">reset_placement_b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="HeatmapGraph.reuse_placement">
+<a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraph.reuse_placement">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reuse_placement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">previous_graph</span><span class="p">:</span> <span class="s2">"HeatmapGraph"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Reuse the placement cached in the ``previous_graph`` for each side of this graph which would be placed the same</span>
+<span class="sd">        way. This saves clustering or slanting a side again when the graph changed only in other ways (for example, its</span>
+<span class="sd">        colors or its titles). If only one side is placed the same way, the placement is computed right away, keeping</span>
+<span class="sd">        that side's placement. Nothing is done if this graph already has its placement, or if the ``previous_graph``</span>
+<span class="sd">        doesn't have one. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!&gt;`__</span>
+<span class="sd">        for details.</span>
+
+<span class="sd">        .. note::</span>
+
+<span class="sd">            The data is compared by identity, so changing it in place isn't noticed. Give this graph new data instead.</span>
+<span class="sd">        """</span>
+        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">reuse_placement_b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">previous_graph</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="HeatmapGraph.data_size">
 <a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraph.data_size">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">data_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">:</span> <span class="n">GenericSize</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GenericSize</span><span class="p">:</span>

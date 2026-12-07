@@ -425,6 +425,30 @@ def test_heatmap_layout() -> None:
     assert list(ordered_graph.placement.columns.order) == [2, 4, 3, 1]
 
 
+def test_reuse_placement() -> None:
+    entries = sg.MatrixValuesData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]]))
+    graph = sg.heatmap_graph(entries=entries)
+    graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    clustered_order = list(graph.placement.columns.order)
+
+    # Only the look changed, so the graph gets the same placement.
+    new_graph = sg.heatmap_graph(entries=entries)
+    new_graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    new_graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    new_graph.configuration.columns.ticks_angle = 45
+    new_graph.reuse_placement(graph)
+    assert new_graph.configuration.final_placement is not None
+    assert list(new_graph.placement.columns.order) == clustered_order
+
+    # Other data, even with equal values, is placed again when needed. Both sides are clustered by it.
+    other_graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array(entries.matrix)))
+    other_graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    other_graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    other_graph.reuse_placement(graph)
+    assert other_graph.configuration.final_placement is None
+
+
 def test_heatmap_cell_size() -> None:
     # The two groups of columns are separated by a gap of 5 pixels.
     graph = sg.heatmap_graph(

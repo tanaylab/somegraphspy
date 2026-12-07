@@ -458,6 +458,22 @@ class HeatmapGraph(Graph):
         """
         jl.SomeGraphs.reset_placement_b(self.jl_obj)
 
+    def reuse_placement(self, previous_graph: "HeatmapGraph") -> None:
+        """
+        Reuse the placement cached in the ``previous_graph`` for each side of this graph which would be placed the same
+        way. This saves clustering or slanting a side again when the graph changed only in other ways (for example, its
+        colors or its titles). If only one side is placed the same way, the placement is computed right away, keeping
+        that side's placement. Nothing is done if this graph already has its placement, or if the ``previous_graph``
+        doesn't have one. See the Julia
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!>`__
+        for details.
+
+        .. note::
+
+            The data is compared by identity, so changing it in place isn't noticed. Give this graph new data instead.
+        """
+        jl.SomeGraphs.reuse_placement_b(self.jl_obj, previous_graph.jl_obj)
+
     def data_size(self, *, cell_size: GenericSize) -> GenericSize:
         """
         The size of the data area which gives each cell the ``cell_size``, in pixels (e.g. a :py:obj:`MaybeFloatSize`).
