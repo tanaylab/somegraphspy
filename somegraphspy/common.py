@@ -50,6 +50,7 @@ __all__ = [
     "ColorsConfiguration",
     "ContinuousColors",
     "DEFAULT_HOVER_FORMAT",
+    "EMPTY_CATEGORY_COLOR",
     "FigureConfiguration",
     "FontConfiguration",
     "GenericSize",
@@ -270,16 +271,27 @@ class AxisPosition(JlEnum):
 register_jl_type("AxisPosition", AxisPosition)
 
 
+#: The color of the entities whose categorical value is empty, by default (see :py:obj:`AutomaticColors` and
+#: :py:func:`categorical_palette`). See the Julia
+#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.EMPTY_CATEGORY_COLOR>`__
+#: for details.
+EMPTY_CATEGORY_COLOR = str(jl.SomeGraphs.EMPTY_CATEGORY_COLOR)
+
+
 class AutomaticColors(JlObject):
     """
     A marker for the ``palette`` of a :py:obj:`ColorsConfiguration`, specifying that string color values are
-    categorical keys whose colors are picked automatically. See the Julia
+    categorical keys whose colors are picked automatically. The entities whose value is empty are drawn in the
+    ``empty_color`` instead. If it is ``None``, the value of a shown entity can't be empty. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AutomaticColors>`__
     for details.
     """
 
-    def __init__(self) -> None:
-        super().__init__(jl.SomeGraphs.AutomaticColors())
+    #: The color of the entities whose value is empty, or ``None``.
+    empty_color: str | None
+
+    def __init__(self, *, empty_color: str | None | DefaultValue = DEFAULT) -> None:
+        super().__init__(jl.SomeGraphs.AutomaticColors(**_given(empty_color=empty_color)))
 
 
 register_jl_type("AutomaticColors", AutomaticColors)
@@ -1504,15 +1516,21 @@ class Graph(Validated):
         super().validate(name)
 
 
-def categorical_palette(values: StringsVector | Any, palette: str | DefaultValue = DEFAULT) -> CategoricalColors:
+def categorical_palette(
+    values: StringsVector | Any,
+    palette: str | DefaultValue = DEFAULT,
+    *,
+    empty_color: str | None | DefaultValue = DEFAULT,
+) -> CategoricalColors:
     """
-    Create a categorical colors palette assigning a distinct color to each of the ``values``. See the Julia
+    Create a categorical colors palette assigning a distinct color to each of the non-empty ``values``. An empty value
+    gets the ``empty_color``, after the others. If it is ``None``, the ``values`` can't be empty. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.categorical_palette>`__
     for details.
     """
     jl_values = jl.Vector(np.array([str(value) for value in values], dtype=str))
     if isinstance(palette, DefaultValue):
-        jl_palette = jl.SomeGraphs.categorical_palette(jl_values)
+        jl_palette = jl.SomeGraphs.categorical_palette(jl_values, **_given(empty_color=empty_color))
     else:
-        jl_palette = jl.SomeGraphs.categorical_palette(jl_values, palette)
+        jl_palette = jl.SomeGraphs.categorical_palette(jl_values, palette, **_given(empty_color=empty_color))
     return {str(key): str(jl.getindex(jl_palette, key)) for key in jl.keys(jl_palette)}

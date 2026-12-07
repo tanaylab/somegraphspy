@@ -717,6 +717,33 @@ def test_palette_order_is_legend_order() -> None:
     assert [trace.name for trace in graph.fig.data if trace.name in ("a", "b", "c")] == ["c", "a", "b"]
 
 
+def test_automatic_colors_empty_color() -> None:
+    assert sg.EMPTY_CATEGORY_COLOR == "grey"
+    assert sg.AutomaticColors().empty_color == sg.EMPTY_CATEGORY_COLOR
+    assert sg.AutomaticColors(empty_color=None).empty_color is None
+    configuration = sg.PointsGraphConfiguration()
+    configuration.points.colors.palette = sg.AutomaticColors(empty_color="black")
+    graph = sg.points_graph(
+        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        points=sg.PointsData(colors=sg.VectorValuesData(vector=["a", "", "b"])),
+        configuration=configuration,
+    )
+    # The empty value's trace takes no default color, so the trace after it gets Plotly's second default color.
+    assert [trace.marker.color for trace in graph.fig.data] == [None, "black", "#ff7f0e"]
+
+
+def test_categorical_palette() -> None:
+    assert list(sg.categorical_palette(["c", "", "a"]).items()) == [
+        ("a", "#00DFD6"),
+        ("c", "#FF0000"),
+        ("", sg.EMPTY_CATEGORY_COLOR),
+    ]
+    assert sg.categorical_palette(["c", "", "a"], empty_color="black")[""] == "black"
+    with pytest.raises(Exception, match="empty value for categorical_palette without an empty_color"):
+        sg.categorical_palette(["c", "", "a"], empty_color=None)
+
+
 def test_bare_graph_shows_its_type() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
     assert repr(graph).endswith(" (use .fig to show the graph)")
