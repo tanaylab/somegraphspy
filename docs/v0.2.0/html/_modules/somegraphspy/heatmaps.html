@@ -89,6 +89,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrangementData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">FigureConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">FontConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">GenericSize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegersVector</span>
@@ -163,9 +164,9 @@
 
     <span class="c1">#: The leaves of the given tree, as they are.</span>
     <span class="n">GivenTreeOrder</span> <span class="o">=</span> <span class="s2">"GivenTreeOrder"</span>
-    <span class="c1">#: The leaves of the tree after reordering its branches using the (better) Bar-Joseph method.</span>
-    <span class="n">OptimalTreeReorder</span> <span class="o">=</span> <span class="s2">"OptimalTreeReorder"</span>
-    <span class="c1">#: The leaves of the tree after reordering its branches in the same (bad) way that R does.</span>
+    <span class="c1">#: The leaves of the tree after reordering its branches using the (better) Gruvaeus and Wainer method.</span>
+    <span class="n">GruvaeusWainerTreeReorder</span> <span class="o">=</span> <span class="s2">"GruvaeusWainerTreeReorder"</span>
+    <span class="c1">#: The leaves of the tree after reordering its branches in the same (bad) way that R's ``hclust`` does.</span>
     <span class="n">RCompatibleTreeReorder</span> <span class="o">=</span> <span class="s2">"RCompatibleTreeReorder"</span>
     <span class="c1">#: The ``order`` of the entities.</span>
     <span class="n">GivenOrder</span> <span class="o">=</span> <span class="s2">"GivenOrder"</span>
@@ -287,14 +288,14 @@
 
     <span class="c1">#: The title of the axis.</span>
     <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="c1">#: The size of the title, in pixels.</span>
-    <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The font of the title.</span>
+    <span class="n">title_font</span><span class="p">:</span> <span class="n">FontConfiguration</span>
     <span class="c1">#: Show the tick labels (the names of the entries).</span>
     <span class="n">show_ticks</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: Rotate the tick labels by this angle, in degrees.</span>
     <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="c1">#: The size of the tick labels, in pixels.</span>
-    <span class="n">ticks_font_size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The font of the tick labels.</span>
+    <span class="n">ticks_font</span><span class="p">:</span> <span class="n">FontConfiguration</span>
     <span class="c1">#: Put every other name on the opposite side, so the names have twice the room.</span>
     <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="c1">#: The size of the annotations shown next to the entries.</span>
@@ -324,10 +325,10 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">title_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">title_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">show_ticks</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">ticks_font_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">ticks_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">tree_source</span><span class="p">:</span> <span class="n">TreeSource</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
@@ -345,10 +346,10 @@
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">HeatmapSideConfiguration</span><span class="p">(</span>
                 <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
                     <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
-                    <span class="n">title_font_size</span><span class="o">=</span><span class="n">title_font_size</span><span class="p">,</span>
+                    <span class="n">title_font</span><span class="o">=</span><span class="n">title_font</span><span class="p">,</span>
                     <span class="n">show_ticks</span><span class="o">=</span><span class="n">show_ticks</span><span class="p">,</span>
                     <span class="n">ticks_angle</span><span class="o">=</span><span class="n">ticks_angle</span><span class="p">,</span>
-                    <span class="n">ticks_font_size</span><span class="o">=</span><span class="n">ticks_font_size</span><span class="p">,</span>
+                    <span class="n">ticks_font</span><span class="o">=</span><span class="n">ticks_font</span><span class="p">,</span>
                     <span class="n">alternate_names</span><span class="o">=</span><span class="n">alternate_names</span><span class="p">,</span>
                     <span class="n">annotations</span><span class="o">=</span><span class="n">annotations</span><span class="p">,</span>
                     <span class="n">tree_source</span><span class="o">=</span><span class="n">tree_source</span><span class="p">,</span>
