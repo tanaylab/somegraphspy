@@ -207,6 +207,8 @@ class HeatmapSideConfiguration(Validated):
     alternate_names: bool
     #: The size of the annotations shown next to the entries.
     annotations: AnnotationSize
+    #: The font of the titles of the annotations.
+    annotations_font: FontConfiguration
     #: Where the tree of the entries comes from, if one is needed; by default, inferred from what is given.
     tree_source: TreeSource | None
     #: Where the order of the entries comes from; by default, inferred from what is given.
@@ -238,6 +240,7 @@ class HeatmapSideConfiguration(Validated):
         ticks_font: FontConfiguration | DefaultValue = DEFAULT,
         alternate_names: bool | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
+        annotations_font: FontConfiguration | DefaultValue = DEFAULT,
         tree_source: TreeSource | None | DefaultValue = DEFAULT,
         order_source: OrderSource | None | DefaultValue = DEFAULT,
         linkage: HeatmapLinkage | None | DefaultValue = DEFAULT,
@@ -259,6 +262,7 @@ class HeatmapSideConfiguration(Validated):
                     ticks_font=ticks_font,
                     alternate_names=alternate_names,
                     annotations=annotations,
+                    annotations_font=annotations_font,
                     tree_source=tree_source,
                     order_source=order_source,
                     linkage=linkage,

@@ -279,13 +279,40 @@ def test_axis_position() -> None:
 def test_fonts() -> None:
     font = sg.FontConfiguration()
     assert (font.size, font.is_bold, font.is_italic) == (12, False, False)
-    assert (sg.AxisConfiguration().ticks_font.size, sg.AxisConfiguration().title_font.size) == (12, 14)
-    assert sg.FigureConfiguration().title_font.size == 17
-    assert (sg.LegendConfiguration().font.size, sg.LegendConfiguration().title_font.size) == (12, 14)
-    side = sg.HeatmapSideConfiguration(
-        ticks_font=sg.FontConfiguration(size=8), title_font=sg.FontConfiguration(size=10, is_bold=True)
+    axis = sg.AxisConfiguration()
+    assert (axis.ticks_font.size, axis.ticks_font.is_bold, axis.title_font.size, axis.title_font.is_bold) == (
+        12,
+        False,
+        14,
+        True,
     )
-    assert (side.ticks_font.size, side.title_font.size, side.title_font.is_bold) == (8, 10, True)
+    assert (sg.FigureConfiguration().title_font.size, sg.FigureConfiguration().title_font.is_bold) == (17, True)
+    legend = sg.LegendConfiguration()
+    assert (legend.font.size, legend.font.is_bold, legend.title_font.size, legend.title_font.is_bold) == (
+        12,
+        False,
+        14,
+        True,
+    )
+    assert (
+        sg.BarsGraphConfiguration().annotations_font.size,
+        sg.BarsGraphConfiguration().annotations_font.is_bold,
+    ) == (
+        12,
+        True,
+    )
+    assert sg.SeriesBarsGraphConfiguration().annotations_font.is_bold
+    side = sg.HeatmapSideConfiguration(
+        ticks_font=sg.FontConfiguration(size=8),
+        title_font=sg.FontConfiguration(size=10),
+        annotations_font=sg.FontConfiguration(size=9, is_italic=True),
+    )
+    assert (side.ticks_font.size, side.title_font.size, side.title_font.is_bold) == (8, 10, False)
+    assert (side.annotations_font.size, side.annotations_font.is_bold, side.annotations_font.is_italic) == (
+        9,
+        False,
+        True,
+    )
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0]),
         y=sg.VectorValuesData(vector=[1.0, 4.0]),

@@ -14,6 +14,7 @@ from .common import BandsConfiguration
 from .common import BandsData
 from .common import ColorsConfiguration
 from .common import FigureConfiguration
+from .common import FontConfiguration
 from .common import Graph
 from .common import IntegersVector
 from .common import Stacking
@@ -89,6 +90,8 @@ class BarsGraphConfiguration(AbstractGraphConfiguration):
     bars: BarsConfiguration
     #: The size of the annotations shown next to the bars.
     annotations: AnnotationSize
+    #: The font of the titles of the annotations.
+    annotations_font: FontConfiguration
 
     def __init__(
         self,
@@ -101,6 +104,7 @@ class BarsGraphConfiguration(AbstractGraphConfiguration):
         colors: ColorsConfiguration | DefaultValue = DEFAULT,
         bars: BarsConfiguration | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
+        annotations_font: FontConfiguration | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.BarsGraphConfiguration(
@@ -113,6 +117,7 @@ class BarsGraphConfiguration(AbstractGraphConfiguration):
                     colors=colors,
                     bars=bars,
                     annotations=annotations,
+                    annotations_font=annotations_font,
                 )
             )
         )
@@ -277,6 +282,8 @@ class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
     bars: BarsConfiguration
     #: The size of the annotations shown next to the bars.
     annotations: AnnotationSize
+    #: The font of the titles of the annotations.
+    annotations_font: FontConfiguration
     #: Whether each series (or mirrored pair) has a sub-graph of its own, the gap between them, and their minimal size.
     sub_graphs: SubGraphsConfiguration
     #: Stack the series on top of each other.
@@ -293,6 +300,7 @@ class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
         values_orientation: ValuesOrientation | DefaultValue = DEFAULT,
         bars: BarsConfiguration | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
+        annotations_font: FontConfiguration | DefaultValue = DEFAULT,
         sub_graphs: SubGraphsConfiguration | DefaultValue = DEFAULT,
         stacking: Stacking | None | DefaultValue = DEFAULT,
         mirrored: bool | DefaultValue = DEFAULT,
@@ -306,6 +314,7 @@ class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
                     values_orientation=values_orientation,
                     bars=bars,
                     annotations=annotations,
+                    annotations_font=annotations_font,
                     sub_graphs=sub_graphs,
                     stacking=stacking,
                     mirrored=mirrored,
