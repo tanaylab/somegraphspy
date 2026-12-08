@@ -22,6 +22,7 @@ from somegraphspy.julia_import import _GLUE_PROJECT_PATH
 from somegraphspy.julia_import import DEFAULT
 from somegraphspy.julia_import import JlObject
 from somegraphspy.julia_import import _given
+from somegraphspy.julia_import import _real_depot_path
 from somegraphspy.julia_import import _to_julia
 from somegraphspy.julia_import import jl
 
@@ -140,6 +141,22 @@ def test_standard_descriptors_stay_blocking() -> None:
     )
     result = subprocess.run([sys.executable, "-c", program], check=True, capture_output=True, text=True)
     assert result.stdout.strip() == "[False, False]"
+
+
+def test_real_depot_path(tmp_path: Any) -> None:
+    real = tmp_path / "real"
+    real.mkdir()
+    link = tmp_path / "link"
+    link.symlink_to(real)
+    missing = tmp_path / "missing"
+    assert _real_depot_path(f"{link}:{real}:") == f"{real}:"
+    assert _real_depot_path(f"{missing}:{link}") == f"{missing}:{real}"
+
+
+def test_julia_lists_each_depot_once() -> None:
+    depot_path = list(jl.seval("Base.DEPOT_PATH"))
+    depots = [os.path.realpath(str(depot)) for depot in depot_path if os.path.isdir(str(depot))]
+    assert len(depots) == len(set(depots)), f"a depot is listed twice: {depot_path}"
 
 
 def _is_julia_strings_vector(value: Any) -> bool:

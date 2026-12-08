@@ -133,6 +133,31 @@ def _make_blocking(descriptors: Sequence[int]) -> None:
             fcntl.fcntl(descriptor, fcntl.F_SETFL, flags & ~os.O_NONBLOCK)
 
 
+def _real_depot_path(depot_path: str) -> str:
+    """
+    Return the ``depot_path`` (a value of ``JULIA_DEPOT_PATH``) with each of its directories spelled by its real path,
+    and listed once (for internal use).
+
+    Julia lists a depot twice when it reaches it by two spellings. For example, conda's activation names the
+    environment's depot through a symbolic link, and Julia adds its own bundled depot, the same directory, by its real
+    path. Julia then reads the header of every cache file twice whenever it loads a package. An empty entry (which asks
+    for Julia's default depots) is kept, and so is an entry which isn't a directory.
+    """
+    entries: List[str] = []
+    for entry in depot_path.split(os.pathsep):
+        if entry != "" and os.path.isdir(entry):
+            entry = os.path.realpath(entry)
+        if entry == "" or entry not in entries:
+            entries.append(entry)
+    return os.pathsep.join(entries)
+
+
+# Spell each depot by its real path (see ``_real_depot_path``). Julia reads the variable once, when it starts, so this
+# is done only if ``juliacall`` has not been imported yet. It comes first, so the ``julia`` asked below for its default
+# environment sees the same depots as the Julia ``juliacall`` starts.
+if "juliacall" not in sys.modules and os.environ.get("JULIA_DEPOT_PATH"):
+    os.environ["JULIA_DEPOT_PATH"] = _real_depot_path(os.environ["JULIA_DEPOT_PATH"])
+
 # Expand the ``@default`` we accept in the two variables ``juliacall`` uses to locate Julia. It has no notion of "the
 # Julia I already have": ``PYTHON_JULIACALL_EXE`` must be an executable and ``PYTHON_JULIACALL_PROJECT`` a directory
 # which exists, and if neither is given then ``juliapkg`` installs a Julia and an environment of its own.
