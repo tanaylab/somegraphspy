@@ -449,10 +449,10 @@ def test_reuse_placement() -> None:
     assert other_graph.configuration.final_placement is None
 
 
-def test_shared_data_copy() -> None:
+def test_clone_sharing_data() -> None:
     graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [1.0, 6.0, 0.0, 5.0]])))
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
-    copied_graph = graph.shared_data_copy()
+    copied_graph = graph.clone_sharing_data()
     assert isinstance(copied_graph, sg.HeatmapGraph)
     clustered_order = list(graph.placement.columns.order)
 

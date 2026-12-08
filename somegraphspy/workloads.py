@@ -75,7 +75,7 @@ def run_workload() -> None:
 
     # An editor converts between the sizes of a heatmap's data area and of its cells.
     heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
-    copied_heatmap = heatmap.shared_data_copy()
+    copied_heatmap = heatmap.clone_sharing_data()
     data_size = heatmap.sizes.data
     cell_size = heatmap.cell_size(data_size=PixelSize(data_size.width, data_size.height))
     _ = heatmap.data_size(cell_size=cell_size)
