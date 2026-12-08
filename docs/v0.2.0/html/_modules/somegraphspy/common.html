@@ -123,6 +123,7 @@
     <span class="s2">"ColorsConfiguration"</span><span class="p">,</span>
     <span class="s2">"ContinuousColors"</span><span class="p">,</span>
     <span class="s2">"DEFAULT_HOVER_FORMAT"</span><span class="p">,</span>
+    <span class="s2">"EMPTY_CATEGORY_COLOR"</span><span class="p">,</span>
     <span class="s2">"FigureConfiguration"</span><span class="p">,</span>
     <span class="s2">"FontConfiguration"</span><span class="p">,</span>
     <span class="s2">"GenericSize"</span><span class="p">,</span>
@@ -364,18 +365,29 @@
 <span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"AxisPosition"</span><span class="p">,</span> <span class="n">AxisPosition</span><span class="p">)</span>
 
 
+<span class="c1">#: The color of the entities whose categorical value is empty, by default (see :py:obj:`AutomaticColors` and</span>
+<span class="c1">#: :py:func:`categorical_palette`). See the Julia</span>
+<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.EMPTY_CATEGORY_COLOR&gt;`__</span>
+<span class="c1">#: for details.</span>
+<span class="n">EMPTY_CATEGORY_COLOR</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">EMPTY_CATEGORY_COLOR</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="AutomaticColors">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.AutomaticColors">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AutomaticColors</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A marker for the ``palette`` of a :py:obj:`ColorsConfiguration`, specifying that string color values are</span>
-<span class="sd">    categorical keys whose colors are picked automatically. See the Julia</span>
+<span class="sd">    categorical keys whose colors are picked automatically. The entities whose value is empty are drawn in the</span>
+<span class="sd">    ``empty_color`` instead. If it is ``None``, the value of a shown entity can't be empty. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AutomaticColors&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">AutomaticColors</span><span class="p">())</span></div>
+    <span class="c1">#: The color of the entities whose value is empty, or ``None``.</span>
+    <span class="n">empty_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">empty_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">AutomaticColors</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">empty_color</span><span class="o">=</span><span class="n">empty_color</span><span class="p">)))</span></div>
 
 
 
@@ -1744,17 +1756,23 @@
 
 <div class="viewcode-block" id="categorical_palette">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.categorical_palette">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">categorical_palette</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">StringsVector</span> <span class="o">|</span> <span class="n">Any</span><span class="p">,</span> <span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalColors</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">categorical_palette</span><span class="p">(</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n">StringsVector</span> <span class="o">|</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">empty_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalColors</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Create a categorical colors palette assigning a distinct color to each of the ``values``. See the Julia</span>
+<span class="sd">    Create a categorical colors palette assigning a distinct color to each of the non-empty ``values``. An empty value</span>
+<span class="sd">    gets the ``empty_color``, after the others. If it is ``None``, the ``values`` can't be empty. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.categorical_palette&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl_values</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">palette</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
-        <span class="n">jl_palette</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">categorical_palette</span><span class="p">(</span><span class="n">jl_values</span><span class="p">)</span>
+        <span class="n">jl_palette</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">categorical_palette</span><span class="p">(</span><span class="n">jl_values</span><span class="p">,</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">empty_color</span><span class="o">=</span><span class="n">empty_color</span><span class="p">))</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">jl_palette</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">categorical_palette</span><span class="p">(</span><span class="n">jl_values</span><span class="p">,</span> <span class="n">palette</span><span class="p">)</span>
+        <span class="n">jl_palette</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">categorical_palette</span><span class="p">(</span><span class="n">jl_values</span><span class="p">,</span> <span class="n">palette</span><span class="p">,</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">empty_color</span><span class="o">=</span><span class="n">empty_color</span><span class="p">))</span>
     <span class="k">return</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">):</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">jl_palette</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">jl_palette</span><span class="p">)}</span></div>
 
 </pre></div>
