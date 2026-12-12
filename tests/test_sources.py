@@ -222,8 +222,8 @@ def test_python_source_function() -> None:
         'y = SomeGraphs.VectorValuesData(; vector = [1.0, 4.0, 9.0], title = "Y"), '
         "points = SomeGraphs.PointsData(; "
         'colors = SomeGraphs.VectorValuesData(; vector = [0.0, 1.0, 2.0], title = "C"), '
-        'entities = SomeGraphs.VectorEntitiesData(; hover_lines = [["X: 1.0<br>Y: 1.0<br>C: 0.0", '
-        '"X: 2.0<br>Y: 4.0<br>C: 1.0", "X: 3.0<br>Y: 9.0<br>C: 2.0"]]))))'
+        'entities = SomeGraphs.VectorEntitiesData(; hover_lines = [["X: 1.0", "X: 2.0", "X: 3.0"], '
+        '["Y: 1.0", "Y: 4.0", "Y: 9.0"], ["C: 0.0", "C: 1.0", "C: 2.0"]]))))'
     )
     assert graph.json == str(julia_json)
 
