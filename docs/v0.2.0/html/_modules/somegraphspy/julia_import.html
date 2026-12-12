@@ -206,6 +206,31 @@
             <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_SETFL</span><span class="p">,</span> <span class="n">flags</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">os</span><span class="o">.</span><span class="n">O_NONBLOCK</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_real_depot_path</span><span class="p">(</span><span class="n">depot_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the ``depot_path`` (a value of ``JULIA_DEPOT_PATH``) with each of its directories spelled by its real path,</span>
+<span class="sd">    and listed once (for internal use).</span>
+
+<span class="sd">    Julia lists a depot twice when it reaches it by two spellings. For example, conda's activation names the</span>
+<span class="sd">    environment's depot through a symbolic link, and Julia adds its own bundled depot, the same directory, by its real</span>
+<span class="sd">    path. Julia then reads the header of every cache file twice whenever it loads a package. An empty entry (which asks</span>
+<span class="sd">    for Julia's default depots) is kept, and so is an entry which isn't a directory.</span>
+<span class="sd">    """</span>
+    <span class="n">entries</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">depot_path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">entry</span> <span class="o">!=</span> <span class="s2">""</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">entry</span><span class="p">):</span>
+            <span class="n">entry</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">entry</span> <span class="o">==</span> <span class="s2">""</span> <span class="ow">or</span> <span class="n">entry</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
+            <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span>
+
+
+<span class="c1"># Spell each depot by its real path (see ``_real_depot_path``). Julia reads the variable once, when it starts, so this</span>
+<span class="c1"># is done only if ``juliacall`` has not been imported yet. It comes first, so the ``julia`` asked below for its default</span>
+<span class="c1"># environment sees the same depots as the Julia ``juliacall`` starts.</span>
+<span class="k">if</span> <span class="s2">"juliacall"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"JULIA_DEPOT_PATH"</span><span class="p">):</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"JULIA_DEPOT_PATH"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_real_depot_path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"JULIA_DEPOT_PATH"</span><span class="p">])</span>
+
 <span class="c1"># Expand the ``@default`` we accept in the two variables ``juliacall`` uses to locate Julia. It has no notion of "the</span>
 <span class="c1"># Julia I already have": ``PYTHON_JULIACALL_EXE`` must be an executable and ``PYTHON_JULIACALL_PROJECT`` a directory</span>
 <span class="c1"># which exists, and if neither is given then ``juliapkg`` installs a Julia and an environment of its own.</span>

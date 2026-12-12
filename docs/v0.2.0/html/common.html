@@ -979,9 +979,9 @@
 </li>
 
 <li class="toctree-l4">
-<a class="reference internal" href="#somegraphspy.common.Graph.shared_data_copy">
+<a class="reference internal" href="#somegraphspy.common.Graph.clone_sharing_data">
 <code class="docutils literal notranslate">
-<span class="pre">Graph.shared_data_copy()
+<span class="pre">Graph.clone_sharing_data()
 </span>
 </code>
 </a>
@@ -10491,23 +10491,23 @@ for details.
 
 <dl class="py method">
 
-<dt class="sig sig-object py" id="somegraphspy.common.Graph.shared_data_copy">
+<dt class="sig sig-object py" id="somegraphspy.common.Graph.clone_sharing_data">
 
 <span class="sig-name descname">
-<span class="pre">shared_data_copy
+<span class="pre">clone_sharing_data
 </span>
 </span>
 <span class="sig-paren">(
 </span>
 <span class="sig-paren">)
 </span>
-<a class="reference internal" href="_modules/somegraphspy/common.html#Graph.shared_data_copy">
+<a class="reference internal" href="_modules/somegraphspy/common.html#Graph.clone_sharing_data">
 <span class="viewcode-link">
 <span class="pre">[source]
 </span>
 </span>
 </a>
-<a class="headerlink" href="#somegraphspy.common.Graph.shared_data_copy" title="Link to this definition">
+<a class="headerlink" href="#somegraphspy.common.Graph.clone_sharing_data" title="Link to this definition">
 </a>
 </dt>
 
@@ -10516,7 +10516,7 @@ for details.
 Any field of the copy can be set without changing this graph, but changing a data value in place changes both.
 See the Julia
 
-<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.shared_data_copy">documentation
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.clone_sharing_data">documentation
 </a>
 for details.
 </p>
@@ -14618,7 +14618,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">does
 </span> 
-<span class="pre">five
+<span class="pre">seven
 </span> 
 <span class="pre">things,
 </span> 
@@ -14756,7 +14756,33 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">every
 </span> 
-<span class="pre">render.\n//\n//
+<span class="pre">render,\n//
+</span> 
+<span class="pre">except
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">user
+</span> 
+<span class="pre">moved
+</span> 
+<span class="pre">(by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">zoom
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">pan).\n//\n//
 </span> 
 <span class="pre">It
 </span> 
@@ -14964,20 +14990,6 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">line
 </span> 
-<span class="pre">of
-</span> 
-<span class="pre">a
-</span> 
-<span class="pre">graph
-</span> 
-<span class="pre">with
-</span> 
-<span class="pre">the
-</span> 
-<span class="pre">same
-</span> 
-<span class="pre">scale
-</span> 
 <span class="pre">at
 </span> 
 <span class="pre">its
@@ -14992,13 +15004,49 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">axis,
 </span> 
+<span class="pre">or
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">nearest
+</span> 
+<span class="pre">edge
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">while\n//
+</span> 
+<span class="pre">that
+</span> 
+<span class="pre">value
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">out
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">shown
+</span> 
+<span class="pre">range,
+</span> 
 <span class="pre">and
 </span> 
 <span class="pre">the
 </span> 
 <span class="pre">titles
 </span> 
-<span class="pre">of\n//
+<span class="pre">of
 </span> 
 <span class="pre">the
 </span> 
@@ -15020,37 +15068,55 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">Plotly
 </span> 
-<span class="pre">may
+<span class="pre">keeps
 </span> 
-<span class="pre">widen
+<span class="pre">an
 </span> 
-<span class="pre">a
+<span class="pre">axis\n//
 </span> 
-<span class="pre">range,
+<span class="pre">line
 </span> 
-<span class="pre">or
+<span class="pre">at
 </span> 
-<span class="pre">shrink
+<span class="pre">its
 </span> 
-<span class="pre">a
+<span class="pre">place
 </span> 
-<span class="pre">domain,
-</span> 
-<span class="pre">to
-</span> 
-<span class="pre">keep
+<span class="pre">on
 </span> 
 <span class="pre">the
 </span> 
-<span class="pre">scale,
+<span class="pre">paper,
 </span> 
-<span class="pre">which
+<span class="pre">while
 </span> 
-<span class="pre">moves\n//
+<span class="pre">a
 </span> 
-<span class="pre">that
+<span class="pre">zoom
 </span> 
-<span class="pre">value;
+<span class="pre">or
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">pan
+</span> 
+<span class="pre">(or
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">keeping
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">scale)
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">ranges;\n//
 </span> 
 <span class="pre">SomeGraphs
 </span> 
@@ -15071,6 +15137,234 @@ as the image when it is the value of a cell.
 <span class="pre">(see
 </span> 
 <span class="pre">`axis_line_place`).\n//\n//
+</span> 
+<span class="pre">It
+</span> 
+<span class="pre">disables
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">lays
+</span> 
+<span class="pre">beside
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">inside
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">zero),
+</span> 
+<span class="pre">after
+</span> 
+<span class="pre">every\n//
+</span> 
+<span class="pre">render.
+</span> 
+<span class="pre">Over
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">data
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">would
+</span> 
+<span class="pre">turn
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">zoom,
+</span> 
+<span class="pre">pan
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">selection
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">starts
+</span> 
+<span class="pre">on
+</span> 
+<span class="pre">them
+</span> 
+<span class="pre">into
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">move
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">that
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">axis.
+</span> 
+<span class="pre">It\n//
+</span> 
+<span class="pre">also
+</span> 
+<span class="pre">disables
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">corners
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">subplot
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">shares
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">another.
+</span> 
+<span class="pre">They
+</span> 
+<span class="pre">would
+</span> 
+<span class="pre">take
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">drags
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a\n//
+</span> 
+<span class="pre">neighbor\'s
+</span> 
+<span class="pre">strips.\n//\n//
+</span> 
+<span class="pre">It
+</span> 
+<span class="pre">keeps
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">twin
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">log
+</span> 
+<span class="pre">ticks
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">hidden
+</span> 
+<span class="pre">linear
+</span> 
+<span class="pre">axis)
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">overlays,
+</span> 
+<span class="pre">after\n//
+</span> 
+<span class="pre">every
+</span> 
+<span class="pre">render,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">disables
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">strips.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">twin
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot\n//
+</span> 
+<span class="pre">area.\n//\n//
 </span> 
 <span class="pre">It
 </span> 
@@ -15228,7 +15522,121 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">is
 </span> 
-<span class="pre">shown.\n\n//
+<span class="pre">shown.\n//\n//
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">host
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">figure
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">place
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">shown
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">`uirevision`
+</span> 
+<span class="pre">purges
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">draws
+</span> 
+<span class="pre">it\n//
+</span> 
+<span class="pre">anew
+</span> 
+<span class="pre">(so
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">double
+</span> 
+<span class="pre">click
+</span> 
+<span class="pre">resets
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axes
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">new
+</span> 
+<span class="pre">figure\'s
+</span> 
+<span class="pre">ranges),
+</span> 
+<span class="pre">then
+</span> 
+<span class="pre">attaches
+</span> 
+<span class="pre">this
+</span> 
+<span class="pre">again.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">drops\n//
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">listeners
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">purged
+</span> 
+<span class="pre">graph,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hooks
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">attached
+</span> 
+<span class="pre">again,
+</span> 
+<span class="pre">from
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">fresh
+</span> 
+<span class="pre">start.\n\n//
 </span> 
 <span class="pre">How
 </span> 
@@ -15317,6 +15725,242 @@ as the image when it is the value of a cell.
 <span class="pre">&quot;plotly_relayout&quot;,
 </span> 
 <span class="pre">&quot;plotly_update&quot;];\n\n//
+</span> 
+<span class="pre">Whether
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">make
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`change`
+</span> 
+<span class="pre">(anything
+</span> 
+<span class="pre">`JSON.stringify`
+</span> 
+<span class="pre">takes)
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">render
+</span> 
+<span class="pre">`hook`
+</span> 
+<span class="pre">(its
+</span> 
+<span class="pre">name)
+</span> 
+<span class="pre">found
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`\n//
+</span> 
+<span class="pre">needs,
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">`null`
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">needs
+</span> 
+<span class="pre">none:
+</span> 
+<span class="pre">not
+</span> 
+<span class="pre">if
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">change
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hook\'s
+</span> 
+<span class="pre">last,
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">render
+</span> 
+<span class="pre">since
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">it\n//
+</span> 
+<span class="pre">needed
+</span> 
+<span class="pre">none.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">undo
+</span> 
+<span class="pre">such
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">change
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">scale
+</span> 
+<span class="pre">constraint
+</span> 
+<span class="pre">shrinks
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">domains
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">same
+</span> 
+<span class="pre">scale
+</span> 
+<span class="pre">fit
+</span> 
+<span class="pre">sets,\n//
+</span> 
+<span class="pre">after
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">double
+</span> 
+<span class="pre">click
+</span> 
+<span class="pre">resets
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axes),
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">making
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">again
+</span> 
+<span class="pre">would
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">repeat
+</span> 
+<span class="pre">after
+</span> 
+<span class="pre">every
+</span> 
+<span class="pre">render,
+</span> 
+<span class="pre">forever.\nfunction
+</span> 
+<span class="pre">some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">hook,
+</span> 
+<span class="pre">change)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">graph._some_graphs_last_change_per_hook
+</span> 
+<span class="pre">??=
+</span> 
+<span class="pre">{};\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">last_change_per_hook
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph._some_graphs_last_change_per_hook;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(change
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">delete
+</span> 
+<span class="pre">last_change_per_hook[hook];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">false;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">change_text
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">JSON.stringify(change);\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(last_change_per_hook[hook]
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">change_text)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">false;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">last_change_per_hook[hook]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">change_text;\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">true;\n}\n\n//
 </span> 
 <span class="pre">The
 </span> 
@@ -15738,6 +16382,12 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;same_scale&quot;,
+</span> 
+<span class="pre">null);\n
+</span>&#160;&#160;&#160; 
 <span class="pre">return;\n
 </span>&#160; 
 <span class="pre">}\n
@@ -15820,9 +16470,21 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;same_scale&quot;,
+</span> 
+<span class="pre">update))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
 <span class="pre">plotly.relayout(graph,
 </span> 
-<span class="pre">update);\n}\n\n//
+<span class="pre">update);\n
+</span>&#160; 
+<span class="pre">}\n}\n\n//
 </span> 
 <span class="pre">Fit
 </span> 
@@ -16264,15 +16926,57 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">other.domain;\n
 </span>&#160;&#160;&#160; 
-<span class="pre">change(`${axis}.position`,
+<span class="pre">//
 </span> 
-<span class="pre">graph.layout[axis].position,
+<span class="pre">A
 </span> 
-<span class="pre">start
+<span class="pre">value
 </span> 
-<span class="pre">+
+<span class="pre">out
 </span> 
-<span class="pre">((value
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">shown
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">puts
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">nearest
+</span> 
+<span class="pre">edge
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area.\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">fraction
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Math.min(1,
+</span> 
+<span class="pre">Math.max(0,
+</span> 
+<span class="pre">(value
 </span> 
 <span class="pre">-
 </span> 
@@ -16284,7 +16988,17 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">-
 </span> 
-<span class="pre">low))
+<span class="pre">low)));\n
+</span>&#160;&#160;&#160; 
+<span class="pre">change(`${axis}.position`,
+</span> 
+<span class="pre">graph.layout[axis].position,
+</span> 
+<span class="pre">start
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">fraction
 </span> 
 <span class="pre">*
 </span> 
@@ -16400,16 +17114,6 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">});\n
 </span>&#160; 
-<span class="pre">if
-</span> 
-<span class="pre">(Object.keys(update).length
-</span> 
-<span class="pre">&gt;
-</span> 
-<span class="pre">0)
-</span> 
-<span class="pre">{\n
-</span>&#160;&#160;&#160; 
 <span class="pre">//
 </span> 
 <span class="pre">Plotly\'s
@@ -16437,8 +17141,20 @@ as the image when it is the value of a cell.
 <span class="pre">for
 </span> 
 <span class="pre">hovers).\n
-</span>&#160;&#160;&#160; 
-<span class="pre">plotly.relayout(graph,
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">marked_update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Object.keys(update).length
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">?
 </span> 
 <span class="pre">{
 </span> 
@@ -16448,7 +17164,25 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">true
 </span> 
-<span class="pre">});\n
+<span class="pre">}
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">null;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;axis_lines&quot;,
+</span> 
+<span class="pre">marked_update))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plotly.relayout(graph,
+</span> 
+<span class="pre">marked_update);\n
 </span>&#160; 
 <span class="pre">}\n}\n\nfunction
 </span> 
@@ -16503,6 +17237,1414 @@ as the image when it is the value of a cell.
 <span class="pre">}\n
 </span>&#160; 
 <span class="pre">some_graphs_place_axis_lines(graph,
+</span> 
+<span class="pre">plotly);\n}\n\n//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">axis:
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">middle
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">two
+</span> 
+<span class="pre">ends
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">y
+</span> 
+<span class="pre">axis,
+</span> 
+<span class="pre">then
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">x
+</span> 
+<span class="pre">axis.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_AXIS_STRIPS
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;.nsdrag,
+</span> 
+<span class="pre">.ndrag,
+</span> 
+<span class="pre">.sdrag,
+</span> 
+<span class="pre">.ewdrag,
+</span> 
+<span class="pre">.wdrag,
+</span> 
+<span class="pre">.edrag&quot;;\n\n//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">corners
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">subplot,
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">end
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">both
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">axes.\nconst
+</span> 
+<span class="pre">SOME_GRAPHS_SUBPLOT_CORNERS
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;.nwdrag,
+</span> 
+<span class="pre">.nedrag,
+</span> 
+<span class="pre">.swdrag,
+</span> 
+<span class="pre">.sedrag&quot;;\n\n//
+</span> 
+<span class="pre">Disable
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axes
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">lie
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">subplot.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">lays
+</span> 
+<span class="pre">an\n//
+</span> 
+<span class="pre">axis\'
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">beside
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">line,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">line
+</span> 
+<span class="pre">inside
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">at
+</span> 
+<span class="pre">zero)
+</span> 
+<span class="pre">lie
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">data.\n//
+</span> 
+<span class="pre">There,
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">zoom,
+</span> 
+<span class="pre">pan
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">selection
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">starts
+</span> 
+<span class="pre">on
+</span> 
+<span class="pre">them
+</span> 
+<span class="pre">would
+</span> 
+<span class="pre">move
+</span> 
+<span class="pre">that
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">instead.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">has
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">option
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">this,\n//
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">these
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">(Plotly\'s
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">elements)
+</span> 
+<span class="pre">take
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">pointer
+</span> 
+<span class="pre">events.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">thin
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">still
+</span> 
+<span class="pre">zooms
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">axis.\n//\n//
+</span> 
+<span class="pre">Also
+</span> 
+<span class="pre">disable
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">corners
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">subplot
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">shares
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">dendogram
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">heatmap).
+</span> 
+<span class="pre">Such
+</span> 
+<span class="pre">a\n//
+</span> 
+<span class="pre">corner
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">end
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">axes,
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">do
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">well.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">lays
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">past
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area,\n//
+</span> 
+<span class="pre">where
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">may
+</span> 
+<span class="pre">lie
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">neighbor
+</span> 
+<span class="pre">subplot,
+</span> 
+<span class="pre">take
+</span> 
+<span class="pre">their
+</span> 
+<span class="pre">drags
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">move
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">wrong
+</span> 
+<span class="pre">axis.\n//\n//
+</span> 
+<span class="pre">Also
+</span> 
+<span class="pre">disable
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">twin
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">(see
+</span> 
+<span class="pre">`some_graphs_is_twin_axis`).
+</span> 
+<span class="pre">They
+</span> 
+<span class="pre">lie
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">it\n//
+</span> 
+<span class="pre">overlays,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">would
+</span> 
+<span class="pre">move
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">twin
+</span> 
+<span class="pre">alone.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">then
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">overlays,
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">twin
+</span> 
+<span class="pre">follows.\nfunction
+</span> 
+<span class="pre">some_graphs_disable_inner_axis_strips(graph)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!graph.querySelectorAll)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">plots
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph._fullLayout?._plots
+</span> 
+<span class="pre">??
+</span> 
+<span class="pre">{};\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">subplots
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">an
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">overlays
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">(`mainplot`
+</span> 
+<span class="pre">names
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">subplot
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">overlay)
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">not
+</span> 
+<span class="pre">neighbors.\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">main_plots
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Object.values(plots).filter((plot)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">!plot.mainplot);\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">subplot
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">graph.querySelectorAll(&quot;.draglayer
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">g&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">plots[subplot.getAttribute(&quot;class&quot;)];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(plot?.mainplot
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">(some_graphs_is_twin_axis(plot.xaxis)
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">some_graphs_is_twin_axis(plot.yaxis)))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">handle
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">subplot.querySelectorAll(&quot;.drag&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(handle.onmousedown
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">handle.style.pointerEvents
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">&quot;none&quot;;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">plot_area
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">subplot.querySelector(&quot;.nsewdrag&quot;);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!plot_area)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">area
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">plot_area.getBoundingClientRect();\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">strip
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">subplot.querySelectorAll(SOME_GRAPHS_AXIS_STRIPS))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">itself
+</span> 
+<span class="pre">disables
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">strips
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">fixed
+</span> 
+<span class="pre">axes
+</span> 
+<span class="pre">(no
+</span> 
+<span class="pre">`onmousedown`,
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">pointer
+</span> 
+<span class="pre">events),
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">they
+</span> 
+<span class="pre">stay
+</span> 
+<span class="pre">so.\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(strip.onmousedown
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">box
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">strip.getBoundingClientRect();\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">is_inner
+</span> 
+<span class="pre">=\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">box.left
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">area.right
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">1
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">box.right
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">area.left
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">1
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">box.top
+</span> 
+<span class="pre">&lt;
+</span> 
+<span class="pre">area.bottom
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">1
+</span> 
+<span class="pre">&amp;&amp;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">box.bottom
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">area.top
+</span> 
+<span class="pre">+
+</span> 
+<span class="pre">1;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">strip.style.pointerEvents
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">is_inner
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">&quot;none&quot;
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">&quot;&quot;;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">is_sharing_axis
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">main_plots.some(\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">(other)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">other
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">(other.xaxis
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">plot?.xaxis
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">other.yaxis
+</span> 
+<span class="pre">===
+</span> 
+<span class="pre">plot?.yaxis),\n
+</span>&#160;&#160;&#160; 
+<span class="pre">);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">corner
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">subplot.querySelectorAll(SOME_GRAPHS_SUBPLOT_CORNERS))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(corner.onmousedown
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">null)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">corner.style.pointerEvents
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">is_sharing_axis
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">&quot;none&quot;
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">&quot;&quot;;\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n}\n\nfunction
+</span> 
+<span class="pre">some_graphs_keep_inner_axis_strips_disabled(graph)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_is_inner_axis_strips_attached)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">graph._some_graphs_is_inner_axis_strips_attached
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">event
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph.on(event,
+</span> 
+<span class="pre">()
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">some_graphs_disable_inner_axis_strips(graph));\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">some_graphs_disable_inner_axis_strips(graph);\n}\n\n//
+</span> 
+<span class="pre">Whether
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">`axis`
+</span> 
+<span class="pre">(of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">full
+</span> 
+<span class="pre">layout)
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">twin,
+</span> 
+<span class="pre">drawn
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">ticks
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">own
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">log\n//
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">over
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hidden
+</span> 
+<span class="pre">linear
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">traces
+</span> 
+<span class="pre">use,
+</span> 
+<span class="pre">see
+</span> 
+<span class="pre">`set_layout_twin_log_axis!`).
+</span> 
+<span class="pre">An
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">which
+</span> 
+<span class="pre">also
+</span> 
+<span class="pre">matches\n//
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">overlays
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">names
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">heatmap\'s
+</span> 
+<span class="pre">rows)
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">itself,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">twin.\nfunction
+</span> 
+<span class="pre">some_graphs_is_twin_axis(axis)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">return
+</span> 
+<span class="pre">Boolean(axis?.overlaying)
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">!axis.matches;\n}\n\n//
+</span> 
+<span class="pre">Give
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">twin
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">overlays.
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">moves
+</span> 
+<span class="pre">both
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">plot
+</span> 
+<span class="pre">area,\n//
+</span> 
+<span class="pre">but
+</span> 
+<span class="pre">only
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">overlaid
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">drag
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">strips.\nfunction
+</span> 
+<span class="pre">some_graphs_follow_twin_axes(graph,
+</span> 
+<span class="pre">plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">full
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph._fullLayout;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!full)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{};\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">[name,
+</span> 
+<span class="pre">axis]
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">Object.entries(full))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!/^[xy]axis\\d*$/.test(name)
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!some_graphs_is_twin_axis(axis))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly
+</span> 
+<span class="pre">names
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">overlaid
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">its
+</span> 
+<span class="pre">id
+</span> 
+<span class="pre">(e.g.
+</span> 
+<span class="pre">`y2`
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">`yaxis2`).\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">overlaid
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">full[axis.overlaying.replace(/^([xy])/,
+</span> 
+<span class="pre">&quot;$1axis&quot;)];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!overlaid?.range
+</span> 
+<span class="pre">||
+</span> 
+<span class="pre">!axis.range)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">tolerance
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">SOME_GRAPHS_SAME_SCALE_TOLERANCE
+</span> 
+<span class="pre">*
+</span> 
+<span class="pre">Math.abs(overlaid.range[1]
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">overlaid.range[0]);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(overlaid.range.some((value,
+</span> 
+<span class="pre">index)
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">Math.abs(value
+</span> 
+<span class="pre">-
+</span> 
+<span class="pre">axis.range[index])
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">tolerance))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">update[`${name}.range`]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">[...overlaid.range];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">notebook
+</span> 
+<span class="pre">widget
+</span> 
+<span class="pre">doesn\'t
+</span> 
+<span class="pre">send
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">change
+</span> 
+<span class="pre">back
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">Python
+</span> 
+<span class="pre">(as
+</span> 
+<span class="pre">for
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">axis
+</span> 
+<span class="pre">lines).\n
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">marked_update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Object.keys(update).length
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">?
+</span> 
+<span class="pre">{
+</span> 
+<span class="pre">...update,
+</span> 
+<span class="pre">_doNotReportToPy:
+</span> 
+<span class="pre">true
+</span> 
+<span class="pre">}
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">null;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;twin_axes&quot;,
+</span> 
+<span class="pre">marked_update))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plotly.relayout(graph,
+</span> 
+<span class="pre">marked_update);\n
+</span>&#160; 
+<span class="pre">}\n}\n\nfunction
+</span> 
+<span class="pre">some_graphs_keep_twin_axes(graph,
+</span> 
+<span class="pre">plotly
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">window.Plotly)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_is_twin_axes_attached)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">graph._some_graphs_is_twin_axes_attached
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">true;\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">event
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">SOME_GRAPHS_RENDER_EVENTS)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph.on(event,
+</span> 
+<span class="pre">()
+</span> 
+<span class="pre">=&gt;
+</span> 
+<span class="pre">some_graphs_follow_twin_axes(graph,
+</span> 
+<span class="pre">plotly));\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">some_graphs_follow_twin_axes(graph,
 </span> 
 <span class="pre">plotly);\n}\n\n//
 </span> 
@@ -16744,7 +18886,105 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">changes
 </span> 
-<span class="pre">anything.\nfunction
+<span class="pre">anything.
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">user
+</span> 
+<span class="pre">moved
+</span> 
+<span class="pre">(by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">zoom
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">pan)
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">kept:
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">patch
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">applies
+</span> 
+<span class="pre">only\n//
+</span> 
+<span class="pre">while
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">range
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">figure
+</span> 
+<span class="pre">was
+</span> 
+<span class="pre">built
+</span> 
+<span class="pre">with
+</span> 
+<span class="pre">(as
+</span> 
+<span class="pre">first
+</span> 
+<span class="pre">drawn,
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">reset
+</span> 
+<span class="pre">to
+</span> 
+<span class="pre">by
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">double
+</span> 
+<span class="pre">click)
+</span> 
+<span class="pre">or
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">one
+</span> 
+<span class="pre">it\n//
+</span> 
+<span class="pre">was
+</span> 
+<span class="pre">last
+</span> 
+<span class="pre">patched
+</span> 
+<span class="pre">to.\nfunction
 </span> 
 <span class="pre">some_graphs_apply_pixels(graph,
 </span> 
@@ -16783,6 +19023,66 @@ as the image when it is the value of a cell.
 <span class="pre">{\n
 </span>&#160;&#160;&#160; 
 <span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">Plotly\'s
+</span> 
+<span class="pre">zoom
+</span> 
+<span class="pre">writes
+</span> 
+<span class="pre">into
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">range\'s
+</span> 
+<span class="pre">array,
+</span> 
+<span class="pre">so
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">ranges
+</span> 
+<span class="pre">are
+</span> 
+<span class="pre">kept
+</span> 
+<span class="pre">as
+</span> 
+<span class="pre">copies.\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_pixels_layout
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">graph.layout)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph._some_graphs_pixels_layout
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph.layout;\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph._some_graphs_built_ranges
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{};\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph._some_graphs_patched_ranges
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">{};\n
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
@@ -17136,6 +19436,64 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">{\n
 </span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">current
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">layout_value(patch.path);\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(/^[xy]axis[0-9]*\\.range$/.test(patch.path))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">graph._some_graphs_built_ranges[patch.path]
+</span> 
+<span class="pre">??=
+</span> 
+<span class="pre">current?.slice();\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">last
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph._some_graphs_patched_ranges[patch.path];\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!is_same(current,
+</span> 
+<span class="pre">graph._some_graphs_built_ranges[patch.path])
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">!(last
+</span> 
+<span class="pre">&amp;&amp;
+</span> 
+<span class="pre">is_same(current,
+</span> 
+<span class="pre">last)))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">continue;\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">graph._some_graphs_patched_ranges[patch.path]
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">value.slice();\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160;&#160;&#160;&#160;&#160; 
 <span class="pre">is_changed
 </span> 
 <span class="pre">=
@@ -17144,7 +19502,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">||
 </span> 
-<span class="pre">!is_same(layout_value(patch.path),
+<span class="pre">!is_same(current,
 </span> 
 <span class="pre">value);\n
 </span>&#160;&#160;&#160;&#160;&#160; 
@@ -17199,6 +19557,12 @@ as the image when it is the value of a cell.
 <span class="pre">(!is_changed)
 </span> 
 <span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;pixels&quot;,
+</span> 
+<span class="pre">null);\n
 </span>&#160;&#160;&#160; 
 <span class="pre">return;\n
 </span>&#160; 
@@ -17344,13 +19708,29 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">}\n
 </span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;pixels&quot;,
+</span> 
+<span class="pre">[data_update,
+</span> 
+<span class="pre">layout_update,
+</span> 
+<span class="pre">traces]))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
 <span class="pre">plotly.update(graph,
 </span> 
 <span class="pre">data_update,
 </span> 
 <span class="pre">layout_update,
 </span> 
-<span class="pre">traces);\n}\n\nfunction
+<span class="pre">traces);\n
+</span>&#160; 
+<span class="pre">}\n}\n\nfunction
 </span> 
 <span class="pre">some_graphs_keep_pixels(graph,
 </span> 
@@ -19434,7 +21814,7 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">(a
 </span> 
-<span class="pre">unit
+<span class="pre">unit\n//
 </span> 
 <span class="pre">vector).\nfunction
 </span> 
@@ -23800,9 +26180,9 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">ranges
 </span> 
-<span class="pre">and
+<span class="pre">and\n//
 </span> 
-<span class="pre">domains,\n//
+<span class="pre">domains,
 </span> 
 <span class="pre">which
 </span> 
@@ -23836,11 +26216,11 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">changed.
 </span> 
-<span class="pre">The
+<span class="pre">The\n//
 </span> 
 <span class="pre">placement
 </span> 
-<span class="pre">is\n//
+<span class="pre">is
 </span> 
 <span class="pre">skipped
 </span> 
@@ -23878,11 +26258,11 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">only
 </span> 
-<span class="pre">while
+<span class="pre">while\n//
 </span> 
 <span class="pre">its
 </span> 
-<span class="pre">point\'s\n//
+<span class="pre">point\'s
 </span> 
 <span class="pre">trace
 </span> 
@@ -24516,16 +26896,6 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">}\n\n
 </span>&#160; 
-<span class="pre">if
-</span> 
-<span class="pre">(Object.keys(update).length
-</span> 
-<span class="pre">&gt;
-</span> 
-<span class="pre">0)
-</span> 
-<span class="pre">{\n
-</span>&#160;&#160;&#160; 
 <span class="pre">//
 </span> 
 <span class="pre">Plotly\'s
@@ -24553,8 +26923,20 @@ as the image when it is the value of a cell.
 <span class="pre">for
 </span> 
 <span class="pre">hovers).\n
-</span>&#160;&#160;&#160; 
-<span class="pre">plotly.relayout(graph,
+</span>&#160; 
+<span class="pre">const
+</span> 
+<span class="pre">marked_update
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">Object.keys(update).length
+</span> 
+<span class="pre">&gt;
+</span> 
+<span class="pre">0
+</span> 
+<span class="pre">?
 </span> 
 <span class="pre">{
 </span> 
@@ -24564,7 +26946,25 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">true
 </span> 
-<span class="pre">});\n
+<span class="pre">}
+</span> 
+<span class="pre">:
+</span> 
+<span class="pre">null;\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(some_graphs_is_change_due(graph,
+</span> 
+<span class="pre">&quot;point_labels&quot;,
+</span> 
+<span class="pre">marked_update))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">plotly.relayout(graph,
+</span> 
+<span class="pre">marked_update);\n
 </span>&#160; 
 <span class="pre">}\n}\n\nfunction
 </span> 
@@ -24620,7 +27020,73 @@ as the image when it is the value of a cell.
 </span>&#160; 
 <span class="pre">some_graphs_place_labels(graph,
 </span> 
-<span class="pre">plotly);\n}\n\nfunction
+<span class="pre">plotly);\n}\n\n//
+</span> 
+<span class="pre">Forget
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hooks
+</span> 
+<span class="pre">keep
+</span> 
+<span class="pre">on
+</span> 
+<span class="pre">a
+</span> 
+<span class="pre">`graph`
+</span> 
+<span class="pre">element:
+</span> 
+<span class="pre">whether
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">is
+</span> 
+<span class="pre">attached,
+</span> 
+<span class="pre">and
+</span> 
+<span class="pre">what
+</span> 
+<span class="pre">each
+</span> 
+<span class="pre">last
+</span> 
+<span class="pre">did.\nfunction
+</span> 
+<span class="pre">some_graphs_forget(graph)
+</span> 
+<span class="pre">{\n
+</span>&#160; 
+<span class="pre">for
+</span> 
+<span class="pre">(const
+</span> 
+<span class="pre">key
+</span> 
+<span class="pre">of
+</span> 
+<span class="pre">Object.keys(graph))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(key.startsWith(&quot;_some_graphs_&quot;))
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160;&#160;&#160; 
+<span class="pre">delete
+</span> 
+<span class="pre">graph[key];\n
+</span>&#160;&#160;&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">}\n}\n\nfunction
 </span> 
 <span class="pre">some_graphs_attach(graph,
 </span> 
@@ -24632,6 +27098,70 @@ as the image when it is the value of a cell.
 </span> 
 <span class="pre">{\n
 </span>&#160; 
+<span class="pre">//
+</span> 
+<span class="pre">A
+</span> 
+<span class="pre">purged
+</span> 
+<span class="pre">graph
+</span> 
+<span class="pre">has
+</span> 
+<span class="pre">no
+</span> 
+<span class="pre">`on`.
+</span> 
+<span class="pre">Drawn
+</span> 
+<span class="pre">anew,
+</span> 
+<span class="pre">it
+</span> 
+<span class="pre">has
+</span> 
+<span class="pre">another
+</span> 
+<span class="pre">`on`,
+</span> 
+<span class="pre">without
+</span> 
+<span class="pre">the
+</span> 
+<span class="pre">hooks\'
+</span> 
+<span class="pre">listeners.\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(!graph.on)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">return;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
+<span class="pre">if
+</span> 
+<span class="pre">(graph._some_graphs_attached_on
+</span> 
+<span class="pre">!==
+</span> 
+<span class="pre">graph.on)
+</span> 
+<span class="pre">{\n
+</span>&#160;&#160;&#160; 
+<span class="pre">some_graphs_forget(graph);\n
+</span>&#160;&#160;&#160; 
+<span class="pre">graph._some_graphs_attached_on
+</span> 
+<span class="pre">=
+</span> 
+<span class="pre">graph.on;\n
+</span>&#160; 
+<span class="pre">}\n
+</span>&#160; 
 <span class="pre">some_graphs_keep_pixels(graph,
 </span> 
 <span class="pre">plotly);\n
@@ -24641,6 +27171,12 @@ as the image when it is the value of a cell.
 <span class="pre">plotly);\n
 </span>&#160; 
 <span class="pre">some_graphs_keep_axis_lines(graph,
+</span> 
+<span class="pre">plotly);\n
+</span>&#160; 
+<span class="pre">some_graphs_keep_inner_axis_strips_disabled(graph);\n
+</span>&#160; 
+<span class="pre">some_graphs_keep_twin_axes(graph,
 </span> 
 <span class="pre">plotly);\n
 </span>&#160; 
