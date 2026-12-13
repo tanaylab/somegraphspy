@@ -10,11 +10,13 @@ import numpy as np
 from .bars import SeriesData
 from .bars import bars_graph
 from .bars import series_bars_graph
+from .common import AxisConfiguration
 from .common import MatrixValuesData
 from .common import MaybeFloatSize
 from .common import PixelSize
 from .common import VectorEntitiesData
 from .common import VectorValuesData
+from .common import is_relevant_field
 from .distributions import DistributionData
 from .distributions import distribution_graph
 from .distributions import distributions_graph
@@ -71,7 +73,13 @@ def run_workload() -> None:
         _ = graph.png
         _ = graph.html
         _ = graph.standalone_html
+        # A tweak changes only the fields of the axes which the graph draws.
+        for name, annotation in type(graph.configuration).__annotations__.items():
+            if annotation is AxisConfiguration:
+                for field in ("ticks_font.size", "title_font.size", "ticks_angle"):
+                    _ = is_relevant_field(graph.configuration, f"{name}.{field}")
     _ = graphs[0].data.points.entities
+    _ = is_relevant_field(graphs[-1].configuration, "columns.ticks_angle")
 
     # An editor converts between the sizes of a heatmap's data area and of its cells.
     heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
