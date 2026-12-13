@@ -167,6 +167,8 @@
     <span class="s2">"VectorHoverValues"</span><span class="p">,</span>
     <span class="s2">"VectorValuesData"</span><span class="p">,</span>
     <span class="s2">"categorical_palette"</span><span class="p">,</span>
+    <span class="s2">"is_relevant_field"</span><span class="p">,</span>
+    <span class="s2">"is_specified_field"</span><span class="p">,</span>
     <span class="s2">"log_hover_format"</span><span class="p">,</span>
     <span class="s2">"number_format"</span><span class="p">,</span>
     <span class="s2">"percent_format"</span><span class="p">,</span>
@@ -1774,6 +1776,33 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">jl_palette</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">categorical_palette</span><span class="p">(</span><span class="n">jl_values</span><span class="p">,</span> <span class="n">palette</span><span class="p">,</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">empty_color</span><span class="o">=</span><span class="n">empty_color</span><span class="p">))</span>
     <span class="k">return</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">):</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">jl_palette</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">jl_palette</span><span class="p">)}</span></div>
+
+
+
+<div class="viewcode-block" id="is_specified_field">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.is_specified_field">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_specified_field</span><span class="p">(</span><span class="n">configuration</span><span class="p">:</span> <span class="n">AbstractGraphConfiguration</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Whether the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of a graph's ``configuration`` is</span>
+<span class="sd">    specified, that is, differs from the same field of the default configuration of the same kind of graph. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_specified_field&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">is_specified_field</span><span class="p">(</span><span class="n">configuration</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="is_relevant_field">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.is_relevant_field">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_relevant_field</span><span class="p">(</span><span class="n">configuration</span><span class="p">:</span> <span class="n">AbstractGraphConfiguration</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Whether the graph draws the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of its</span>
+<span class="sd">    ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are checked.</span>
+<span class="sd">    Any other field is relevant. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_relevant_field&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">is_relevant_field</span><span class="p">(</span><span class="n">configuration</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span></div>
 
 </pre></div>
 

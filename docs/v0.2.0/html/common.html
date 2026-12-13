@@ -2137,6 +2137,24 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.is_relevant_field">
+<code class="docutils literal notranslate">
+<span class="pre">is_relevant_field()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.is_specified_field">
+<code class="docutils literal notranslate">
+<span class="pre">is_specified_field()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.common.log_hover_format">
 <code class="docutils literal notranslate">
 <span class="pre">log_hover_format()
@@ -5675,7 +5693,7 @@ for details.
 </span>
 <span class="pre">Julia:
 </span> 
-<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#162#163&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#149#150&quot;{Nothing,
+<span class="pre">SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#163#164&quot;{SomeGraphs.Common.HoverFormat}(SomeGraphs.Common.HoverFormat(SomeGraphs.Common.var&quot;#150#151&quot;{Nothing,
 </span> 
 <span class="pre">Int64,
 </span> 
@@ -30512,6 +30530,227 @@ for details.
 <p>
 <em>Mapping
 </em>[str, str]
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="somegraphspy.common.is_relevant_field">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">is_relevant_field
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">configuration
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">path
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#is_relevant_field">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.is_relevant_field" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Whether the graph draws the field at the 
+<code class="docutils literal notranslate">
+<span class="pre">path
+</span>
+</code> (e.g., 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;density_axis.ticks_font.size&quot;
+</span>
+</code>) of its
+
+<code class="docutils literal notranslate">
+<span class="pre">configuration
+</span>
+</code>. Specifying a field which isn’t relevant is an error. Only the leaf fields of the axes are checked.
+Any other field is relevant. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_relevant_field">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>configuration
+</strong> (
+<a class="reference internal" href="#somegraphspy.common.AbstractGraphConfiguration" title="somegraphspy.common.AbstractGraphConfiguration">
+<em>AbstractGraphConfiguration
+</em>
+</a>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>path
+</strong> (
+<em>str
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>bool
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="somegraphspy.common.is_specified_field">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">is_specified_field
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">configuration
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">path
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#is_specified_field">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.is_specified_field" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Whether the field at the 
+<code class="docutils literal notranslate">
+<span class="pre">path
+</span>
+</code> (e.g., 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;density_axis.ticks_font.size&quot;
+</span>
+</code>) of a graph’s 
+<code class="docutils literal notranslate">
+<span class="pre">configuration
+</span>
+</code> is
+specified, that is, differs from the same field of the default configuration of the same kind of graph. See the Julia
+
+<a class="reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_specified_field">documentation
+</a>
+for details.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>configuration
+</strong> (
+<a class="reference internal" href="#somegraphspy.common.AbstractGraphConfiguration" title="somegraphspy.common.AbstractGraphConfiguration">
+<em>AbstractGraphConfiguration
+</em>
+</a>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>path
+</strong> (
+<em>str
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>bool
 </p>
 
 </dd>
