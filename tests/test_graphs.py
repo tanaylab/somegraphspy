@@ -324,6 +324,15 @@ def test_fonts() -> None:
     assert (tick_font.size, tick_font.weight, tick_font.style) == (20, "normal", "italic")
 
 
+def test_relevant_fields() -> None:
+    configuration = sg.PointsGraphConfiguration(x_axis=sg.AxisConfiguration(show_ticks=False))
+    assert sg.is_specified_field(configuration, "x_axis.show_ticks")
+    assert not sg.is_specified_field(configuration, "y_axis.show_ticks")
+    assert not sg.is_relevant_field(configuration, "x_axis.ticks_font.size")
+    assert sg.is_relevant_field(configuration, "x_axis.title_font.size")
+    assert sg.is_relevant_field(configuration, "y_axis.ticks_font.size")
+
+
 def test_alternate_names() -> None:
     assert not sg.HeatmapSideConfiguration().alternate_names
     graph = sg.heatmap_graph(

@@ -94,6 +94,8 @@ __all__ = [
     "VectorHoverValues",
     "VectorValuesData",
     "categorical_palette",
+    "is_relevant_field",
+    "is_specified_field",
     "log_hover_format",
     "number_format",
     "percent_format",
@@ -1534,3 +1536,24 @@ def categorical_palette(
     else:
         jl_palette = jl.SomeGraphs.categorical_palette(jl_values, palette, **_given(empty_color=empty_color))
     return {str(key): str(jl.getindex(jl_palette, key)) for key in jl.keys(jl_palette)}
+
+
+def is_specified_field(configuration: AbstractGraphConfiguration, path: str) -> bool:
+    """
+    Whether the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of a graph's ``configuration`` is
+    specified, that is, differs from the same field of the default configuration of the same kind of graph. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_specified_field>`__
+    for details.
+    """
+    return bool(jl.SomeGraphs.is_specified_field(configuration.jl_obj, path))
+
+
+def is_relevant_field(configuration: AbstractGraphConfiguration, path: str) -> bool:
+    """
+    Whether the graph draws the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of its
+    ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are checked.
+    Any other field is relevant. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_relevant_field>`__
+    for details.
+    """
+    return bool(jl.SomeGraphs.is_relevant_field(configuration.jl_obj, path))
