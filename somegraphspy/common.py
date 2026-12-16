@@ -1662,7 +1662,7 @@ class Graph(Validated):
         Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).
 
         A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds
-        where the graph's data is drawn in it. Rendering a static image starts a Kaleido process, which is slow the first
+        where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the first
         time. See the Julia
         `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image>`__
         for details.

@@ -5,15 +5,12 @@ The Julia package ``SomeGraphsPy`` runs this while it is precompiled, so the cod
 session does not compile it again. It is not part of the API, so the package does not import it.
 """
 
-from typing import get_args
-
 import numpy as np
 
 from .bars import SeriesData
 from .bars import bars_graph
 from .bars import series_bars_graph
 from .common import AxisConfiguration
-from .common import DrawingFormat
 from .common import MatrixValuesData
 from .common import MaybeFloatSize
 from .common import PixelSize
@@ -70,8 +67,11 @@ def run_workload() -> None:
         graph.validate()
         _ = graph.compile().to_json()
         _ = graph._compile_scripted()  # pylint: disable=protected-access
-        for drawing_format in get_args(DrawingFormat):
+        for drawing_format in ("html", "standalone_html"):
             _ = graph.render(drawing_format)
+        # A static image would start a headless Chrome while this is precompiled. So this makes only the graph's page
+        # message, which an image is drawn from.
+        _ = jl.SomeGraphs.Images.page_message(graph.jl_obj)
         # A tweak changes only the fields of the axes which the graph draws.
         for name, annotation in type(graph.configuration).__annotations__.items():
             if annotation is AxisConfiguration:
@@ -95,6 +95,3 @@ def run_workload() -> None:
 
     # An editor changes only the look of a copy of a heatmap, which reuses its placement.
     copied_heatmap.reuse_placement(heatmap)
-
-    # Julia can't finish precompiling while the Kaleido process the images started is running.
-    jl.SomeGraphs.Common.stop_kaleido()
