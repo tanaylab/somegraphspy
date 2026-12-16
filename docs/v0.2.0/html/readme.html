@@ -256,20 +256,18 @@ mean Julia’s
 <p>Functions which take the graph as their 1st parameter are exposed as member functions (e.g., write
 
 <code class="docutils literal notranslate">
-<span class="pre">graph.save(&quot;foo.png&quot;)
+<span class="pre">graph.validate()
 </span>
 </code> in Python instead of 
 <code class="docutils literal notranslate">
-<span class="pre">save_graph(graph,
-</span> 
-<span class="pre">&quot;foo.png&quot;)
+<span class="pre">validate(graph)
 </span>
 </code> in Julia). There is no 
 <code class="docutils literal notranslate">
 <span class="pre">!
 </span>
-</code> suffix
-for functions that modify the data (e.g., write 
+</code> suffix for functions that
+modify the data (e.g., write 
 <code class="docutils literal notranslate">
 <span class="pre">graph.flip_axes_in_place()
 </span>
@@ -304,37 +302,79 @@ as
 </li>
 
 <li>
-<p>A graph is rendered by naming a format: 
+<p>A graph is compiled and rendered by methods, not by Julia’s format properties: 
 <code class="docutils literal notranslate">
-<span class="pre">graph.fig
+<span class="pre">graph.compile()
 </span>
-</code> (a 
+</code> gives a
+
 <code class="docutils literal notranslate">
 <span class="pre">plotly.graph_objects.Figure
 </span>
-</code>), 
+</code> with its sizes, and 
 <code class="docutils literal notranslate">
-<span class="pre">graph.html
+<span class="pre">graph.render(format)
+</span>
+</code> a drawing in the format (
+<code class="docutils literal notranslate">
+<span class="pre">&quot;png&quot;
 </span>
 </code>,
 
 <code class="docutils literal notranslate">
-<span class="pre">graph.svg
+<span class="pre">&quot;svg&quot;
 </span>
 </code>, 
 <code class="docutils literal notranslate">
-<span class="pre">graph.png
+<span class="pre">&quot;pdf&quot;
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;html&quot;
 </span>
 </code> or 
 <code class="docutils literal notranslate">
-<span class="pre">graph.json
+<span class="pre">&quot;standalone_html&quot;
 </span>
-</code>. A Jupyter notebook shows the figure, page or image when it is the
-value of a cell. Outside a notebook, call 
+</code>). Both hold the graph’s kind (e.g. 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;HeatmapGraph&quot;
+</span>
+</code>).
+</p>
+</li>
+
+<li>
+<p>A graph is shown and saved in a format, rather than by Julia’s 
+<code class="docutils literal notranslate">
+<span class="pre">save_graph(graph,
+</span> 
+<span class="pre">path)
+</span>
+</code>: 
+<code class="docutils literal notranslate">
+<span class="pre">graph.show(format)
+</span>
+</code>
+shows it in a notebook, and 
+<code class="docutils literal notranslate">
+<span class="pre">graph.save(format)
+</span>
+</code> writes it to a file, by default named by the graph’s kind (e.g.
+
+<code class="docutils literal notranslate">
+<span class="pre">heatmap.png
+</span>
+</code>). A file written twice is an error. 
+<code class="docutils literal notranslate">
+<span class="pre">set_figure_defaults
+</span>
+</code> sets the default format and directory.
+Outside a notebook, 
 <code class="docutils literal notranslate">
 <span class="pre">graph.show()
 </span>
-</code> to open the graph in a browser.
+</code> shows nothing, and saves a PNG in the working directory.
 </p>
 </li>
 

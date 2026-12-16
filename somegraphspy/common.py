@@ -9,12 +9,22 @@ Common data types for specifying graphs. See the Julia
 # This mirrors the Julia ``Common`` module, so it is one module.
 # pylint: disable=too-many-lines
 
+import base64
+import html
 import re
+import sys
+import uuid
+from dataclasses import dataclass
+from dataclasses import field
+from pathlib import Path
 from typing import Any
+from typing import Dict
+from typing import Literal
 from typing import Mapping
 from typing import NewType
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 import numpy as np
 import plotly  # type: ignore
@@ -50,14 +60,16 @@ __all__ = [
     "ColorsConfiguration",
     "ContinuousColors",
     "DEFAULT_HOVER_FORMAT",
+    "Drawing",
+    "DrawingFormat",
     "EMPTY_CATEGORY_COLOR",
     "FigureConfiguration",
     "FontConfiguration",
     "GenericSize",
     "Graph",
+    "GraphFigure",
     "GraphSizes",
     "HoverFormat",
-    "HtmlText",
     "IntegersVector",
     "LegendConfiguration",
     "LineConfiguration",
@@ -77,7 +89,6 @@ __all__ = [
     "Palette",
     "PixelRectangle",
     "PixelSize",
-    "PngImage",
     "SOME_GRAPHS_SCRIPT",
     "ScaleConfiguration",
     "SidePlacement",
@@ -86,7 +97,6 @@ __all__ = [
     "StringsMatrix",
     "StringsVector",
     "SubGraphsConfiguration",
-    "SvgImage",
     "Validated",
     "ValuesOrientation",
     "VectorEntitiesData",
@@ -100,6 +110,7 @@ __all__ = [
     "number_format",
     "percent_format",
     "scientific_format",
+    "set_figure_defaults",
 ]
 
 #: A vector of numbers.
@@ -144,7 +155,7 @@ CategoricalColors = Mapping[str, str]
 #: for details.
 NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_COLOR_SCALES))
 
-#: The JavaScript which completes a scripted figure (see ``Graph.scripted_json``) once a browser draws it: it fits the
+#: The JavaScript which completes a scripted figure once a browser draws it: it fits the
 #: plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap's cells. It defines
 #: ``some_graphs_attach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT>`__
@@ -454,8 +465,8 @@ register_jl_type("PixelRectangle", PixelRectangle)
 
 class GraphSizes(JlObject):
     """
-    The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph's
-    ``sizes``. Along each axis the figure holds the margins, the plot's area they leave, and within it the data area,
+    The sizes of the figure of a graph, in pixels, as a compile or a render laid it out (the ``sizes`` of a
+    :py:obj:`GraphFigure` or of a :py:obj:`Drawing`). Along each axis the figure holds the margins, the plot's area they leave, and within it the data area,
     beside the annotations and the dendogram (if any). See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes>`__
     for details.
@@ -1333,34 +1344,292 @@ class AbstractGraphData(Validated):
     figure_title: str | None
 
 
-class SvgImage(str):
+#: The format of a :py:obj:`Drawing`: a static image (``"png"``, ``"svg"`` or ``"pdf"``), a small HTML page which loads
+#: plotly.js from the internet (``"html"``), or an HTML page which includes plotly.js, a few megabytes, so it works
+#: offline (``"standalone_html"``).
+DrawingFormat = Literal["png", "svg", "pdf", "html", "standalone_html"]
+
+# The suffix of the file of each format of a drawing.
+_FILE_SUFFIXES: Mapping[str, str] = {
+    "png": ".png",
+    "svg": ".svg",
+    "pdf": ".pdf",
+    "html": ".html",
+    "standalone_html": ".standalone.html",
+}
+
+# The MIME type which shows each static format of a drawing in a notebook.
+_NOTEBOOK_MIME_TYPES: Mapping[str, str] = {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}
+
+
+def _checked_format(format: str) -> DrawingFormat:  # pylint: disable=redefined-builtin
+    # The ``format``, if it is one of the formats of a drawing (see ``DrawingFormat``).
+    if format not in _FILE_SUFFIXES:
+        raise ValueError(f"unknown drawing format: {format!r} (the formats are: {', '.join(_FILE_SUFFIXES)})")
+    return cast(DrawingFormat, format)
+
+
+def _ipython() -> Any:
+    # The running IPython shell, or ``None`` if there is none. IPython isn't a dependency, and a script doesn't import
+    # it. A running shell has imported it, so if it isn't imported, there is no shell.
+    ipython_module = sys.modules.get("IPython")
+    if ipython_module is None:
+        return None
+    return ipython_module.get_ipython()
+
+
+# Whether a request to run code in this kernel was a notebook's (see ``_is_in_notebook``).
+_IS_NOTEBOOK_KERNEL = False
+
+
+def _is_in_notebook() -> bool:
+    # Whether this runs in a notebook's kernel, rather than, e.g., a script, IPython's terminal, or a console (e.g.
+    # jupyter console or qtconsole). A notebook's request to run a cell either has the cell's id (e.g. in JupyterLab or
+    # VS Code), or can't ask for input (e.g. nbconvert's ``--execute``, which runs the notebook unattended). A console's
+    # request has no cell id, and can ask for input. Once a request was a notebook's, the kernel stays a notebook's,
+    # also while it handles another message (e.g. a widget's click).
+    global _IS_NOTEBOOK_KERNEL  # pylint: disable=global-statement
+    kernel = getattr(_ipython(), "kernel", None)
+    if not _IS_NOTEBOOK_KERNEL and kernel is not None:
+        request = kernel.get_parent()
+        _IS_NOTEBOOK_KERNEL = request.get("header", {}).get("msg_type") == "execute_request" and (
+            request.get("metadata", {}).get("cellId") is not None
+            or request.get("content", {}).get("allow_stdin") is False
+        )
+    return _IS_NOTEBOOK_KERNEL
+
+
+def _current_cell_token() -> int:
+    # Identifies the running cell. This is the length of IPython's input history, which grows by one for each cell run.
+    return len(_ipython().user_ns["In"])
+
+
+def _current_cell_id() -> str | None:
+    # The notebook's id of the running cell, which a notebook (e.g. in JupyterLab or VS Code) gives in the metadata of
+    # the request to run it (``None`` if it isn't given, e.g. in a console or outside a kernel).
+    kernel = getattr(_ipython(), "kernel", None)
+    if kernel is None:
+        return None
+    return kernel.get_parent().get("metadata", {}).get("cellId")
+
+
+# The default format and directory of a shown or saved graph, as set by ``set_figure_defaults`` (``DEFAULT`` until set).
+_FIGURE_FORMAT: str | DefaultValue = DEFAULT
+_FIGURE_DIRECTORY: str | Path | None | DefaultValue = DEFAULT
+
+
+def set_figure_defaults(
+    *,
+    format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
+    directory: str | Path | None | DefaultValue = DEFAULT,
+) -> None:
     """
-    The text of an SVG image. It is a plain ``str``, so it can be written to a file as is. A Jupyter notebook shows it
-    as the image when it is the value of a cell.
+    Set the default ``format`` and the default ``directory`` of showing and saving a graph (see :py:meth:`Graph.show`
+    and :py:meth:`Graph.save`). A ``DEFAULT`` argument keeps that default as it is.
+
+    Until set, the default format is ``"html"`` in a notebook, and ``"png"`` elsewhere (e.g. in a script). The default
+    directory is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file there. Elsewhere it is ``"."``.
+    """
+    global _FIGURE_FORMAT, _FIGURE_DIRECTORY  # pylint: disable=global-statement
+    if not isinstance(format, DefaultValue):
+        _FIGURE_FORMAT = _checked_format(format)
+    if not isinstance(directory, DefaultValue):
+        _FIGURE_DIRECTORY = directory
+
+
+def _picked_format(format: str | DefaultValue) -> DrawingFormat:  # pylint: disable=redefined-builtin
+    # The ``format`` of a shown or saved graph, or else the default one (see ``set_figure_defaults``).
+    if isinstance(format, DefaultValue):
+        format = _FIGURE_FORMAT
+    if isinstance(format, DefaultValue):
+        format = "html" if _is_in_notebook() else "png"
+    return _checked_format(format)
+
+
+def _picked_directory(directory: str | Path | None | DefaultValue) -> str | Path | None:
+    # The ``directory`` of a shown or saved graph, or else the default one (see ``set_figure_defaults``).
+    if isinstance(directory, DefaultValue):
+        directory = _FIGURE_DIRECTORY
+    if isinstance(directory, DefaultValue):
+        directory = None if _is_in_notebook() else "."
+    return directory
+
+
+def _file_path(base_path: str | Path, format: str, directory: str | Path) -> Path:  # pylint: disable=redefined-builtin
+    # The path of the file of a drawing in the ``format``: the ``base_path`` plus the format's suffix, in the
+    # ``directory`` if the base path is relative.
+    base = str(base_path)
+    for suffix in _FILE_SUFFIXES.values():
+        if base.endswith(suffix):
+            raise ValueError(f"the base path ends with the suffix of a format ({suffix}): {base}")
+    return Path(directory) / (base + _FILE_SUFFIXES[format])
+
+
+def _default_base_path(graph_kind: str) -> str:
+    # The default base path of the file of a drawing of the ``graph_kind``: its name in snake case, without ``Graph``
+    # (e.g. ``series_bars`` for ``SeriesBarsGraph``).
+    name = graph_kind.removesuffix("Graph")
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+
+
+# The files saved by this Python process, each with the run of IPython which saved it: the id of the notebook cell
+# (``None`` if the front end gives none), and the run (see ``_current_cell_token``). It is ``None`` if it wasn't saved
+# in IPython (e.g. by a script).
+_SAVED_FILES: Dict[Path, Tuple[str | None, int] | None] = {}
+
+
+def _save_file(path: Path, drawing: "Drawing") -> None:
+    # Write the ``drawing`` to the file at the ``path``, unless this process already saved it. A notebook cell may
+    # save again the file it saved in an earlier run, but not one it saved in the same run. If the front end gives no
+    # cell ids (e.g. IPython's terminal), any later run may save it again.
+    resolved = path.resolve()
+    cell_run = None if _ipython() is None else (_current_cell_id(), _current_cell_token())
+    if resolved in _SAVED_FILES:
+        saved_run = _SAVED_FILES[resolved]
+        if cell_run is None or saved_run is None or saved_run[0] != cell_run[0] or saved_run[1] == cell_run[1]:
+            raise RuntimeError(
+                f"the file was already saved by another call: {path} "
+                "(saving it again would overwrite it; pass another base_path to save another file)"
+            )
+    path.write_bytes(_file_bytes(drawing))
+    _SAVED_FILES[resolved] = cell_run
+
+
+def _file_bytes(drawing: "Drawing") -> bytes:
+    # The bytes of a file holding the ``drawing``.
+    return drawing.content if isinstance(drawing.content, bytes) else drawing.content.encode("utf-8")
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """
+    A graph rendered in some format, as :py:meth:`Graph.render` returns it.
     """
 
-    def _repr_svg_(self) -> str:
-        return str(self)
+    #: The format of the drawing.
+    format: DrawingFormat
+    #: What a file of the format holds: bytes for ``"png"`` and ``"pdf"``, and text for the other formats.
+    content: bytes | str
+    #: The sizes of the drawn figure. An HTML page has none, since it lays out the graph at the size it is shown at.
+    sizes: GraphSizes | None
+    #: The kind of the drawn graph: the name of its class, e.g. ``"HeatmapGraph"``.
+    graph_kind: str
+    # The PNG of the graph of an HTML drawing rendered in a notebook, which shows where the page can't (see
+    # ``_display``).
+    _static_image: "Drawing | None" = field(default=None, repr=False, compare=False)
+
+    def show(
+        self,
+        *,
+        directory: str | Path | None | DefaultValue = DEFAULT,
+        base_path: str | Path | DefaultValue = DEFAULT,
+    ) -> None:
+        """
+        Show the drawing in a notebook, and save it to a file in the ``directory`` (see :py:meth:`save`) if it isn't
+        ``None``. The default ``directory`` is set by :py:func:`set_figure_defaults`. A notebook shows what the file
+        would show. Outside a notebook (e.g. in a script, or in a console such as qtconsole), nothing is shown.
+
+        An HTML drawing shows only if it was rendered in the notebook. The notebook also holds a PNG of the graph. It
+        shows the PNG wherever the page doesn't show (e.g. in an untrusted notebook).
+
+        .. warning::
+
+           If the ``directory`` is ``None``, nothing is saved, even if a ``base_path`` is given. In a notebook, the
+           default directory is ``None``. To save the file, give a ``directory`` (e.g. ``"."``), or use :py:meth:`save`.
+
+        .. warning::
+
+           Only some front ends show a ``"pdf"``. JupyterLab shows it in its PDF viewer, but not in an untrusted
+           notebook. Other front ends (e.g. VS Code) don't show it. To see the graph everywhere and still get a PDF
+           file, show the graph as ``"png"`` or ``"svg"``, and save it as ``"pdf"``.
+        """
+        picked_directory = _picked_directory(directory)
+        if picked_directory is not None:
+            _save_file(self._file_path(picked_directory, base_path), self)
+        if _is_in_notebook():
+            self._display()
+
+    def save(
+        self,
+        *,
+        directory: str | Path | None | DefaultValue = DEFAULT,
+        base_path: str | Path | DefaultValue = DEFAULT,
+    ) -> None:
+        """
+        Save the drawing to a file, and show nothing. The default ``directory`` is set by :py:func:`set_figure_defaults`.
+        If the ``directory`` is ``None``, the file is in the working directory.
+
+        The file's path is the ``base_path``, plus the suffix of the format (``.png``, ``.svg``, ``.pdf``, ``.html`` or
+        ``.standalone.html``). By default, the base path is the :py:attr:`graph_kind` in snake case, without ``Graph``
+        (e.g. ``heatmap``). A relative base path is in the ``directory``. A base path which already ends with one of
+        these suffixes is an error.
+
+        Writing the same file twice in one Python process is an error, since the second write would overwrite the first.
+        Pass another ``base_path`` to write another file. The exception is a notebook cell which runs again, and writes
+        the file it wrote in its earlier run. Writing it twice in the same run of a cell is still an error. If the front
+        end doesn't identify its cells (e.g. IPython's terminal), any later run may write the file again.
+        """
+        picked_directory = _picked_directory(directory)
+        _save_file(self._file_path("." if picked_directory is None else picked_directory, base_path), self)
+
+    def _file_path(self, directory: str | Path, base_path: str | Path | DefaultValue) -> Path:
+        # The path of the drawing's file in the ``directory`` (see ``save``).
+        base = _default_base_path(self.graph_kind) if isinstance(base_path, DefaultValue) else base_path
+        return _file_path(base, self.format, directory)
+
+    def _display(self) -> None:
+        # Display the drawing in the running notebook. Binary content goes in as base64 text, as a notebook's output
+        # holds it.
+        from IPython.display import display  # pylint: disable=import-outside-toplevel
+
+        mime_type = _NOTEBOOK_MIME_TYPES.get(self.format)
+        if mime_type is not None:
+            content = self.content
+            value = base64.b64encode(content).decode("ascii") if isinstance(content, bytes) else content
+            display({mime_type: value, "text/plain": ""}, raw=True)
+            return
+
+        # An HTML drawing is 2 outputs: the PNG, and then the page in an iframe, which keeps the page's styles out of the
+        # notebook. The PNG's style, named by an id which pairs the 2, hides it while the iframe is there. A notebook
+        # without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.
+        if self._static_image is None:
+            raise ValueError("an HTML drawing shows in a notebook only if it was rendered in the notebook")
+        assert isinstance(self.content, str) and self._static_image.sizes is not None
+        pair = uuid.uuid4().hex
+        style = f"<style>body:has(.sg-page-{pair}) .sg-static-{pair} {{ display: none; }}</style>"
+        source = f"data:image/png;base64,{base64.b64encode(_file_bytes(self._static_image)).decode('ascii')}"
+        static_image = f'<div class="sg-static-{pair}"><img src="{source}"></div>'  # NOT F-STRING
+        display({"text/html": style + static_image, "text/plain": ""}, raw=True)
+        width = int(self._static_image.sizes.figure.width)
+        height = int(self._static_image.sizes.figure.height)
+        srcdoc = html.escape(self.content, quote=True)
+        iframe = (
+            f'<iframe class="sg-page-{pair}" srcdoc="{srcdoc}" width="{width}" height="{height}"'  # NOT F-STRING
+            ' style="border: 0"></iframe>'
+        )
+        display({"text/html": iframe, "text/plain": ""}, raw=True)
 
 
-class PngImage(bytes):
+@dataclass(frozen=True)
+class GraphFigure:
     """
-    The bytes of a PNG image. It is a plain ``bytes``, so it can be written to a file as is. A Jupyter notebook shows it
-    as the image when it is the value of a cell.
+    A graph compiled to a ``plotly`` figure, as :py:meth:`Graph.compile` returns it.
     """
 
-    def _repr_png_(self) -> bytes:
-        return bytes(self)
+    #: The figure, which can be displayed and further manipulated using the normal ``plotly`` API. It has no template
+    #: (``plotly``'s ``"none"``), so it looks as the graph's drawings do, rather than taking ``plotly``'s default
+    #: template (which, e.g., outlines bars).
+    figure: Figure
+    #: The sizes of the figure.
+    sizes: GraphSizes
+    #: The kind of the compiled graph: the name of its class, e.g. ``"HeatmapGraph"``.
+    graph_kind: str
 
-
-class HtmlText(str):
-    """
-    The text of an HTML page. It is a plain ``str``, so it can be written to a file as is. A Jupyter notebook shows it
-    as the page when it is the value of a cell.
-    """
-
-    def _repr_html_(self) -> str:
-        return str(self)
+    def to_json(self) -> str:
+        """
+        The figure as the JSON text which ``plotly`` reads.
+        """
+        return self.figure.to_json()
 
 
 class Graph(Validated):
@@ -1375,111 +1644,93 @@ class Graph(Validated):
     #: How to display it.
     configuration: AbstractGraphConfiguration
 
-    @property
-    def json(self) -> str:
+    def __str__(self) -> str:
+        return f"{jl.string(jl.typeof(self.jl_obj))} (use .show() to show the graph)"
+
+    def compile(self) -> GraphFigure:
         """
-        Render the graph as a JSON string describing the Plotly figure. See the Julia
+        Compile the graph to a ``plotly`` figure, with its sizes. See the Julia
         `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_json>`__
         for details.
         """
-        return str(jl.SomeGraphs.graph_to_json(self.jl_obj))
+        figure = from_json(str(jl.SomeGraphs.graph_to_json(self.jl_obj)))
+        figure.layout.template = "none"
+        return GraphFigure(figure=figure, sizes=self._final_sizes(), graph_kind=type(self).__name__)
 
-    @property
-    def scripted_json(self) -> str:
+    def render(self, format: str) -> Drawing:  # pylint: disable=redefined-builtin
         """
-        Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs
-        :py:obj:`SOME_GRAPHS_SCRIPT` where it draws the figure. It leaves out what the script builds in the browser (the
-        hover of each cell of a heatmap), so it may be much smaller. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.FigureKind>`__
-        for details.
-        """
-        return str(jl.SomeGraphs.graph_to_json(self.jl_obj, kind=jl.SomeGraphs.ScriptedFigure))
+        Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).
 
-    @property
-    def svg(self) -> SvgImage:
-        """
-        Render the graph as a static SVG image, which obeys the ``width`` and ``height`` of the figure configuration.
-        See the Julia
+        A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds
+        where the graph's data is drawn in it. Rendering a static image starts a Kaleido process, which is slow the first
+        time. See the Julia
         `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image>`__
         for details.
-        """
-        return SvgImage(str(self._image("svg").data, "utf-8"))
 
-    @property
-    def png(self) -> PngImage:
-        """
-        Render the graph as a static PNG image, which obeys the ``width`` and ``height`` of the figure configuration.
-        See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image>`__
-        for details.
-        """
-        return PngImage(self._image("png").tobytes())
-
-    def _image(self, image_format: str) -> np.ndarray:
-        # The bytes of the graph rendered as an image in the ``image_format``. They share the memory of the Julia vector,
-        # so each property copies them only once.
-        return np.asarray(jl.SomeGraphs.graph_to_image(self.jl_obj, image_format), dtype=np.uint8)
-
-    @property
-    def html(self) -> HtmlText:
-        """
-        Render the graph as an HTML page, which shows the interactive Plotly figure. The page loads plotly.js from the
-        internet. This is what :py:obj:`save` writes to an ``html`` file. See the Julia
+        An HTML page shows the interactive figure. See the Julia
         `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html>`__
-        for details.
+        for details. In a notebook, rendering an HTML page also renders the graph's PNG, which the notebook shows where
+        the page doesn't show (see :py:meth:`Drawing.show`).
         """
-        return HtmlText(jl.SomeGraphs.graph_to_html(self.jl_obj))
+        return self._render(_checked_format(format), is_shown=_is_in_notebook())
 
-    @property
-    def standalone_html(self) -> HtmlText:
-        """
-        Render the graph as a standalone HTML page, which shows the interactive Plotly figure. The page includes
-        plotly.js (a few megabytes), so it works offline. This is what :py:obj:`save` writes to an ``html`` file if
-        ``standalone``. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html>`__
-        for details.
-        """
-        return HtmlText(jl.SomeGraphs.graph_to_html(self.jl_obj, standalone=True))
+    def _render(self, drawing_format: DrawingFormat, *, is_shown: bool) -> Drawing:
+        # Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an
+        # HTML drawing also holds the graph's PNG.
+        graph_kind = type(self).__name__
+        if drawing_format in ("html", "standalone_html"):
+            page = str(jl.SomeGraphs.graph_to_html(self.jl_obj, standalone=drawing_format == "standalone_html"))
+            static_image = self._render("png", is_shown=False) if is_shown else None
+            return Drawing(
+                format=drawing_format, content=page, sizes=None, graph_kind=graph_kind, _static_image=static_image
+            )
+        image = np.asarray(jl.SomeGraphs.graph_to_image(self.jl_obj, drawing_format), dtype=np.uint8).tobytes()
+        content = image.decode("utf-8") if drawing_format == "svg" else image
+        return Drawing(format=drawing_format, content=content, sizes=self._final_sizes(), graph_kind=graph_kind)
 
-    @property
-    def sizes(self) -> GraphSizes:
-        """
-        The sizes of the graph's figure in pixels, including the smallest figure it fits in. Asking for them makes the
-        figure if there is none yet. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes>`__
-        for details.
-        """
+    def _compile_scripted(self) -> Tuple[str, GraphSizes]:
+        # The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs
+        # ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser (the hover of
+        # each cell of a heatmap), so it may be much smaller.
+        figure_json = str(jl.SomeGraphs.graph_to_json(self.jl_obj, kind=jl.SomeGraphs.ScriptedFigure))
+        return figure_json, self._final_sizes()
+
+    def _final_sizes(self) -> GraphSizes:
+        # The sizes of the figure which the last compile or render of the graph laid out.
         return _from_julia(jl.getproperty(self.jl_obj, jl.Symbol("sizes")))
 
-    @property
-    def fig(self) -> Figure:
+    def show(
+        self,
+        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
+        *,
+        directory: str | Path | None | DefaultValue = DEFAULT,
+        base_path: str | Path | DefaultValue = DEFAULT,
+    ) -> None:
         """
-        Render the graph as a ``plotly`` figure, which can be displayed and further manipulated using the normal
-        ``plotly`` API. A Jupyter notebook shows it as the interactive figure when it is the value of a cell. It has no
-        template (``plotly``'s ``"none"``), so it looks as the graph's ``svg``, ``png`` and ``html`` do, rather than
-        taking ``plotly``'s default template (which, e.g., outlines bars).
+        Render the graph in the ``format`` (see :py:meth:`render`), then show the drawing in a notebook, and save it to
+        a file in the ``directory`` if it isn't ``None`` (see :py:meth:`Drawing.show`). The default ``format`` and
+        ``directory`` are set by :py:func:`set_figure_defaults`. Outside a notebook (e.g. in a script), nothing is
+        shown, so by default the graph is saved as a PNG in the working directory.
         """
-        figure = from_json(self.json)
-        figure.layout.template = "none"
-        return figure
+        drawing_format = _picked_format(format)
+        picked_directory = _picked_directory(directory)
+        if picked_directory is not None or _is_in_notebook():
+            self.render(drawing_format).show(directory=picked_directory, base_path=base_path)
 
-    def show(self) -> None:
+    def save(
+        self,
+        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
+        *,
+        directory: str | Path | None | DefaultValue = DEFAULT,
+        base_path: str | Path | DefaultValue = DEFAULT,
+    ) -> None:
         """
-        Display the graph, opening it in a browser when not running in a notebook.
+        Render the graph in the ``format`` (see :py:meth:`render`), then save the drawing to a file, and show nothing
+        (see :py:meth:`Drawing.save`). The default ``format`` and ``directory`` are set by
+        :py:func:`set_figure_defaults`. By default, the base path is the graph's kind in snake case, without ``Graph``
+        (e.g. ``heatmap``).
         """
-        self.fig.show()
-
-    def save(self, output_file: str, *, standalone: bool | DefaultValue = DEFAULT) -> None:
-        """
-        Save the graph to a file. The format is deduced from the suffix of the file name. An ``html`` file is the
-        :py:obj:`html` page, or the :py:obj:`standalone_html` page if ``standalone``. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.save_graph>`__
-        for details.
-
-        Unlike the Plotly ``savefig`` function, this obeys the ``width`` and ``height`` of the figure configuration.
-        Writing anything other than an ``html`` file starts a Kaleido process, which is slow the first time.
-        """
-        jl.SomeGraphs.save_graph(self.jl_obj, output_file, **_given(standalone=standalone))
+        self._render(_picked_format(format), is_shown=False).save(directory=directory, base_path=base_path)
 
     def flip_axes(self) -> "Graph":
         """

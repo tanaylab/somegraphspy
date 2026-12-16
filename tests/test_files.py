@@ -1,0 +1,275 @@
+"""
+Test showing and saving graphs and drawings: the files' paths, the defaults, writing a file once, and what a notebook
+shows.
+"""
+
+# pylint: disable=missing-function-docstring,protected-access
+
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+from typing import Dict
+from typing import List
+
+import IPython.display
+import pytest
+
+import somegraphspy as sg
+from somegraphspy import common
+
+# The notebook check itself, which the tests replace by a constant one unless they check it.
+_checked_is_in_notebook = common._is_in_notebook
+
+
+def _points_graph() -> sg.PointsGraph:
+    return sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+
+
+@pytest.fixture(name="fresh_files", autouse=True)
+def fresh_files_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    Run in the empty ``tmp_path``, outside a notebook, with no saved files and the figure defaults unset (all as
+    before, after the test).
+    """
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(common, "_SAVED_FILES", {})
+    monkeypatch.setattr(common, "_FIGURE_FORMAT", sg.DEFAULT)
+    monkeypatch.setattr(common, "_FIGURE_DIRECTORY", sg.DEFAULT)
+    monkeypatch.setattr(common, "_IS_NOTEBOOK_KERNEL", False)
+    monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
+
+
+def _notebook_displays(monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
+    # Run as if in a notebook, and collect what it displays.
+    displayed: List[Dict[str, Any]] = []
+    monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
+    monkeypatch.setattr(IPython.display, "display", lambda data, **_options: displayed.append(data))
+    return displayed
+
+
+def test_default_base_path() -> None:
+    assert common._default_base_path("PointsGraph") == "points"
+    assert common._default_base_path("SeriesBarsGraph") == "series_bars"
+
+
+def test_saved_file_paths(tmp_path: Path) -> None:
+    """
+    A saved file's path is its base path (by default, the graph's kind), plus the suffix of its format. A relative base
+    path is in the directory (by default, the working directory). A base path which ends with the suffix of a format is
+    an error.
+    """
+    (tmp_path / "pages").mkdir()
+    graph = _points_graph()
+    graph.save()
+    graph.save("html", directory="pages")
+    graph.save("standalone_html", directory="pages", base_path=tmp_path / "standalone")
+    graph.save("pdf", base_path="document")
+    assert (tmp_path / "points.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert '<script src="https://cdn.plot.ly' in (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
+    assert "plotly.js v4.1.1" in (tmp_path / "standalone.standalone.html").read_text(encoding="utf8")
+    assert (tmp_path / "document.pdf").read_bytes()[:5] == b"%PDF-"
+    for base_path in ("graph.png", "graph.svg", "graph.pdf", "graph.html", "graph.standalone.html"):
+        with pytest.raises(ValueError, match="the base path ends with the suffix of a format"):
+            graph.save(base_path=base_path)
+    with pytest.raises(ValueError, match="unknown drawing format: 'jpeg'"):
+        graph.save("jpeg")
+
+
+def test_saved_drawing_paths(tmp_path: Path) -> None:
+    """
+    A drawing is saved as its graph is: by default, its base path is its graph's kind.
+    """
+    drawing = _points_graph().render("svg")
+    assert drawing.graph_kind == "PointsGraph"
+    drawing.save()
+    drawing.save(base_path="other")
+    assert (tmp_path / "points.svg").read_text(encoding="utf8").startswith("<svg")
+    assert (tmp_path / "other.svg").read_text(encoding="utf8").startswith("<svg")
+
+
+def test_file_is_saved_once(tmp_path: Path) -> None:
+    """
+    Outside IPython, saving a file which was already saved is an error, which says to pass another base path.
+    """
+    graph = _points_graph()
+    graph.save()
+    with pytest.raises(RuntimeError, match="already saved by another call.*pass another base_path"):
+        graph.save()
+    with pytest.raises(RuntimeError, match="already saved by another call"):
+        graph.render("png").save()
+    graph.save(base_path="second")
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["points.png", "second.png"]
+
+
+def test_file_is_saved_once_per_cell_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    In IPython, only the notebook cell which saved a file may save it again, in a later run. Saving it twice in the
+    same run is an error. If the front end gives no cell ids, any later run may save it again.
+    """
+    graph = _points_graph()
+    monkeypatch.setattr(common, "_ipython", object)
+    monkeypatch.setattr(common, "_current_cell_id", lambda: None)
+    monkeypatch.setattr(common, "_current_cell_token", lambda: 1)
+    graph.save(base_path="terminal")
+    with pytest.raises(RuntimeError, match="already saved by another call"):
+        graph.save(base_path="terminal")
+    monkeypatch.setattr(common, "_current_cell_token", lambda: 2)
+    graph.save(base_path="terminal")
+    monkeypatch.setattr(common, "_current_cell_id", lambda: "cell-1")
+    monkeypatch.setattr(common, "_current_cell_token", lambda: 1)
+    graph.save(base_path="cell")
+    with pytest.raises(RuntimeError, match="already saved by another call"):
+        graph.save(base_path="cell")
+    monkeypatch.setattr(common, "_current_cell_token", lambda: 2)
+    graph.save(base_path="cell")
+    monkeypatch.setattr(common, "_current_cell_id", lambda: "cell-2")
+    monkeypatch.setattr(common, "_current_cell_token", lambda: 3)
+    with pytest.raises(RuntimeError, match="already saved by another call"):
+        graph.save(base_path="cell")
+
+
+def test_figure_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    The default format and directory are those set by ``set_figure_defaults``, and a ``DEFAULT`` argument keeps its
+    default. Until set, they are ``"html"`` and ``None`` in a notebook, and ``"png"`` and ``"."`` elsewhere. An unknown
+    format is an error, and keeps the default.
+    """
+    assert common._picked_format(sg.DEFAULT) == "png" and common._picked_directory(sg.DEFAULT) == "."
+    monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
+    assert common._picked_format(sg.DEFAULT) == "html" and common._picked_directory(sg.DEFAULT) is None
+    monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
+    (tmp_path / "figures").mkdir()
+    sg.set_figure_defaults(format="svg", directory="figures")
+    _points_graph().save()
+    assert (tmp_path / "figures" / "points.svg").exists()
+    sg.set_figure_defaults(directory=sg.DEFAULT)
+    _points_graph().save(base_path="here")
+    assert (tmp_path / "figures" / "here.svg").exists()
+    with pytest.raises(ValueError, match="unknown drawing format: 'jpeg'"):
+        sg.set_figure_defaults(format="jpeg")
+    assert common._picked_format(sg.DEFAULT) == "svg"
+
+
+def test_show_outside_a_notebook(tmp_path: Path) -> None:
+    """
+    Outside a notebook (e.g. in a script), showing a graph shows nothing. It saves the graph as a PNG in the working
+    directory, unless the directory is ``None``.
+    """
+    graph = _points_graph()
+    graph.show()
+    assert [path.name for path in tmp_path.iterdir()] == ["points.png"]
+    graph.show("svg", directory=None)
+    assert len(list(tmp_path.iterdir())) == 1
+
+
+def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    In a notebook, showing a graph displays its drawing as it is, and saves no file by default. A PNG or a PDF goes in
+    as base64 text, and an SVG as its text.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    graph = _points_graph()
+    graph.show("png")
+    graph.show("svg")
+    graph.show("pdf")
+    assert not list(tmp_path.iterdir())
+    assert displayed[0]["image/png"].startswith("iVBORw0KGgo")
+    assert displayed[1]["image/svg+xml"].startswith("<svg")
+    assert displayed[2]["application/pdf"].startswith("JVBERi0")
+
+
+def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    In a notebook, showing a graph in a directory both displays it and saves it.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    _points_graph().show("svg", directory=".")
+    assert len(displayed) == 1
+    assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
+
+
+def _request(msg_type: str, metadata: Dict[str, Any], content: Dict[str, Any]) -> Dict[str, Any]:
+    # A message to the kernel.
+    return {"header": {"msg_type": msg_type}, "metadata": metadata, "content": content}
+
+
+# A console's request to run code: no cell id, and it can ask for input.
+_CONSOLE_REQUEST = _request("execute_request", {}, {"allow_stdin": True})
+
+# A widget's message, which has neither.
+_WIDGET_MESSAGE = _request("comm_msg", {}, {})
+
+
+@pytest.mark.parametrize(
+    "notebook_request",
+    [
+        _request("execute_request", {"cellId": "cell-1"}, {"allow_stdin": True}),
+        _request("execute_request", {}, {"allow_stdin": False}),
+    ],
+)
+def test_notebook_is_known_by_its_requests(monkeypatch: pytest.MonkeyPatch, notebook_request: Dict[str, Any]) -> None:
+    """
+    A kernel is a notebook's once a request to run code had a cell id, or couldn't ask for input. It stays one while it
+    handles another message. A kernel whose requests have no cell ids and can ask for input (a console's) isn't one.
+    """
+    requests = [_CONSOLE_REQUEST]
+    kernel = SimpleNamespace(get_parent=lambda: requests[0])
+    monkeypatch.setattr(common, "_ipython", lambda: SimpleNamespace(kernel=kernel))
+    assert not _checked_is_in_notebook()
+    requests[0] = _WIDGET_MESSAGE
+    assert not _checked_is_in_notebook()
+    requests[0] = notebook_request
+    assert _checked_is_in_notebook()
+    requests[0] = _WIDGET_MESSAGE
+    assert _checked_is_in_notebook()
+
+
+def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    Rendering an HTML drawing in a notebook also renders the graph's PNG, which the drawing holds. Elsewhere, and when
+    saving a graph, it doesn't.
+    """
+    graph = _points_graph()
+    assert graph.render("html")._static_image is None
+    _notebook_displays(monkeypatch)
+    for drawing_format in ("html", "standalone_html"):
+        static_image = graph.render(drawing_format)._static_image
+        assert static_image is not None and static_image.format == "png"
+    rendered: List[bool] = []
+    original_render = common.Graph._render
+
+    def spied_render(self: common.Graph, drawing_format: sg.DrawingFormat, *, is_shown: bool) -> sg.Drawing:
+        rendered.append(is_shown)
+        return original_render(self, drawing_format, is_shown=is_shown)
+
+    monkeypatch.setattr(common.Graph, "_render", spied_render)
+    graph.save("html")
+    assert rendered == [False]
+    assert (tmp_path / "points.html").exists()
+
+
+def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    In a notebook, an HTML drawing shows as 2 outputs: the graph's PNG, with a style which hides it while the page's
+    iframe is there, and the page in an iframe, as big as the PNG.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    _points_graph().show("html")
+    assert len(displayed) == 2
+    static_image = displayed[0]["text/html"]
+    pair = static_image.split(".sg-static-", 1)[1].split(" ", 1)[0]
+    assert f"<style>body:has(.sg-page-{pair}) .sg-static-{pair} {{ display: none; }}</style>" in static_image
+    assert f'<div class="sg-static-{pair}"><img src="data:image/png;base64,iVBORw0KGgo' in static_image
+    iframe = displayed[1]["text/html"]
+    assert iframe.startswith(f'<iframe class="sg-page-{pair}" srcdoc="&lt;!DOCTYPE html&gt;')
+    assert iframe.endswith('width="700" height="450" style="border: 0"></iframe>')
+
+
+def test_html_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    An HTML drawing which wasn't rendered in a notebook has no PNG, so it can't show in one.
+    """
+    drawing = _points_graph().render("html")
+    _notebook_displays(monkeypatch)
+    with pytest.raises(ValueError, match="an HTML drawing shows in a notebook only if it was rendered in the notebook"):
+        drawing.show()

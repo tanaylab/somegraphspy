@@ -1,5 +1,5 @@
 """
-Test creating each of the graph types.
+Test creating each of the graph kinds.
 
 Each graph is built twice, once through the Python wrappers and once directly in Julia, and the resulting figures are
 compared. This verifies the wrappers pass every value through unchanged, without restating what the Julia tests already
@@ -16,6 +16,7 @@ import numpy as np
 import plotly.graph_objects as go  # type: ignore
 import pytest
 import scipy.cluster.hierarchy as sch  # type: ignore
+from plotly.io import from_json  # type: ignore
 
 import somegraphspy as sg
 from somegraphspy.julia_import import jl
@@ -126,8 +127,11 @@ GRAPHS = {
 }
 
 
-def _julia_json(julia_code: str) -> str:
-    return str(_JULIA_TESTS.seval("graph_to_json(" + julia_code + ")"))
+def _julia_figure_json(julia_code: str) -> str:
+    # The JSON text of the figure of the graph built by the Julia code, as ``GraphFigure.to_json`` writes it.
+    figure = from_json(str(_JULIA_TESTS.seval("graph_to_json(" + julia_code + ")")))
+    figure.layout.template = "none"
+    return figure.to_json()
 
 
 def _values(values_data: sg.VectorValuesData) -> List[Any]:
@@ -140,7 +144,7 @@ def _values(values_data: sg.VectorValuesData) -> List[Any]:
 def test_graph_matches_julia(name: str) -> None:
     graph, julia_code = GRAPHS[name]
     graph.validate()
-    assert graph.json == _julia_json(julia_code)
+    assert graph.compile().to_json() == _julia_figure_json(julia_code)
 
 
 def test_heatmap_matrix_is_not_transposed() -> None:
@@ -186,7 +190,7 @@ def test_same_scale() -> None:
         y=sg.VectorValuesData(vector=[1.0, 4.0]),
         configuration=sg.PointsGraphConfiguration(same_scale=True),
     )
-    assert graph.fig.layout.yaxis.scaleanchor == "x"
+    assert graph.compile().figure.layout.yaxis.scaleanchor == "x"
 
 
 def test_ticks_digits() -> None:
@@ -199,7 +203,7 @@ def test_ticks_digits() -> None:
         ),
     )
     assert graph.configuration.x_axis.scale.ticks_digits == 2
-    assert graph.fig.layout.xaxis.tickformat == ".2f"
+    assert graph.compile().figure.layout.xaxis.tickformat == ".2f"
 
 
 def test_outline() -> None:
@@ -212,8 +216,8 @@ def test_outline() -> None:
             points=sg.ScattersConfiguration(outline_width=2, outline_color="black")
         ),
     )
-    assert graph.fig.data[0].marker.line.width == 2
-    assert graph.fig.data[0].marker.line.color == "black"
+    assert graph.compile().figure.data[0].marker.line.width == 2
+    assert graph.compile().figure.data[0].marker.line.color == "black"
 
 
 def test_flip_axes() -> None:
@@ -273,7 +277,7 @@ def test_axis_position() -> None:
     )
     assert graph.configuration.y_axis.position == sg.AxisPosition.ValuePosition
     assert graph.configuration.y_axis.position_value == 2.0
-    assert graph.fig.layout.yaxis.anchor == "free"
+    assert graph.compile().figure.layout.yaxis.anchor == "free"
 
 
 def test_fonts() -> None:
@@ -320,7 +324,7 @@ def test_fonts() -> None:
             x_axis=sg.AxisConfiguration(ticks_font=sg.FontConfiguration(size=20, is_italic=True))
         ),
     )
-    tick_font = graph.fig.layout.xaxis.tickfont
+    tick_font = graph.compile().figure.layout.xaxis.tickfont
     assert (tick_font.size, tick_font.weight, tick_font.style) == (20, "normal", "italic")
 
 
@@ -342,7 +346,7 @@ def test_alternate_names() -> None:
         configuration=sg.HeatmapGraphConfiguration(columns=sg.HeatmapSideConfiguration(alternate_names=True)),
     )
     assert graph.configuration.columns.alternate_names
-    assert list(graph.fig.layout.xaxis.ticktext) == ["C1", "C3"]
+    assert list(graph.compile().figure.layout.xaxis.ticktext) == ["C1", "C3"]
 
 
 def test_bars_gap() -> None:
@@ -368,8 +372,11 @@ def test_point_labels() -> None:
     label_directions = graph.data.points.label_directions
     assert label_directions is not None
     assert list(label_directions) == [sg.LabelDirection.UpDirection, None, sg.LabelDirection.AnyDirection]
-    assert sorted(annotation.text for annotation in graph.fig.layout.annotations) == ["A", "C"]
-    assert (graph.fig.layout.annotations[0].font.size, graph.fig.layout.annotations[0].font.weight) == (10, "bold")
+    assert sorted(annotation.text for annotation in graph.compile().figure.layout.annotations) == ["A", "C"]
+    assert (
+        graph.compile().figure.layout.annotations[0].font.size,
+        graph.compile().figure.layout.annotations[0].font.weight,
+    ) == (10, "bold")
 
 
 def test_annotations() -> None:
@@ -493,7 +500,7 @@ def test_heatmap_cell_size() -> None:
     assert (data_size.width, data_size.height) == (205, None)
 
     graph.configuration.figure.data_size = data_size
-    assert graph.sizes.data.width == 205
+    assert graph.compile().sizes.data.width == 205
 
 
 def test_linkage_matrix() -> None:
@@ -569,10 +576,10 @@ def test_invalid_graph_is_rejected() -> None:
 
 def test_sizes() -> None:
     """
-    The sizes of the figure are kept in its configuration, and a figure too small for the graph is an error.
+    The sizes of a compiled figure and of a drawing, and a figure too small for the graph is an error.
     """
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    sizes = graph.sizes
+    sizes = graph.compile().sizes
     assert isinstance(sizes, sg.GraphSizes)
     assert (sizes.figure.width, sizes.figure.height) == (700, 450)
     plot = sizes.plot
@@ -595,44 +602,30 @@ def test_sizes() -> None:
     assert graph.configuration.figure.final_sizes is not None
     graph.configuration.figure.size.width = sizes.minimal.width - 1
     with pytest.raises(Exception, match="too low graph.configuration.figure.size.width"):
-        graph.fig  # pylint: disable=pointless-statement
+        graph.compile()
 
     # The size of the data area may be given instead of the figure's.
     graph.configuration.figure.size = sg.MaybePixelSize()
     graph.configuration.figure.data_size = sg.MaybePixelSize(width=300)
-    graph.fig  # pylint: disable=pointless-statement
-    assert graph.sizes.data.width == 300
-
-
-def test_save_html(tmp_path: object) -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    path = str(tmp_path) + "/graph.html"  # type: ignore
-    graph.save(path)
-    with open(path, "r", encoding="utf8") as file:
-        assert '<script src="https://cdn.plot.ly/plotly-4.1.1.min.js"></script>' in file.read()
-
-
-def test_save_standalone_html(tmp_path: object) -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    path = str(tmp_path) + "/graph.standalone.html"  # type: ignore
-    graph.save(path, standalone=True)
-    with open(path, "r", encoding="utf8") as file:
-        text = file.read()
-    assert "plotly.js v4.1.1" in text
-    assert '<script src="https://cdn.plot.ly' not in text
+    assert graph.compile().sizes.data.width == 300
+    drawing_sizes = graph.render("png").sizes
+    assert drawing_sizes is not None and drawing_sizes.data.width == 300
+    assert graph.render("html").sizes is None
 
 
 def test_standalone_html() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    html = graph.standalone_html
-    assert isinstance(html, sg.HtmlText)
+    drawing = graph.render("standalone_html")
+    assert drawing.format == "standalone_html"
+    html = drawing.content
+    assert isinstance(html, str)
     assert "plotly.js v4.1.1" in html
     assert '<script src="https://cdn.plot.ly' not in html
 
 
 def test_fig_has_no_template() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    template = graph.fig.layout.template
+    template = graph.compile().figure.layout.template
     assert not template.data.bar
     assert not template.layout.plot_bgcolor
 
@@ -644,9 +637,11 @@ def test_some_graphs_script() -> None:
 def test_scripted_json() -> None:
     graph = sg.heatmap_graph()
     sg.put_matrix_data(graph.entries_matrix_fields(), np.array([[1.0, 2.0], [3.0, 4.0]]), title="V")
-    assert '"text"' in graph.json
-    assert '"text"' not in graph.scripted_json
-    assert "some_graphs_hovers" in graph.scripted_json
+    assert '"text"' in graph.compile().to_json()
+    scripted_json, sizes = graph._compile_scripted()  # pylint: disable=protected-access
+    assert '"text"' not in scripted_json
+    assert "some_graphs_hovers" in scripted_json
+    assert (sizes.figure.width, sizes.figure.height) == (700, 450)
 
 
 def test_old_plotly_js_is_rejected() -> None:
@@ -660,14 +655,6 @@ def test_old_plotly_js_is_rejected() -> None:
         assert "at least 3.1.0" in str(exception)
 
 
-def test_save_png(tmp_path: object) -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    path = str(tmp_path) + "/graph.png"  # type: ignore
-    graph.save(path)
-    with open(path, "rb") as file:
-        assert file.read(8) == b"\x89PNG\r\n\x1a\n"
-
-
 def test_images() -> None:
     configuration = sg.PointsGraphConfiguration(
         figure=sg.FigureConfiguration(size=sg.MaybePixelSize(width=300, height=200))
@@ -675,25 +662,35 @@ def test_images() -> None:
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]), configuration=configuration
     )
-    svg = graph.svg
+    svg = graph.render("svg").content
+    assert isinstance(svg, str)
     assert svg.startswith("<svg")
     assert 'width="300"' in svg
-    assert graph.png[:8] == b"\x89PNG\r\n\x1a\n"
+    png = graph.render("png").content
+    assert isinstance(png, bytes)
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-def test_formats_show_in_a_notebook() -> None:
-    # Each format is the plain value, which a notebook shows as the image or page it is.
+def test_drawings() -> None:
+    # Each format's content is what a file of the format holds.
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    svg = graph.svg
-    assert isinstance(svg, sg.SvgImage) and isinstance(svg, str)
-    assert svg._repr_svg_() == svg  # pylint: disable=protected-access
-    png = graph.png
-    assert isinstance(png, sg.PngImage) and isinstance(png, bytes)
-    assert png._repr_png_() == png  # pylint: disable=protected-access
-    html = graph.html
-    assert isinstance(html, sg.HtmlText) and isinstance(html, str)
-    assert "<html" in html
-    assert html._repr_html_() == html  # pylint: disable=protected-access
+    starts = {
+        "png": b"\x89PNG",
+        "svg": "<svg",
+        "pdf": b"%PDF",
+        "html": "<!DOCTYPE html>",
+        "standalone_html": "<!DOCTYPE html>",
+    }
+    for drawing_format, start in starts.items():
+        drawing = graph.render(drawing_format)
+        assert drawing.format == drawing_format
+        assert isinstance(drawing.content, type(start))
+        assert drawing.content.lstrip().startswith(start)  # type: ignore
+        assert (drawing.sizes is None) == drawing_format.endswith("html")
+        assert drawing.graph_kind == "PointsGraph"
+    assert graph.compile().graph_kind == "PointsGraph"
+    with pytest.raises(ValueError, match="unknown drawing format: 'jpg'"):
+        graph.render("jpg")
 
 
 def test_figure_is_a_plotly_figure() -> None:
@@ -705,8 +702,12 @@ def test_figure_is_a_plotly_figure() -> None:
         configuration=configuration,
     )
 
-    figure = graph.fig
+    graph_figure = graph.compile()
+    assert isinstance(graph_figure, sg.GraphFigure)
+    figure = graph_figure.figure
     assert isinstance(figure, go.Figure)
+    assert graph_figure.sizes.figure.width == 800
+    assert from_json(graph_figure.to_json()).layout.width == 800
     assert len(figure.data) == 1
     assert len(figure.data[0].x) == 3
     assert figure.layout.width == 800
@@ -723,7 +724,7 @@ def test_palette_order_is_legend_order() -> None:
         points=sg.PointsData(colors=sg.VectorValuesData(vector=["a", "b", "c"])),
         configuration=configuration,
     )
-    assert [trace.name for trace in graph.fig.data if trace.name in ("a", "b", "c")] == ["c", "a", "b"]
+    assert [trace.name for trace in graph.compile().figure.data if trace.name in ("a", "b", "c")] == ["c", "a", "b"]
 
 
 def test_automatic_colors_empty_color() -> None:
@@ -739,7 +740,7 @@ def test_automatic_colors_empty_color() -> None:
         configuration=configuration,
     )
     # The empty value's trace takes no default color, so the trace after it gets Plotly's second default color.
-    assert [trace.marker.color for trace in graph.fig.data] == [None, "black", "#ff7f0e"]
+    assert [trace.marker.color for trace in graph.compile().figure.data] == [None, "black", "#ff7f0e"]
 
 
 def test_categorical_palette() -> None:
@@ -755,7 +756,7 @@ def test_categorical_palette() -> None:
 
 def test_bare_graph_shows_its_type() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    assert repr(graph).endswith(" (use .fig to show the graph)")
+    assert repr(graph).endswith("PointsGraphConfiguration} (use .show() to show the graph)")
     assert not hasattr(graph, "_repr_mimebundle_")
 
 

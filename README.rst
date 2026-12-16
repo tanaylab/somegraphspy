@@ -29,15 +29,20 @@ The Python package provides the same API as the Julia package, with the followin
   mean Julia's ``nothing``. Some fields have a default which isn't ``nothing``, so this is the only way to clear them.
 
 - Functions which take the graph as their 1st parameter are exposed as member functions (e.g., write
-  ``graph.save("foo.png")`` in Python instead of ``save_graph(graph, "foo.png")`` in Julia). There is no ``!`` suffix
-  for functions that modify the data (e.g., write ``graph.flip_axes_in_place()`` instead of ``flip_axes!(graph)``).
+  ``graph.validate()`` in Python instead of ``validate(graph)`` in Julia). There is no ``!`` suffix for functions that
+  modify the data (e.g., write ``graph.flip_axes_in_place()`` instead of ``flip_axes!(graph)``).
 
 - Matrices are passed as ``numpy`` arrays and need no transposing: ``matrix[row, column]`` in Python is the same entry
   as ``matrix[row, column]`` in Julia, whatever the memory layout of the array is.
 
-- A graph is rendered by naming a format: ``graph.fig`` (a ``plotly.graph_objects.Figure``), ``graph.html``,
-  ``graph.svg``, ``graph.png`` or ``graph.json``. A Jupyter notebook shows the figure, page or image when it is the
-  value of a cell. Outside a notebook, call ``graph.show()`` to open the graph in a browser.
+- A graph is compiled and rendered by methods, not by Julia's format properties: ``graph.compile()`` gives a
+  ``plotly.graph_objects.Figure`` with its sizes, and ``graph.render(format)`` a drawing in the format (``"png"``,
+  ``"svg"``, ``"pdf"``, ``"html"`` or ``"standalone_html"``). Both hold the graph's kind (e.g. ``"HeatmapGraph"``).
+
+- A graph is shown and saved in a format, rather than by Julia's ``save_graph(graph, path)``: ``graph.show(format)``
+  shows it in a notebook, and ``graph.save(format)`` writes it to a file, by default named by the graph's kind (e.g.
+  ``heatmap.png``). A file written twice is an error. ``set_figure_defaults`` sets the default format and directory.
+  Outside a notebook, ``graph.show()`` shows nothing, and saves a PNG in the working directory.
 
 - The data source views are graph methods (Julia's ``x_axis_vector_fields(graph)`` is Python's
   ``graph.x_axis_vector_fields()``), and Julia's ``add_hovers!(entities, hovers; title)`` is Python's

@@ -25,10 +25,10 @@ graph = sg.points_graph(
     figure_title="from a script",
 )
 graph.validate()
-graph.save(sys.argv[1] + "/graph.html")
-graph.save(sys.argv[1] + "/graph.png")
+graph.save("html", directory=sys.argv[1], base_path="graph")
+graph.show(directory=sys.argv[1])
 
-assert isinstance(graph.json, str)
+assert isinstance(graph.compile().to_json(), str)
 assert "IPython" not in sys.modules, "importing the package dragged in IPython"
 print("done")
 """
@@ -55,4 +55,4 @@ def test_run_from_a_script(tmp_path: object) -> None:
 
     assert "done" in completed.stdout
     assert os.path.getsize(directory + "/graph.html") > 0
-    assert os.path.getsize(directory + "/graph.png") > 0
+    assert os.path.getsize(directory + "/points.png") > 0

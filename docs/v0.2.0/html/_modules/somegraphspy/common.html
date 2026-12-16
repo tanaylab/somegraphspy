@@ -82,12 +82,22 @@
 <span class="c1"># This mirrors the Julia ``Common`` module, so it is one module.</span>
 <span class="c1"># pylint: disable=too-many-lines</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">html</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NewType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly</span>  <span class="c1"># type: ignore</span>
@@ -123,14 +133,16 @@
     <span class="s2">"ColorsConfiguration"</span><span class="p">,</span>
     <span class="s2">"ContinuousColors"</span><span class="p">,</span>
     <span class="s2">"DEFAULT_HOVER_FORMAT"</span><span class="p">,</span>
+    <span class="s2">"Drawing"</span><span class="p">,</span>
+    <span class="s2">"DrawingFormat"</span><span class="p">,</span>
     <span class="s2">"EMPTY_CATEGORY_COLOR"</span><span class="p">,</span>
     <span class="s2">"FigureConfiguration"</span><span class="p">,</span>
     <span class="s2">"FontConfiguration"</span><span class="p">,</span>
     <span class="s2">"GenericSize"</span><span class="p">,</span>
     <span class="s2">"Graph"</span><span class="p">,</span>
+    <span class="s2">"GraphFigure"</span><span class="p">,</span>
     <span class="s2">"GraphSizes"</span><span class="p">,</span>
     <span class="s2">"HoverFormat"</span><span class="p">,</span>
-    <span class="s2">"HtmlText"</span><span class="p">,</span>
     <span class="s2">"IntegersVector"</span><span class="p">,</span>
     <span class="s2">"LegendConfiguration"</span><span class="p">,</span>
     <span class="s2">"LineConfiguration"</span><span class="p">,</span>
@@ -150,7 +162,6 @@
     <span class="s2">"Palette"</span><span class="p">,</span>
     <span class="s2">"PixelRectangle"</span><span class="p">,</span>
     <span class="s2">"PixelSize"</span><span class="p">,</span>
-    <span class="s2">"PngImage"</span><span class="p">,</span>
     <span class="s2">"SOME_GRAPHS_SCRIPT"</span><span class="p">,</span>
     <span class="s2">"ScaleConfiguration"</span><span class="p">,</span>
     <span class="s2">"SidePlacement"</span><span class="p">,</span>
@@ -159,7 +170,6 @@
     <span class="s2">"StringsMatrix"</span><span class="p">,</span>
     <span class="s2">"StringsVector"</span><span class="p">,</span>
     <span class="s2">"SubGraphsConfiguration"</span><span class="p">,</span>
-    <span class="s2">"SvgImage"</span><span class="p">,</span>
     <span class="s2">"Validated"</span><span class="p">,</span>
     <span class="s2">"ValuesOrientation"</span><span class="p">,</span>
     <span class="s2">"VectorEntitiesData"</span><span class="p">,</span>
@@ -173,6 +183,7 @@
     <span class="s2">"number_format"</span><span class="p">,</span>
     <span class="s2">"percent_format"</span><span class="p">,</span>
     <span class="s2">"scientific_format"</span><span class="p">,</span>
+    <span class="s2">"set_figure_defaults"</span><span class="p">,</span>
 <span class="p">]</span>
 
 <span class="c1">#: A vector of numbers.</span>
@@ -217,7 +228,7 @@
 <span class="c1">#: for details.</span>
 <span class="n">NAMED_COLOR_SCALES</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">NAMED_COLOR_SCALES</span><span class="p">))</span>
 
-<span class="c1">#: The JavaScript which completes a scripted figure (see ``Graph.scripted_json``) once a browser draws it: it fits the</span>
+<span class="c1">#: The JavaScript which completes a scripted figure once a browser draws it: it fits the</span>
 <span class="c1">#: plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap's cells. It defines</span>
 <span class="c1">#: ``some_graphs_attach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia</span>
 <span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT&gt;`__</span>
@@ -574,8 +585,8 @@
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.GraphSizes">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">GraphSizes</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The sizes of the figure of a graph, in pixels, as its last figure was laid out, as returned by the graph's</span>
-<span class="sd">    ``sizes``. Along each axis the figure holds the margins, the plot's area they leave, and within it the data area,</span>
+<span class="sd">    The sizes of the figure of a graph, in pixels, as a compile or a render laid it out (the ``sizes`` of a</span>
+<span class="sd">    :py:obj:`GraphFigure` or of a :py:obj:`Drawing`). Along each axis the figure holds the margins, the plot's area they leave, and within it the data area,</span>
 <span class="sd">    beside the annotations and the dendogram (if any). See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes&gt;`__</span>
 <span class="sd">    for details.</span>
@@ -1541,42 +1552,309 @@
 
 
 
-<div class="viewcode-block" id="SvgImage">
-<a class="viewcode-back" href="../../common.html#somegraphspy.common.SvgImage">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SvgImage</span><span class="p">(</span><span class="nb">str</span><span class="p">):</span>
+<span class="c1">#: The format of a :py:obj:`Drawing`: a static image (``"png"``, ``"svg"`` or ``"pdf"``), a small HTML page which loads</span>
+<span class="c1">#: plotly.js from the internet (``"html"``), or an HTML page which includes plotly.js, a few megabytes, so it works</span>
+<span class="c1">#: offline (``"standalone_html"``).</span>
+<span class="n">DrawingFormat</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"png"</span><span class="p">,</span> <span class="s2">"svg"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">,</span> <span class="s2">"html"</span><span class="p">,</span> <span class="s2">"standalone_html"</span><span class="p">]</span>
+
+<span class="c1"># The suffix of the file of each format of a drawing.</span>
+<span class="n">_FILE_SUFFIXES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"png"</span><span class="p">:</span> <span class="s2">".png"</span><span class="p">,</span>
+    <span class="s2">"svg"</span><span class="p">:</span> <span class="s2">".svg"</span><span class="p">,</span>
+    <span class="s2">"pdf"</span><span class="p">:</span> <span class="s2">".pdf"</span><span class="p">,</span>
+    <span class="s2">"html"</span><span class="p">:</span> <span class="s2">".html"</span><span class="p">,</span>
+    <span class="s2">"standalone_html"</span><span class="p">:</span> <span class="s2">".standalone.html"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="c1"># The MIME type which shows each static format of a drawing in a notebook.</span>
+<span class="n">_NOTEBOOK_MIME_TYPES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"png"</span><span class="p">:</span> <span class="s2">"image/png"</span><span class="p">,</span> <span class="s2">"svg"</span><span class="p">:</span> <span class="s2">"image/svg+xml"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">:</span> <span class="s2">"application/pdf"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_checked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DrawingFormat</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+    <span class="c1"># The ``format``, if it is one of the formats of a drawing (see ``DrawingFormat``).</span>
+    <span class="k">if</span> <span class="nb">format</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_FILE_SUFFIXES</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown drawing format: </span><span class="si">{</span><span class="nb">format</span><span class="si">!r}</span><span class="s2"> (the formats are: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_FILE_SUFFIXES</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">cast</span><span class="p">(</span><span class="n">DrawingFormat</span><span class="p">,</span> <span class="nb">format</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ipython</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="c1"># The running IPython shell, or ``None`` if there is none. IPython isn't a dependency, and a script doesn't import</span>
+    <span class="c1"># it. A running shell has imported it, so if it isn't imported, there is no shell.</span>
+    <span class="n">ipython_module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"IPython"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ipython_module</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">ipython_module</span><span class="o">.</span><span class="n">get_ipython</span><span class="p">()</span>
+
+
+<span class="c1"># Whether a request to run code in this kernel was a notebook's (see ``_is_in_notebook``).</span>
+<span class="n">_IS_NOTEBOOK_KERNEL</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_in_notebook</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="c1"># Whether this runs in a notebook's kernel, rather than, e.g., a script, IPython's terminal, or a console (e.g.</span>
+    <span class="c1"># jupyter console or qtconsole). A notebook's request to run a cell either has the cell's id (e.g. in JupyterLab or</span>
+    <span class="c1"># VS Code), or can't ask for input (e.g. nbconvert's ``--execute``, which runs the notebook unattended). A console's</span>
+    <span class="c1"># request has no cell id, and can ask for input. Once a request was a notebook's, the kernel stays a notebook's,</span>
+    <span class="c1"># also while it handles another message (e.g. a widget's click).</span>
+    <span class="k">global</span> <span class="n">_IS_NOTEBOOK_KERNEL</span>  <span class="c1"># pylint: disable=global-statement</span>
+    <span class="n">kernel</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">_ipython</span><span class="p">(),</span> <span class="s2">"kernel"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_IS_NOTEBOOK_KERNEL</span> <span class="ow">and</span> <span class="n">kernel</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">request</span> <span class="o">=</span> <span class="n">kernel</span><span class="o">.</span><span class="n">get_parent</span><span class="p">()</span>
+        <span class="n">_IS_NOTEBOOK_KERNEL</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"header"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"msg_type"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"execute_request"</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cellId"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">or</span> <span class="n">request</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"allow_stdin"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_IS_NOTEBOOK_KERNEL</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_current_cell_token</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="c1"># Identifies the running cell. This is the length of IPython's input history, which grows by one for each cell run.</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">_ipython</span><span class="p">()</span><span class="o">.</span><span class="n">user_ns</span><span class="p">[</span><span class="s2">"In"</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_current_cell_id</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># The notebook's id of the running cell, which a notebook (e.g. in JupyterLab or VS Code) gives in the metadata of</span>
+    <span class="c1"># the request to run it (``None`` if it isn't given, e.g. in a console or outside a kernel).</span>
+    <span class="n">kernel</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">_ipython</span><span class="p">(),</span> <span class="s2">"kernel"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">kernel</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">kernel</span><span class="o">.</span><span class="n">get_parent</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cellId"</span><span class="p">)</span>
+
+
+<span class="c1"># The default format and directory of a shown or saved graph, as set by ``set_figure_defaults`` (``DEFAULT`` until set).</span>
+<span class="n">_FIGURE_FORMAT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span>
+<span class="n">_FIGURE_DIRECTORY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span>
+
+
+<div class="viewcode-block" id="set_figure_defaults">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.set_figure_defaults">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">set_figure_defaults</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+    <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The text of an SVG image. It is a plain ``str``, so it can be written to a file as is. A Jupyter notebook shows it</span>
-<span class="sd">    as the image when it is the value of a cell.</span>
+<span class="sd">    Set the default ``format`` and the default ``directory`` of showing and saving a graph (see :py:meth:`Graph.show`</span>
+<span class="sd">    and :py:meth:`Graph.save`). A ``DEFAULT`` argument keeps that default as it is.</span>
+
+<span class="sd">    Until set, the default format is ``"html"`` in a notebook, and ``"png"`` elsewhere (e.g. in a script). The default</span>
+<span class="sd">    directory is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file there. Elsewhere it is ``"."``.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_FIGURE_FORMAT</span><span class="p">,</span> <span class="n">_FIGURE_DIRECTORY</span>  <span class="c1"># pylint: disable=global-statement</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">format</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
+        <span class="n">_FIGURE_FORMAT</span> <span class="o">=</span> <span class="n">_checked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
+        <span class="n">_FIGURE_DIRECTORY</span> <span class="o">=</span> <span class="n">directory</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_picked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DrawingFormat</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+    <span class="c1"># The ``format`` of a shown or saved graph, or else the default one (see ``set_figure_defaults``).</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">format</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
+        <span class="nb">format</span> <span class="o">=</span> <span class="n">_FIGURE_FORMAT</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">format</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
+        <span class="nb">format</span> <span class="o">=</span> <span class="s2">"html"</span> <span class="k">if</span> <span class="n">_is_in_notebook</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"png"</span>
+    <span class="k">return</span> <span class="n">_checked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># The ``directory`` of a shown or saved graph, or else the default one (see ``set_figure_defaults``).</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
+        <span class="n">directory</span> <span class="o">=</span> <span class="n">_FIGURE_DIRECTORY</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
+        <span class="n">directory</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">_is_in_notebook</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"."</span>
+    <span class="k">return</span> <span class="n">directory</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_file_path</span><span class="p">(</span><span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+    <span class="c1"># The path of the file of a drawing in the ``format``: the ``base_path`` plus the format's suffix, in the</span>
+    <span class="c1"># ``directory`` if the base path is relative.</span>
+    <span class="n">base</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">base_path</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="n">_FILE_SUFFIXES</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">base</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">suffix</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the base path ends with the suffix of a format (</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">base</span> <span class="o">+</span> <span class="n">_FILE_SUFFIXES</span><span class="p">[</span><span class="nb">format</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_default_base_path</span><span class="p">(</span><span class="n">graph_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># The default base path of the file of a drawing of the ``graph_kind``: its name in snake case, without ``Graph``</span>
+    <span class="c1"># (e.g. ``series_bars`` for ``SeriesBarsGraph``).</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">graph_kind</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"Graph"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?&lt;!^)(?=[A-Z])"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+
+
+<span class="c1"># The files saved by this Python process, each with the run of IPython which saved it: the id of the notebook cell</span>
+<span class="c1"># (``None`` if the front end gives none), and the run (see ``_current_cell_token``). It is ``None`` if it wasn't saved</span>
+<span class="c1"># in IPython (e.g. by a script).</span>
+<span class="n">_SAVED_FILES</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_save_file</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">drawing</span><span class="p">:</span> <span class="s2">"Drawing"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># Write the ``drawing`` to the file at the ``path``, unless this process already saved it. A notebook cell may</span>
+    <span class="c1"># save again the file it saved in an earlier run, but not one it saved in the same run. If the front end gives no</span>
+    <span class="c1"># cell ids (e.g. IPython's terminal), any later run may save it again.</span>
+    <span class="n">resolved</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+    <span class="n">cell_run</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">_ipython</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="n">_current_cell_id</span><span class="p">(),</span> <span class="n">_current_cell_token</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">resolved</span> <span class="ow">in</span> <span class="n">_SAVED_FILES</span><span class="p">:</span>
+        <span class="n">saved_run</span> <span class="o">=</span> <span class="n">_SAVED_FILES</span><span class="p">[</span><span class="n">resolved</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">cell_run</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">saved_run</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">saved_run</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">cell_run</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">saved_run</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">cell_run</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"the file was already saved by another call: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="s2">"(saving it again would overwrite it; pass another base_path to save another file)"</span>
+            <span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">_file_bytes</span><span class="p">(</span><span class="n">drawing</span><span class="p">))</span>
+    <span class="n">_SAVED_FILES</span><span class="p">[</span><span class="n">resolved</span><span class="p">]</span> <span class="o">=</span> <span class="n">cell_run</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_file_bytes</span><span class="p">(</span><span class="n">drawing</span><span class="p">:</span> <span class="s2">"Drawing"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+    <span class="c1"># The bytes of a file holding the ``drawing``.</span>
+    <span class="k">return</span> <span class="n">drawing</span><span class="o">.</span><span class="n">content</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Drawing">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.Drawing">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Drawing</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A graph rendered in some format, as :py:meth:`Graph.render` returns it.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_repr_svg_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+    <span class="c1">#: The format of the drawing.</span>
+    <span class="nb">format</span><span class="p">:</span> <span class="n">DrawingFormat</span>
+    <span class="c1">#: What a file of the format holds: bytes for ``"png"`` and ``"pdf"``, and text for the other formats.</span>
+    <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">str</span>
+    <span class="c1">#: The sizes of the drawn figure. An HTML page has none, since it lays out the graph at the size it is shown at.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The kind of the drawn graph: the name of its class, e.g. ``"HeatmapGraph"``.</span>
+    <span class="n">graph_kind</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="c1"># The PNG of the graph of an HTML drawing rendered in a notebook, which shows where the page can't (see</span>
+    <span class="c1"># ``_display``).</span>
+    <span class="n">_static_image</span><span class="p">:</span> <span class="s2">"Drawing | None"</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<div class="viewcode-block" id="Drawing.show">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.Drawing.show">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Show the drawing in a notebook, and save it to a file in the ``directory`` (see :py:meth:`save`) if it isn't</span>
+<span class="sd">        ``None``. The default ``directory`` is set by :py:func:`set_figure_defaults`. A notebook shows what the file</span>
+<span class="sd">        would show. Outside a notebook (e.g. in a script, or in a console such as qtconsole), nothing is shown.</span>
+
+<span class="sd">        An HTML drawing shows only if it was rendered in the notebook. The notebook also holds a PNG of the graph. It</span>
+<span class="sd">        shows the PNG wherever the page doesn't show (e.g. in an untrusted notebook).</span>
+
+<span class="sd">        .. warning::</span>
+
+<span class="sd">           If the ``directory`` is ``None``, nothing is saved, even if a ``base_path`` is given. In a notebook, the</span>
+<span class="sd">           default directory is ``None``. To save the file, give a ``directory`` (e.g. ``"."``), or use :py:meth:`save`.</span>
+
+<span class="sd">        .. warning::</span>
+
+<span class="sd">           Only some front ends show a ``"pdf"``. JupyterLab shows it in its PDF viewer, but not in an untrusted</span>
+<span class="sd">           notebook. Other front ends (e.g. VS Code) don't show it. To see the graph everywhere and still get a PDF</span>
+<span class="sd">           file, show the graph as ``"png"`` or ``"svg"``, and save it as ``"pdf"``.</span>
+<span class="sd">        """</span>
+        <span class="n">picked_directory</span> <span class="o">=</span> <span class="n">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">picked_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_save_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_file_path</span><span class="p">(</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="p">),</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_display</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Drawing.save">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.Drawing.save">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Save the drawing to a file, and show nothing. The default ``directory`` is set by :py:func:`set_figure_defaults`.</span>
+<span class="sd">        If the ``directory`` is ``None``, the file is in the working directory.</span>
+
+<span class="sd">        The file's path is the ``base_path``, plus the suffix of the format (``.png``, ``.svg``, ``.pdf``, ``.html`` or</span>
+<span class="sd">        ``.standalone.html``). By default, the base path is the :py:attr:`graph_kind` in snake case, without ``Graph``</span>
+<span class="sd">        (e.g. ``heatmap``). A relative base path is in the ``directory``. A base path which already ends with one of</span>
+<span class="sd">        these suffixes is an error.</span>
+
+<span class="sd">        Writing the same file twice in one Python process is an error, since the second write would overwrite the first.</span>
+<span class="sd">        Pass another ``base_path`` to write another file. The exception is a notebook cell which runs again, and writes</span>
+<span class="sd">        the file it wrote in its earlier run. Writing it twice in the same run of a cell is still an error. If the front</span>
+<span class="sd">        end doesn't identify its cells (e.g. IPython's terminal), any later run may write the file again.</span>
+<span class="sd">        """</span>
+        <span class="n">picked_directory</span> <span class="o">=</span> <span class="n">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
+        <span class="n">_save_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_file_path</span><span class="p">(</span><span class="s2">"."</span> <span class="k">if</span> <span class="n">picked_directory</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="p">),</span> <span class="bp">self</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+        <span class="c1"># The path of the drawing's file in the ``directory`` (see ``save``).</span>
+        <span class="n">base</span> <span class="o">=</span> <span class="n">_default_base_path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph_kind</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="k">else</span> <span class="n">base_path</span>
+        <span class="k">return</span> <span class="n">_file_path</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_display</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Display the drawing in the running notebook. Binary content goes in as base64 text, as a notebook's output</span>
+        <span class="c1"># holds it.</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+        <span class="n">mime_type</span> <span class="o">=</span> <span class="n">_NOTEBOOK_MIME_TYPES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">mime_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">content</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">content</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">content</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="n">content</span>
+            <span class="n">display</span><span class="p">({</span><span class="n">mime_type</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">return</span>
+
+        <span class="c1"># An HTML drawing is 2 outputs: the PNG, and then the page in an iframe, which keeps the page's styles out of the</span>
+        <span class="c1"># notebook. The PNG's style, named by an id which pairs the 2, hides it while the iframe is there. A notebook</span>
+        <span class="c1"># without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"an HTML drawing shows in a notebook only if it was rendered in the notebook"</span><span class="p">)</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="o">.</span><span class="n">sizes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">pair</span> <span class="o">=</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span>
+        <span class="n">style</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&lt;style&gt;body:has(.sg-page-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2">) .sg-static-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2"> </span><span class="se">{{</span><span class="s2"> display: none; </span><span class="se">}}</span><span class="s2">&lt;/style&gt;"</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"data:image/png;base64,</span><span class="si">{</span><span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">_file_bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="p">))</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">static_image</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'&lt;div class="sg-static-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s1">"&gt;&lt;img src="</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s1">"&gt;&lt;/div&gt;'</span>  <span class="c1"># NOT F-STRING</span>
+        <span class="n">display</span><span class="p">({</span><span class="s2">"text/html"</span><span class="p">:</span> <span class="n">style</span> <span class="o">+</span> <span class="n">static_image</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">width</span><span class="p">)</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
+        <span class="n">srcdoc</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">iframe</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'&lt;iframe class="sg-page-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s1">" srcdoc="</span><span class="si">{</span><span class="n">srcdoc</span><span class="si">}</span><span class="s1">" width="</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s1">" height="</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s1">"'</span>  <span class="c1"># NOT F-STRING</span>
+            <span class="s1">' style="border: 0"&gt;&lt;/iframe&gt;'</span>
+        <span class="p">)</span>
+        <span class="n">display</span><span class="p">({</span><span class="s2">"text/html"</span><span class="p">:</span> <span class="n">iframe</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="PngImage">
-<a class="viewcode-back" href="../../common.html#somegraphspy.common.PngImage">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">PngImage</span><span class="p">(</span><span class="nb">bytes</span><span class="p">):</span>
+<div class="viewcode-block" id="GraphFigure">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.GraphFigure">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GraphFigure</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The bytes of a PNG image. It is a plain ``bytes``, so it can be written to a file as is. A Jupyter notebook shows it</span>
-<span class="sd">    as the image when it is the value of a cell.</span>
+<span class="sd">    A graph compiled to a ``plotly`` figure, as :py:meth:`Graph.compile` returns it.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_repr_png_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+    <span class="c1">#: The figure, which can be displayed and further manipulated using the normal ``plotly`` API. It has no template</span>
+    <span class="c1">#: (``plotly``'s ``"none"``), so it looks as the graph's drawings do, rather than taking ``plotly``'s default</span>
+    <span class="c1">#: template (which, e.g., outlines bars).</span>
+    <span class="n">figure</span><span class="p">:</span> <span class="n">Figure</span>
+    <span class="c1">#: The sizes of the figure.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">GraphSizes</span>
+    <span class="c1">#: The kind of the compiled graph: the name of its class, e.g. ``"HeatmapGraph"``.</span>
+    <span class="n">graph_kind</span><span class="p">:</span> <span class="nb">str</span>
 
-
-
-<div class="viewcode-block" id="HtmlText">
-<a class="viewcode-back" href="../../common.html#somegraphspy.common.HtmlText">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">HtmlText</span><span class="p">(</span><span class="nb">str</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    The text of an HTML page. It is a plain ``str``, so it can be written to a file as is. A Jupyter notebook shows it</span>
-<span class="sd">    as the page when it is the value of a cell.</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_repr_html_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+<div class="viewcode-block" id="GraphFigure.to_json">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.GraphFigure.to_json">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The figure as the JSON text which ``plotly`` reads.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">to_json</span><span class="p">()</span></div>
+</div>
 
 
 
@@ -1594,116 +1872,104 @@
     <span class="c1">#: How to display it.</span>
     <span class="n">configuration</span><span class="p">:</span> <span class="n">AbstractGraphConfiguration</span>
 
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">jl</span><span class="o">.</span><span class="n">string</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">typeof</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span><span class="si">}</span><span class="s2"> (use .show() to show the graph)"</span>
+
+<div class="viewcode-block" id="Graph.compile">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.compile">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GraphFigure</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as a JSON string describing the Plotly figure. See the Julia</span>
+<span class="sd">        Compile the graph to a ``plotly`` figure, with its sizes. See the Julia</span>
 <span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_json&gt;`__</span>
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">scripted_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as a JSON string describing a scripted Plotly figure, for a front end which runs</span>
-<span class="sd">        :py:obj:`SOME_GRAPHS_SCRIPT` where it draws the figure. It leaves out what the script builds in the browser (the</span>
-<span class="sd">        hover of each cell of a heatmap), so it may be much smaller. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.FigureKind&gt;`__</span>
-<span class="sd">        for details.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">ScriptedFigure</span><span class="p">))</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">svg</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SvgImage</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as a static SVG image, which obeys the ``width`` and ``height`` of the figure configuration.</span>
-<span class="sd">        See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image&gt;`__</span>
-<span class="sd">        for details.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">SvgImage</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_image</span><span class="p">(</span><span class="s2">"svg"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="s2">"utf-8"</span><span class="p">))</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">png</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PngImage</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as a static PNG image, which obeys the ``width`` and ``height`` of the figure configuration.</span>
-<span class="sd">        See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image&gt;`__</span>
-<span class="sd">        for details.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">PngImage</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_image</span><span class="p">(</span><span class="s2">"png"</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_image</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image_format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-        <span class="c1"># The bytes of the graph rendered as an image in the ``image_format``. They share the memory of the Julia vector,</span>
-        <span class="c1"># so each property copies them only once.</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_image</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">image_format</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">html</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HtmlText</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as an HTML page, which shows the interactive Plotly figure. The page loads plotly.js from the</span>
-<span class="sd">        internet. This is what :py:obj:`save` writes to an ``html`` file. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html&gt;`__</span>
-<span class="sd">        for details.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">HtmlText</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_html</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">standalone_html</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HtmlText</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as a standalone HTML page, which shows the interactive Plotly figure. The page includes</span>
-<span class="sd">        plotly.js (a few megabytes), so it works offline. This is what :py:obj:`save` writes to an ``html`` file if</span>
-<span class="sd">        ``standalone``. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html&gt;`__</span>
-<span class="sd">        for details.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">HtmlText</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_html</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">standalone</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GraphSizes</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The sizes of the graph's figure in pixels, including the smallest figure it fits in. Asking for them makes the</span>
-<span class="sd">        figure if there is none yet. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes&gt;`__</span>
-<span class="sd">        for details.</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="s2">"sizes"</span><span class="p">)))</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">fig</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Figure</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Render the graph as a ``plotly`` figure, which can be displayed and further manipulated using the normal</span>
-<span class="sd">        ``plotly`` API. A Jupyter notebook shows it as the interactive figure when it is the value of a cell. It has no</span>
-<span class="sd">        template (``plotly``'s ``"none"``), so it looks as the graph's ``svg``, ``png`` and ``html`` do, rather than</span>
-<span class="sd">        taking ``plotly``'s default template (which, e.g., outlines bars).</span>
-<span class="sd">        """</span>
-        <span class="n">figure</span> <span class="o">=</span> <span class="n">from_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">json</span><span class="p">)</span>
+        <span class="n">figure</span> <span class="o">=</span> <span class="n">from_json</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)))</span>
         <span class="n">figure</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">template</span> <span class="o">=</span> <span class="s2">"none"</span>
-        <span class="k">return</span> <span class="n">figure</span>
+        <span class="k">return</span> <span class="n">GraphFigure</span><span class="p">(</span><span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_final_sizes</span><span class="p">(),</span> <span class="n">graph_kind</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Graph.render">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.render">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).</span>
+
+<span class="sd">        A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds</span>
+<span class="sd">        where the graph's data is drawn in it. Rendering a static image starts a Kaleido process, which is slow the first</span>
+<span class="sd">        time. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image&gt;`__</span>
+<span class="sd">        for details.</span>
+
+<span class="sd">        An HTML page shows the interactive figure. See the Julia</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html&gt;`__</span>
+<span class="sd">        for details. In a notebook, rendering an HTML page also renders the graph's PNG, which the notebook shows where</span>
+<span class="sd">        the page doesn't show (see :py:meth:`Drawing.show`).</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render</span><span class="p">(</span><span class="n">_checked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">),</span> <span class="n">is_shown</span><span class="o">=</span><span class="n">_is_in_notebook</span><span class="p">())</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">drawing_format</span><span class="p">:</span> <span class="n">DrawingFormat</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">is_shown</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>
+        <span class="c1"># Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an</span>
+        <span class="c1"># HTML drawing also holds the graph's PNG.</span>
+        <span class="n">graph_kind</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+        <span class="k">if</span> <span class="n">drawing_format</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"html"</span><span class="p">,</span> <span class="s2">"standalone_html"</span><span class="p">):</span>
+            <span class="n">page</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_html</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">standalone</span><span class="o">=</span><span class="n">drawing_format</span> <span class="o">==</span> <span class="s2">"standalone_html"</span><span class="p">))</span>
+            <span class="n">static_image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">is_shown</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_shown</span> <span class="k">else</span> <span class="kc">None</span>
+            <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span>
+                <span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="n">page</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">graph_kind</span><span class="o">=</span><span class="n">graph_kind</span><span class="p">,</span> <span class="n">_static_image</span><span class="o">=</span><span class="n">static_image</span>
+            <span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_image</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">drawing_format</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">if</span> <span class="n">drawing_format</span> <span class="o">==</span> <span class="s2">"svg"</span> <span class="k">else</span> <span class="n">image</span>
+        <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_final_sizes</span><span class="p">(),</span> <span class="n">graph_kind</span><span class="o">=</span><span class="n">graph_kind</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_compile_scripted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">GraphSizes</span><span class="p">]:</span>
+        <span class="c1"># The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs</span>
+        <span class="c1"># ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser (the hover of</span>
+        <span class="c1"># each cell of a heatmap), so it may be much smaller.</span>
+        <span class="n">figure_json</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">ScriptedFigure</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">figure_json</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_final_sizes</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_final_sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GraphSizes</span><span class="p">:</span>
+        <span class="c1"># The sizes of the figure which the last compile or render of the graph laid out.</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="s2">"sizes"</span><span class="p">)))</span>
 
 <div class="viewcode-block" id="Graph.show">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.show">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Display the graph, opening it in a browser when not running in a notebook.</span>
+<span class="sd">        Render the graph in the ``format`` (see :py:meth:`render`), then show the drawing in a notebook, and save it to</span>
+<span class="sd">        a file in the ``directory`` if it isn't ``None`` (see :py:meth:`Drawing.show`). The default ``format`` and</span>
+<span class="sd">        ``directory`` are set by :py:func:`set_figure_defaults`. Outside a notebook (e.g. in a script), nothing is</span>
+<span class="sd">        shown, so by default the graph is saved as a PNG in the working directory.</span>
 <span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fig</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+        <span class="n">drawing_format</span> <span class="o">=</span> <span class="n">_picked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">)</span>
+        <span class="n">picked_directory</span> <span class="o">=</span> <span class="n">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">picked_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">drawing_format</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Graph.save">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.save">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">standalone</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Save the graph to a file. The format is deduced from the suffix of the file name. An ``html`` file is the</span>
-<span class="sd">        :py:obj:`html` page, or the :py:obj:`standalone_html` page if ``standalone``. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.save_graph&gt;`__</span>
-<span class="sd">        for details.</span>
-
-<span class="sd">        Unlike the Plotly ``savefig`` function, this obeys the ``width`` and ``height`` of the figure configuration.</span>
-<span class="sd">        Writing anything other than an ``html`` file starts a Kaleido process, which is slow the first time.</span>
+<span class="sd">        Render the graph in the ``format`` (see :py:meth:`render`), then save the drawing to a file, and show nothing</span>
+<span class="sd">        (see :py:meth:`Drawing.save`). The default ``format`` and ``directory`` are set by</span>
+<span class="sd">        :py:func:`set_figure_defaults`. By default, the base path is the graph's kind in snake case, without ``Graph``</span>
+<span class="sd">        (e.g. ``heatmap``).</span>
 <span class="sd">        """</span>
-        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">save_graph</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">output_file</span><span class="p">,</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">standalone</span><span class="o">=</span><span class="n">standalone</span><span class="p">))</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_render</span><span class="p">(</span><span class="n">_picked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">),</span> <span class="n">is_shown</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">directory</span><span class="p">,</span> <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Graph.flip_axes">

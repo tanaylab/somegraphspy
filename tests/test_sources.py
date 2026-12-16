@@ -11,6 +11,7 @@ from typing import List
 from typing import Sequence
 
 import numpy as np
+from plotly.io import from_json  # type: ignore
 
 import somegraphspy as sg
 from somegraphspy.julia_import import _from_julia
@@ -225,7 +226,9 @@ def test_python_source_function() -> None:
         'entities = SomeGraphs.VectorEntitiesData(; hover_lines = [["X: 1.0", "X: 2.0", "X: 3.0"], '
         '["Y: 1.0", "Y: 4.0", "Y: 9.0"], ["C: 0.0", "C: 1.0", "C: 2.0"]]))))'
     )
-    assert graph.json == str(julia_json)
+    julia_figure = from_json(str(julia_json))
+    julia_figure.layout.template = "none"
+    assert graph.compile().to_json() == julia_figure.to_json()
 
 
 def test_visit_sinks() -> None:

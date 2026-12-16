@@ -5,12 +5,15 @@ The Julia package ``SomeGraphsPy`` runs this while it is precompiled, so the cod
 session does not compile it again. It is not part of the API, so the package does not import it.
 """
 
+from typing import get_args
+
 import numpy as np
 
 from .bars import SeriesData
 from .bars import bars_graph
 from .bars import series_bars_graph
 from .common import AxisConfiguration
+from .common import DrawingFormat
 from .common import MatrixValuesData
 from .common import MaybeFloatSize
 from .common import PixelSize
@@ -65,14 +68,10 @@ def run_workload() -> None:
         # An editor reads a graph's data, and the entities of a points graph (to select points).
         _ = graph.data
         graph.validate()
-        _ = graph.json
-        _ = graph.fig
-        _ = graph.scripted_json
-        _ = graph.sizes
-        _ = graph.svg
-        _ = graph.png
-        _ = graph.html
-        _ = graph.standalone_html
+        _ = graph.compile().to_json()
+        _ = graph._compile_scripted()  # pylint: disable=protected-access
+        for drawing_format in get_args(DrawingFormat):
+            _ = graph.render(drawing_format)
         # A tweak changes only the fields of the axes which the graph draws.
         for name, annotation in type(graph.configuration).__annotations__.items():
             if annotation is AxisConfiguration:
@@ -84,7 +83,7 @@ def run_workload() -> None:
     # An editor converts between the sizes of a heatmap's data area and of its cells.
     heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
     copied_heatmap = heatmap.clone_sharing_data()
-    data_size = heatmap.sizes.data
+    data_size = heatmap.compile().sizes.data
     cell_size = heatmap.cell_size(data_size=PixelSize(data_size.width, data_size.height))
     _ = heatmap.data_size(cell_size=cell_size)
     for maybe_cell_size in (

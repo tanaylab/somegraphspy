@@ -297,16 +297,14 @@ mean Julia’s
 <p>In Julia, the API is defined as a set of functions which take the graph as the 1st parameter. In Python, these are
 member functions of the graph classes (e.g., Julia’s 
 <code class="docutils literal notranslate">
-<span class="pre">save_graph(graph,
-</span> 
-<span class="pre">&quot;foo.png&quot;)
+<span class="pre">validate(graph)
 </span>
-</code> becomes Python’s
-
+</code> becomes Python’s 
 <code class="docutils literal notranslate">
-<span class="pre">graph.save(&quot;foo.png&quot;)
+<span class="pre">graph.validate()
 </span>
-</code>). Python doesn’t support the 
+</code>).
+Python doesn’t support the 
 <code class="docutils literal notranslate">
 <span class="pre">!
 </span>
@@ -347,47 +345,98 @@ never the results.
 </li>
 
 <li>
-<p>A graph is rendered by naming a format, as in Julia: 
+<p>A graph is compiled and rendered by methods, not by Julia’s format properties (
 <code class="docutils literal notranslate">
 <span class="pre">graph.fig
 </span>
-</code> returns a 
-<code class="docutils literal notranslate">
-<span class="pre">plotly.graph_objects.Figure
-</span>
-</code>,
-
-<code class="docutils literal notranslate">
-<span class="pre">graph.html
-</span>
-</code> an HTML page which loads plotly.js from the internet, 
-<code class="docutils literal notranslate">
-<span class="pre">graph.standalone_html
-</span>
-</code> an HTML page which
-includes it, 
-<code class="docutils literal notranslate">
-<span class="pre">graph.svg
-</span>
-</code> and 
+</code>, 
 <code class="docutils literal notranslate">
 <span class="pre">graph.png
 </span>
-</code> static images, and 
+</code>, …).
+
 <code class="docutils literal notranslate">
-<span class="pre">graph.json
+<span class="pre">graph.compile()
 </span>
-</code> the Plotly JSON text. A Jupyter notebook shows the figure, page or image when it is the value of a cell. A bare graph shows only
-its type. Outside a notebook, call 
+</code> returns a 
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">GraphFigure
+</span>
+</code>: a 
+<code class="docutils literal notranslate">
+<span class="pre">plotly.graph_objects.Figure
+</span>
+</code> and its sizes.
+
+<code class="docutils literal notranslate">
+<span class="pre">graph.render(format)
+</span>
+</code> returns a 
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">Drawing
+</span>
+</code> in the format: 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;png&quot;
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;svg&quot;
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;pdf&quot;
+</span>
+</code> (a static
+image), 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;html&quot;
+</span>
+</code> (a page which loads plotly.js from the internet) or 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;standalone_html&quot;
+</span>
+</code> (a page which includes
+it). Both hold the graph’s kind (e.g. 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;HeatmapGraph&quot;
+</span>
+</code>).
+</p>
+</li>
+
+<li>
+<p>A graph is shown and saved in a format, rather than by Julia’s 
+<code class="docutils literal notranslate">
+<span class="pre">save_graph(graph,
+</span> 
+<span class="pre">path)
+</span>
+</code>. 
+<code class="docutils literal notranslate">
+<span class="pre">graph.show(format)
+</span>
+</code>
+shows it in a notebook, and 
+<code class="docutils literal notranslate">
+<span class="pre">graph.save(format)
+</span>
+</code> writes it to a file, by default named by the graph’s kind (e.g.
+
+<code class="docutils literal notranslate">
+<span class="pre">heatmap.png
+</span>
+</code>). A file written twice is an error. 
+<code class="xref py py-func docutils literal notranslate">
+<span class="pre">set_figure_defaults()
+</span>
+</code> sets the default format and
+directory. Outside a notebook, 
 <code class="docutils literal notranslate">
 <span class="pre">graph.show()
 </span>
-</code> to open the graph in a browser, or 
-<code class="docutils literal notranslate">
-<span class="pre">graph.save(path)
-</span>
-</code> to write
-it to a file.
+</code> shows nothing, and saves a PNG in the working directory. A bare graph
+shows only its type.
 </p>
 </li>
 
@@ -1125,6 +1174,82 @@ Julia
 </li>
 
 <li class="toctree-l2">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing.format">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing.format
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing.content">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing.content
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing.sizes">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing.sizes
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing.graph_kind">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing.graph_kind
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing.show">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing.show()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.Drawing.save">
+<code class="docutils literal notranslate">
+<span class="pre">Drawing.save()
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="common.html#somegraphspy.common.DrawingFormat">
+<code class="docutils literal notranslate">
+<span class="pre">DrawingFormat
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l2">
 <a class="reference internal" href="common.html#somegraphspy.common.EMPTY_CATEGORY_COLOR">
 <code class="docutils literal notranslate">
 <span class="pre">EMPTY_CATEGORY_COLOR
@@ -1326,72 +1451,18 @@ Julia
 </li>
 
 <li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.json">
+<a class="reference internal" href="common.html#somegraphspy.common.Graph.compile">
 <code class="docutils literal notranslate">
-<span class="pre">Graph.json
+<span class="pre">Graph.compile()
 </span>
 </code>
 </a>
 </li>
 
 <li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.scripted_json">
+<a class="reference internal" href="common.html#somegraphspy.common.Graph.render">
 <code class="docutils literal notranslate">
-<span class="pre">Graph.scripted_json
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.svg">
-<code class="docutils literal notranslate">
-<span class="pre">Graph.svg
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.png">
-<code class="docutils literal notranslate">
-<span class="pre">Graph.png
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.html">
-<code class="docutils literal notranslate">
-<span class="pre">Graph.html
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.standalone_html">
-<code class="docutils literal notranslate">
-<span class="pre">Graph.standalone_html
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.sizes">
-<code class="docutils literal notranslate">
-<span class="pre">Graph.sizes
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l3">
-<a class="reference internal" href="common.html#somegraphspy.common.Graph.fig">
-<code class="docutils literal notranslate">
-<span class="pre">Graph.fig
+<span class="pre">Graph.render()
 </span>
 </code>
 </a>
@@ -1446,6 +1517,55 @@ Julia
 <a class="reference internal" href="common.html#somegraphspy.common.Graph.validate">
 <code class="docutils literal notranslate">
 <span class="pre">Graph.validate()
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="common.html#somegraphspy.common.GraphFigure">
+<code class="docutils literal notranslate">
+<span class="pre">GraphFigure
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.GraphFigure.figure">
+<code class="docutils literal notranslate">
+<span class="pre">GraphFigure.figure
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.GraphFigure.sizes">
+<code class="docutils literal notranslate">
+<span class="pre">GraphFigure.sizes
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.GraphFigure.graph_kind">
+<code class="docutils literal notranslate">
+<span class="pre">GraphFigure.graph_kind
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="common.html#somegraphspy.common.GraphFigure.to_json">
+<code class="docutils literal notranslate">
+<span class="pre">GraphFigure.to_json()
 </span>
 </code>
 </a>
@@ -1526,15 +1646,6 @@ Julia
 <a class="reference internal" href="common.html#somegraphspy.common.HoverFormat">
 <code class="docutils literal notranslate">
 <span class="pre">HoverFormat
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l2">
-<a class="reference internal" href="common.html#somegraphspy.common.HtmlText">
-<code class="docutils literal notranslate">
-<span class="pre">HtmlText
 </span>
 </code>
 </a>
@@ -2102,15 +2213,6 @@ Julia
 </li>
 
 <li class="toctree-l2">
-<a class="reference internal" href="common.html#somegraphspy.common.PngImage">
-<code class="docutils literal notranslate">
-<span class="pre">PngImage
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l2">
 <a class="reference internal" href="common.html#somegraphspy.common.SOME_GRAPHS_SCRIPT">
 <code class="docutils literal notranslate">
 <span class="pre">SOME_GRAPHS_SCRIPT
@@ -2383,15 +2485,6 @@ Julia
 </li>
 
 <li class="toctree-l2">
-<a class="reference internal" href="common.html#somegraphspy.common.SvgImage">
-<code class="docutils literal notranslate">
-<span class="pre">SvgImage
-</span>
-</code>
-</a>
-</li>
-
-<li class="toctree-l2">
 <a class="reference internal" href="common.html#somegraphspy.common.Validated">
 <code class="docutils literal notranslate">
 <span class="pre">Validated
@@ -2640,6 +2733,15 @@ Julia
 <a class="reference internal" href="common.html#somegraphspy.common.scientific_format">
 <code class="docutils literal notranslate">
 <span class="pre">scientific_format()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="common.html#somegraphspy.common.set_figure_defaults">
+<code class="docutils literal notranslate">
+<span class="pre">set_figure_defaults()
 </span>
 </code>
 </a>
