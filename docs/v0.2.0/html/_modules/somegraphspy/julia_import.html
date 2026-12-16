@@ -114,6 +114,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EllipsisType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
@@ -261,8 +262,8 @@
         <span class="s2">"signals and the process will die with a segfault."</span>
     <span class="p">)</span>
 
-<span class="c1"># If ``METACELLS_TRACE_COMPILE`` is set, Julia is started writing its compile trace (see ``compile_tracing``). The module</span>
-<span class="c1"># is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it imported already.</span>
+<span class="c1"># If ``METACELLS_TRACE_COMPILE`` is set, Julia is started writing its compile trace (see ``compile_tracing``). The</span>
+<span class="c1"># module is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it imported already.</span>
 <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"METACELLS_TRACE_COMPILE"</span><span class="p">):</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.compile_tracing</span><span class="w"> </span><span class="kn">import</span> <span class="n">configure_julia</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
 
@@ -338,13 +339,11 @@
 
     <span class="n">value</span> <span class="o">=</span> <span class="n">_typed_array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
 
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
     <span class="c1"># Strings have to go through ``numpy``; a plain Python list of them would arrive as a ``PyList{Any}``, which isn't</span>
     <span class="c1"># an ``AbstractVector{&lt;:AbstractString}`` so Julia would reject it.</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">str_</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">Matrix</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
 
@@ -407,6 +406,24 @@
     <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't pass to Julia an array of </span><span class="si">{</span><span class="n">first_type</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
+<span class="c1"># The Julia copy of each ``numpy`` array passed to Julia, by the ``id`` of the array. An entry is removed when its array</span>
+<span class="c1"># is collected.</span>
+<span class="n">_JULIA_ARRAY_OF_ID</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="c1"># The Julia copy of a ``numpy`` array. The same array always gives the same Julia array, so Julia can tell unchanged</span>
+<span class="c1"># data by identity (``===``). Without the copy, each crossing into Julia makes a new ``PyArray`` wrapper. So a change</span>
+<span class="c1"># made to the array in place after its first crossing isn't seen in Julia.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="n">julia_array</span> <span class="o">=</span> <span class="n">_JULIA_ARRAY_OF_ID</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">julia_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">julia_array</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">Matrix</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">_JULIA_ARRAY_OF_ID</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">julia_array</span>
+        <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">_JULIA_ARRAY_OF_ID</span><span class="o">.</span><span class="n">pop</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">julia_array</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_pair</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
 
@@ -421,7 +438,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_graph_type_name</span><span class="p">(</span><span class="n">data_type_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="c1"># The name a graph whose data is of the type ``data_type_name`` is registered under, e.g. ``Graph{PointsGraphData}``.</span>
+    <span class="c1"># The name a graph whose data is of the type ``data_type_name`` is registered under (e.g.</span>
+    <span class="c1"># ``Graph{PointsGraphData}``).</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"Graph</span><span class="se">{{</span><span class="si">{</span><span class="n">data_type_name</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
 
 

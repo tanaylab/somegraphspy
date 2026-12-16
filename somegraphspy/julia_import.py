@@ -41,6 +41,7 @@ import shutil
 import sys
 import tomllib
 import warnings
+import weakref
 from enum import Enum
 from types import EllipsisType
 from typing import Any
@@ -188,8 +189,8 @@ if "juliacall" not in sys.modules and "PYTHON_JULIACALL_THREADS" not in os.envir
         "signals and the process will die with a segfault."
     )
 
-# If ``METACELLS_TRACE_COMPILE`` is set, Julia is started writing its compile trace (see ``compile_tracing``). The module
-# is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it imported already.
+# If ``METACELLS_TRACE_COMPILE`` is set, Julia is started writing its compile trace (see ``compile_tracing``). The
+# module is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it imported already.
 if os.environ.get("METACELLS_TRACE_COMPILE"):
     from .compile_tracing import configure_julia  # pylint: disable=import-outside-toplevel
 
@@ -262,13 +263,11 @@ def _to_julia(value: Any) -> Any:  # pylint: disable=too-many-return-statements
 
     value = _typed_array(value)
 
+    if isinstance(value, np.ndarray):
+        return _julia_array(value)
+
     # Strings have to go through ``numpy``; a plain Python list of them would arrive as a ``PyList{Any}``, which isn't
     # an ``AbstractVector{<:AbstractString}`` so Julia would reject it.
-    if isinstance(value, np.ndarray) and value.dtype.type == np.str_:
-        if value.ndim == 2:
-            return jl.Matrix(value)
-        return jl.Vector(value)
-
     if isinstance(value, (list, tuple)) and len(value) > 0 and all(isinstance(entry, str) for entry in value):
         return jl.Vector(np.array(value, dtype=str))
 
@@ -331,6 +330,24 @@ def _typed_array(value: Any) -> Any:
     raise TypeError(f"can't pass to Julia an array of {first_type.__name__}")
 
 
+# The Julia copy of each ``numpy`` array passed to Julia, by the ``id`` of the array. An entry is removed when its array
+# is collected.
+_JULIA_ARRAY_OF_ID: MutableMapping[int, Any] = {}
+
+
+# The Julia copy of a ``numpy`` array. The same array always gives the same Julia array, so Julia can tell unchanged
+# data by identity (``===``). Without the copy, each crossing into Julia makes a new ``PyArray`` wrapper. So a change
+# made to the array in place after its first crossing isn't seen in Julia.
+def _julia_array(value: np.ndarray) -> Any:
+    key = id(value)
+    julia_array = _JULIA_ARRAY_OF_ID.get(key)
+    if julia_array is None:
+        julia_array = jl.Matrix(value) if value.ndim == 2 else jl.Vector(value)
+        _JULIA_ARRAY_OF_ID[key] = julia_array
+        weakref.finalize(value, _JULIA_ARRAY_OF_ID.pop, key, None)
+    return julia_array
+
+
 def _is_pair(value: Any) -> bool:
     return isinstance(value, tuple) and len(value) == 2
 
@@ -345,7 +362,8 @@ def _julia_type_name(value: Any) -> str:
 
 
 def _graph_type_name(data_type_name: str) -> str:
-    # The name a graph whose data is of the type ``data_type_name`` is registered under, e.g. ``Graph{PointsGraphData}``.
+    # The name a graph whose data is of the type ``data_type_name`` is registered under (e.g.
+    # ``Graph{PointsGraphData}``).
     return f"Graph{{{data_type_name}}}"
 
 

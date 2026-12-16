@@ -19,6 +19,7 @@ import pytest
 
 import somegraphspy
 from somegraphspy.julia_import import _GLUE_PROJECT_PATH
+from somegraphspy.julia_import import _JULIA_ARRAY_OF_ID
 from somegraphspy.julia_import import DEFAULT
 from somegraphspy.julia_import import JlObject
 from somegraphspy.julia_import import _given
@@ -191,8 +192,34 @@ def test_to_julia_of_pandas_strings() -> None:
 
 def test_to_julia_of_numbers() -> None:
     converted = _to_julia(np.array([1, 2], dtype=object))
-    assert converted.dtype == np.int64
+    assert str(jl.eltype(converted)) == "Int64"
     assert list(converted) == [1, 2]
+
+
+def _is_same_in_julia(left: Any, right: Any) -> bool:
+    return bool(jl.seval("(left, right) -> left === right")(left, right))  # NOT F-STRING
+
+
+def test_same_array_is_same_in_julia() -> None:
+    for value in (np.array([1.0, 2.0]), np.array([[1, 2], [3, 4]]), np.array([True, False]), np.array(["a", "b"])):
+        assert _is_same_in_julia(_to_julia(value), _to_julia(value)), f"not the same: {value.dtype} {value.shape}"
+
+
+def test_equal_arrays_are_different_in_julia() -> None:
+    left = np.array([1.0, 2.0])
+    right = np.array([1.0, 2.0])
+    assert not _is_same_in_julia(_to_julia(left), _to_julia(right))
+
+
+def test_collected_array_leaves_julia_memo() -> None:
+    value = np.array([1.0, 2.0])
+    _to_julia(value)
+    key = id(value)
+    assert key in _JULIA_ARRAY_OF_ID
+    del value
+    # The conversion's temporary ``PyArray`` holds the array until Julia collects it.
+    jl.GC.gc()
+    assert key not in _JULIA_ARRAY_OF_ID
 
 
 def test_to_julia_rejects_missing_strings() -> None:

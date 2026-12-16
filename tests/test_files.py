@@ -259,9 +259,9 @@ def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     static_image = displayed[0]["text/html"]
     pair = static_image.split(".sg-static-", 1)[1].split(" ", 1)[0]
     assert f"<style>body:has(.sg-page-{pair}) .sg-static-{pair} {{ display: none; }}</style>" in static_image
-    assert f'<div class="sg-static-{pair}"><img src="data:image/png;base64,iVBORw0KGgo' in static_image
+    assert f'<div class="sg-static-{pair}"><img src="data:image/png;base64,iVBORw0KGgo' in static_image  # NOT F-STRING
     iframe = displayed[1]["text/html"]
-    assert iframe.startswith(f'<iframe class="sg-page-{pair}" srcdoc="&lt;!DOCTYPE html&gt;')
+    assert iframe.startswith(f'<iframe class="sg-page-{pair}" srcdoc="&lt;!DOCTYPE html&gt;')  # NOT F-STRING
     assert iframe.endswith('width="700" height="450" style="border: 0"></iframe>')
 
 
