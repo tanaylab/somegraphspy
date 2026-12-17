@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+    The export page, which a driver loads over file:// in a headless browser, to compile graphs and to render them as
+    static drawings (see the usage page). It loads plotly.js, the bundle and the export entry from its own directory.
+    The first script checks the features which they need, in code which every browser runs. It sets the global
+    `somegraphs_missing_features` to the names of the missing ones, so a driver can name them before it calls anything.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>SomeGraphs export</title>
+        <style>
+            html,
+            body {
+                margin: 0;
+            }
+            #somegraphs-drawing {
+                display: block;
+            }
+            [hidden] {
+                display: none !important;
+            }
+        </style>
+        <!-- The size of the printed page of a PDF, which the calls set while the page shows a drawing alone. -->
+        <style id="somegraphs-page-size"></style>
+        <script>
+            (function () {
+                var missing = [];
+                if (typeof Object.hasOwn !== "function") {
+                    missing.push("Object.hasOwn");
+                }
+                try {
+                    new Function("class Probe { static {} #field = 0; static has(value) { return #field in value; } }");
+                } catch (error) {
+                    missing.push("ES2022 classes");
+                }
+                // A module whose function returns a SIMD constant (v128.const).
+                var simd_module = new Uint8Array([
+                    0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 22, 1, 20, 0, 253, 12, 0, 0, 0,
+                    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+                ]);
+                if (typeof WebAssembly !== "object" || !WebAssembly.validate(simd_module)) {
+                    missing.push("WebAssembly SIMD");
+                }
+                window.somegraphs_missing_features = missing;
+            })();
+        </script>
+        <script src="plotly.min.js"></script>
+        <script src="somegraphs.iife.js"></script>
+        <script src="somegraphs.export.js"></script>
+    </head>
+    <body>
+        <div id="somegraphs-graph"></div>
+        <img id="somegraphs-drawing" alt="" hidden />
+    </body>
+</html>

@@ -56,7 +56,7 @@ TODO = todo$()x
 
 pc: $(TODO) ci staged  ## check everything before commit
 
-ci: format smells pytest docs dist  ## check everything in a CI server
+ci: format vendored smells pytest docs dist  ## check everything in a CI server
 
 # In a full build, the check that everything is staged runs after the docs, which write files into the repository.
 # This lets the stages run in parallel (`make -j pc`). A stage run by itself is not affected.
@@ -81,7 +81,8 @@ REAL_SOURCE_FILES = \
     $(filter-out %.png, \
     $(filter-out %.svg, \
     $(filter-out docs/v0.2.0/%, \
-    $(ALL_SOURCE_FILES))))
+    $(filter-out $(NAME)/vendored/%, \
+    $(ALL_SOURCE_FILES)))))
 
 .make.trailingspaces: $(REAL_SOURCE_FILES)
 	@echo "trailingspaces"
@@ -182,11 +183,48 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	fi
 	touch $@
 
+# The files of SomeGraphs.js which the package ships: its classic-script bundle, its export page, and the plotly.js
+# which its pages load. They come from the SomeGraphs.js commit whose schema SomeGraphs.jl writes the wire messages
+# with. Use `make fetch_vendored SOMEGRAPHS_JS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones.
+SOMEGRAPHS_JS ?= ../SomeGraphs.js
+SOMEGRAPHS_JL ?= ../SomeGraphs.jl
+VENDORED_FILES = somegraphs.iife.js somegraphs.export.html somegraphs.export.js
+
+fetch_vendored:  ## fetch the files vendored from SomeGraphs.js, and record them in $(NAME)/vendored/SOURCE
+	@set -e -o pipefail; \
+	COMMIT=$$(sed -n 's/^SomeGraphs.js //p' $(SOMEGRAPHS_JL)/vendored/SOURCE); \
+	for FILE in $(VENDORED_FILES); \
+	do git -C $(SOMEGRAPHS_JS) show "$$COMMIT:dist/js/$$FILE" > $(NAME)/vendored/$$FILE; \
+	done; \
+	TEMPLATE=$$(git -C $(SOMEGRAPHS_JS) show "$$COMMIT:dist/js/somegraphs.small.html"); \
+	URL=$$(echo "$$TEMPLATE" | sed -n 's/.*src="\(https:[^"]*\/plotly.min.js\)".*/\1/p'); \
+	INTEGRITY=$$(echo "$$TEMPLATE" | grep -A1 '/plotly.min.js"' | sed -n 's/.*integrity="\([^"]*\)".*/\1/p'); \
+	curl -sSf -o $(NAME)/vendored/plotly.min.js "$$URL"; \
+	if [ "sha384-$$(openssl dgst -sha384 -binary $(NAME)/vendored/plotly.min.js | base64 -w0)" != "$$INTEGRITY" ]; \
+	then \
+	    rm -f $(NAME)/vendored/plotly.min.js; \
+	    echo "The plotly.js of $$URL isn't of the integrity $$INTEGRITY of the small page."; \
+	    false; \
+	fi; \
+	(echo "SomeGraphs.js $$COMMIT"; cd $(NAME)/vendored && sha256sum $(VENDORED_FILES) plotly.min.js) \
+	    > $(NAME)/vendored/SOURCE
+
+vendored: .make.vendored  ## check the vendored files are the ones recorded in $(NAME)/vendored/SOURCE
+
+.make.vendored: $(NAME)/vendored/SOURCE $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js)
+	@echo "vendored"
+	@if ! (cd $(NAME)/vendored && tail -n +2 SOURCE | sha256sum --check --quiet); \
+	then \
+	    echo 'The vendored files differ from $(NAME)/vendored/SOURCE (run `make fetch_vendored`).'; \
+	    false; \
+	fi
+	touch $@
+
 reformat: stripspaces isortify blackify juliaformatify  ## reformat code
 
 stripspaces:  # strip trailing spaces
 	@echo stripspaces
-	@for FILE in $$(grep -l '\s$$' $$(git ls-files | grep -v docs/v)); \
+	@for FILE in $$(grep -l '\s$$' $$(git ls-files | grep -v 'docs/v\|$(NAME)/vendored/')); \
 	do sed -i -s 's/\s\s*$$//' $$FILE; \
 	done
 
