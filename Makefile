@@ -183,20 +183,21 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	fi
 	touch $@
 
-# The files of SomeGraphs.js which the package ships: its classic-script bundle, its export page, and the plotly.js
-# which its pages load. They come from the SomeGraphs.js commit whose schema SomeGraphs.jl writes the wire messages
-# with. Use `make fetch_vendored SOMEGRAPHS_JS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones.
-SOMEGRAPHS_JS ?= ../SomeGraphs.js
+# The files of somegraphsts which the package ships: its classic-script bundle, its export page, and the plotly.js
+# which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire messages
+# with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use
+# `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones.
+SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
 VENDORED_FILES = somegraphs.iife.js somegraphs.export.html somegraphs.export.js
 
-fetch_vendored:  ## fetch the files vendored from SomeGraphs.js, and record them in $(NAME)/vendored/SOURCE
+fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
-	COMMIT=$$(sed -n 's/^SomeGraphs.js //p' $(SOMEGRAPHS_JL)/vendored/SOURCE); \
+	COMMIT=$$(sed -n '1s/^[^ ]* //p' $(SOMEGRAPHS_JL)/vendored/SOURCE); \
 	for FILE in $(VENDORED_FILES); \
-	do git -C $(SOMEGRAPHS_JS) show "$$COMMIT:dist/js/$$FILE" > $(NAME)/vendored/$$FILE; \
+	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/$$FILE" > $(NAME)/vendored/$$FILE; \
 	done; \
-	TEMPLATE=$$(git -C $(SOMEGRAPHS_JS) show "$$COMMIT:dist/js/somegraphs.small.html"); \
+	TEMPLATE=$$(git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/somegraphs.small.html"); \
 	URL=$$(echo "$$TEMPLATE" | sed -n 's/.*src="\(https:[^"]*\/plotly.min.js\)".*/\1/p'); \
 	INTEGRITY=$$(echo "$$TEMPLATE" | grep -A1 '/plotly.min.js"' | sed -n 's/.*integrity="\([^"]*\)".*/\1/p'); \
 	curl -sSf -o $(NAME)/vendored/plotly.min.js "$$URL"; \
@@ -206,7 +207,7 @@ fetch_vendored:  ## fetch the files vendored from SomeGraphs.js, and record them
 	    echo "The plotly.js of $$URL isn't of the integrity $$INTEGRITY of the small page."; \
 	    false; \
 	fi; \
-	(echo "SomeGraphs.js $$COMMIT"; cd $(NAME)/vendored && sha256sum $(VENDORED_FILES) plotly.min.js) \
+	(echo "somegraphsts $$COMMIT"; cd $(NAME)/vendored && sha256sum $(VENDORED_FILES) plotly.min.js) \
 	    > $(NAME)/vendored/SOURCE
 
 vendored: .make.vendored  ## check the vendored files are the ones recorded in $(NAME)/vendored/SOURCE
