@@ -14,6 +14,7 @@ from .common import AxisConfiguration
 from .common import MatrixValuesData
 from .common import MaybeFloatSize
 from .common import PixelSize
+from .common import SizesConfiguration
 from .common import VectorEntitiesData
 from .common import VectorValuesData
 from .common import is_relevant_field
@@ -65,16 +66,21 @@ def run_workload() -> None:
         # An editor reads a graph's data, and the entities of a points graph (to select points).
         _ = graph.data
         graph.validate()
-        _ = graph.compile().to_json()
+        figure = graph.compile()
+        _ = figure.to_json()
+        # An editor reads the laid out sizes and the configured ones.
+        _ = figure.sizes.figure
+        _ = graph.configuration.figure.size
         _ = graph._compile_scripted()  # pylint: disable=protected-access
         for drawing_format in ("html", "standalone_html"):
             _ = graph.render(drawing_format)
         # A static image would start a headless Chrome while this is precompiled. So this makes only the graph's page
         # message, which an image is drawn from.
         _ = jl.SomeGraphs.Images.page_message(graph.jl_obj)
-        # A tweak changes only the fields of the axes which the graph draws.
+        # A tweak changes only the fields of the axes which the graph draws. An editor reads their flags.
         for name, annotation in type(graph.configuration).__annotations__.items():
             if annotation is AxisConfiguration:
+                _ = getattr(graph.configuration, name).show_ticks
                 for field in ("ticks_font.size", "title_font.size", "ticks_angle"):
                     _ = is_relevant_field(graph.configuration, f"{name}.{field}")
     _ = graphs[0].data.points.entities
@@ -95,3 +101,6 @@ def run_workload() -> None:
 
     # An editor changes only the look of a copy of a heatmap, which reuses its placement.
     copied_heatmap.reuse_placement(heatmap)
+
+    # metacellswidgets makes the default sizes configuration when it is imported.
+    _ = SizesConfiguration()
