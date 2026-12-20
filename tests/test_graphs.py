@@ -619,8 +619,8 @@ def test_standalone_html() -> None:
     assert drawing.format == "standalone_html"
     html = drawing.content
     assert isinstance(html, str)
-    assert "plotly.js v4.1.1" in html
-    assert '<script src="https://cdn.plot.ly' not in html
+    assert "plotly.js v4.3.1" in html
+    assert 'src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min' not in html
 
 
 def test_fig_has_no_template() -> None:
@@ -678,8 +678,8 @@ def test_drawings() -> None:
         "png": b"\x89PNG",
         "svg": "<svg",
         "pdf": b"%PDF",
-        "html": "<!DOCTYPE html>",
-        "standalone_html": "<!DOCTYPE html>",
+        "html": "<!doctype html>",
+        "standalone_html": "<!doctype html>",
     }
     for drawing_format, start in starts.items():
         drawing = graph.render(drawing_format)

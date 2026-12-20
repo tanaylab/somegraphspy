@@ -65,8 +65,9 @@ def test_saved_file_paths(tmp_path: Path) -> None:
     graph.save("standalone_html", directory="pages", base_path=tmp_path / "standalone")
     graph.save("pdf", base_path="document")
     assert (tmp_path / "points.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    assert '<script src="https://cdn.plot.ly' in (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
-    assert "plotly.js v4.1.1" in (tmp_path / "standalone.standalone.html").read_text(encoding="utf8")
+    small_page = (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
+    assert 'src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"' in small_page
+    assert "plotly.js v4.3.1" in (tmp_path / "standalone.standalone.html").read_text(encoding="utf8")
     assert (tmp_path / "document.pdf").read_bytes()[:5] == b"%PDF-"
     for base_path in ("graph.png", "graph.svg", "graph.pdf", "graph.html", "graph.standalone.html"):
         with pytest.raises(ValueError, match="the base path ends with the suffix of a format"):
@@ -261,7 +262,7 @@ def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     assert f"<style>body:has(.sg-page-{pair}) .sg-static-{pair} {{ display: none; }}</style>" in static_image
     assert f'<div class="sg-static-{pair}"><img src="data:image/png;base64,iVBORw0KGgo' in static_image  # NOT F-STRING
     iframe = displayed[1]["text/html"]
-    assert iframe.startswith(f'<iframe class="sg-page-{pair}" srcdoc="&lt;!DOCTYPE html&gt;')  # NOT F-STRING
+    assert iframe.startswith(f'<iframe class="sg-page-{pair}" srcdoc="&lt;!doctype html&gt;')  # NOT F-STRING
     assert iframe.endswith('width="700" height="450" style="border: 0"></iframe>')
 
 
