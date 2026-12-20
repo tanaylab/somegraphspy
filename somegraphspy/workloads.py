@@ -27,6 +27,7 @@ from .scatters import LineData
 from .scatters import line_graph
 from .scatters import lines_graph
 from .scatters import points_graph
+from .sources import visit_graph_parts
 
 __all__ = ["run_workload"]
 
@@ -83,6 +84,8 @@ def run_workload() -> None:
                 _ = getattr(graph.configuration, name).show_ticks
                 for field in ("ticks_font.size", "title_font.size", "ticks_angle"):
                     _ = is_relevant_field(graph.configuration, f"{name}.{field}")
+        # A tweak visits the parts of the graph (e.g., to hide its legends).
+        visit_graph_parts(lambda _part: None, graph)
     _ = graphs[0].data.points.entities
     _ = is_relevant_field(graphs[-1].configuration, "columns.ticks_angle")
 
