@@ -220,10 +220,12 @@ if _SOMEGRAPHSPY_GLUE is None:
     with open(_GLUE_PROJECT_PATH, "rb") as glue_project_file:
         _GLUE_PACKAGES = tomllib.load(glue_project_file)["deps"]
     # Everything is imported rather than ``using``, so no package's exports leak into Julia's ``Main``. This keeps
-    # ``Main`` clear for other Python packages that wrap Julia packages and are used in the same session.
-    for package in ["SomeGraphsPy"] + sorted(_GLUE_PACKAGES):
+    # ``Main`` clear for other Python packages that wrap Julia packages and are used in the same session. The packages
+    # ``SomeGraphsPy`` uses are imported through it, since the Julia environment need not list them itself.
+    jl.seval("import SomeGraphsPy")
+    for package in sorted(_GLUE_PACKAGES):
         if package != "PrecompileTools":
-            jl.seval("import " + package)
+            jl.seval("import SomeGraphsPy." + package)
 
 #: The version of Julia being used.
 jl_version = (jl.VERSION.major, jl.VERSION.minor, jl.VERSION.patch)

@@ -293,10 +293,12 @@
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">_GLUE_PROJECT_PATH</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">glue_project_file</span><span class="p">:</span>
         <span class="n">_GLUE_PACKAGES</span> <span class="o">=</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">glue_project_file</span><span class="p">)[</span><span class="s2">"deps"</span><span class="p">]</span>
     <span class="c1"># Everything is imported rather than ``using``, so no package's exports leak into Julia's ``Main``. This keeps</span>
-    <span class="c1"># ``Main`` clear for other Python packages that wrap Julia packages and are used in the same session.</span>
-    <span class="k">for</span> <span class="n">package</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"SomeGraphsPy"</span><span class="p">]</span> <span class="o">+</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_GLUE_PACKAGES</span><span class="p">):</span>
+    <span class="c1"># ``Main`` clear for other Python packages that wrap Julia packages and are used in the same session. The packages</span>
+    <span class="c1"># ``SomeGraphsPy`` uses are imported through it, since the Julia environment need not list them itself.</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"import SomeGraphsPy"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">package</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_GLUE_PACKAGES</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">package</span> <span class="o">!=</span> <span class="s2">"PrecompileTools"</span><span class="p">:</span>
-            <span class="n">jl</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"import "</span> <span class="o">+</span> <span class="n">package</span><span class="p">)</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"import SomeGraphsPy."</span> <span class="o">+</span> <span class="n">package</span><span class="p">)</span>
 
 <span class="c1">#: The version of Julia being used.</span>
 <span class="n">jl_version</span> <span class="o">=</span> <span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">VERSION</span><span class="o">.</span><span class="n">major</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">VERSION</span><span class="o">.</span><span class="n">minor</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">VERSION</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span>

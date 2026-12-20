@@ -22,10 +22,10 @@ for name in readdir(SOMEGRAPHSPY_DIRECTORY)
 end
 
 # A vector of strings from Python holds PythonCall's `StaticString`s, each padded with zeros to the longest one.
-# PythonCall counts the padding in their `ncodeunits`, so `Base.isempty` is false for an empty one. Our code tests
-# strings with `isempty`, so this defines it for them, unless PythonCall (or another package) already does it right.
-# `DafPy` does the same, for sessions without `SomeGraphsPy`, with a wider signature: identical methods in two packages
-# fail the precompilation of any package which uses both.
+# PythonCall 0.9.36 counts the padding in their `ncodeunits`, so `Base.isempty` is false for an empty one (PythonCall
+# issue #852). Our code tests strings with `isempty`, so this defines it for them, unless PythonCall (or another
+# package) already does it right. `DafPy` does the same, for sessions without `SomeGraphsPy`, with a wider
+# signature: identical methods in two packages fail the precompilation of any package which uses both.
 if !isempty(PythonCall.Utils.StaticString{UInt32, 1}(""))
     Base.isempty(text::PythonCall.Utils.StaticString{T, N}) where {T <: Unsigned, N} = iterate(text) === nothing
 end
@@ -37,13 +37,13 @@ end
 # Build a vector of pairs of values, whose element type Julia infers from the (already converted) vectors. A list of
 # Python tuples would arrive as a ``PyList{Any}``, which Julia can't convert to a vector of tuples.
 function _tuples_vector(firsts::AbstractVector, seconds::AbstractVector)::AbstractVector
-    return [(first, second) for (first, second) in zip(firsts, seconds)]
+    return [(first, second) for (first, second) in zip(firsts, seconds)]  # NOFLOSS
 end
 
 # Re-infer the element type of a vector whose entries are already Julia values. This turns the ``Vector{Any}`` we get
 # for a list of arrays or of objects into a properly typed vector.
 function _typed_vector(items::AbstractVector)::AbstractVector
-    return [item for item in items]
+    return [item for item in items]  # NOFLOSS
 end
 
 # Classify an array by what its entries are, to pick the matching Python representation.
@@ -59,15 +59,15 @@ function _array_kind(array::AbstractArray)::String
 end
 
 # Run a Python visitor over the sinks. A Python callable is not a Julia ``Function``, so it is wrapped in one.
-function _visit_data_sinks(visitor::Py, sinks::Any)::Nothing
+Base.@nospecializeinfer function _visit_data_sinks(visitor::Py, @nospecialize(sinks::Any))::Nothing
     return SomeGraphs.visit_data_sinks(sink -> (visitor(sink); nothing), sinks)
 end
 
-function _visit_configuration_sinks(visitor::Py, sinks::Any)::Nothing
+Base.@nospecializeinfer function _visit_configuration_sinks(visitor::Py, @nospecialize(sinks::Any))::Nothing
     return SomeGraphs.visit_configuration_sinks(sink -> (visitor(sink); nothing), sinks)
 end
 
-function _visit_graph_parts(visitor::Py, target::Any)::Nothing
+Base.@nospecializeinfer function _visit_graph_parts(visitor::Py, @nospecialize(target::Any))::Nothing
     return SomeGraphs.visit_graph_parts(part -> (visitor(part); nothing), target)
 end
 
