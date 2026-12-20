@@ -86,6 +86,7 @@ def run_workload() -> None:
                     _ = is_relevant_field(graph.configuration, f"{name}.{field}")
         # A tweak visits the parts of the graph (e.g., to hide its legends).
         visit_graph_parts(lambda _part: None, graph)
+        jl.SomeGraphsPy._precompile_graph_parts(graph.jl_obj)  # pylint: disable=protected-access
     _ = graphs[0].data.points.entities
     _ = is_relevant_field(graphs[-1].configuration, "columns.ticks_angle")
 

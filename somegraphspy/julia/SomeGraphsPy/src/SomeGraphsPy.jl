@@ -71,6 +71,13 @@ Base.@nospecializeinfer function _visit_graph_parts(visitor::Py, @nospecialize(t
     return SomeGraphs.visit_graph_parts(part -> (visitor(part); nothing), target)
 end
 
+# Compile the conversion of each part of the ``target`` to Python, which a Python visitor needs. The workload runs this,
+# since visiting with a Python visitor caches these conversions without their native code.
+Base.@nospecializeinfer function _precompile_graph_parts(@nospecialize(target::Any))::Nothing
+    SomeGraphs.visit_graph_parts(part -> (precompile(Py, (typeof(part),)); nothing), target)
+    return nothing
+end
+
 # A tree from a SciPy linkage matrix. Each row of it is a merge, ``[left, right, height, count]``. Its node indices are
 # 0-based, with the leaves first and each merge numbered after them. The matrix does not say which linkage built the
 # tree, so that is ``:unknown``.
