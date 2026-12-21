@@ -293,7 +293,7 @@ def test_puts() -> None:
 
     heatmap = sg.heatmap_graph()
     sg.put_matrix_data(heatmap.entries_matrix_fields(), np.array([[1.0, 2.0], [3.0, 4.0]]), title="M")
-    sg.put_matrix_names_data(heatmap.entries_matrix_fields(), ["r1", "r2"], ["c1", "c2"])
+    sg.put_matrix_names_data(heatmap.entries_matrix_fields(), name_per_row=["r1", "r2"], name_per_column=["c1", "c2"])
     matrix = heatmap.data.entries.matrix
     assert matrix is not None
     assert matrix[0, 1] == 2.0
@@ -340,7 +340,7 @@ def test_gets() -> None:
 
     heatmap = sg.heatmap_graph()
     assert sg.get_matrix_names_data(heatmap.entries_matrix_fields()) == (None, None)
-    sg.put_matrix_names_data(heatmap.entries_matrix_fields(), ["r1", "r2"], ["c1", "c2"])
+    sg.put_matrix_names_data(heatmap.entries_matrix_fields(), name_per_row=["r1", "r2"], name_per_column=["c1", "c2"])
     name_per_row, name_per_column = sg.get_matrix_names_data(heatmap.entries_matrix_fields())
     assert _given_list(name_per_row) == ["r1", "r2"]
     assert _given_list(name_per_column) == ["c1", "c2"]

@@ -256,7 +256,7 @@
 
 <div class="viewcode-block" id="Validated.validate">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Validated.validate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"value"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"value"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Validate the object, raising an exception describing the problem if it isn't valid.</span>
 
@@ -1320,7 +1320,7 @@
 
 <div class="viewcode-block" id="VectorEntitiesData.add_hovers">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.VectorEntitiesData.add_hovers">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">add_hovers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hovers</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_hovers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hovers</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as</span>
 <span class="sd">        ``title: hover``. See the Julia</span>
@@ -1463,7 +1463,7 @@
 
 <div class="viewcode-block" id="MatrixEntitiesData.add_hovers">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.MatrixEntitiesData.add_hovers">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">add_hovers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hovers</span><span class="p">:</span> <span class="n">StringsMatrix</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_hovers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hovers</span><span class="p">:</span> <span class="n">StringsMatrix</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as</span>
 <span class="sd">        ``title: hover``. See the Julia</span>
@@ -1882,7 +1882,7 @@
 
 <div class="viewcode-block" id="Graph.render">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.render">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).</span>
 
@@ -1929,8 +1929,8 @@
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.show">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
         <span class="o">*</span><span class="p">,</span>
+        <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
         <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1943,15 +1943,15 @@
         <span class="n">drawing_format</span> <span class="o">=</span> <span class="n">_picked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">)</span>
         <span class="n">picked_directory</span> <span class="o">=</span> <span class="n">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">picked_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">drawing_format</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Graph.save">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.save">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
         <span class="o">*</span><span class="p">,</span>
+        <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
         <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -2003,13 +2003,13 @@
 
 <div class="viewcode-block" id="Graph.validate">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.validate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"graph"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"graph"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Validate the graph, raising an exception describing the problem if it isn't valid.</span>
 
 <span class="sd">        The ``name`` is used as the prefix of the path reported in the error message.</span>
 <span class="sd">        """</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
 </div>
 
 

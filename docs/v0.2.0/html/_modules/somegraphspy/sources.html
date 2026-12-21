@@ -645,7 +645,9 @@
 
 <div class="viewcode-block" id="put_matrix_names_data">
 <a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_matrix_names_data">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">put_matrix_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">,</span> <span class="n">name_per_row</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">,</span> <span class="n">name_per_column</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_matrix_names_data</span><span class="p">(</span>
+    <span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name_per_row</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">,</span> <span class="n">name_per_column</span><span class="p">:</span> <span class="n">StringsVector</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Name the rows and the columns of the ``sinks`` after the ``name_per_row`` and the ``name_per_column``. See the Julia</span>
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_names_data!&gt;`__</span>

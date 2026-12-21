@@ -630,14 +630,14 @@ def test_sizes() -> None:
     graph.configuration.figure.size = sg.MaybePixelSize()
     graph.configuration.figure.data_size = sg.MaybePixelSize(width=300)
     assert graph.compile().sizes.data.width == 300
-    drawing_sizes = graph.render("png").sizes
+    drawing_sizes = graph.render(format="png").sizes
     assert drawing_sizes is not None and drawing_sizes.data.width == 300
-    assert graph.render("html").sizes is None
+    assert graph.render(format="html").sizes is None
 
 
 def test_standalone_html() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    drawing = graph.render("standalone_html")
+    drawing = graph.render(format="standalone_html")
     assert drawing.format == "standalone_html"
     html = drawing.content
     assert isinstance(html, str)
@@ -680,11 +680,11 @@ def test_images() -> None:
     graph = sg.points_graph(
         x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]), configuration=configuration
     )
-    svg = graph.render("svg").content
+    svg = graph.render(format="svg").content
     assert isinstance(svg, str)
     assert svg.startswith("<svg")
     assert 'width="300"' in svg
-    png = graph.render("png").content
+    png = graph.render(format="png").content
     assert isinstance(png, bytes)
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -700,7 +700,7 @@ def test_drawings() -> None:
         "standalone_html": "<!doctype html>",
     }
     for drawing_format, start in starts.items():
-        drawing = graph.render(drawing_format)
+        drawing = graph.render(format=drawing_format)
         assert drawing.format == drawing_format
         assert isinstance(drawing.content, type(start))
         assert drawing.content.lstrip().startswith(start)  # type: ignore
@@ -708,7 +708,7 @@ def test_drawings() -> None:
         assert drawing.graph_kind == "PointsGraph"
     assert graph.compile().graph_kind == "PointsGraph"
     with pytest.raises(ValueError, match="unknown drawing format: 'jpg'"):
-        graph.render("jpg")
+        graph.render(format="jpg")
 
 
 def test_figure_is_a_plotly_figure() -> None:

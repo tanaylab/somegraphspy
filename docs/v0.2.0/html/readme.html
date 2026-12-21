@@ -256,24 +256,25 @@ mean Julia’s
 <p>Functions which take the graph as their 1st parameter are exposed as member functions (e.g., write
 
 <code class="docutils literal notranslate">
-<span class="pre">graph.validate()
+<span class="pre">graph.clone_sharing_data()
 </span>
 </code> in Python instead of 
 <code class="docutils literal notranslate">
-<span class="pre">validate(graph)
+<span class="pre">clone_graph_sharing_data(graph)
 </span>
 </code> in Julia). There is no 
 <code class="docutils literal notranslate">
 <span class="pre">!
 </span>
-</code> suffix for functions that
-modify the data (e.g., write 
+</code>
+suffix for functions that modify the data (e.g., write 
 <code class="docutils literal notranslate">
 <span class="pre">graph.flip_axes_in_place()
 </span>
-</code> instead of 
+</code> instead of
+
 <code class="docutils literal notranslate">
-<span class="pre">flip_axes!(graph)
+<span class="pre">flip_graph_axes!(graph)
 </span>
 </code>).
 </p>
@@ -313,14 +314,14 @@ as
 </span>
 </code> with its sizes, and 
 <code class="docutils literal notranslate">
-<span class="pre">graph.render(format)
+<span class="pre">graph.render(format=...)
 </span>
-</code> a drawing in the format (
+</code> a drawing in the format
+(
 <code class="docutils literal notranslate">
 <span class="pre">&quot;png&quot;
 </span>
-</code>,
-
+</code>, 
 <code class="docutils literal notranslate">
 <span class="pre">&quot;svg&quot;
 </span>
@@ -336,7 +337,8 @@ as
 <code class="docutils literal notranslate">
 <span class="pre">&quot;standalone_html&quot;
 </span>
-</code>). Both hold the graph’s kind (e.g. 
+</code>). Both hold the graph’s kind (e.g.
+
 <code class="docutils literal notranslate">
 <span class="pre">&quot;HeatmapGraph&quot;
 </span>
@@ -347,21 +349,21 @@ as
 <li>
 <p>A graph is shown and saved in a format, rather than by Julia’s 
 <code class="docutils literal notranslate">
-<span class="pre">save_graph(graph,
+<span class="pre">save_graph(graph;
 </span> 
-<span class="pre">path)
+<span class="pre">output_file)
 </span>
-</code>: 
-<code class="docutils literal notranslate">
-<span class="pre">graph.show(format)
-</span>
-</code>
-shows it in a notebook, and 
-<code class="docutils literal notranslate">
-<span class="pre">graph.save(format)
-</span>
-</code> writes it to a file, by default named by the graph’s kind (e.g.
+</code>:
 
+<code class="docutils literal notranslate">
+<span class="pre">graph.show(format=...)
+</span>
+</code> shows it in a notebook, and 
+<code class="docutils literal notranslate">
+<span class="pre">graph.save(format=...)
+</span>
+</code> writes it to a file, by default
+named by the graph’s kind (e.g. 
 <code class="docutils literal notranslate">
 <span class="pre">heatmap.png
 </span>
@@ -369,12 +371,13 @@ shows it in a notebook, and
 <code class="docutils literal notranslate">
 <span class="pre">set_figure_defaults
 </span>
-</code> sets the default format and directory.
-Outside a notebook, 
+</code> sets the
+default format and directory. Outside a notebook, 
 <code class="docutils literal notranslate">
 <span class="pre">graph.show()
 </span>
-</code> shows nothing, and saves a PNG in the working directory.
+</code> shows nothing, and saves a PNG in the working
+directory.
 </p>
 </li>
 
@@ -401,7 +404,7 @@ Outside a notebook,
 <code class="docutils literal notranslate">
 <span class="pre">entities.add_hovers(hovers,
 </span> 
-<span class="pre">title)
+<span class="pre">title=...)
 </span>
 </code>.
 </p>
@@ -510,7 +513,7 @@ on user feedback (so don’t be shy). Comments, bug reports and PRs are welcome!
 </a>
 </h2>
 
-<p>Copyright © 2025 Weizmann Institute of Science
+<p>Copyright (c) 2025 Weizmann Institute of Science
 </p>
 
 <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated

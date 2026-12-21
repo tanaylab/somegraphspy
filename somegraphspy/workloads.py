@@ -87,7 +87,7 @@ def run_workload() -> None:
         _ = graph.configuration.figure.size
         _ = graph._compile_scripted()  # pylint: disable=protected-access
         for drawing_format in ("html", "standalone_html"):
-            _ = graph.render(drawing_format)
+            _ = graph.render(format=drawing_format)
         # A static image would start a headless Chrome while this is precompiled. So this makes only the graph's page
         # message, which an image is drawn from.
         _ = jl.SomeGraphs.Images.page_message(graph.jl_obj)

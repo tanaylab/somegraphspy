@@ -375,7 +375,7 @@ never the results.
 </code> and its sizes.
 
 <code class="docutils literal notranslate">
-<span class="pre">graph.render(format)
+<span class="pre">graph.render(format=...)
 </span>
 </code> returns a 
 <code class="xref py py-obj docutils literal notranslate">
@@ -418,17 +418,17 @@ it). Both hold the graph’s kind (e.g.
 </span> 
 <span class="pre">output_file)
 </span>
-</code>. 
-<code class="docutils literal notranslate">
-<span class="pre">graph.show(format)
-</span>
-</code>
-shows it in a notebook, and 
-<code class="docutils literal notranslate">
-<span class="pre">graph.save(format)
-</span>
-</code> writes it to a file, by default named by the graph’s kind (e.g.
+</code>.
 
+<code class="docutils literal notranslate">
+<span class="pre">graph.show(format=...)
+</span>
+</code> shows it in a notebook, and 
+<code class="docutils literal notranslate">
+<span class="pre">graph.save(format=...)
+</span>
+</code> writes it to a file, by default
+named by the graph’s kind (e.g. 
 <code class="docutils literal notranslate">
 <span class="pre">heatmap.png
 </span>
@@ -436,13 +436,13 @@ shows it in a notebook, and
 <code class="xref py py-func docutils literal notranslate">
 <span class="pre">set_figure_defaults()
 </span>
-</code> sets the default format and
-directory. Outside a notebook, 
+</code>
+sets the default format and directory. Outside a notebook, 
 <code class="docutils literal notranslate">
 <span class="pre">graph.show()
 </span>
-</code> shows nothing, and saves a PNG in the working directory. A bare graph
-shows only its type.
+</code> shows nothing, and saves a PNG in the
+working directory. A bare graph shows only its type.
 </p>
 </li>
 
@@ -473,10 +473,10 @@ Python’s
 <code class="docutils literal notranslate">
 <span class="pre">entities.add_hovers(hovers,
 </span> 
-<span class="pre">title)
+<span class="pre">title=...)
 </span>
-</code>. A Python function writing into such a view is a data source, just as
-in Julia.
+</code>. A Python function writing into such a view is a data source, just
+as in Julia.
 </p>
 </li>
 

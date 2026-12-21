@@ -179,7 +179,7 @@ class Validated(JlObject):
     for details.
     """
 
-    def validate(self, name: str = "value") -> None:
+    def validate(self, *, name: str = "value") -> None:
         """
         Validate the object, raising an exception describing the problem if it isn't valid.
 
@@ -1138,7 +1138,7 @@ class VectorEntitiesData(JlObject):
             jl.SomeGraphs.VectorEntitiesData(**_given(names=names, hover_lines=hover_lines, mask=mask, order=order))
         )
 
-    def add_hovers(self, hovers: StringsVector, title: str | None | DefaultValue = DEFAULT) -> None:
+    def add_hovers(self, hovers: StringsVector, *, title: str | None | DefaultValue = DEFAULT) -> None:
         """
         Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as
         ``title: hover``. See the Julia
@@ -1266,7 +1266,7 @@ class MatrixEntitiesData(JlObject):
     def __init__(self, *, hover_lines: Sequence[MatrixHoverLine] | DefaultValue = DEFAULT) -> None:
         super().__init__(jl.SomeGraphs.MatrixEntitiesData(**_given(hover_lines=hover_lines)))
 
-    def add_hovers(self, hovers: StringsMatrix, title: str | None | DefaultValue = DEFAULT) -> None:
+    def add_hovers(self, hovers: StringsMatrix, *, title: str | None | DefaultValue = DEFAULT) -> None:
         """
         Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as
         ``title: hover``. See the Julia
@@ -1649,7 +1649,7 @@ class Graph(Validated):
         figure.layout.template = "none"
         return GraphFigure(figure=figure, sizes=self._final_sizes(), graph_kind=type(self).__name__)
 
-    def render(self, format: str) -> Drawing:  # pylint: disable=redefined-builtin
+    def render(self, *, format: str) -> Drawing:  # pylint: disable=redefined-builtin
         """
         Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).
 
@@ -1693,8 +1693,8 @@ class Graph(Validated):
 
     def show(
         self,
-        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
         *,
+        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
         directory: str | Path | None | DefaultValue = DEFAULT,
         base_path: str | Path | DefaultValue = DEFAULT,
     ) -> None:
@@ -1707,12 +1707,12 @@ class Graph(Validated):
         drawing_format = _picked_format(format)
         picked_directory = _picked_directory(directory)
         if picked_directory is not None or _is_in_notebook():
-            self.render(drawing_format).show(directory=picked_directory, base_path=base_path)
+            self.render(format=drawing_format).show(directory=picked_directory, base_path=base_path)
 
     def save(
         self,
-        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
         *,
+        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
         directory: str | Path | None | DefaultValue = DEFAULT,
         base_path: str | Path | DefaultValue = DEFAULT,
     ) -> None:
@@ -1752,13 +1752,13 @@ class Graph(Validated):
         """
         return self.__class__.wrap_jl_object(jl.SomeGraphs.clone_graph_sharing_data(self.jl_obj))
 
-    def validate(self, name: str = "graph") -> None:
+    def validate(self, *, name: str = "graph") -> None:
         """
         Validate the graph, raising an exception describing the problem if it isn't valid.
 
         The ``name`` is used as the prefix of the path reported in the error message.
         """
-        super().validate(name)
+        super().validate(name=name)
 
 
 def categorical_palette(

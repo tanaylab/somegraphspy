@@ -504,7 +504,9 @@ def put_matrix_data(
     )
 
 
-def put_matrix_names_data(sinks: MatrixDataSinks, name_per_row: StringsVector, name_per_column: StringsVector) -> None:
+def put_matrix_names_data(
+    sinks: MatrixDataSinks, *, name_per_row: StringsVector, name_per_column: StringsVector
+) -> None:
     """
     Name the rows and the columns of the ``sinks`` after the ``name_per_row`` and the ``name_per_column``. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_names_data!>`__

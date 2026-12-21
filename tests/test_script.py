@@ -25,7 +25,7 @@ graph = sg.points_graph(
     figure_title="from a script",
 )
 graph.validate()
-graph.save("html", directory=sys.argv[1], base_path="graph")
+graph.save(format="html", directory=sys.argv[1], base_path="graph")
 graph.show(directory=sys.argv[1])
 
 assert isinstance(graph.compile().to_json(), str)

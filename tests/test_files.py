@@ -61,9 +61,9 @@ def test_saved_file_paths(tmp_path: Path) -> None:
     (tmp_path / "pages").mkdir()
     graph = _points_graph()
     graph.save()
-    graph.save("html", directory="pages")
-    graph.save("standalone_html", directory="pages", base_path=tmp_path / "standalone")
-    graph.save("pdf", base_path="document")
+    graph.save(format="html", directory="pages")
+    graph.save(format="standalone_html", directory="pages", base_path=tmp_path / "standalone")
+    graph.save(format="pdf", base_path="document")
     assert (tmp_path / "points.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     small_page = (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
     assert 'src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"' in small_page
@@ -73,14 +73,14 @@ def test_saved_file_paths(tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="the base path ends with the suffix of a format"):
             graph.save(base_path=base_path)
     with pytest.raises(ValueError, match="unknown drawing format: 'jpeg'"):
-        graph.save("jpeg")
+        graph.save(format="jpeg")
 
 
 def test_saved_drawing_paths(tmp_path: Path) -> None:
     """
     A drawing is saved as its graph is: by default, its base path is its graph's kind.
     """
-    drawing = _points_graph().render("svg")
+    drawing = _points_graph().render(format="svg")
     assert drawing.graph_kind == "PointsGraph"
     drawing.save()
     drawing.save(base_path="other")
@@ -97,7 +97,7 @@ def test_file_is_saved_once(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="already saved by another call.*pass another base_path"):
         graph.save()
     with pytest.raises(RuntimeError, match="already saved by another call"):
-        graph.render("png").save()
+        graph.render(format="png").save()
     graph.save(base_path="second")
     assert sorted(path.name for path in tmp_path.iterdir()) == ["points.png", "second.png"]
 
@@ -159,7 +159,7 @@ def test_show_outside_a_notebook(tmp_path: Path) -> None:
     graph = _points_graph()
     graph.show()
     assert [path.name for path in tmp_path.iterdir()] == ["points.png"]
-    graph.show("svg", directory=None)
+    graph.show(format="svg", directory=None)
     assert len(list(tmp_path.iterdir())) == 1
 
 
@@ -170,9 +170,9 @@ def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     """
     displayed = _notebook_displays(monkeypatch)
     graph = _points_graph()
-    graph.show("png")
-    graph.show("svg")
-    graph.show("pdf")
+    graph.show(format="png")
+    graph.show(format="svg")
+    graph.show(format="pdf")
     assert not list(tmp_path.iterdir())
     assert displayed[0]["image/png"].startswith("iVBORw0KGgo")
     assert displayed[1]["image/svg+xml"].startswith("<svg")
@@ -184,7 +184,7 @@ def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     In a notebook, showing a graph in a directory both displays it and saves it.
     """
     displayed = _notebook_displays(monkeypatch)
-    _points_graph().show("svg", directory=".")
+    _points_graph().show(format="svg", directory=".")
     assert len(displayed) == 1
     assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
 
@@ -231,10 +231,10 @@ def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tm
     saving a graph, it doesn't.
     """
     graph = _points_graph()
-    assert graph.render("html")._static_image is None
+    assert graph.render(format="html")._static_image is None
     _notebook_displays(monkeypatch)
     for drawing_format in ("html", "standalone_html"):
-        static_image = graph.render(drawing_format)._static_image
+        static_image = graph.render(format=drawing_format)._static_image
         assert static_image is not None and static_image.format == "png"
     rendered: List[bool] = []
     original_render = common.Graph._render
@@ -244,7 +244,7 @@ def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tm
         return original_render(self, drawing_format, is_shown=is_shown)
 
     monkeypatch.setattr(common.Graph, "_render", spied_render)
-    graph.save("html")
+    graph.save(format="html")
     assert rendered == [False]
     assert (tmp_path / "points.html").exists()
 
@@ -255,7 +255,7 @@ def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     iframe is there, and the page in an iframe, as big as the PNG.
     """
     displayed = _notebook_displays(monkeypatch)
-    _points_graph().show("html")
+    _points_graph().show(format="html")
     assert len(displayed) == 2
     static_image = displayed[0]["text/html"]
     pair = static_image.split(".sg-static-", 1)[1].split(" ", 1)[0]
@@ -270,7 +270,7 @@ def test_html_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPat
     """
     An HTML drawing which wasn't rendered in a notebook has no PNG, so it can't show in one.
     """
-    drawing = _points_graph().render("html")
+    drawing = _points_graph().render(format="html")
     _notebook_displays(monkeypatch)
     with pytest.raises(ValueError, match="an HTML drawing shows in a notebook only if it was rendered in the notebook"):
         drawing.show()
