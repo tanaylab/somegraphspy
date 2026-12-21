@@ -19,6 +19,7 @@ classifiers = [
 ]
 requires-python = ">= 3.11"
 dependencies = [
+    "choreographer",
     "juliacall",
     "numpy",
     "plotly",
