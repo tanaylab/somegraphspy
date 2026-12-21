@@ -18,7 +18,7 @@ This is a thin wrapper for the ``SomeGraphs.jl`` Julia package, with the followi
 * In Julia, the API is defined as a set of functions which take the graph as the 1st parameter. In Python, these are
   member functions of the graph classes (e.g., Julia's ``validate(graph)`` becomes Python's ``graph.validate()``).
   Python doesn't support the ``!`` trailing character in function names (to indicate
-  modifying the object), so Julia's ``flip_axes!(graph)`` becomes Python's ``graph.flip_axes_in_place()``.
+  modifying the object), so Julia's ``flip_graph_axes!(graph)`` becomes Python's ``graph.flip_axes_in_place()``.
 
 * Matrices are passed as ``numpy`` arrays, and need no transposing: ``matrix[row, column]`` in Python is the same entry
   as ``matrix[row, column]`` in Julia, whatever the memory layout of the array is. The layout only affects efficiency,

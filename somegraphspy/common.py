@@ -1727,30 +1727,30 @@ class Graph(Validated):
     def flip_axes(self) -> "Graph":
         """
         Return a new graph with the axes flipped. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_axes>`__
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_graph_axes>`__
         for details.
 
         The returned graph shares storage with the original where possible.
         """
-        return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_axes(self.jl_obj))
+        return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_graph_axes(self.jl_obj))
 
     def flip_axes_in_place(self) -> "Graph":
         """
         Flip the axes of the graph in-place and return it. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_axes!>`__
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_graph_axes!>`__
         for details.
         """
-        return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_axes_b(self.jl_obj))
+        return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_graph_axes_b(self.jl_obj))
 
     def clone_sharing_data(self) -> "Graph":
         """
         Return a copy of the graph which shares its data values (its vectors, matrices, trees, ...) and nothing else.
         Any field of the copy can be set without changing this graph, but changing a data value in place changes both.
         See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.clone_sharing_data>`__
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.clone_graph_sharing_data>`__
         for details.
         """
-        return self.__class__.wrap_jl_object(jl.SomeGraphs.clone_sharing_data(self.jl_obj))
+        return self.__class__.wrap_jl_object(jl.SomeGraphs.clone_graph_sharing_data(self.jl_obj))
 
     def validate(self, name: str = "graph") -> None:
         """
