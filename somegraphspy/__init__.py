@@ -64,6 +64,11 @@ from .bars import *  # isort: skip
 from .heatmaps import *  # isort: skip
 from . import enums  # isort: skip
 from .enums import *  # isort: skip
+from .export_driver import export_call as _export_call  # isort: skip
+from .somegraphs_schema import set_driver as _set_driver  # isort: skip
+
+# The generated module of the schema makes the calls of the SomeGraphs page through the export driver.
+_set_driver(_export_call)
 
 # If ``METACELLS_TRACE_COMPILE`` is set, each public function records what Julia compiles while it runs (see
 # ``compile_tracing``). The module is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it

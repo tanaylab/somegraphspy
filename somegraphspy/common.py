@@ -9,6 +9,9 @@ Common data types for specifying graphs. See the Julia
 # This mirrors the Julia ``Common`` module, so it is one module.
 # pylint: disable=too-many-lines
 
+# The generated module of the schema (``somegraphs_schema``) has types of the same names, with the same fields.
+# pylint: disable=duplicate-code
+
 import base64
 import html
 import re

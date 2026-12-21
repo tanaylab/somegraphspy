@@ -9,6 +9,9 @@ Scatter graphs: points and lines. See the Julia
 # This mirrors the Julia ``Scatters`` module, so it is one module.
 # pylint: disable=too-many-lines
 
+# The generated module of the schema (``somegraphs_schema``) has types of the same names, with the same fields.
+# pylint: disable=duplicate-code
+
 from typing import Sequence
 from typing import Tuple
 

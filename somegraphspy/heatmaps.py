@@ -6,6 +6,9 @@ Graphs showing a matrix of values as a heatmap. See the Julia
 # The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
 # pylint: disable=invalid-name
 
+# The generated module of the schema (``somegraphs_schema``) has types of the same names, with the same fields.
+# pylint: disable=duplicate-code
+
 from typing import Any
 from typing import Sequence
 

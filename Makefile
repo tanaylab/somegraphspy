@@ -83,7 +83,8 @@ REAL_SOURCE_FILES = \
     $(filter-out docs/v0.2.0/%, \
     $(filter-out $(NAME)/vendored/%, \
     $(filter-out tests/export/%, \
-    $(ALL_SOURCE_FILES))))))
+    $(filter-out tests/fixtures/%, \
+    $(ALL_SOURCE_FILES)))))))
 
 .make.trailingspaces: $(REAL_SOURCE_FILES)
 	@echo "trailingspaces"
@@ -185,16 +186,20 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	fi
 	touch $@
 
-# The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its export page, and the
-# plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire
+# The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its subsetter code, its
+# export page, and the plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire
 # messages with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use
 # `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of the
 # export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so it
-# isn't fetched.
+# isn't fetched. The generated Python module of the schema comes from the same commit too, into the package. So do the
+# fixture sets of the tests, into tests/fixtures.
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
-VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.export.html somegraphs.export.js
+VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
+SCHEMA_FILE = somegraphs_schema.py
+FIXTURE_SETS = pages
+FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS)))
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
@@ -204,6 +209,14 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	done; \
 	for FILE in $(EXPORT_TEST_FILES); \
 	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/$$FILE" > tests/export/$$FILE; \
+	done; \
+	git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/python/$(SCHEMA_FILE)" > $(NAME)/$(SCHEMA_FILE); \
+	for SET in $(FIXTURE_SETS); \
+	do rm -rf tests/fixtures/$$SET; \
+	    mkdir -p tests/fixtures/$$SET; \
+	    for FILE in $$(git -C $(SOMEGRAPHS_TS) ls-tree --name-only "$$COMMIT" scripts/test/$$SET/); \
+	    do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:$$FILE" > tests/fixtures/$$SET/$$(basename $$FILE); \
+	    done; \
 	done; \
 	TEMPLATE=$$(git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/somegraphs.small.html"); \
 	URL=$$(echo "$$TEMPLATE" | sed -n 's/.*src="\(https:[^"]*\/plotly.min.js\)".*/\1/p'); \
@@ -216,12 +229,12 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	    false; \
 	fi; \
 	(echo "somegraphsts $$COMMIT"; sha256sum $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
-	    $(addprefix tests/export/, $(EXPORT_TEST_FILES))) > $(NAME)/vendored/SOURCE
+	    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(FIXTURE_FILES)) > $(NAME)/vendored/SOURCE
 
 vendored: .make.vendored  ## check the vendored files are the ones recorded in $(NAME)/vendored/SOURCE
 
 .make.vendored: $(NAME)/vendored/SOURCE $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
-    $(addprefix tests/export/, $(EXPORT_TEST_FILES))
+    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(FIXTURE_FILES)
 	@echo "vendored"
 	@if ! tail -n +2 $(NAME)/vendored/SOURCE | sha256sum --check --quiet; \
 	then \
@@ -234,7 +247,8 @@ reformat: stripspaces isortify blackify juliaformatify  ## reformat code
 
 stripspaces:  # strip trailing spaces
 	@echo stripspaces
-	@for FILE in $$(grep -l '\s$$' $$(git ls-files | grep -v 'docs/v\|$(NAME)/vendored/\|tests/export/')); \
+	@for FILE in $$(grep -l '\s$$' \
+	    $$(git ls-files | grep -v 'docs/v\|$(NAME)/vendored/\|tests/export/\|tests/fixtures/')); \
 	do sed -i -s 's/\s\s*$$//' $$FILE; \
 	done
 
