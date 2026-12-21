@@ -604,13 +604,13 @@ def points_graph(
     )
 
 
-def points_density(points_xs: NumbersVector, points_ys: NumbersVector) -> NumbersVector:
+def points_density(*, points_xs: NumbersVector, points_ys: NumbersVector) -> NumbersVector:
     """
     Compute the density of the points, for coloring them. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.points_density>`__
     for details.
     """
-    return _from_julia(jl.SomeGraphs.points_density(points_xs, points_ys))
+    return _from_julia(jl.SomeGraphs.points_density(**_given(points_xs=points_xs, points_ys=points_ys)))
 
 
 class LineGraphConfiguration(AbstractGraphConfiguration):
@@ -1026,7 +1026,7 @@ class LinesGraph(Graph):
         The data source view of the (1-based) ``index`` line. Its ``x`` and ``y`` are along the (shared) ``x_axis`` and
         ``y_axis``.
         """
-        return _from_julia(jl.SomeGraphs.line_part_fields(self.jl_obj, index))
+        return _from_julia(jl.SomeGraphs.line_part_fields(self.jl_obj, index=index))
 
     def add_line(self, line: LineData | DefaultValue = DEFAULT) -> PartFields:
         """

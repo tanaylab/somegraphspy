@@ -185,7 +185,7 @@ class Validated(JlObject):
 
         The ``name`` is used as the prefix of the path reported in the error message.
         """
-        jl.SomeGraphs.validate(jl.SomeGraphs.ValidationContext(jl.Vector([name])), self.jl_obj)
+        jl.SomeGraphs.Validations.validate(jl.SomeGraphs.Validations.ValidationContext(jl.Vector([name])), self.jl_obj)
 
 
 class ValuesOrientation(JlEnum):
@@ -1676,7 +1676,7 @@ class Graph(Validated):
             return Drawing(
                 format=drawing_format, content=page, sizes=None, graph_kind=graph_kind, _static_image=static_image
             )
-        image = np.asarray(jl.SomeGraphs.graph_to_image(self.jl_obj, drawing_format), dtype=np.uint8).tobytes()
+        image = np.asarray(jl.SomeGraphs.graph_to_image(self.jl_obj, format=drawing_format), dtype=np.uint8).tobytes()
         content = image.decode("utf-8") if drawing_format == "svg" else image
         return Drawing(format=drawing_format, content=content, sizes=self._final_sizes(), graph_kind=graph_kind)
 
@@ -1763,8 +1763,8 @@ class Graph(Validated):
 
 def categorical_palette(
     values: StringsVector | Any,
-    palette: str | DefaultValue = DEFAULT,
     *,
+    palette: str | DefaultValue = DEFAULT,
     empty_color: str | None | DefaultValue = DEFAULT,
 ) -> CategoricalColors:
     """
@@ -1774,24 +1774,21 @@ def categorical_palette(
     for details.
     """
     jl_values = jl.Vector(np.array([str(value) for value in values], dtype=str))
-    if isinstance(palette, DefaultValue):
-        jl_palette = jl.SomeGraphs.categorical_palette(jl_values, **_given(empty_color=empty_color))
-    else:
-        jl_palette = jl.SomeGraphs.categorical_palette(jl_values, palette, **_given(empty_color=empty_color))
+    jl_palette = jl.SomeGraphs.categorical_palette(jl_values, **_given(palette=palette, empty_color=empty_color))
     return {str(key): str(jl.getindex(jl_palette, key)) for key in jl.keys(jl_palette)}
 
 
-def is_specified_field(configuration: AbstractGraphConfiguration, path: str) -> bool:
+def is_specified_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
     """
     Whether the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of a graph's ``configuration`` is
     specified, that is, differs from the same field of the default configuration of the same kind of graph. See the Julia
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_specified_field>`__
     for details.
     """
-    return bool(jl.SomeGraphs.is_specified_field(configuration.jl_obj, path))
+    return bool(jl.SomeGraphs.is_specified_field(configuration.jl_obj, path=path))
 
 
-def is_relevant_field(configuration: AbstractGraphConfiguration, path: str) -> bool:
+def is_relevant_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
     """
     Whether the graph draws the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of its
     ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are checked.
@@ -1799,4 +1796,4 @@ def is_relevant_field(configuration: AbstractGraphConfiguration, path: str) -> b
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_relevant_field>`__
     for details.
     """
-    return bool(jl.SomeGraphs.is_relevant_field(configuration.jl_obj, path))
+    return bool(jl.SomeGraphs.is_relevant_field(configuration.jl_obj, path=path))

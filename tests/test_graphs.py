@@ -342,11 +342,11 @@ def test_fonts() -> None:
 
 def test_relevant_fields() -> None:
     configuration = sg.PointsGraphConfiguration(x_axis=sg.AxisConfiguration(show_ticks=False))
-    assert sg.is_specified_field(configuration, "x_axis.show_ticks")
-    assert not sg.is_specified_field(configuration, "y_axis.show_ticks")
-    assert not sg.is_relevant_field(configuration, "x_axis.ticks_font.size")
-    assert sg.is_relevant_field(configuration, "x_axis.title_font.size")
-    assert sg.is_relevant_field(configuration, "y_axis.ticks_font.size")
+    assert sg.is_specified_field(configuration, path="x_axis.show_ticks")
+    assert not sg.is_specified_field(configuration, path="y_axis.show_ticks")
+    assert not sg.is_relevant_field(configuration, path="x_axis.ticks_font.size")
+    assert sg.is_relevant_field(configuration, path="x_axis.title_font.size")
+    assert sg.is_relevant_field(configuration, path="y_axis.ticks_font.size")
 
 
 def test_alternate_names() -> None:
@@ -770,6 +770,14 @@ def test_categorical_palette() -> None:
     assert sg.categorical_palette(["c", "", "a"], empty_color="black")[""] == "black"
     with pytest.raises(Exception, match="empty value for categorical_palette without an empty_color"):
         sg.categorical_palette(["c", "", "a"], empty_color=None)
+    assert list(sg.categorical_palette(["c", "a"], palette="Viridis")) == ["a", "c"]
+    assert sg.categorical_palette(["c", "a"], palette="Viridis")["c"] != "#FF0000"
+
+
+def test_points_density() -> None:
+    density = sg.points_density(points_xs=[0.0, 0.1, 0.2, 5.0], points_ys=[0.0, 0.1, 0.2, 5.0])
+    assert len(density) == 4
+    assert density[1] > density[3]
 
 
 def test_bare_graph_shows_its_type() -> None:

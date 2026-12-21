@@ -302,11 +302,12 @@ mean Julia’s
 <p>In Julia, the API is defined as a set of functions which take the graph as the 1st parameter. In Python, these are
 member functions of the graph classes (e.g., Julia’s 
 <code class="docutils literal notranslate">
-<span class="pre">validate(graph)
+<span class="pre">clone_graph_sharing_data(graph)
 </span>
-</code> becomes Python’s 
+</code> becomes Python’s
+
 <code class="docutils literal notranslate">
-<span class="pre">graph.validate()
+<span class="pre">graph.clone_sharing_data()
 </span>
 </code>).
 Python doesn’t support the 
@@ -413,9 +414,9 @@ it). Both hold the graph’s kind (e.g.
 <li>
 <p>A graph is shown and saved in a format, rather than by Julia’s 
 <code class="docutils literal notranslate">
-<span class="pre">save_graph(graph,
+<span class="pre">save_graph(graph;
 </span> 
-<span class="pre">path)
+<span class="pre">output_file)
 </span>
 </code>. 
 <code class="docutils literal notranslate">

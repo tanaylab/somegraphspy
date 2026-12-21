@@ -436,7 +436,7 @@ class DistributionsGraph(Graph):
         The data source view of the (1-based) ``index`` distribution. Its ``values`` are along the (shared)
         ``value_axis``.
         """
-        return _from_julia(jl.SomeGraphs.distribution_part_fields(self.jl_obj, index))
+        return _from_julia(jl.SomeGraphs.distribution_part_fields(self.jl_obj, index=index))
 
     def add_distribution(self, distribution: DistributionData | DefaultValue = DEFAULT) -> PartFields:
         """

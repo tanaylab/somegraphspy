@@ -16,7 +16,8 @@ This is a thin wrapper for the ``SomeGraphs.jl`` Julia package, with the followi
   ``style`` of ``LineConfiguration`` is ``SolidLine``), so ``style = None`` is the only way to ask for no line at all.
 
 * In Julia, the API is defined as a set of functions which take the graph as the 1st parameter. In Python, these are
-  member functions of the graph classes (e.g., Julia's ``validate(graph)`` becomes Python's ``graph.validate()``).
+  member functions of the graph classes (e.g., Julia's ``clone_graph_sharing_data(graph)`` becomes Python's
+  ``graph.clone_sharing_data()``).
   Python doesn't support the ``!`` trailing character in function names (to indicate
   modifying the object), so Julia's ``flip_graph_axes!(graph)`` becomes Python's ``graph.flip_axes_in_place()``.
 
@@ -30,7 +31,7 @@ This is a thin wrapper for the ``SomeGraphs.jl`` Julia package, with the followi
   image), ``"html"`` (a page which loads plotly.js from the internet) or ``"standalone_html"`` (a page which includes
   it). Both hold the graph's kind (e.g. ``"HeatmapGraph"``).
 
-* A graph is shown and saved in a format, rather than by Julia's ``save_graph(graph, path)``. ``graph.show(format)``
+* A graph is shown and saved in a format, rather than by Julia's ``save_graph(graph; output_file)``. ``graph.show(format)``
   shows it in a notebook, and ``graph.save(format)`` writes it to a file, by default named by the graph's kind (e.g.
   ``heatmap.png``). A file written twice is an error. :py:func:`set_figure_defaults` sets the default format and
   directory. Outside a notebook, ``graph.show()`` shows nothing, and saves a PNG in the working directory. A bare graph

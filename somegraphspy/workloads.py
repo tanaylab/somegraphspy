@@ -96,12 +96,12 @@ def run_workload() -> None:
             if annotation is AxisConfiguration:
                 _ = getattr(graph.configuration, name).show_ticks
                 for field in ("ticks_font.size", "title_font.size", "ticks_angle"):
-                    _ = is_relevant_field(graph.configuration, f"{name}.{field}")
+                    _ = is_relevant_field(graph.configuration, path=f"{name}.{field}")
         # A tweak visits the parts of the graph (e.g., to hide its legends).
         visit_graph_parts(lambda _part: None, graph)
         jl.SomeGraphsPy._precompile_graph_parts(graph.jl_obj)  # pylint: disable=protected-access
     _ = graphs[0].data.points.entities
-    _ = is_relevant_field(graphs[-1].configuration, "columns.ticks_angle")
+    _ = is_relevant_field(graphs[-1].configuration, path="columns.ticks_angle")
 
     # An editor converts between the sizes of a heatmap's data area and of its cells.
     heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
