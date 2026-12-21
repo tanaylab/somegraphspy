@@ -630,10 +630,6 @@ def test_fig_has_no_template() -> None:
     assert not template.layout.plot_bgcolor
 
 
-def test_some_graphs_script() -> None:
-    assert "function some_graphs_attach(graph, plotly" in sg.SOME_GRAPHS_SCRIPT
-
-
 def test_scripted_json() -> None:
     graph = sg.heatmap_graph()
     sg.put_matrix_data(graph.entries_matrix_fields(), np.array([[1.0, 2.0], [3.0, 4.0]]), title="V")

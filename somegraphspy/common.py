@@ -89,7 +89,6 @@ __all__ = [
     "Palette",
     "PixelRectangle",
     "PixelSize",
-    "SOME_GRAPHS_SCRIPT",
     "ScaleConfiguration",
     "SidePlacement",
     "SizesConfiguration",
@@ -154,13 +153,6 @@ CategoricalColors = Mapping[str, str]
 #: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.NAMED_COLOR_SCALES>`__
 #: for details.
 NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_COLOR_SCALES))
-
-#: The JavaScript which completes a scripted figure once a browser draws it: it fits the
-#: plot area of a same scale graph to the width it is drawn at, and builds the hovers of a heatmap's cells. It defines
-#: ``some_graphs_attach(graph, plotly)``, for front ends showing the figure (e.g. a notebook widget). See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.SOME_GRAPHS_SCRIPT>`__
-#: for details.
-SOME_GRAPHS_SCRIPT = str(jl.SomeGraphs.SOME_GRAPHS_SCRIPT)
 
 # The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which
 # plotly.py bundles.
@@ -1690,8 +1682,8 @@ class Graph(Validated):
 
     def _compile_scripted(self) -> Tuple[str, GraphSizes]:
         # The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs
-        # ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser (the hover of
-        # each cell of a heatmap), so it may be much smaller.
+        # SomeGraphs.jl's ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser
+        # (the hover of each cell of a heatmap), so it may be much smaller.
         figure_json = str(jl.SomeGraphs.graph_to_json(self.jl_obj, kind=jl.SomeGraphs.ScriptedFigure))
         return figure_json, self._final_sizes()
 
