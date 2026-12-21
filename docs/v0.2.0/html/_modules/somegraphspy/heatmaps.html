@@ -563,12 +563,13 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">HeatmapGraph</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">)))</span>
 
-    <span class="nd">@property</span>
+<div class="viewcode-block" id="HeatmapGraph.placement">
+<a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraph.placement">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">placement</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HeatmapGraphPlacement</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The final order of the rows and the columns, and the trees they were placed by, without rendering the graph.</span>
 <span class="sd">        See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_placement&gt;`__</span>
+<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.graph_placement&gt;`__</span>
 <span class="sd">        for details.</span>
 
 <span class="sd">        Use this to list the entries in the order they are shown, or to show several graphs in the same order by</span>
@@ -584,7 +585,8 @@
 <span class="sd">            forget: they constrain the clustering, so saving the same graph twice, grouped differently each time,</span>
 <span class="sd">            silently reuses the placement of the first grouping unless the cache is reset in between.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">heatmap_placement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_placement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
 
 <div class="viewcode-block" id="HeatmapGraph.reset_placement">
 <a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraph.reset_placement">[docs]</a>

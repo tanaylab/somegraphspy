@@ -418,9 +418,9 @@ def test_heatmap_layout() -> None:
 
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     assert graph.configuration.columns.order_source == sg.OrderSource.GruvaeusWainerTreeReorder
-    clustered_order = list(graph.placement.columns.order)
+    clustered_order = list(graph.placement().columns.order)
     assert clustered_order in ([1, 3, 2, 4], [4, 2, 3, 1])
-    tree = graph.placement.columns.hclust
+    tree = graph.placement().columns.hclust
     assert tree is not None
 
     # The order and the tree of one graph lay out another.
@@ -435,7 +435,7 @@ def test_heatmap_layout() -> None:
     assert other_order is not None
     assert list(other_order) == clustered_order
     assert other_graph.data.columns.arrangement.hclust is not None
-    assert list(other_graph.placement.columns.order) == clustered_order
+    assert list(other_graph.placement().columns.order) == clustered_order
 
     other_graph.configuration.columns.tree_source = sg.TreeSource.ClusteredTree
     other_graph.reset_placement()
@@ -450,7 +450,7 @@ def test_heatmap_layout() -> None:
         entries=sg.MatrixValuesData(matrix=values),
         columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(order_by=sg.VectorValuesData(vector=[3, 1, 2, 1]))),
     )
-    assert list(ordered_graph.placement.columns.order) == [2, 4, 3, 1]
+    assert list(ordered_graph.placement().columns.order) == [2, 4, 3, 1]
 
 
 def test_heatmap_banded_anti_robinson_order() -> None:
@@ -459,8 +459,8 @@ def test_heatmap_banded_anti_robinson_order() -> None:
     graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
     graph.configuration.columns.order_source = sg.OrderSource.BandedAntiRobinsonTreeReorder
     assert graph.configuration.columns.order_source == sg.OrderSource.BandedAntiRobinsonTreeReorder
-    assert list(graph.placement.columns.order) in ([1, 3, 2, 4], [4, 2, 3, 1])
-    assert graph.placement.columns.hclust is not None
+    assert list(graph.placement().columns.order) in ([1, 3, 2, 4], [4, 2, 3, 1])
+    assert graph.placement().columns.hclust is not None
 
 
 def test_reuse_placement() -> None:
@@ -468,7 +468,7 @@ def test_reuse_placement() -> None:
     graph = sg.heatmap_graph(entries=entries)
     graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
-    clustered_order = list(graph.placement.columns.order)
+    clustered_order = list(graph.placement().columns.order)
 
     # Only the look changed, so the graph gets the same placement.
     new_graph = sg.heatmap_graph(entries=entries)
@@ -477,7 +477,7 @@ def test_reuse_placement() -> None:
     new_graph.configuration.columns.ticks_angle = 45
     new_graph.reuse_placement(graph)
     assert new_graph.configuration.final_placement is not None
-    assert list(new_graph.placement.columns.order) == clustered_order
+    assert list(new_graph.placement().columns.order) == clustered_order
 
     # Other data, even with equal values, is placed again when needed. Both sides are clustered by it.
     other_graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array(entries.matrix)))
@@ -492,14 +492,14 @@ def test_clone_sharing_data() -> None:
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     copied_graph = graph.clone_sharing_data()
     assert isinstance(copied_graph, sg.HeatmapGraph)
-    clustered_order = list(graph.placement.columns.order)
+    clustered_order = list(graph.placement().columns.order)
 
     # The look of the copy changes alone, and the copy reuses the placement.
     copied_graph.configuration.columns.ticks_angle = 45
     assert graph.configuration.columns.ticks_angle is None
     copied_graph.reuse_placement(graph)
     assert copied_graph.configuration.final_placement is not None
-    assert list(copied_graph.placement.columns.order) == clustered_order
+    assert list(copied_graph.placement().columns.order) == clustered_order
 
 
 def test_heatmap_cell_size() -> None:
@@ -531,11 +531,11 @@ def test_linkage_matrix() -> None:
     # A tree computed by Julia is a valid SciPy tree, whose leaves are the order the graph is shown in.
     graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
-    julia_tree = graph.placement.columns.hclust
+    julia_tree = graph.placement().columns.hclust
     assert isinstance(julia_tree, np.ndarray)
     assert julia_tree.shape == (4, 4)
     assert sch.is_valid_linkage(julia_tree)
-    assert list(sch.leaves_list(julia_tree) + 1) == list(graph.placement.columns.order)
+    assert list(sch.leaves_list(julia_tree) + 1) == list(graph.placement().columns.order)
 
     # A tree computed by SciPy lays out a graph in the order of its leaves, and comes back as it was given.
     scipy_tree = sch.linkage(values.T, method="average")
@@ -543,18 +543,18 @@ def test_linkage_matrix() -> None:
 
     other = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
     other.data.columns.arrangement.hclust = scipy_tree
-    assert list(other.placement.columns.order) == expected_order
+    assert list(other.placement().columns.order) == expected_order
     assert np.array_equal(other.data.columns.arrangement.hclust, scipy_tree)
 
     arranged = sg.heatmap_graph(
         entries=sg.MatrixValuesData(matrix=values),
         columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(hclust=scipy_tree)),
     )
-    assert list(arranged.placement.columns.order) == expected_order
+    assert list(arranged.placement().columns.order) == expected_order
 
     put = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
     sg.put_vector_tree_data(put.columns_side(), scipy_tree)
-    assert list(put.placement.columns.order) == expected_order
+    assert list(put.placement().columns.order) == expected_order
 
     # A tree which crosses back and forth is the same tree.
     other.data.columns.arrangement.hclust = julia_tree

@@ -112,7 +112,7 @@ def test_part_and_data_only_views() -> None:
     assert not side.is_rows
     assert _is_same(side.data(), heatmap.data.columns)
     assert _is_same(side.configuration(), heatmap.configuration.columns)
-    assert list(side.placement().order) == list(heatmap.placement.columns.order)
+    assert list(side.placement().order) == list(heatmap.placement().columns.order)
 
     visited: List[Any] = []
     sg.visit_data_sinks(visited.append, side)
@@ -358,7 +358,7 @@ def test_fill_side() -> None:
     other = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[9.0, 8.0, 7.0, 6.0], [5.0, 4.0, 3.0, 2.0]])))
     sg.fill_side(other.columns_side(), base.columns_side())
     other.validate()
-    assert list(other.placement.columns.order) == list(base.placement.columns.order)
+    assert list(other.placement().columns.order) == list(base.placement().columns.order)
     assert _given_list(other.data.columns.entities.names) == ["A", "B", "C", "D"]
     assert _given_list(other.data.columns.arrangement.groups.vector) == [1, 1, 2, 2]
     assert other.data.columns.arrangement.subgroups.vector is None
@@ -366,5 +366,5 @@ def test_fill_side() -> None:
     assert other.configuration.columns.dendogram_size == 40
 
     another = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
-    sg.fill_placement(another.columns_side(), base.placement.columns)
-    assert list(another.placement.columns.order) == list(base.placement.columns.order)
+    sg.fill_placement(another.columns_side(), base.placement().columns)
+    assert list(another.placement().columns.order) == list(base.placement().columns.order)

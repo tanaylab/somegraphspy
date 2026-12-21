@@ -455,12 +455,11 @@ class HeatmapGraph(Graph):
     ) -> None:
         super().__init__(jl.SomeGraphs.HeatmapGraph(**_given(data=data, configuration=configuration)))
 
-    @property
     def placement(self) -> HeatmapGraphPlacement:
         """
         The final order of the rows and the columns, and the trees they were placed by, without rendering the graph.
         See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_placement>`__
+        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.graph_placement>`__
         for details.
 
         Use this to list the entries in the order they are shown, or to show several graphs in the same order by
@@ -476,7 +475,7 @@ class HeatmapGraph(Graph):
             forget: they constrain the clustering, so saving the same graph twice, grouped differently each time,
             silently reuses the placement of the first grouping unless the cache is reset in between.
         """
-        return _from_julia(jl.SomeGraphs.heatmap_placement(self.jl_obj))
+        return _from_julia(jl.SomeGraphs.graph_placement(self.jl_obj))
 
     def reset_placement(self) -> None:
         """
