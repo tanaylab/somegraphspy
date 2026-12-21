@@ -2,7 +2,8 @@
 <!--
     The export page, which a driver loads over file:// in a headless browser, to compile graphs and to render them as
     static drawings (see the usage page). It loads plotly.js, the bundle and the export entry from its own directory.
-    The first script checks the features which they need, in code which every browser runs. It sets the global
+    The bundle loads the PDF code from there too, when the page first makes a PDF. The first script checks the
+    features which these scripts need, in code which every browser runs. It sets the global
     `somegraphs_missing_features` to the names of the missing ones, so a driver can name them before it calls anything.
 -->
 <html lang="en">
@@ -14,15 +15,7 @@
             body {
                 margin: 0;
             }
-            #somegraphs-drawing {
-                display: block;
-            }
-            [hidden] {
-                display: none !important;
-            }
         </style>
-        <!-- The size of the printed page of a PDF, which the calls set while the page shows a drawing alone. -->
-        <style id="somegraphs-page-size"></style>
         <script>
             (function () {
                 var missing = [];
@@ -51,6 +44,5 @@
     </head>
     <body>
         <div id="somegraphs-graph"></div>
-        <img id="somegraphs-drawing" alt="" hidden />
     </body>
 </html>

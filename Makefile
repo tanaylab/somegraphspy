@@ -183,13 +183,13 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	fi
 	touch $@
 
-# The files of somegraphsts which the package ships: its classic-script bundle, its export page, and the plotly.js
-# which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire messages
-# with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use
+# The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its export page, and the
+# plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire
+# messages with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use
 # `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones.
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
-VENDORED_FILES = somegraphs.iife.js somegraphs.export.html somegraphs.export.js
+VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.export.html somegraphs.export.js
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
@@ -243,7 +243,10 @@ smells: mypy pylint floss  ## check for code smells
 pylint: .make.pylint  ## check code with pylint
 
 .make.pylint: $(PY_SOURCE_FILES)
-	pylint --good-names=X --disable=fixme,protected-access,wrong-import-position,no-name-in-module,too-many-arguments,too-many-locals,too-many-public-methods,too-few-public-methods,bare-except,line-too-long $(NAME) tests
+	pylint --good-names=X \
+	    --disable=fixme,protected-access,wrong-import-position,no-name-in-module,too-many-arguments,too-many-locals \
+	    --disable=too-many-public-methods,too-few-public-methods,bare-except,line-too-long \
+	    $(NAME) tests
 	touch $@
 
 mypy: .make.mypy  ## check code with mypy
@@ -267,7 +270,8 @@ pytest: .make.pytest  ## run tests on the active Python with pytest
 # Julia runs a single thread here because juliacall segfaults at interpreter exit under pytest when Julia has several
 # threads. This is unrelated to the tests themselves, which all pass before the crash; see SG_PLAN.md for the analysis.
 .make.pytest: $(PY_SOURCE_FILES)
-	PYTHON_JULIACALL_THREADS=1 `which pytest` -vv -s --cov=$(NAME) --cov-report=html --cov-report=term --no-cov-on-fail --maxfail=1 tests
+	PYTHON_JULIACALL_THREADS=1 `which pytest` -vv -s --cov=$(NAME) --cov-report=html --cov-report=term \
+	    --no-cov-on-fail --maxfail=1 tests
 	touch $@
 
 .PHONY: docs
