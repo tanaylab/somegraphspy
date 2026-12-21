@@ -510,7 +510,9 @@ def put_matrix_names_data(sinks: MatrixDataSinks, name_per_row: StringsVector, n
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_names_data!>`__
     for details.
     """
-    jl.SomeGraphs.put_matrix_names_data_b(_to_julia(sinks), _to_julia(name_per_row), _to_julia(name_per_column))
+    jl.SomeGraphs.put_matrix_names_data_b(
+        _to_julia(sinks), name_per_row=_to_julia(name_per_row), name_per_column=_to_julia(name_per_column)
+    )
 
 
 def get_matrix_names_data(sinks: MatrixDataSinks) -> Tuple[np.ndarray | None, np.ndarray | None]:
@@ -519,7 +521,8 @@ def get_matrix_names_data(sinks: MatrixDataSinks) -> Tuple[np.ndarray | None, np
     `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.get_matrix_names_data>`__
     for details.
     """
-    return _from_julia(jl.SomeGraphs.get_matrix_names_data(_to_julia(sinks)))
+    names = jl.SomeGraphs.get_matrix_names_data(_to_julia(sinks))
+    return (_from_julia(names.name_per_row), _from_julia(names.name_per_column))
 
 
 def put_vector_tree_data(sinks: VectorDataSinks, hclust: LinkageMatrix | None) -> None:

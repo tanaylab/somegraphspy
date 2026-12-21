@@ -651,7 +651,9 @@
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_names_data!&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
-    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_matrix_names_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_row</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_column</span><span class="p">))</span></div>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_matrix_names_data_b</span><span class="p">(</span>
+        <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">name_per_row</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_row</span><span class="p">),</span> <span class="n">name_per_column</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_column</span><span class="p">)</span>
+    <span class="p">)</span></div>
 
 
 
@@ -663,7 +665,8 @@
 <span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.get_matrix_names_data&gt;`__</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">get_matrix_names_data</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">)))</span></div>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">get_matrix_names_data</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">names</span><span class="o">.</span><span class="n">name_per_row</span><span class="p">),</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">names</span><span class="o">.</span><span class="n">name_per_column</span><span class="p">))</span></div>
 
 
 
