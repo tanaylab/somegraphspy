@@ -10,6 +10,7 @@ import numpy as np
 from .bars import SeriesData
 from .bars import bars_graph
 from .bars import series_bars_graph
+from .common import ArrangementData
 from .common import AxisConfiguration
 from .common import MatrixValuesData
 from .common import MaybeFloatSize
@@ -21,6 +22,10 @@ from .common import is_relevant_field
 from .distributions import DistributionData
 from .distributions import distribution_graph
 from .distributions import distributions_graph
+from .heatmaps import HeatmapGraphConfiguration
+from .heatmaps import HeatmapSideConfiguration
+from .heatmaps import HeatmapSideData
+from .heatmaps import TicksSource
 from .heatmaps import heatmap_graph
 from .julia_import import jl
 from .scatters import LineData
@@ -62,6 +67,14 @@ def run_workload() -> None:
             ]
         ),
         heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32"))),
+        # The tick labels are the groups of the columns, given as Python strings.
+        heatmap_graph(
+            entries=MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32")),
+            columns=HeatmapSideData(arrangement=ArrangementData(groups=VectorValuesData(vector=["a", "a", "b"]))),
+            configuration=HeatmapGraphConfiguration(
+                columns=HeatmapSideConfiguration(ticks_source=TicksSource.GroupsTicks)
+            ),
+        ),
     ]
     for graph in graphs:
         # An editor reads a graph's data, and the entities of a points graph (to select points).

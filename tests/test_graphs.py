@@ -124,6 +124,18 @@ GRAPHS = {
         sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]))),
         "heatmap_graph(; entries = MatrixValuesData([1.0 2.0 3.0; 4.0 5.0 6.0]))",
     ),
+    "heatmap_groups_ticks": (
+        sg.heatmap_graph(
+            entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])),
+            columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(groups=sg.VectorValuesData(vector=[1, 1, 2, 2]))),
+            configuration=sg.HeatmapGraphConfiguration(
+                columns=sg.HeatmapSideConfiguration(ticks_source=sg.TicksSource.GroupsTicks)
+            ),
+        ),
+        "heatmap_graph(; entries = MatrixValuesData([1.0 2.0 3.0 4.0; 5.0 6.0 7.0 8.0]), "
+        "columns = HeatmapSideData(; arrangement = ArrangementData(; groups = VectorValuesData([1, 1, 2, 2]))), "
+        "configuration = HeatmapGraphConfiguration(; columns = HeatmapSideConfiguration(; ticks_source = GroupsTicks)))",
+    ),
 }
 
 

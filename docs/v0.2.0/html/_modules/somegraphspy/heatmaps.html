@@ -125,6 +125,7 @@
     <span class="s2">"HeatmapSideConfiguration"</span><span class="p">,</span>
     <span class="s2">"HeatmapSideData"</span><span class="p">,</span>
     <span class="s2">"OrderSource"</span><span class="p">,</span>
+    <span class="s2">"TicksSource"</span><span class="p">,</span>
     <span class="s2">"TreeSource"</span><span class="p">,</span>
     <span class="s2">"heatmap_graph"</span><span class="p">,</span>
 <span class="p">]</span>
@@ -164,6 +165,9 @@
 
     <span class="c1">#: The leaves of the given tree, as they are.</span>
     <span class="n">GivenTreeOrder</span> <span class="o">=</span> <span class="s2">"GivenTreeOrder"</span>
+    <span class="c1">#: The leaves of the tree after reordering its branches using the (slower) banded anti-Robinson method, which</span>
+    <span class="c1">#: improves on the Gruvaeus and Wainer method.</span>
+    <span class="n">BandedAntiRobinsonTreeReorder</span> <span class="o">=</span> <span class="s2">"BandedAntiRobinsonTreeReorder"</span>
     <span class="c1">#: The leaves of the tree after reordering its branches using the (better) Gruvaeus and Wainer method.</span>
     <span class="n">GruvaeusWainerTreeReorder</span> <span class="o">=</span> <span class="s2">"GruvaeusWainerTreeReorder"</span>
     <span class="c1">#: The leaves of the tree after reordering its branches in the same (bad) way that R's ``hclust`` does.</span>
@@ -232,6 +236,28 @@
 <span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"HeatmapOrigin"</span><span class="p">,</span> <span class="n">HeatmapOrigin</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="TicksSource">
+<a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.TicksSource">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TicksSource</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    What the tick labels of a heatmap side show. A group (or a subgroup) gets one label for each run of its adjacent</span>
+<span class="sd">    shown entries. See the Julia</span>
+<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.TicksSource&gt;`__</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The names of the entries, if they have any.</span>
+    <span class="n">EntriesTicks</span> <span class="o">=</span> <span class="s2">"EntriesTicks"</span>
+    <span class="c1">#: The groups of the entries. This requires the groups.</span>
+    <span class="n">GroupsTicks</span> <span class="o">=</span> <span class="s2">"GroupsTicks"</span>
+    <span class="c1">#: The subgroups of the entries. This requires the subgroups.</span>
+    <span class="n">SubgroupsTicks</span> <span class="o">=</span> <span class="s2">"SubgroupsTicks"</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"TicksSource"</span><span class="p">,</span> <span class="n">TicksSource</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="HeatmapGraphPlacement">
 <a class="viewcode-back" href="../../heatmaps.html#somegraphspy.enums.HeatmapGraphPlacement">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapGraphPlacement</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
@@ -298,6 +324,8 @@
     <span class="n">ticks_font</span><span class="p">:</span> <span class="n">FontConfiguration</span>
     <span class="c1">#: Put every other name on the opposite side, so the names have twice the room.</span>
     <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: What the tick labels show: the names, the groups or the subgroups of the entries.</span>
+    <span class="n">ticks_source</span><span class="p">:</span> <span class="n">TicksSource</span>
     <span class="c1">#: The size of the annotations shown next to the entries.</span>
     <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span>
     <span class="c1">#: The font of the titles of the annotations.</span>
@@ -332,6 +360,7 @@
         <span class="n">ticks_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">ticks_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">alternate_names</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">ticks_source</span><span class="p">:</span> <span class="n">TicksSource</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">annotations</span><span class="p">:</span> <span class="n">AnnotationSize</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">annotations_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">tree_source</span><span class="p">:</span> <span class="n">TreeSource</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
@@ -354,6 +383,7 @@
                     <span class="n">ticks_angle</span><span class="o">=</span><span class="n">ticks_angle</span><span class="p">,</span>
                     <span class="n">ticks_font</span><span class="o">=</span><span class="n">ticks_font</span><span class="p">,</span>
                     <span class="n">alternate_names</span><span class="o">=</span><span class="n">alternate_names</span><span class="p">,</span>
+                    <span class="n">ticks_source</span><span class="o">=</span><span class="n">ticks_source</span><span class="p">,</span>
                     <span class="n">annotations</span><span class="o">=</span><span class="n">annotations</span><span class="p">,</span>
                     <span class="n">annotations_font</span><span class="o">=</span><span class="n">annotations_font</span><span class="p">,</span>
                     <span class="n">tree_source</span><span class="o">=</span><span class="n">tree_source</span><span class="p">,</span>

@@ -52,6 +52,7 @@ __all__ = [
     "HeatmapSideConfiguration",
     "HeatmapSideData",
     "OrderSource",
+    "TicksSource",
     "TreeSource",
     "heatmap_graph",
 ]
@@ -150,6 +151,25 @@ class HeatmapOrigin(JlEnum):
 register_jl_type("HeatmapOrigin", HeatmapOrigin)
 
 
+class TicksSource(JlEnum):
+    """
+    What the tick labels of a heatmap side show. A group (or a subgroup) gets one label for each run of its adjacent
+    shown entries. See the Julia
+    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.TicksSource>`__
+    for details.
+    """
+
+    #: The names of the entries, if they have any.
+    EntriesTicks = "EntriesTicks"
+    #: The groups of the entries. This requires the groups.
+    GroupsTicks = "GroupsTicks"
+    #: The subgroups of the entries. This requires the subgroups.
+    SubgroupsTicks = "SubgroupsTicks"
+
+
+register_jl_type("TicksSource", TicksSource)
+
+
 class HeatmapGraphPlacement(JlObject):
     """
     The computed :py:obj:`~somegraphspy.common.SidePlacement` of the rows and of the columns of a heatmap graph, as
@@ -208,6 +228,8 @@ class HeatmapSideConfiguration(Validated):
     ticks_font: FontConfiguration
     #: Put every other name on the opposite side, so the names have twice the room.
     alternate_names: bool
+    #: What the tick labels show: the names, the groups or the subgroups of the entries.
+    ticks_source: TicksSource
     #: The size of the annotations shown next to the entries.
     annotations: AnnotationSize
     #: The font of the titles of the annotations.
@@ -242,6 +264,7 @@ class HeatmapSideConfiguration(Validated):
         ticks_angle: float | None | DefaultValue = DEFAULT,
         ticks_font: FontConfiguration | DefaultValue = DEFAULT,
         alternate_names: bool | DefaultValue = DEFAULT,
+        ticks_source: TicksSource | DefaultValue = DEFAULT,
         annotations: AnnotationSize | DefaultValue = DEFAULT,
         annotations_font: FontConfiguration | DefaultValue = DEFAULT,
         tree_source: TreeSource | None | DefaultValue = DEFAULT,
@@ -264,6 +287,7 @@ class HeatmapSideConfiguration(Validated):
                     ticks_angle=ticks_angle,
                     ticks_font=ticks_font,
                     alternate_names=alternate_names,
+                    ticks_source=ticks_source,
                     annotations=annotations,
                     annotations_font=annotations_font,
                     tree_source=tree_source,
