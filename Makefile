@@ -82,7 +82,8 @@ REAL_SOURCE_FILES = \
     $(filter-out %.svg, \
     $(filter-out docs/v0.2.0/%, \
     $(filter-out $(NAME)/vendored/%, \
-    $(ALL_SOURCE_FILES)))))
+    $(filter-out tests/export/%, \
+    $(ALL_SOURCE_FILES))))))
 
 .make.trailingspaces: $(REAL_SOURCE_FILES)
 	@echo "trailingspaces"
@@ -114,6 +115,7 @@ backticks: .make.backticks  ## check usage of backticks in documentation
 	do \
 	    if ( sed 's/`genindex`/genindex/;s/``\([^`]*\)``/\1/g;s/:[^ :]*:`[^`]*`/_/g;s/`\([^`]*\)`_/\1_/g' "$$FILE" \
                | grep --label "$$FILE" -n -H '`' \
+               | grep -v 'NOT BACKTICKS' \
                ) \
 	    then OK=false; \
 	    fi; \
@@ -186,16 +188,22 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 # The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its export page, and the
 # plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire
 # messages with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use
-# `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones.
+# `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of the
+# export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so it
+# isn't fetched.
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
 VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.export.html somegraphs.export.js
+EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
 	COMMIT=$$(sed -n '1s/^[^ ]* //p' $(SOMEGRAPHS_JL)/vendored/SOURCE); \
 	for FILE in $(VENDORED_FILES); \
 	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/$$FILE" > $(NAME)/vendored/$$FILE; \
+	done; \
+	for FILE in $(EXPORT_TEST_FILES); \
+	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/$$FILE" > tests/export/$$FILE; \
 	done; \
 	TEMPLATE=$$(git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/somegraphs.small.html"); \
 	URL=$$(echo "$$TEMPLATE" | sed -n 's/.*src="\(https:[^"]*\/plotly.min.js\)".*/\1/p'); \
@@ -207,14 +215,15 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	    echo "The plotly.js of $$URL isn't of the integrity $$INTEGRITY of the small page."; \
 	    false; \
 	fi; \
-	(echo "somegraphsts $$COMMIT"; cd $(NAME)/vendored && sha256sum $(VENDORED_FILES) plotly.min.js) \
-	    > $(NAME)/vendored/SOURCE
+	(echo "somegraphsts $$COMMIT"; sha256sum $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
+	    $(addprefix tests/export/, $(EXPORT_TEST_FILES))) > $(NAME)/vendored/SOURCE
 
 vendored: .make.vendored  ## check the vendored files are the ones recorded in $(NAME)/vendored/SOURCE
 
-.make.vendored: $(NAME)/vendored/SOURCE $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js)
+.make.vendored: $(NAME)/vendored/SOURCE $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
+    $(addprefix tests/export/, $(EXPORT_TEST_FILES))
 	@echo "vendored"
-	@if ! (cd $(NAME)/vendored && tail -n +2 SOURCE | sha256sum --check --quiet); \
+	@if ! tail -n +2 $(NAME)/vendored/SOURCE | sha256sum --check --quiet; \
 	then \
 	    echo 'The vendored files differ from $(NAME)/vendored/SOURCE (run `make fetch_vendored`).'; \
 	    false; \
@@ -225,7 +234,7 @@ reformat: stripspaces isortify blackify juliaformatify  ## reformat code
 
 stripspaces:  # strip trailing spaces
 	@echo stripspaces
-	@for FILE in $$(grep -l '\s$$' $$(git ls-files | grep -v 'docs/v\|$(NAME)/vendored/')); \
+	@for FILE in $$(grep -l '\s$$' $$(git ls-files | grep -v 'docs/v\|$(NAME)/vendored/\|tests/export/')); \
 	do sed -i -s 's/\s\s*$$//' $$FILE; \
 	done
 
