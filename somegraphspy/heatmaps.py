@@ -86,6 +86,9 @@ class OrderSource(JlEnum):
 
     #: The leaves of the given tree, as they are.
     GivenTreeOrder = "GivenTreeOrder"
+    #: The leaves of the tree after reordering its branches using the (slower) banded anti-Robinson method, which
+    #: improves on the Gruvaeus and Wainer method.
+    BandedAntiRobinsonTreeReorder = "BandedAntiRobinsonTreeReorder"
     #: The leaves of the tree after reordering its branches using the (better) Gruvaeus and Wainer method.
     GruvaeusWainerTreeReorder = "GruvaeusWainerTreeReorder"
     #: The leaves of the tree after reordering its branches in the same (bad) way that R's ``hclust`` does.

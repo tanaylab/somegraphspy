@@ -441,6 +441,16 @@ def test_heatmap_layout() -> None:
     assert list(ordered_graph.placement.columns.order) == [2, 4, 3, 1]
 
 
+def test_heatmap_banded_anti_robinson_order() -> None:
+    # Columns 1 and 3 are close, as are 2 and 4, so the reordered tree puts the close 2 and 3 side by side.
+    values = np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]])
+    graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    graph.configuration.columns.order_source = sg.OrderSource.BandedAntiRobinsonTreeReorder
+    assert graph.configuration.columns.order_source == sg.OrderSource.BandedAntiRobinsonTreeReorder
+    assert list(graph.placement.columns.order) in ([1, 3, 2, 4], [4, 2, 3, 1])
+    assert graph.placement.columns.hclust is not None
+
+
 def test_reuse_placement() -> None:
     entries = sg.MatrixValuesData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]]))
     graph = sg.heatmap_graph(entries=entries)
