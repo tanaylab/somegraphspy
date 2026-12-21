@@ -1,6 +1,6 @@
 """
 Graphs showing distributions. See the Julia
-`documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html>`__ for details.
+:jl:`documentation <distributions.html>` for details.
 """
 
 # The enum values are named exactly as they are in Julia, so they are not UPPER_CASE. The data classes mirror the Julia
@@ -54,7 +54,7 @@ __all__ = [
 class DistributionStyle(JlEnum):
     """
     The style used to show a distribution. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionStyle>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionStyle>`
     for details.
     """
 
@@ -82,7 +82,7 @@ register_jl_type("DistributionStyle", DistributionStyle)
 class DistributionConfiguration(Validated):
     """
     Configure how to show a distribution. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionConfiguration>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionConfiguration>`
     for details.
     """
 
@@ -129,7 +129,7 @@ register_jl_type("DistributionConfiguration", DistributionConfiguration)
 class DistributionGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing a single distribution. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionGraphConfiguration>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionGraphConfiguration>`
     for details.
     """
 
@@ -176,7 +176,7 @@ register_jl_type("DistributionGraphConfiguration", DistributionGraphConfiguratio
 class DistributionData(JlObject):
     """
     One distribution of a :py:obj:`DistributionGraphData` or a :py:obj:`DistributionsGraphData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionData>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionData>`
     for details.
     """
 
@@ -216,7 +216,7 @@ register_jl_type("DistributionData", DistributionData)
 class DistributionGraphData(AbstractGraphData):
     """
     The data of a graph showing a single distribution. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionGraphData>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionGraphData>`
     for details.
     """
 
@@ -255,7 +255,7 @@ register_jl_type("DistributionGraphData", DistributionGraphData)
 class DistributionGraph(Graph):
     """
     A graph visualizing a single distribution. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionGraph>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionGraph>`
     for details.
     """
 
@@ -299,7 +299,7 @@ def distribution_graph(
     """
     Create a :py:obj:`DistributionGraph` by specifying only the :py:obj:`DistributionGraphData` fields (with an
     optional :py:obj:`DistributionGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.distribution_graph>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.distribution_graph>`
     for details.
     """
     return DistributionGraph(
@@ -316,7 +316,7 @@ def distribution_graph(
 class DistributionsGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing multiple distributions. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionsGraphConfiguration>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionsGraphConfiguration>`
     for details.
     """
 
@@ -367,7 +367,7 @@ register_jl_type("DistributionsGraphConfiguration", DistributionsGraphConfigurat
 class DistributionsGraphData(AbstractGraphData):
     """
     The data of a graph showing multiple distributions. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionsGraphData>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionsGraphData>`
     for details.
     """
 
@@ -414,7 +414,7 @@ register_jl_type("DistributionsGraphData", DistributionsGraphData)
 class DistributionsGraph(Graph):
     """
     A graph visualizing multiple distributions. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionsGraph>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.DistributionsGraph>`
     for details.
     """
 
@@ -462,7 +462,7 @@ def distributions_graph(
     """
     Create a :py:obj:`DistributionsGraph` by specifying only the :py:obj:`DistributionsGraphData` fields (with an
     optional :py:obj:`DistributionsGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.distributions_graph>`__
+    :jl:`documentation <distributions.html#SomeGraphs.Distributions.distributions_graph>`
     for details.
     """
     return DistributionsGraph(

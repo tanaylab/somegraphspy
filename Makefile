@@ -167,7 +167,7 @@ black: .make.black  ## check format with black
 flake8: .make.flake8  ## check format with flake8
 
 .make.flake8: $(PY_SOURCE_FILES)
-	flake8 --max-line-length $(MAX_LINE_LENGTH) --ignore F401,E402,F403,W503,E704,E722,E501 $(NAME) tests
+	flake8 --max-line-length $(MAX_LINE_LENGTH) --ignore F401,E402,F403,W503,E704,E722 $(NAME) tests
 	touch $@
 
 JL_SOURCE_FILES = $(filter %.jl, $(ALL_SOURCE_FILES))
@@ -187,12 +187,12 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	touch $@
 
 # The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its subsetter code, its
-# export page, and the plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl writes the wire
-# messages with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use
-# `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of the
-# export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so it
-# isn't fetched. The generated Python module of the schema comes from the same commit too, into the package. So do the
-# fixture sets of the tests, into tests/fixtures.
+# export page, and the plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl
+# writes the wire messages with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`.
+# Use `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of
+# the export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so
+# it isn't fetched. The generated Python module of the schema comes from the same commit too, into the package. So do
+# the fixture sets of the tests, into tests/fixtures.
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
 VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js

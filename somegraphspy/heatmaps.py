@@ -1,6 +1,6 @@
 """
 Graphs showing a matrix of values as a heatmap. See the Julia
-`documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html>`__ for details.
+:jl:`documentation <heatmaps.html>` for details.
 """
 
 # The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
@@ -64,7 +64,7 @@ __all__ = [
 class TreeSource(JlEnum):
     """
     Where the tree of a heatmap side comes from. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.TreeSource>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.TreeSource>`
     for details.
     """
 
@@ -84,7 +84,7 @@ register_jl_type("TreeSource", TreeSource)
 class OrderSource(JlEnum):
     """
     Where the order of a heatmap side comes from. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.OrderSource>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.OrderSource>`
     for details.
     """
 
@@ -115,7 +115,7 @@ register_jl_type("OrderSource", OrderSource)
 class HeatmapLinkage(JlEnum):
     """
     The linkage used when clustering the rows or columns of a heatmap. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapLinkage>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapLinkage>`
     for details.
     """
 
@@ -137,7 +137,7 @@ register_jl_type("HeatmapLinkage", HeatmapLinkage)
 class HeatmapOrigin(JlEnum):
     """
     Where the first entry of the heatmap matrix is shown. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapOrigin>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapOrigin>`
     for details.
     """
 
@@ -158,7 +158,7 @@ class TicksSource(JlEnum):
     """
     What the tick labels of a heatmap side show. A group (or a subgroup) gets one label for each run of its adjacent
     shown entries. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.TicksSource>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.TicksSource>`
     for details.
     """
 
@@ -177,7 +177,7 @@ class HeatmapGraphPlacement(JlObject):
     """
     The computed :py:obj:`~somegraphspy.common.SidePlacement` of the rows and of the columns of a heatmap graph, as
     returned by the graph's ``placement``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphPlacement>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphPlacement>`
     for details.
     """
 
@@ -193,7 +193,7 @@ register_jl_type("HeatmapGraphPlacement", HeatmapGraphPlacement)
 class EntriesConfiguration(Validated):
     """
     Configure the entries of a heatmap. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.EntriesConfiguration>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.EntriesConfiguration>`
     for details.
     """
 
@@ -210,7 +210,7 @@ register_jl_type("EntriesConfiguration", EntriesConfiguration)
 class HeatmapSideConfiguration(Validated):
     """
     Configure one side (the rows or the columns) of a heatmap. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideConfiguration>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideConfiguration>`
     for details.
 
     Groups (and subgroups) constrain the clustering, and are separated by a gap. Each level is placed independently: a
@@ -314,7 +314,7 @@ register_jl_type("HeatmapSideConfiguration", HeatmapSideConfiguration)
 class HeatmapGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing a matrix of values as a heatmap. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphConfiguration>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphConfiguration>`
     for details.
     """
 
@@ -362,7 +362,7 @@ register_jl_type("HeatmapGraphConfiguration", HeatmapGraphConfiguration)
 class HeatmapSideData(JlObject):
     """
     The data of one side (the rows or the columns) of a :py:obj:`HeatmapGraphData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideData>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideData>`
     for details.
     """
 
@@ -401,7 +401,7 @@ register_jl_type("HeatmapSideData", HeatmapSideData)
 class HeatmapGraphData(AbstractGraphData):
     """
     The data of a graph showing a matrix of values as a heatmap. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphData>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphData>`
     for details.
     """
 
@@ -438,7 +438,7 @@ register_jl_type("HeatmapGraphData", HeatmapGraphData)
 class HeatmapGraph(Graph):
     """
     A graph visualizing a matrix of values as a heatmap. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraph>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraph>`
     for details.
     """
 
@@ -459,7 +459,7 @@ class HeatmapGraph(Graph):
         """
         The final order of the rows and the columns, and the trees they were placed by, without rendering the graph.
         See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.graph_placement>`__
+        :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.graph_placement>`
         for details.
 
         Use this to list the entries in the order they are shown, or to show several graphs in the same order by
@@ -482,7 +482,7 @@ class HeatmapGraph(Graph):
         Forget the cached :py:obj:`HeatmapGraphPlacement`, so that asking for the graph's :py:obj:`placement` (or
         showing it) will compute it again. Call this after changing anything the placement was computed from. See the
         Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reset_placement!>`__
+        :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.reset_placement!>`
         for details.
         """
         jl.SomeGraphs.reset_placement_b(self.jl_obj)
@@ -494,7 +494,7 @@ class HeatmapGraph(Graph):
         colors or its titles). If only one side is placed the same way, the placement is computed right away, keeping
         that side's placement. Nothing is done if this graph already has its placement, or if the ``previous_graph``
         doesn't have one. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!>`__
+        :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!>`
         for details.
 
         .. note::
@@ -509,7 +509,7 @@ class HeatmapGraph(Graph):
         The columns give the width, and the rows give the height. A dimension whose cell size is ``None`` is ``None``
         in the result. The data area also holds the gaps between the groups of the shown entries, so it is more than
         the cell size times the number of entries. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size>`__
+        :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size>`
         for details.
         """
         return _from_julia(jl.SomeGraphs.heatmap_data_size(self.jl_obj, cell_size=cell_size.jl_obj))
@@ -520,7 +520,7 @@ class HeatmapGraph(Graph):
         :py:obj:`PixelSize`). The columns give the width, and the rows give the height. The gaps between the groups of
         the shown entries are taken out first. A cell may be a fraction of a pixel. This is the reverse of
         :py:obj:`data_size`. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size>`__
+        :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size>`
         for details.
         """
         return _from_julia(jl.SomeGraphs.heatmap_cell_size(self.jl_obj, data_size=data_size.jl_obj))
@@ -646,7 +646,7 @@ def heatmap_graph(
     """
     Create a :py:obj:`HeatmapGraph` by specifying only the :py:obj:`HeatmapGraphData` fields (with an optional
     :py:obj:`HeatmapGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_graph>`__
+    :jl:`documentation <heatmaps.html#SomeGraphs.Heatmaps.heatmap_graph>`
     for details.
     """
     return HeatmapGraph(

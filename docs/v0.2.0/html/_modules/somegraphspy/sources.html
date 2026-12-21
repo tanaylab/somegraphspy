@@ -73,7 +73,7 @@
   <h1>Source code for somegraphspy.sources</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
 <span class="sd">Data source views into the graphs. See the Julia</span>
-<span class="sd">`documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html&gt;`__ for details.</span>
+<span class="sd">:jl:`documentation &lt;sources.html&gt;` for details.</span>
 
 <span class="sd">A view bundles the parts of a graph that one source of data fills: the values of one role, the entities they belong to,</span>
 <span class="sd">and the configuration they are shown by. The views are obtained from a graph by its ``..._fields`` methods (e.g.,</span>
@@ -177,7 +177,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data half of a data source view: the values of one role of a graph and the entities these values belong to. See</span>
 <span class="sd">    the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorDataFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorDataFields&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    A source which only writes values, a title and hovers takes one of these. The ``data`` of every</span>
@@ -201,7 +201,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data half of a :py:obj:`MatrixFields` data source view: the entries of a heatmap, its cells, and the entities of</span>
 <span class="sd">    each of its two axes. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixDataFields&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -224,7 +224,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">AxisConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The configuration half of an :py:obj:`AxisVectorFields` data source view. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AxisConfigurationFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AxisConfigurationFields&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -241,7 +241,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ColorsConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The configuration half of a :py:obj:`ColorsVectorFields` data source view. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ColorsConfigurationFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ColorsConfigurationFields&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -260,7 +260,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SizesConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The configuration half of a :py:obj:`SizesVectorFields` data source view. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.SizesConfigurationFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.SizesConfigurationFields&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -279,7 +279,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">MatrixConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The configuration half of a :py:obj:`MatrixFields` data source view. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixConfigurationFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixConfigurationFields&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -299,7 +299,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A data source view of one role of a graph whose entities are a vector: the ``data`` and the ``configuration``. See</span>
 <span class="sd">    the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorFields&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    A function writing into such a view fills the role from some source of data, and works the same on the X</span>
@@ -337,7 +337,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A data source view of one part of a graph built from several such parts (a series of bars, a line, a distribution),</span>
 <span class="sd">    identified by its (1-based) ``index`` in the ``graph``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.PartFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.PartFields&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    The fields of the part's ``data`` (its ``name``, ``hover``, ``color``, ...) are also fields of the view, and so is</span>
@@ -372,7 +372,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A data source view of the entries of a graph whose entities are arranged in rows and columns (a heatmap), shown as</span>
 <span class="sd">    colors. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixFields&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixFields&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -392,7 +392,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    One side (the rows or the columns) of a heatmap graph, as returned by its ``rows_side`` and ``columns_side``. It</span>
 <span class="sd">    stands for the side's data, configuration and computed placement. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.HeatmapSide&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.HeatmapSide&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    As a sink, it reaches the entities and the arrangement of the side.</span>
@@ -436,76 +436,76 @@
 <span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"HeatmapSide"</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">)</span>
 
 <span class="c1">#: A struct holding graph data with a value per entity. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorDataLeaf&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorDataLeaf&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">VectorDataLeaf</span> <span class="o">=</span> <span class="n">VectorValuesData</span> <span class="o">|</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">ArrangementData</span>
 
 <span class="c1">#: A struct holding graph data with a value per row per column. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataLeaf&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixDataLeaf&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">MatrixDataLeaf</span> <span class="o">=</span> <span class="n">MatrixValuesData</span> <span class="o">|</span> <span class="n">MatrixEntitiesData</span>
 
 <span class="c1">#: A struct holding graph data. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.DataLeaf&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.DataLeaf&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">DataLeaf</span> <span class="o">=</span> <span class="n">VectorDataLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span>
 
 <span class="c1">#: A struct holding graph configuration. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ConfigurationLeaf&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ConfigurationLeaf&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">ConfigurationLeaf</span> <span class="o">=</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">ScaleConfiguration</span> <span class="o">|</span> <span class="n">ColorsConfiguration</span> <span class="o">|</span> <span class="n">SizesConfiguration</span>
 
 <span class="c1">#: A :py:obj:`DataLeaf` or a :py:obj:`ConfigurationLeaf`. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AnyLeaf&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AnyLeaf&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">AnyLeaf</span> <span class="o">=</span> <span class="n">DataLeaf</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span>
 
 <span class="c1">#: Anything that may contain graph data: a view, the data half of one, or a side of a heatmap. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.DataContainer&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.DataContainer&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">DataContainer</span> <span class="o">=</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span> <span class="o">|</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">MatrixDataFields</span> <span class="o">|</span> <span class="n">HeatmapSide</span>
 
 <span class="c1">#: Anything that may contain graph configuration: a view, or the configuration half of one. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ConfigurationContainer&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ConfigurationContainer&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">ConfigurationContainer</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span> <span class="o">|</span> <span class="n">AxisConfigurationFields</span> <span class="o">|</span> <span class="n">ColorsConfigurationFields</span> <span class="o">|</span> <span class="n">SizesConfigurationFields</span>
 <span class="p">)</span>
 
 <span class="c1">#: A :py:obj:`DataContainer` or a :py:obj:`ConfigurationContainer`. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AnyContainer&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AnyContainer&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">AnyContainer</span> <span class="o">=</span> <span class="n">DataContainer</span> <span class="o">|</span> <span class="n">ConfigurationContainer</span>
 
 <span class="c1">#: One struct a data source writes data into. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.DataSink&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.DataSink&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">DataSink</span> <span class="o">=</span> <span class="n">DataContainer</span> <span class="o">|</span> <span class="n">DataLeaf</span>
 
 <span class="c1">#: One struct a data source writes configuration into. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ConfigurationSink&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ConfigurationSink&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">ConfigurationSink</span> <span class="o">=</span> <span class="n">ConfigurationContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span>
 
 <span class="c1">#: Any one struct a data source writes into. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AnySink&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AnySink&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">AnySink</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">AnyLeaf</span>
 
 <span class="c1">#: What a data source accepts: one :py:obj:`AnySink`, or a sequence of them. See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.Sinks&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.Sinks&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">Sinks</span> <span class="o">=</span> <span class="n">AnySink</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
 
 <span class="c1">#: What a data source writing a value per entity accepts: every :py:obj:`Sinks` but a :py:obj:`MatrixDataLeaf`. See the</span>
 <span class="c1">#: Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorDataSinks&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorDataSinks&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">VectorDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">VectorDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
 
 <span class="c1">#: What a data source writing a value per row per column accepts: every :py:obj:`Sinks` but a :py:obj:`VectorDataLeaf`.</span>
 <span class="c1">#: See the Julia</span>
-<span class="c1">#: `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataSinks&gt;`__</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixDataSinks&gt;`</span>
 <span class="c1">#: for details.</span>
 <span class="n">MatrixDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
 
@@ -514,10 +514,10 @@
 <a class="viewcode-back" href="../../sources.html#somegraphspy.sources.visit_graph_parts">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">visit_graph_parts</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="n">Sinks</span> <span class="o">|</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Call the ``visitor`` on every struct the ``target`` reaches: a whole graph, or some sinks, once each. The walk doesn't</span>
-<span class="sd">    go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles whole. See the</span>
-<span class="sd">    Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.visit_graph_parts&gt;`__</span>
+<span class="sd">    Call the ``visitor`` on every struct the ``target`` reaches: a whole graph, or some sinks, once each. The walk</span>
+<span class="sd">    doesn't go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles</span>
+<span class="sd">    whole. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Common.visit_graph_parts&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_visit_graph_parts</span><span class="p">(</span><span class="k">lambda</span> <span class="n">part</span><span class="p">:</span> <span class="n">visitor</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">part</span><span class="p">)),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">target</span><span class="p">))</span></div>
@@ -530,7 +530,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Call the ``visitor`` on each data struct among the ``sinks`` (and inside the views among them), once each. See the</span>
 <span class="sd">    Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.visit_data_sinks&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.visit_data_sinks&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_visit_data_sinks</span><span class="p">(</span><span class="k">lambda</span> <span class="n">sink</span><span class="p">:</span> <span class="n">visitor</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">sink</span><span class="p">)),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span></div>
@@ -543,7 +543,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Call the ``visitor`` on each configuration struct among the ``sinks`` (and inside the views among them), once each.</span>
 <span class="sd">    See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.visit_configuration_sinks&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.visit_configuration_sinks&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_visit_configuration_sinks</span><span class="p">(</span><span class="k">lambda</span> <span class="n">sink</span><span class="p">:</span> <span class="n">visitor</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">sink</span><span class="p">)),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span></div>
@@ -563,7 +563,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Put a ``value_per_entry`` into the ``sinks``: as the values of a role, and as a hover line on the entities, shown by</span>
 <span class="sd">    the ``hover_format`` (if any), unless it isn't ``is_hovered``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_data_b</span><span class="p">(</span>
@@ -579,7 +579,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">name_per_entry</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Name the entities of the ``sinks`` after the ``name_per_entry``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_names_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_names_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_names_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_entry</span><span class="p">))</span></div>
@@ -591,7 +591,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_vector_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The names of the entities of the ``sinks``, or ``None`` if they have none. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.get_vector_names_data&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.get_vector_names_data&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">get_vector_names_data</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">)))</span></div>
@@ -603,7 +603,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_mask_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">is_shown_per_entry</span><span class="p">:</span> <span class="n">BoolsVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Hide the entities of the ``sinks`` which are not shown by the ``is_shown_per_entry`` mask. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_mask_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_mask_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_mask_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">is_shown_per_entry</span><span class="p">))</span></div>
@@ -615,7 +615,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_order_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n">IntegersVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Give the entities of the ``sinks`` the ``order`` (a permutation of their 1-based indices). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_order_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_order_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_order_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">order</span><span class="p">))</span></div>
@@ -634,7 +634,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Put a ``value_per_row_per_column`` into the ``sinks``: as the values of the entries, and as a hover line on each</span>
 <span class="sd">    entry, shown by the ``hover_format`` (if any). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_matrix_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_matrix_data_b</span><span class="p">(</span>
@@ -650,7 +650,7 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Name the rows and the columns of the ``sinks`` after the ``name_per_row`` and the ``name_per_column``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_names_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_matrix_names_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_matrix_names_data_b</span><span class="p">(</span>
@@ -664,7 +664,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_matrix_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The names of the rows and of the columns of the ``sinks``, each ``None`` if they have none. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.get_matrix_names_data&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.get_matrix_names_data&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">names</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">get_matrix_names_data</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span>
@@ -678,7 +678,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Give the arrangement of the ``sinks`` (that is, of the heatmap sides among them) the ``hclust`` tree of its</span>
 <span class="sd">    entries. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_tree_data!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_tree_data!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_tree_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_tree_to_julia</span><span class="p">(</span><span class="n">hclust</span><span class="p">))</span></div>
@@ -691,7 +691,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fill the entities of the ``sinks`` with a copy of the names, hovers, mask and order of the entities of the</span>
 <span class="sd">    ``source``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_entities!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_entities!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fill_entities_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">source</span><span class="p">))</span></div>
@@ -704,7 +704,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups, ``order_by`` values and</span>
 <span class="sd">    ``arrange_by`` matrix of the arrangement of the ``source``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_arrangement!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_arrangement!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fill_arrangement_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">source</span><span class="p">))</span></div>
@@ -716,7 +716,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">fill_annotations</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fill the annotations of the ``target`` side with a copy of the annotations of the ``source`` side. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_annotations!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_annotations!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fill_annotations_b</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
@@ -728,7 +728,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">fill_configuration</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fill the configuration of the ``target`` side with a copy of the configuration of the ``source`` side. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_configuration!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_configuration!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fill_configuration_b</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
@@ -741,7 +741,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Fill the ``target`` side with the computed placement of the ``source``: its final order and its tree (if any). The</span>
 <span class="sd">    ``target`` is then placed exactly as the ``source`` was. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_placement!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_placement!&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    Unlike the other fills, this does not copy an input of the graph. It turns what the inputs of the ``source``</span>
@@ -760,7 +760,7 @@
 <span class="sd">    Fill the ``target`` side with a copy of everything about the ``source`` side: its entities, arrangement,</span>
 <span class="sd">    annotations and configuration, then its computed placement (see :py:obj:`fill_placement`, which is not a plain</span>
 <span class="sd">    copy). This lays out the ``target`` exactly as the ``source``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_side!&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_side!&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">fill_side_b</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>

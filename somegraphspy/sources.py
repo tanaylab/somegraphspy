@@ -1,6 +1,6 @@
 """
 Data source views into the graphs. See the Julia
-`documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html>`__ for details.
+:jl:`documentation <sources.html>` for details.
 
 A view bundles the parts of a graph that one source of data fills: the values of one role, the entities they belong to,
 and the configuration they are shown by. The views are obtained from a graph by its ``..._fields`` methods (e.g.,
@@ -102,7 +102,7 @@ class VectorDataFields(JlObject):
     """
     The data half of a data source view: the values of one role of a graph and the entities these values belong to. See
     the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorDataFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataFields>`
     for details.
 
     A source which only writes values, a title and hovers takes one of these. The ``data`` of every
@@ -123,7 +123,7 @@ class MatrixDataFields(JlObject):
     """
     The data half of a :py:obj:`MatrixFields` data source view: the entries of a heatmap, its cells, and the entities of
     each of its two axes. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataFields>`
     for details.
     """
 
@@ -143,7 +143,7 @@ register_jl_type("MatrixDataFields", MatrixDataFields)
 class AxisConfigurationFields(JlObject):
     """
     The configuration half of an :py:obj:`AxisVectorFields` data source view. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AxisConfigurationFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.AxisConfigurationFields>`
     for details.
     """
 
@@ -157,7 +157,7 @@ register_jl_type("AxisConfigurationFields", AxisConfigurationFields)
 class ColorsConfigurationFields(JlObject):
     """
     The configuration half of a :py:obj:`ColorsVectorFields` data source view. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ColorsConfigurationFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.ColorsConfigurationFields>`
     for details.
     """
 
@@ -173,7 +173,7 @@ register_jl_type("ColorsConfigurationFields", ColorsConfigurationFields)
 class SizesConfigurationFields(JlObject):
     """
     The configuration half of a :py:obj:`SizesVectorFields` data source view. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.SizesConfigurationFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.SizesConfigurationFields>`
     for details.
     """
 
@@ -189,7 +189,7 @@ register_jl_type("SizesConfigurationFields", SizesConfigurationFields)
 class MatrixConfigurationFields(JlObject):
     """
     The configuration half of a :py:obj:`MatrixFields` data source view. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixConfigurationFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixConfigurationFields>`
     for details.
     """
 
@@ -206,7 +206,7 @@ class VectorFields(JlObject):
     """
     A data source view of one role of a graph whose entities are a vector: the ``data`` and the ``configuration``. See
     the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.VectorFields>`
     for details.
 
     A function writing into such a view fills the role from some source of data, and works the same on the X
@@ -241,7 +241,7 @@ class PartFields(JlObject):
     """
     A data source view of one part of a graph built from several such parts (a series of bars, a line, a distribution),
     identified by its (1-based) ``index`` in the ``graph``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.PartFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.PartFields>`
     for details.
 
     The fields of the part's ``data`` (its ``name``, ``hover``, ``color``, ...) are also fields of the view, and so is
@@ -273,7 +273,7 @@ class MatrixFields(JlObject):
     """
     A data source view of the entries of a graph whose entities are arranged in rows and columns (a heatmap), shown as
     colors. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixFields>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixFields>`
     for details.
     """
 
@@ -290,7 +290,7 @@ class HeatmapSide(JlObject):
     """
     One side (the rows or the columns) of a heatmap graph, as returned by its ``rows_side`` and ``columns_side``. It
     stands for the side's data, configuration and computed placement. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.HeatmapSide>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.HeatmapSide>`
     for details.
 
     As a sink, it reaches the entities and the arrangement of the side.
@@ -324,86 +324,86 @@ class HeatmapSide(JlObject):
 register_jl_type("HeatmapSide", HeatmapSide)
 
 #: A struct holding graph data with a value per entity. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorDataLeaf>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataLeaf>`
 #: for details.
 VectorDataLeaf = VectorValuesData | VectorEntitiesData | ArrangementData
 
 #: A struct holding graph data with a value per row per column. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataLeaf>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataLeaf>`
 #: for details.
 MatrixDataLeaf = MatrixValuesData | MatrixEntitiesData
 
 #: A struct holding graph data. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.DataLeaf>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.DataLeaf>`
 #: for details.
 DataLeaf = VectorDataLeaf | MatrixDataLeaf
 
 #: A struct holding graph configuration. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ConfigurationLeaf>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.ConfigurationLeaf>`
 #: for details.
 ConfigurationLeaf = AxisConfiguration | ScaleConfiguration | ColorsConfiguration | SizesConfiguration
 
 #: A :py:obj:`DataLeaf` or a :py:obj:`ConfigurationLeaf`. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AnyLeaf>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.AnyLeaf>`
 #: for details.
 AnyLeaf = DataLeaf | ConfigurationLeaf
 
 #: Anything that may contain graph data: a view, the data half of one, or a side of a heatmap. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.DataContainer>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.DataContainer>`
 #: for details.
 DataContainer = VectorFields | MatrixFields | VectorDataFields | MatrixDataFields | HeatmapSide
 
 #: Anything that may contain graph configuration: a view, or the configuration half of one. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ConfigurationContainer>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.ConfigurationContainer>`
 #: for details.
 ConfigurationContainer = (
     VectorFields | MatrixFields | AxisConfigurationFields | ColorsConfigurationFields | SizesConfigurationFields
 )
 
 #: A :py:obj:`DataContainer` or a :py:obj:`ConfigurationContainer`. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AnyContainer>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.AnyContainer>`
 #: for details.
 AnyContainer = DataContainer | ConfigurationContainer
 
 #: One struct a data source writes data into. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.DataSink>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.DataSink>`
 #: for details.
 DataSink = DataContainer | DataLeaf
 
 #: One struct a data source writes configuration into. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.ConfigurationSink>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.ConfigurationSink>`
 #: for details.
 ConfigurationSink = ConfigurationContainer | ConfigurationLeaf
 
 #: Any one struct a data source writes into. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.AnySink>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.AnySink>`
 #: for details.
 AnySink = AnyContainer | AnyLeaf
 
 #: What a data source accepts: one :py:obj:`AnySink`, or a sequence of them. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.Sinks>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.Sinks>`
 #: for details.
 Sinks = AnySink | Sequence[AnySink]
 
 #: What a data source writing a value per entity accepts: every :py:obj:`Sinks` but a :py:obj:`MatrixDataLeaf`. See the
 #: Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.VectorDataSinks>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataSinks>`
 #: for details.
 VectorDataSinks = AnyContainer | ConfigurationLeaf | VectorDataLeaf | Sequence[AnySink]
 
 #: What a data source writing a value per row per column accepts: every :py:obj:`Sinks` but a :py:obj:`VectorDataLeaf`.
 #: See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.MatrixDataSinks>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataSinks>`
 #: for details.
 MatrixDataSinks = AnyContainer | ConfigurationLeaf | MatrixDataLeaf | Sequence[AnySink]
 
 
 def visit_graph_parts(visitor: Callable[[Any], None], target: Sinks | Graph) -> None:
     """
-    Call the ``visitor`` on every struct the ``target`` reaches: a whole graph, or some sinks, once each. The walk doesn't
-    go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles whole. See the
-    Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.visit_graph_parts>`__
+    Call the ``visitor`` on every struct the ``target`` reaches: a whole graph, or some sinks, once each. The walk
+    doesn't go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles
+    whole. See the Julia
+    :jl:`documentation <sources.html#SomeGraphs.Common.visit_graph_parts>`
     for details.
     """
     jl.SomeGraphsPy._visit_graph_parts(lambda part: visitor(_from_julia(part)), _to_julia(target))
@@ -413,7 +413,7 @@ def visit_data_sinks(visitor: Callable[[Any], None], sinks: Sinks) -> None:
     """
     Call the ``visitor`` on each data struct among the ``sinks`` (and inside the views among them), once each. See the
     Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.visit_data_sinks>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.visit_data_sinks>`
     for details.
     """
     jl.SomeGraphsPy._visit_data_sinks(lambda sink: visitor(_from_julia(sink)), _to_julia(sinks))
@@ -423,7 +423,7 @@ def visit_configuration_sinks(visitor: Callable[[Any], None], sinks: Sinks) -> N
     """
     Call the ``visitor`` on each configuration struct among the ``sinks`` (and inside the views among them), once each.
     See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.visit_configuration_sinks>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.visit_configuration_sinks>`
     for details.
     """
     jl.SomeGraphsPy._visit_configuration_sinks(lambda sink: visitor(_from_julia(sink)), _to_julia(sinks))
@@ -440,7 +440,7 @@ def put_vector_data(
     """
     Put a ``value_per_entry`` into the ``sinks``: as the values of a role, and as a hover line on the entities, shown by
     the ``hover_format`` (if any), unless it isn't ``is_hovered``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_data!>`
     for details.
     """
     jl.SomeGraphs.put_vector_data_b(
@@ -453,7 +453,7 @@ def put_vector_data(
 def put_vector_names_data(sinks: VectorDataSinks, name_per_entry: StringsVector) -> None:
     """
     Name the entities of the ``sinks`` after the ``name_per_entry``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_names_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_names_data!>`
     for details.
     """
     jl.SomeGraphs.put_vector_names_data_b(_to_julia(sinks), _to_julia(name_per_entry))
@@ -462,7 +462,7 @@ def put_vector_names_data(sinks: VectorDataSinks, name_per_entry: StringsVector)
 def get_vector_names_data(sinks: VectorDataSinks) -> np.ndarray | None:
     """
     The names of the entities of the ``sinks``, or ``None`` if they have none. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.get_vector_names_data>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.get_vector_names_data>`
     for details.
     """
     return _from_julia(jl.SomeGraphs.get_vector_names_data(_to_julia(sinks)))
@@ -471,7 +471,7 @@ def get_vector_names_data(sinks: VectorDataSinks) -> np.ndarray | None:
 def put_vector_mask_data(sinks: VectorDataSinks, is_shown_per_entry: BoolsVector) -> None:
     """
     Hide the entities of the ``sinks`` which are not shown by the ``is_shown_per_entry`` mask. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_mask_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_mask_data!>`
     for details.
     """
     jl.SomeGraphs.put_vector_mask_data_b(_to_julia(sinks), _to_julia(is_shown_per_entry))
@@ -480,7 +480,7 @@ def put_vector_mask_data(sinks: VectorDataSinks, is_shown_per_entry: BoolsVector
 def put_vector_order_data(sinks: VectorDataSinks, order: IntegersVector) -> None:
     """
     Give the entities of the ``sinks`` the ``order`` (a permutation of their 1-based indices). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_order_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_order_data!>`
     for details.
     """
     jl.SomeGraphs.put_vector_order_data_b(_to_julia(sinks), _to_julia(order))
@@ -496,7 +496,7 @@ def put_matrix_data(
     """
     Put a ``value_per_row_per_column`` into the ``sinks``: as the values of the entries, and as a hover line on each
     entry, shown by the ``hover_format`` (if any). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_matrix_data!>`
     for details.
     """
     jl.SomeGraphs.put_matrix_data_b(
@@ -509,7 +509,7 @@ def put_matrix_names_data(
 ) -> None:
     """
     Name the rows and the columns of the ``sinks`` after the ``name_per_row`` and the ``name_per_column``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_matrix_names_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_matrix_names_data!>`
     for details.
     """
     jl.SomeGraphs.put_matrix_names_data_b(
@@ -520,7 +520,7 @@ def put_matrix_names_data(
 def get_matrix_names_data(sinks: MatrixDataSinks) -> Tuple[np.ndarray | None, np.ndarray | None]:
     """
     The names of the rows and of the columns of the ``sinks``, each ``None`` if they have none. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.get_matrix_names_data>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.get_matrix_names_data>`
     for details.
     """
     names = jl.SomeGraphs.get_matrix_names_data(_to_julia(sinks))
@@ -531,7 +531,7 @@ def put_vector_tree_data(sinks: VectorDataSinks, hclust: LinkageMatrix | None) -
     """
     Give the arrangement of the ``sinks`` (that is, of the heatmap sides among them) the ``hclust`` tree of its
     entries. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.put_vector_tree_data!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_tree_data!>`
     for details.
     """
     jl.SomeGraphs.put_vector_tree_data_b(_to_julia(sinks), _tree_to_julia(hclust))
@@ -541,7 +541,7 @@ def fill_entities(sinks: VectorDataSinks, source: HeatmapSide | VectorEntitiesDa
     """
     Fill the entities of the ``sinks`` with a copy of the names, hovers, mask and order of the entities of the
     ``source``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_entities!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_entities!>`
     for details.
     """
     jl.SomeGraphs.fill_entities_b(_to_julia(sinks), _to_julia(source))
@@ -551,7 +551,7 @@ def fill_arrangement(sinks: VectorDataSinks, source: HeatmapSide | ArrangementDa
     """
     Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups, ``order_by`` values and
     ``arrange_by`` matrix of the arrangement of the ``source``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_arrangement!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_arrangement!>`
     for details.
     """
     jl.SomeGraphs.fill_arrangement_b(_to_julia(sinks), _to_julia(source))
@@ -560,7 +560,7 @@ def fill_arrangement(sinks: VectorDataSinks, source: HeatmapSide | ArrangementDa
 def fill_annotations(target: HeatmapSide, source: HeatmapSide) -> None:
     """
     Fill the annotations of the ``target`` side with a copy of the annotations of the ``source`` side. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_annotations!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_annotations!>`
     for details.
     """
     jl.SomeGraphs.fill_annotations_b(target.jl_obj, source.jl_obj)
@@ -569,7 +569,7 @@ def fill_annotations(target: HeatmapSide, source: HeatmapSide) -> None:
 def fill_configuration(target: HeatmapSide, source: HeatmapSide) -> None:
     """
     Fill the configuration of the ``target`` side with a copy of the configuration of the ``source`` side. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_configuration!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_configuration!>`
     for details.
     """
     jl.SomeGraphs.fill_configuration_b(target.jl_obj, source.jl_obj)
@@ -579,7 +579,7 @@ def fill_placement(target: HeatmapSide, source: HeatmapSide | SidePlacement) -> 
     """
     Fill the ``target`` side with the computed placement of the ``source``: its final order and its tree (if any). The
     ``target`` is then placed exactly as the ``source`` was. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_placement!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_placement!>`
     for details.
 
     Unlike the other fills, this does not copy an input of the graph. It turns what the inputs of the ``source``
@@ -595,7 +595,7 @@ def fill_side(target: HeatmapSide, source: HeatmapSide) -> None:
     Fill the ``target`` side with a copy of everything about the ``source`` side: its entities, arrangement,
     annotations and configuration, then its computed placement (see :py:obj:`fill_placement`, which is not a plain
     copy). This lays out the ``target`` exactly as the ``source``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.fill_side!>`__
+    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_side!>`
     for details.
     """
     jl.SomeGraphs.fill_side_b(target.jl_obj, source.jl_obj)

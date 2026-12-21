@@ -1,6 +1,6 @@
 """
 Common data types for specifying graphs. See the Julia
-`documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html>`__ for details.
+:jl:`documentation <common.html>` for details.
 """
 
 # The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
@@ -142,18 +142,18 @@ StringsMatrix = np.ndarray
 LinkageMatrix = np.ndarray
 
 #: A continuous colors palette, mapping numbers to colors. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.ContinuousColors>`__
+#: :jl:`documentation <common.html#SomeGraphs.Common.ContinuousColors>`
 #: for details.
 ContinuousColors = Sequence[Tuple[float, str]]
 
 #: A categorical colors palette, mapping string values to colors. An empty color means the entity will not be shown.
 #: See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.CategoricalColors>`__
+#: :jl:`documentation <common.html#SomeGraphs.Common.CategoricalColors>`
 #: for details.
 CategoricalColors = Mapping[str, str]
 
 #: The names of the standard Plotly color scales that can be used as a ``palette``. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.NAMED_COLOR_SCALES>`__
+#: :jl:`documentation <common.html#SomeGraphs.Common.NAMED_COLOR_SCALES>`
 #: for details.
 NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_COLOR_SCALES))
 
@@ -178,7 +178,7 @@ _check_plotly_js_version(get_plotlyjs_version())
 class Validated(JlObject):
     """
     A common type for objects that support validation. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/validations.html#SomeGraphs.Validations.Validated>`__
+    :jl:`documentation <validations.html#SomeGraphs.Validations.Validated>`
     for details.
     """
 
@@ -194,7 +194,7 @@ class Validated(JlObject):
 class ValuesOrientation(JlEnum):
     """
     The orientation of the values axis. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.ValuesOrientation>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.ValuesOrientation>`
     for details.
     """
 
@@ -210,7 +210,7 @@ register_jl_type("ValuesOrientation", ValuesOrientation)
 class LogBase(JlEnum):
     """
     The base of the logarithm used to scale values. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.LogBase>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.LogBase>`
     for details.
     """
 
@@ -226,7 +226,7 @@ register_jl_type("LogBase", LogBase)
 class LineStyle(JlEnum):
     """
     The style of a line. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.LineStyle>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.LineStyle>`
     for details.
     """
 
@@ -246,7 +246,7 @@ register_jl_type("LineStyle", LineStyle)
 class Stacking(JlEnum):
     """
     How to stack multiple series on top of each other. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.Stacking>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.Stacking>`
     for details.
     """
 
@@ -262,7 +262,7 @@ register_jl_type("Stacking", Stacking)
 class AxisPosition(JlEnum):
     """
     Where the line of an axis is drawn, with its ticks and their labels, across the other axis. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AxisPosition>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AxisPosition>`
     for details.
     """
 
@@ -281,7 +281,7 @@ register_jl_type("AxisPosition", AxisPosition)
 
 #: The color of the entities whose categorical value is empty, by default (see :py:obj:`AutomaticColors` and
 #: :py:func:`categorical_palette`). See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.EMPTY_CATEGORY_COLOR>`__
+#: :jl:`documentation <common.html#SomeGraphs.Common.EMPTY_CATEGORY_COLOR>`
 #: for details.
 EMPTY_CATEGORY_COLOR = str(jl.SomeGraphs.EMPTY_CATEGORY_COLOR)
 
@@ -291,7 +291,7 @@ class AutomaticColors(JlObject):
     A marker for the ``palette`` of a :py:obj:`ColorsConfiguration`, specifying that string color values are
     categorical keys whose colors are picked automatically. The entities whose value is empty are drawn in the
     ``empty_color`` instead. If it is ``None``, the value of a shown entity can't be empty. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AutomaticColors>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AutomaticColors>`
     for details.
     """
 
@@ -312,7 +312,7 @@ Palette = str | ContinuousColors | CategoricalColors | AutomaticColors
 class MarginsConfiguration(Validated):
     """
     Configure the margins of the graph, in pixels. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MarginsConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.MarginsConfiguration>`
     for details.
     """
 
@@ -342,7 +342,7 @@ register_jl_type("MarginsConfiguration", MarginsConfiguration)
 class FontConfiguration(Validated):
     """
     Configure the font of some text of the graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FontConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.FontConfiguration>`
     for details.
     """
 
@@ -370,7 +370,7 @@ class GenericSize(JlObject):
     """
     A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize`,
     :py:obj:`MaybePixelSize` or :py:obj:`MaybeFloatSize`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.GenericSize>`
     for details.
     """
 
@@ -386,7 +386,7 @@ register_jl_type("GenericSize", GenericSize)
 class PixelSize(GenericSize):
     """
     A :py:obj:`GenericSize` in whole pixels, which are 1/96 of an inch. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.PixelSize>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.PixelSize>`
     for details.
     """
 
@@ -403,7 +403,7 @@ class MaybePixelSize(GenericSize):
     """
     A :py:obj:`GenericSize` in whole pixels, which may give either or both of the ``width`` and ``height``. A dimension
     which is ``None`` isn't given. By default, neither is given. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MaybePixelSize>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.MaybePixelSize>`
     for details.
     """
 
@@ -421,7 +421,7 @@ class MaybeFloatSize(GenericSize):
     A :py:obj:`GenericSize` in pixels, which may be fractions of a pixel. It may give either or both of the ``width``
     and ``height``. A dimension which is ``None`` isn't given. By default, neither is given. In Julia, this is a
     ``GenericSize{Maybe{Float32}}``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GenericSize>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.GenericSize>`
     for details.
     """
 
@@ -438,7 +438,7 @@ class PixelRectangle(JlObject):
     """
     A rectangle in a figure, in whole pixels. Its ``left`` and ``top`` are measured from the figure's top-left corner.
     See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.PixelRectangle>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.PixelRectangle>`
     for details.
     """
 
@@ -461,9 +461,9 @@ register_jl_type("PixelRectangle", PixelRectangle)
 class GraphSizes(JlObject):
     """
     The sizes of the figure of a graph, in pixels, as a compile or a render laid it out (the ``sizes`` of a
-    :py:obj:`GraphFigure` or of a :py:obj:`Drawing`). Along each axis the figure holds the margins, the plot's area they leave, and within it the data area,
-    beside the annotations and the dendogram (if any). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.GraphSizes>`__
+    :py:obj:`GraphFigure` or of a :py:obj:`Drawing`). Along each axis the figure holds the margins, the plot's area they
+    leave, and within it the data area, beside the annotations and the dendogram (if any). See the Julia
+    :jl:`documentation <common.html#SomeGraphs.Common.GraphSizes>`
     for details.
     """
 
@@ -474,9 +474,9 @@ class GraphSizes(JlObject):
     #: The data area: the plot's area less the annotations and dendograms beside it. It includes the gaps between groups
     #: of entries or between sub-graphs. A configured ``data_size`` is the size of this area.
     data: PixelRectangle
-    #: The part of the data area which the data is drawn in. Usually this is all of it. With the ``same_scale``, explicit
-    #: ranges on both axes and a known figure size, it is the part which keeps a unit the same length on both axes. SVG
-    #: and PNG images and HTML pages hold it.
+    #: The part of the data area which the data is drawn in. Usually this is all of it. With the ``same_scale``,
+    #: explicit ranges on both axes and a known figure size, it is the part which keeps a unit the same length on both
+    #: axes. SVG and PNG images and HTML pages hold it.
     used_data: PixelRectangle
     #: The size of the net data area: the data area less these gaps.
     net_data: GenericSize
@@ -490,7 +490,7 @@ register_jl_type("GraphSizes", GraphSizes)
 class FigureConfiguration(Validated):
     """
     Configure the overall figure. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.FigureConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.FigureConfiguration>`
     for details.
 
     A size too small for the graph's content is an error. Instead of the figure's ``size``, the ``data_size`` may be
@@ -553,7 +553,7 @@ register_jl_type("FigureConfiguration", FigureConfiguration)
 class ScaleConfiguration(Validated):
     """
     Configure how to scale data values (of an axis, of colors, of sizes). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.ScaleConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.ScaleConfiguration>`
     for details.
     """
 
@@ -569,8 +569,8 @@ class ScaleConfiguration(Validated):
     log_regularization: float
     #: Show the values as percents.
     percent: bool
-    #: The digits after the decimal point of the tick labels (on a log10 scale, only of its powers of 10; on a log2 scale,
-    #: of the exponents).
+    #: The digits after the decimal point of the tick labels (on a log10 scale, only of its powers of 10; on a log2
+    #: scale, of the exponents).
     ticks_digits: int | None
 
     def __init__(
@@ -605,7 +605,7 @@ register_jl_type("ScaleConfiguration", ScaleConfiguration)
 class LegendConfiguration(Validated):
     """
     Configure the legend (or color scale) of something shown in a graph, and its place in the side panel. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.LegendConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.LegendConfiguration>`
     for details.
     """
 
@@ -656,7 +656,7 @@ register_jl_type("LegendConfiguration", LegendConfiguration)
 class SizesConfiguration(Validated):
     """
     Configure how to scale data values into sizes (in pixels). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.SizesConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.SizesConfiguration>`
     for details.
     """
 
@@ -696,7 +696,7 @@ register_jl_type("SizesConfiguration", SizesConfiguration)
 class AxisConfiguration(Validated):
     """
     Configure an axis of a graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AxisConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AxisConfiguration>`
     for details.
     """
 
@@ -759,7 +759,7 @@ register_jl_type("AxisConfiguration", AxisConfiguration)
 class LineConfiguration(Validated):
     """
     Configure a line in a graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.LineConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.LineConfiguration>`
     for details.
     """
 
@@ -791,7 +791,7 @@ register_jl_type("LineConfiguration", LineConfiguration)
 class BandConfiguration(Validated):
     """
     Configure a single band in a graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.BandConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.BandConfiguration>`
     for details.
     """
 
@@ -815,7 +815,7 @@ register_jl_type("BandConfiguration", BandConfiguration)
 class BandsConfiguration(Validated):
     """
     Configure the partition of a graph into low, middle and high regions. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.BandsConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.BandsConfiguration>`
     for details.
     """
 
@@ -842,7 +842,7 @@ register_jl_type("BandsConfiguration", BandsConfiguration)
 class BandsData(JlObject):
     """
     Override the band offsets specified in the configuration, when they depend on the data. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.BandsData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.BandsData>`
     for details.
     """
 
@@ -873,7 +873,7 @@ register_jl_type("BandsData", BandsData)
 class ColorsConfiguration(Validated):
     """
     Configure how to color some data. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.ColorsConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.ColorsConfiguration>`
     for the (many) supported combinations of configuration and data.
     """
 
@@ -910,7 +910,7 @@ register_jl_type("ColorsConfiguration", ColorsConfiguration)
 class AnnotationSize(Validated):
     """
     Configure the size of the annotations shown next to a graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AnnotationSize>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AnnotationSize>`
     for details.
     """
 
@@ -935,7 +935,7 @@ class SubGraphsConfiguration(Validated):
     """
     Configure whether the parts of a graph (e.g., its series or distributions) are shown in separate sub-graphs, the gap
     between them, and the minimal size of each. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.SubGraphsConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.SubGraphsConfiguration>`
     for details.
     """
 
@@ -965,7 +965,7 @@ class VectorValuesData(JlObject):
     """
     A value per entity for one role of a graph (the X coordinates of points, the heights of bars, ...), and the title of
     these values (which becomes the axis title, the colors title, ...). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.VectorValuesData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.VectorValuesData>`
     for details.
     """
 
@@ -989,7 +989,7 @@ register_jl_type("VectorValuesData", VectorValuesData)
 #: How a put shows each value in a hover line. This is a Julia object, opaque to Python. Make one by
 #: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`, and add a log exponent by
 #: :py:func:`log_hover_format`. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.HoverFormat>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Common.HoverFormat>`
 #: for details.
 HoverFormat = NewType("HoverFormat", object)
 
@@ -999,7 +999,7 @@ def number_format(*, digits: int | None = None, sigdigits: int | None = None, se
     A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,
     or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them
     must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.number_format>`__
+    :jl:`documentation <sources.html#SomeGraphs.Common.number_format>`
     for details.
     """
     return HoverFormat(jl.SomeGraphs.number_format(digits=digits, sigdigits=sigdigits, separated=separated))
@@ -1009,7 +1009,7 @@ def percent_format(*, digits: int | None = None, sigdigits: int | None = None, s
     """
     A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with
     the same keywords. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.percent_format>`__
+    :jl:`documentation <sources.html#SomeGraphs.Common.percent_format>`
     for details.
     """
     return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, sigdigits=sigdigits, separated=separated))
@@ -1020,7 +1020,7 @@ def log_hover_format(hover_format: HoverFormat, *, log_base: LogBase | None, per
     A ``hover_format`` showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked
     as the ticks of a log2 axis are. If ``percent``, the exponent is of the percent. A value which isn't positive has no
     exponent, and with no ``log_base`` this is the ``hover_format`` itself. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.log_hover_format>`__
+    :jl:`documentation <sources.html#SomeGraphs.Common.log_hover_format>`
     for details.
     """
     return HoverFormat(jl.SomeGraphs.log_hover_format(hover_format, log_base=_to_julia(log_base), percent=percent))
@@ -1030,7 +1030,7 @@ def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
     """
     A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The
     ``separated`` is as in :py:func:`number_format`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.scientific_format>`__
+    :jl:`documentation <sources.html#SomeGraphs.Common.scientific_format>`
     for details.
     """
     return HoverFormat(jl.SomeGraphs.scientific_format(digits=digits, separated=separated))
@@ -1038,7 +1038,7 @@ def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
 
 #: The ``hover_format`` of a value when none is given: a float has 3 significant digits, and anything else is as Julia
 #: prints it. See the Julia
-#: `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Common.DEFAULT_HOVER_FORMAT>`__
+#: :jl:`documentation <sources.html#SomeGraphs.Common.DEFAULT_HOVER_FORMAT>`
 #: for details.
 DEFAULT_HOVER_FORMAT = HoverFormat(jl.SomeGraphs.DEFAULT_HOVER_FORMAT)
 
@@ -1047,7 +1047,7 @@ class VectorHoverValues(JlObject):
     """
     A line of the hover of each of some :py:obj:`VectorEntitiesData`: its entry of the ``values`` as text, by the
     ``hover_format`` (if any), prefixed by the ``title`` (if any). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.VectorHoverValues>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.VectorHoverValues>`
     for details.
     """
 
@@ -1081,7 +1081,7 @@ class MatrixHoverValues(JlObject):
     """
     The :py:obj:`VectorHoverValues` of a matrix, a line of the hover of each of the cells of
     :py:obj:`MatrixEntitiesData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MatrixHoverValues>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.MatrixHoverValues>`
     for details.
     """
 
@@ -1115,7 +1115,7 @@ class VectorEntitiesData(JlObject):
     """
     The names, hovers and mask of one set of entities of a graph (the points, the bars, ...), shared by all the roles of
     these entities. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.VectorEntitiesData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.VectorEntitiesData>`
     for details.
     """
 
@@ -1145,7 +1145,7 @@ class VectorEntitiesData(JlObject):
         """
         Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as
         ``title: hover``. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.add_hovers!>`__
+        :jl:`documentation <sources.html#SomeGraphs.Sources.add_hovers!>`
         for details.
         """
         _add_hovers(self, hovers, title)
@@ -1158,7 +1158,7 @@ class ArrangementData(JlObject):
     """
     The inputs to arranging the entries of one side of a heatmap, other than the ``order`` of its entities. See the
     Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.ArrangementData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.ArrangementData>`
     for details.
     """
 
@@ -1211,7 +1211,7 @@ class SidePlacement(JlObject):
     """
     Where the entries of one side of a heatmap were put: their final order, and the tree they were put by, if one was
     needed. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.SidePlacement>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.SidePlacement>`
     for details.
 
     The order is always a permutation of all the entries (hidden ones included). The ``hclust`` is a
@@ -1235,7 +1235,7 @@ register_jl_type("SidePlacement", SidePlacement)
 class MatrixValuesData(JlObject):
     """
     A value per row per column of a graph (the entries of a heatmap), and the title of these values. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MatrixValuesData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.MatrixValuesData>`
     for details.
     """
 
@@ -1259,7 +1259,7 @@ register_jl_type("MatrixValuesData", MatrixValuesData)
 class MatrixEntitiesData(JlObject):
     """
     The hovers of the entities of a graph which are arranged in rows and columns (the cells of a heatmap). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.MatrixEntitiesData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.MatrixEntitiesData>`
     for details.
     """
 
@@ -1273,7 +1273,7 @@ class MatrixEntitiesData(JlObject):
         """
         Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as
         ``title: hover``. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/sources.html#SomeGraphs.Sources.add_hovers!>`__
+        :jl:`documentation <sources.html#SomeGraphs.Sources.add_hovers!>`
         for details.
         """
         _add_hovers(self, hovers, title)
@@ -1293,7 +1293,7 @@ def _add_hovers(entities: JlObject, hovers: Any, title: str | None | DefaultValu
 class AnnotationData(Validated):
     """
     The data of a single annotation shown next to a graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AnnotationData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AnnotationData>`
     for details.
     """
 
@@ -1320,7 +1320,7 @@ register_jl_type("AnnotationData", AnnotationData)
 class AbstractGraphConfiguration(Validated):
     """
     Specify how to display a graph, as much as possible independently of the data itself. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AbstractGraphConfiguration>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AbstractGraphConfiguration>`
     for details.
     """
 
@@ -1331,7 +1331,7 @@ class AbstractGraphConfiguration(Validated):
 class AbstractGraphData(Validated):
     """
     Specify what to display in a graph, as much as possible independently of how to display it. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.AbstractGraphData>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.AbstractGraphData>`
     for details.
     """
 
@@ -1551,8 +1551,8 @@ class Drawing:
         base_path: str | Path | DefaultValue = DEFAULT,
     ) -> None:
         """
-        Save the drawing to a file, and show nothing. The default ``directory`` is set by :py:func:`set_figure_defaults`.
-        If the ``directory`` is ``None``, the file is in the working directory.
+        Save the drawing to a file, and show nothing. The default ``directory`` is set by
+        :py:func:`set_figure_defaults`. If the ``directory`` is ``None``, the file is in the working directory.
 
         The file's path is the ``base_path``, plus the suffix of the format (``.png``, ``.svg``, ``.pdf``, ``.html`` or
         ``.standalone.html``). By default, the base path is the :py:attr:`graph_kind` in snake case, without ``Graph``
@@ -1584,9 +1584,9 @@ class Drawing:
             display({mime_type: value, "text/plain": ""}, raw=True)
             return
 
-        # An HTML drawing is 2 outputs: the PNG, and then the page in an iframe, which keeps the page's styles out of the
-        # notebook. The PNG's style, named by an id which pairs the 2, hides it while the iframe is there. A notebook
-        # without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.
+        # An HTML drawing is 2 outputs: the PNG, and then the page in an iframe, which keeps the page's styles out of
+        # the notebook. The PNG's style, named by an id which pairs the 2, hides it while the iframe is there. A
+        # notebook without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.
         if self._static_image is None:
             raise ValueError("an HTML drawing shows in a notebook only if it was rendered in the notebook")
         assert isinstance(self.content, str) and self._static_image.sizes is not None
@@ -1630,7 +1630,7 @@ class GraphFigure:
 class Graph(Validated):
     """
     A combination of some :py:obj:`AbstractGraphData` and some :py:obj:`AbstractGraphConfiguration`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.Graph>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.Graph>`
     for details.
     """
 
@@ -1645,7 +1645,7 @@ class Graph(Validated):
     def compile(self) -> GraphFigure:
         """
         Compile the graph to a ``plotly`` figure, with its sizes. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_json>`__
+        :jl:`documentation <utilities.html#SomeGraphs.Common.graph_to_json>`
         for details.
         """
         figure = from_json(str(jl.SomeGraphs.graph_to_json(self.jl_obj)))
@@ -1657,13 +1657,13 @@ class Graph(Validated):
         Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).
 
         A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds
-        where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the first
-        time. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_image>`__
+        where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the
+        first time. See the Julia
+        :jl:`documentation <utilities.html#SomeGraphs.Common.graph_to_image>`
         for details.
 
         An HTML page shows the interactive figure. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/utilities.html#SomeGraphs.Common.graph_to_html>`__
+        :jl:`documentation <utilities.html#SomeGraphs.Common.graph_to_html>`
         for details. In a notebook, rendering an HTML page also renders the graph's PNG, which the notebook shows where
         the page doesn't show (see :py:meth:`Drawing.show`).
         """
@@ -1730,7 +1730,7 @@ class Graph(Validated):
     def flip_axes(self) -> "Graph":
         """
         Return a new graph with the axes flipped. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_graph_axes>`__
+        :jl:`documentation <common.html#SomeGraphs.Common.flip_graph_axes>`
         for details.
 
         The returned graph shares storage with the original where possible.
@@ -1740,7 +1740,7 @@ class Graph(Validated):
     def flip_axes_in_place(self) -> "Graph":
         """
         Flip the axes of the graph in-place and return it. See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.flip_graph_axes!>`__
+        :jl:`documentation <common.html#SomeGraphs.Common.flip_graph_axes!>`
         for details.
         """
         return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_graph_axes_b(self.jl_obj))
@@ -1750,7 +1750,7 @@ class Graph(Validated):
         Return a copy of the graph which shares its data values (its vectors, matrices, trees, ...) and nothing else.
         Any field of the copy can be set without changing this graph, but changing a data value in place changes both.
         See the Julia
-        `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.clone_graph_sharing_data>`__
+        :jl:`documentation <common.html#SomeGraphs.Common.clone_graph_sharing_data>`
         for details.
         """
         return self.__class__.wrap_jl_object(jl.SomeGraphs.clone_graph_sharing_data(self.jl_obj))
@@ -1773,7 +1773,7 @@ def categorical_palette(
     """
     Create a categorical colors palette assigning a distinct color to each of the non-empty ``values``. An empty value
     gets the ``empty_color``, after the others. If it is ``None``, the ``values`` can't be empty. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.categorical_palette>`__
+    :jl:`documentation <common.html#SomeGraphs.Common.categorical_palette>`
     for details.
     """
     jl_values = jl.Vector(np.array([str(value) for value in values], dtype=str))
@@ -1784,8 +1784,9 @@ def categorical_palette(
 def is_specified_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
     """
     Whether the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of a graph's ``configuration`` is
-    specified, that is, differs from the same field of the default configuration of the same kind of graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_specified_field>`__
+    specified, that is, differs from the same field of the default configuration of the same kind of graph. See the
+    Julia
+    :jl:`documentation <common.html#SomeGraphs.Common.is_specified_field>`
     for details.
     """
     return bool(jl.SomeGraphs.is_specified_field(configuration.jl_obj, path=path))
@@ -1794,9 +1795,9 @@ def is_specified_field(configuration: AbstractGraphConfiguration, *, path: str) 
 def is_relevant_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
     """
     Whether the graph draws the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of its
-    ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are checked.
-    Any other field is relevant. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.is_relevant_field>`__
+    ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are
+    checked. Any other field is relevant. See the Julia
+    :jl:`documentation <common.html#SomeGraphs.Common.is_relevant_field>`
     for details.
     """
     return bool(jl.SomeGraphs.is_relevant_field(configuration.jl_obj, path=path))

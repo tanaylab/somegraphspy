@@ -1,6 +1,6 @@
 """
 Scatter graphs: points and lines. See the Julia
-`documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html>`__ for details.
+:jl:`documentation <scatters.html>` for details.
 """
 
 # The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
@@ -87,7 +87,7 @@ SelectionPolygon = Sequence[Tuple[float, float]]
 class ScattersConfiguration(AbstractGraphConfiguration):
     """
     Configure points, borders or edges in a scatter graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.ScattersConfiguration>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.ScattersConfiguration>`
     for details.
     """
 
@@ -121,13 +121,13 @@ register_jl_type("ScattersConfiguration", ScattersConfiguration)
 class LabelDirection(JlEnum):
     """
     The general direction of a point's label from the point, on the screen (see :py:obj:`LabelsConfiguration`). See the
-    Julia `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LabelDirection>`__
+    Julia :jl:`documentation <scatters.html#SomeGraphs.Scatters.LabelDirection>`
     for details.
 
     The up, down, left and right directions are the same for every point. The others depend on where the point is in
     the rectangle of the shown values: its center, its rising diagonal (from its bottom left corner to its top right
-    corner), its falling diagonal (from its top left corner to its bottom right corner), or one of its corners. A point exactly at the center, on the diagonal, or at the corner, has its label above
-    it.
+    corner), its falling diagonal (from its top left corner to its bottom right corner), or one of its corners. A point
+    exactly at the center, on the diagonal, or at the corner, has its label above it.
     """
 
     #: Wherever the label fits best, preferring places closer to above the point.
@@ -186,7 +186,7 @@ class LabelsConfiguration(Validated):
     Configure the labels of the points which have a direction in the ``label_directions`` of their
     :py:obj:`PointsData`. Each label is the name of its point, placed near its direction, and connected to it by a
     ``line``. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LabelsConfiguration>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LabelsConfiguration>`
     for details.
     """
 
@@ -224,7 +224,7 @@ register_jl_type("LabelsConfiguration", LabelsConfiguration)
 class PointsGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing a scatter of points and/or edges. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsGraphConfiguration>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.PointsGraphConfiguration>`
     for details.
     """
 
@@ -303,7 +303,7 @@ register_jl_type("PointsGraphConfiguration", PointsGraphConfiguration)
 class PointsData(JlObject):
     """
     The per-point data of a :py:obj:`PointsGraphData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.PointsData>`
     for details.
     """
 
@@ -338,7 +338,7 @@ class BordersData(JlObject):
     """
     The per-point data of the borders of a :py:obj:`PointsGraphData`. The borders share the hovers and order of the
     points. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.BordersData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.BordersData>`
     for details.
     """
 
@@ -365,7 +365,7 @@ register_jl_type("BordersData", BordersData)
 class EdgesData(JlObject):
     """
     The per-edge data of a :py:obj:`PointsGraphData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.EdgesData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.EdgesData>`
     for details.
     """
 
@@ -402,7 +402,7 @@ register_jl_type("EdgesData", EdgesData)
 class SelectionData(JlObject):
     """
     The selection of a :py:obj:`PointsGraphData`: an area of the graph, which Plotly shows as selected. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.SelectionData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.SelectionData>`
     for details.
     """
 
@@ -426,7 +426,7 @@ register_jl_type("SelectionData", SelectionData)
 class PointsGraphData(AbstractGraphData):
     """
     The data of a scatter graph of points. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsGraphData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.PointsGraphData>`
     for details.
     """
 
@@ -489,7 +489,7 @@ register_jl_type("PointsGraphData", PointsGraphData)
 class PointsGraph(Graph):
     """
     A graph visualizing scattered points (possibly with edges between them). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsGraph>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.PointsGraph>`
     for details.
     """
 
@@ -587,7 +587,7 @@ def points_graph(
     """
     Create a :py:obj:`PointsGraph` by specifying only the :py:obj:`PointsGraphData` fields (with an optional
     :py:obj:`PointsGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.points_graph>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.points_graph>`
     for details.
     """
     return PointsGraph(
@@ -610,7 +610,7 @@ def points_graph(
 def points_density(*, points_xs: NumbersVector, points_ys: NumbersVector) -> NumbersVector:
     """
     Compute the density of the points, for coloring them. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.points_density>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.points_density>`
     for details.
     """
     return _from_julia(jl.SomeGraphs.points_density(**_given(points_xs=points_xs, points_ys=points_ys)))
@@ -619,7 +619,7 @@ def points_density(*, points_xs: NumbersVector, points_ys: NumbersVector) -> Num
 class LineGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing a single line. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineGraphConfiguration>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LineGraphConfiguration>`
     for details.
     """
 
@@ -690,7 +690,7 @@ register_jl_type("LineGraphConfiguration", LineGraphConfiguration)
 class LineGraphData(AbstractGraphData):
     """
     The data of a graph showing a single line. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineGraphData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LineGraphData>`
     for details.
     """
 
@@ -741,7 +741,7 @@ register_jl_type("LineGraphData", LineGraphData)
 class LineGraph(Graph):
     """
     A graph visualizing a single line. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineGraph>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LineGraph>`
     for details.
     """
 
@@ -794,7 +794,7 @@ def line_graph(
     """
     Create a :py:obj:`LineGraph` by specifying only the :py:obj:`LineGraphData` fields (with an optional
     :py:obj:`LineGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.line_graph>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.line_graph>`
     for details.
     """
     return LineGraph(
@@ -814,7 +814,7 @@ def line_graph(
 class LinesGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing multiple lines. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LinesGraphConfiguration>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LinesGraphConfiguration>`
     for details.
     """
 
@@ -893,7 +893,7 @@ register_jl_type("LinesGraphConfiguration", LinesGraphConfiguration)
 class LineData(JlObject):
     """
     One line of a :py:obj:`LinesGraphData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LineData>`
     for details.
     """
 
@@ -960,7 +960,7 @@ register_jl_type("LineData", LineData)
 class LinesGraphData(AbstractGraphData):
     """
     The data of a graph showing multiple lines. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LinesGraphData>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LinesGraphData>`
     for details.
     """
 
@@ -1007,7 +1007,7 @@ register_jl_type("LinesGraphData", LinesGraphData)
 class LinesGraph(Graph):
     """
     A graph visualizing multiple lines. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LinesGraph>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.LinesGraph>`
     for details.
     """
 
@@ -1055,7 +1055,7 @@ def lines_graph(
     """
     Create a :py:obj:`LinesGraph` by specifying only the :py:obj:`LinesGraphData` fields (with an optional
     :py:obj:`LinesGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.lines_graph>`__
+    :jl:`documentation <scatters.html#SomeGraphs.Scatters.lines_graph>`
     for details.
     """
     return LinesGraph(

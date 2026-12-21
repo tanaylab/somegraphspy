@@ -1,6 +1,6 @@
 """
 Graphs showing bars. See the Julia
-`documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html>`__ for details.
+:jl:`documentation <bars.html>` for details.
 """
 
 from typing import Sequence
@@ -53,7 +53,7 @@ __all__ = [
 class BarsConfiguration(Validated):
     """
     Configure the bars of a bars graph. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.BarsConfiguration>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.BarsConfiguration>`
     for details.
     """
 
@@ -70,7 +70,7 @@ register_jl_type("BarsConfiguration", BarsConfiguration)
 class BarsGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing a single series of bars. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.BarsGraphConfiguration>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.BarsGraphConfiguration>`
     for details.
     """
 
@@ -129,7 +129,7 @@ register_jl_type("BarsGraphConfiguration", BarsGraphConfiguration)
 class BarsGraphData(AbstractGraphData):
     """
     The data of a graph showing a single series of bars. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.BarsGraphData>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.BarsGraphData>`
     for details.
     """
 
@@ -180,7 +180,7 @@ register_jl_type("BarsGraphData", BarsGraphData)
 class BarsGraph(Graph):
     """
     A graph visualizing a single series of bars. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.BarsGraph>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.BarsGraph>`
     for details.
     """
 
@@ -246,7 +246,7 @@ def bars_graph(
     """
     Create a :py:obj:`BarsGraph` by specifying only the :py:obj:`BarsGraphData` fields (with an optional
     :py:obj:`BarsGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.bars_graph>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.bars_graph>`
     for details.
     """
     return BarsGraph(
@@ -266,7 +266,7 @@ def bars_graph(
 class SeriesBarsGraphConfiguration(AbstractGraphConfiguration):
     """
     Configure a graph showing multiple series of bars. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.SeriesBarsGraphConfiguration>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.SeriesBarsGraphConfiguration>`
     for details.
     """
 
@@ -329,7 +329,7 @@ register_jl_type("SeriesBarsGraphConfiguration", SeriesBarsGraphConfiguration)
 class SeriesData(JlObject):
     """
     One series of a :py:obj:`SeriesBarsGraphData`. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.SeriesData>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.SeriesData>`
     for details.
     """
 
@@ -369,7 +369,7 @@ register_jl_type("SeriesData", SeriesData)
 class SeriesBarsGraphData(AbstractGraphData):
     """
     The data of a graph showing multiple series of bars. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.SeriesBarsGraphData>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.SeriesBarsGraphData>`
     for details.
     """
 
@@ -416,7 +416,7 @@ register_jl_type("SeriesBarsGraphData", SeriesBarsGraphData)
 class SeriesBarsGraph(Graph):
     """
     A graph visualizing multiple series of bars. See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.SeriesBarsGraph>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.SeriesBarsGraph>`
     for details.
     """
 
@@ -485,7 +485,7 @@ def series_bars_graph(
     """
     Create a :py:obj:`SeriesBarsGraph` by specifying only the :py:obj:`SeriesBarsGraphData` fields (with an optional
     :py:obj:`SeriesBarsGraphConfiguration`). See the Julia
-    `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/bars.html#SomeGraphs.Bars.series_bars_graph>`__
+    :jl:`documentation <bars.html#SomeGraphs.Bars.series_bars_graph>`
     for details.
     """
     return SeriesBarsGraph(

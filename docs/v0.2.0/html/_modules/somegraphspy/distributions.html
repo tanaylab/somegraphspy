@@ -73,7 +73,7 @@
   <h1>Source code for somegraphspy.distributions</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
 <span class="sd">Graphs showing distributions. See the Julia</span>
-<span class="sd">`documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html&gt;`__ for details.</span>
+<span class="sd">:jl:`documentation &lt;distributions.html&gt;` for details.</span>
 <span class="sd">"""</span>
 
 <span class="c1"># The enum values are named exactly as they are in Julia, so they are not UPPER_CASE. The data classes mirror the Julia</span>
@@ -129,7 +129,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionStyle</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The style used to show a distribution. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionStyle&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionStyle&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -160,7 +160,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionConfiguration</span><span class="p">(</span><span class="n">Validated</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure how to show a distribution. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -210,7 +210,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure a graph showing a single distribution. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionGraphConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionGraphConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -260,7 +260,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    One distribution of a :py:obj:`DistributionGraphData` or a :py:obj:`DistributionsGraphData`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -303,7 +303,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of a graph showing a single distribution. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionGraphData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionGraphData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -345,7 +345,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph visualizing a single distribution. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionGraph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionGraph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -398,7 +398,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a :py:obj:`DistributionGraph` by specifying only the :py:obj:`DistributionGraphData` fields (with an</span>
 <span class="sd">    optional :py:obj:`DistributionGraphConfiguration`). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.distribution_graph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.distribution_graph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">DistributionGraph</span><span class="p">(</span>
@@ -418,7 +418,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionsGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure a graph showing multiple distributions. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionsGraphConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionsGraphConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -472,7 +472,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionsGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of a graph showing multiple distributions. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionsGraphData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionsGraphData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -522,7 +522,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">DistributionsGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph visualizing multiple distributions. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.DistributionsGraph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.DistributionsGraph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -579,7 +579,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a :py:obj:`DistributionsGraph` by specifying only the :py:obj:`DistributionsGraphData` fields (with an</span>
 <span class="sd">    optional :py:obj:`DistributionsGraphConfiguration`). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/distributions.html#SomeGraphs.Distributions.distributions_graph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;distributions.html#SomeGraphs.Distributions.distributions_graph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">DistributionsGraph</span><span class="p">(</span>

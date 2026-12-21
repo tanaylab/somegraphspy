@@ -43,7 +43,7 @@ This is a thin wrapper for the ``SomeGraphs.jl`` Julia package, with the followi
   as in Julia.
 
 Otherwise, the API works "just the same" :-) The documentation therefore mostly just links to the relevant entry in the
-Julia `documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/index.html>`__.
+Julia :jl:`documentation <index.html>`.
 """
 
 __author__ = "Oren Ben-Kiki"

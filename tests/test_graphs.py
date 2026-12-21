@@ -21,7 +21,8 @@ from plotly.io import from_json  # type: ignore
 import somegraphspy as sg
 from somegraphspy.julia_import import jl
 
-#: A Julia module for evaluating the Julia code with the ``SomeGraphs`` names in scope, without leaking them into ``Main``.
+#: A Julia module for evaluating the Julia code with the ``SomeGraphs`` names in scope, without leaking them into
+#: ``Main``.
 _JULIA_TESTS = jl.seval("module SomeGraphsPyTests; using SomeGraphs; end")
 
 #: A Python graph and the Julia code building the identical graph.
@@ -32,7 +33,8 @@ GRAPHS = {
             y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
             figure_title="t",
         ),
-        'points_graph(; x = VectorValuesData([1.0, 2.0, 3.0]), y = VectorValuesData([1.0, 4.0, 9.0]), figure_title = "t")',
+        "points_graph(; x = VectorValuesData([1.0, 2.0, 3.0]), y = VectorValuesData([1.0, 4.0, 9.0]), "
+        'figure_title = "t")',
     ),
     "points_box": (
         sg.points_graph(
@@ -70,7 +72,8 @@ GRAPHS = {
         sg.bars_graph(
             values=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), bars=sg.VectorEntitiesData(names=["a", "b", "c"])
         ),
-        'bars_graph(; values = VectorValuesData([1.0, 2.0, 3.0]), bars = VectorEntitiesData(; names = ["a", "b", "c"]))',
+        "bars_graph(; values = VectorValuesData([1.0, 2.0, 3.0]), "
+        'bars = VectorEntitiesData(; names = ["a", "b", "c"]))',
     ),
     "series_bars": (
         sg.series_bars_graph(
@@ -108,7 +111,8 @@ GRAPHS = {
         sg.distribution_graph(
             distribution=sg.DistributionData(values=sg.VectorValuesData(vector=[0.0, 0.0, 1.0, 1.0, 1.0, 3.0]))
         ),
-        "distribution_graph(; distribution = DistributionData(; values = VectorValuesData([0.0, 0.0, 1.0, 1.0, 1.0, 3.0])))",
+        "distribution_graph(; "
+        "distribution = DistributionData(; values = VectorValuesData([0.0, 0.0, 1.0, 1.0, 1.0, 3.0])))",
     ),
     "distributions": (
         sg.distributions_graph(
@@ -134,7 +138,8 @@ GRAPHS = {
         ),
         "heatmap_graph(; entries = MatrixValuesData([1.0 2.0 3.0 4.0; 5.0 6.0 7.0 8.0]), "
         "columns = HeatmapSideData(; arrangement = ArrangementData(; groups = VectorValuesData([1, 1, 2, 2]))), "
-        "configuration = HeatmapGraphConfiguration(; columns = HeatmapSideConfiguration(; ticks_source = GroupsTicks)))",
+        "configuration = HeatmapGraphConfiguration(; "
+        "columns = HeatmapSideConfiguration(; ticks_source = GroupsTicks)))",
     ),
 }
 

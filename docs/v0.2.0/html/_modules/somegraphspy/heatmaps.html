@@ -73,7 +73,7 @@
   <h1>Source code for somegraphspy.heatmaps</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
 <span class="sd">Graphs showing a matrix of values as a heatmap. See the Julia</span>
-<span class="sd">`documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html&gt;`__ for details.</span>
+<span class="sd">:jl:`documentation &lt;heatmaps.html&gt;` for details.</span>
 <span class="sd">"""</span>
 
 <span class="c1"># The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.</span>
@@ -139,7 +139,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">TreeSource</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Where the tree of a heatmap side comes from. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.TreeSource&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.TreeSource&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -162,7 +162,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">OrderSource</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Where the order of a heatmap side comes from. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.OrderSource&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.OrderSource&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -196,7 +196,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapLinkage</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The linkage used when clustering the rows or columns of a heatmap. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapLinkage&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapLinkage&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -221,7 +221,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapOrigin</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Where the first entry of the heatmap matrix is shown. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapOrigin&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapOrigin&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -245,7 +245,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    What the tick labels of a heatmap side show. A group (or a subgroup) gets one label for each run of its adjacent</span>
 <span class="sd">    shown entries. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.TicksSource&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.TicksSource&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -267,7 +267,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The computed :py:obj:`~somegraphspy.common.SidePlacement` of the rows and of the columns of a heatmap graph, as</span>
 <span class="sd">    returned by the graph's ``placement``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphPlacement&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphPlacement&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -286,7 +286,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">EntriesConfiguration</span><span class="p">(</span><span class="n">Validated</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure the entries of a heatmap. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.EntriesConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.EntriesConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -306,7 +306,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapSideConfiguration</span><span class="p">(</span><span class="n">Validated</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure one side (the rows or the columns) of a heatmap. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    Groups (and subgroups) constrain the clustering, and are separated by a gap. Each level is placed independently: a</span>
@@ -413,7 +413,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure a graph showing a matrix of values as a heatmap. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -464,7 +464,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapSideData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of one side (the rows or the columns) of a :py:obj:`HeatmapGraphData`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapSideData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -506,7 +506,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of a graph showing a matrix of values as a heatmap. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraphData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -546,7 +546,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">HeatmapGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph visualizing a matrix of values as a heatmap. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.HeatmapGraph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -569,7 +569,7 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The final order of the rows and the columns, and the trees they were placed by, without rendering the graph.</span>
 <span class="sd">        See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.graph_placement&gt;`__</span>
+<span class="sd">        :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.graph_placement&gt;`</span>
 <span class="sd">        for details.</span>
 
 <span class="sd">        Use this to list the entries in the order they are shown, or to show several graphs in the same order by</span>
@@ -595,7 +595,7 @@
 <span class="sd">        Forget the cached :py:obj:`HeatmapGraphPlacement`, so that asking for the graph's :py:obj:`placement` (or</span>
 <span class="sd">        showing it) will compute it again. Call this after changing anything the placement was computed from. See the</span>
 <span class="sd">        Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reset_placement!&gt;`__</span>
+<span class="sd">        :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.reset_placement!&gt;`</span>
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
         <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">reset_placement_b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
@@ -610,7 +610,7 @@
 <span class="sd">        colors or its titles). If only one side is placed the same way, the placement is computed right away, keeping</span>
 <span class="sd">        that side's placement. Nothing is done if this graph already has its placement, or if the ``previous_graph``</span>
 <span class="sd">        doesn't have one. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!&gt;`__</span>
+<span class="sd">        :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.reuse_placement!&gt;`</span>
 <span class="sd">        for details.</span>
 
 <span class="sd">        .. note::</span>
@@ -628,7 +628,7 @@
 <span class="sd">        The columns give the width, and the rows give the height. A dimension whose cell size is ``None`` is ``None``</span>
 <span class="sd">        in the result. The data area also holds the gaps between the groups of the shown entries, so it is more than</span>
 <span class="sd">        the cell size times the number of entries. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size&gt;`__</span>
+<span class="sd">        :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.heatmap_data_size&gt;`</span>
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">heatmap_data_size</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
@@ -642,7 +642,7 @@
 <span class="sd">        :py:obj:`PixelSize`). The columns give the width, and the rows give the height. The gaps between the groups of</span>
 <span class="sd">        the shown entries are taken out first. A cell may be a fraction of a pixel. This is the reverse of</span>
 <span class="sd">        :py:obj:`data_size`. See the Julia</span>
-<span class="sd">        `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size&gt;`__</span>
+<span class="sd">        :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.heatmap_cell_size&gt;`</span>
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">heatmap_cell_size</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">data_size</span><span class="o">=</span><span class="n">data_size</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
@@ -823,7 +823,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a :py:obj:`HeatmapGraph` by specifying only the :py:obj:`HeatmapGraphData` fields (with an optional</span>
 <span class="sd">    :py:obj:`HeatmapGraphConfiguration`). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/heatmaps.html#SomeGraphs.Heatmaps.heatmap_graph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;heatmaps.html#SomeGraphs.Heatmaps.heatmap_graph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">HeatmapGraph</span><span class="p">(</span>

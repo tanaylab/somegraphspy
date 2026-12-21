@@ -71,7 +71,8 @@ class _ChromeFailure(Exception):
 
 
 class _Chrome:
-    # A Chrome with one tab of the page, and the state of the page's beats. Only the thread of the driver's loop uses it.
+    # A Chrome with one tab of the page, and the state of the page's beats. Only the thread of the driver's loop uses
+    # it.
 
     def __init__(self, browser: choreographer.Browser, tab: choreographer.Tab) -> None:
         self.browser = browser
@@ -240,8 +241,8 @@ class _LibraryChromium(Chromium):
 
 
 class _ChromeLog(logging.Handler):
-    # Collects what Chrome writes to its standard error while it starts. ``choreographer`` logs it at the debug level, as
-    # ``browser_proc``.
+    # Collects what Chrome writes to its standard error while it starts. ``choreographer`` logs it at the debug level,
+    # as ``browser_proc``.
 
     def __init__(self) -> None:
         super().__init__(logging.DEBUG)

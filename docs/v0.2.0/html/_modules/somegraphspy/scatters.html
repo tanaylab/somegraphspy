@@ -73,7 +73,7 @@
   <h1>Source code for somegraphspy.scatters</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""</span>
 <span class="sd">Scatter graphs: points and lines. See the Julia</span>
-<span class="sd">`documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html&gt;`__ for details.</span>
+<span class="sd">:jl:`documentation &lt;scatters.html&gt;` for details.</span>
 <span class="sd">"""</span>
 
 <span class="c1"># The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.</span>
@@ -162,7 +162,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">ScattersConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure points, borders or edges in a scatter graph. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.ScattersConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.ScattersConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -199,13 +199,13 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LabelDirection</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The general direction of a point's label from the point, on the screen (see :py:obj:`LabelsConfiguration`). See the</span>
-<span class="sd">    Julia `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LabelDirection&gt;`__</span>
+<span class="sd">    Julia :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LabelDirection&gt;`</span>
 <span class="sd">    for details.</span>
 
 <span class="sd">    The up, down, left and right directions are the same for every point. The others depend on where the point is in</span>
 <span class="sd">    the rectangle of the shown values: its center, its rising diagonal (from its bottom left corner to its top right</span>
-<span class="sd">    corner), its falling diagonal (from its top left corner to its bottom right corner), or one of its corners. A point exactly at the center, on the diagonal, or at the corner, has its label above</span>
-<span class="sd">    it.</span>
+<span class="sd">    corner), its falling diagonal (from its top left corner to its bottom right corner), or one of its corners. A point</span>
+<span class="sd">    exactly at the center, on the diagonal, or at the corner, has its label above it.</span>
 <span class="sd">    """</span>
 
     <span class="c1">#: Wherever the label fits best, preferring places closer to above the point.</span>
@@ -267,7 +267,7 @@
 <span class="sd">    Configure the labels of the points which have a direction in the ``label_directions`` of their</span>
 <span class="sd">    :py:obj:`PointsData`. Each label is the name of its point, placed near its direction, and connected to it by a</span>
 <span class="sd">    ``line``. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LabelsConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LabelsConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -308,7 +308,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PointsGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure a graph showing a scatter of points and/or edges. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsGraphConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsGraphConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -390,7 +390,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PointsData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The per-point data of a :py:obj:`PointsGraphData`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -428,7 +428,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The per-point data of the borders of a :py:obj:`PointsGraphData`. The borders share the hovers and order of the</span>
 <span class="sd">    points. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.BordersData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.BordersData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -458,7 +458,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">EdgesData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The per-edge data of a :py:obj:`PointsGraphData`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.EdgesData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.EdgesData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -498,7 +498,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">SelectionData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The selection of a :py:obj:`PointsGraphData`: an area of the graph, which Plotly shows as selected. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.SelectionData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.SelectionData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -525,7 +525,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PointsGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of a scatter graph of points. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsGraphData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsGraphData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -591,7 +591,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">PointsGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph visualizing scattered points (possibly with edges between them). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.PointsGraph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsGraph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -722,7 +722,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a :py:obj:`PointsGraph` by specifying only the :py:obj:`PointsGraphData` fields (with an optional</span>
 <span class="sd">    :py:obj:`PointsGraphConfiguration`). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.points_graph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.points_graph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">PointsGraph</span><span class="p">(</span>
@@ -748,7 +748,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">points_density</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">points_xs</span><span class="p">:</span> <span class="n">NumbersVector</span><span class="p">,</span> <span class="n">points_ys</span><span class="p">:</span> <span class="n">NumbersVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumbersVector</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Compute the density of the points, for coloring them. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.points_density&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.points_density&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">points_density</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">points_xs</span><span class="o">=</span><span class="n">points_xs</span><span class="p">,</span> <span class="n">points_ys</span><span class="o">=</span><span class="n">points_ys</span><span class="p">)))</span></div>
@@ -760,7 +760,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LineGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure a graph showing a single line. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineGraphConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineGraphConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -834,7 +834,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LineGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of a graph showing a single line. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineGraphData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineGraphData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -888,7 +888,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LineGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph visualizing a single line. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineGraph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineGraph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -953,7 +953,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a :py:obj:`LineGraph` by specifying only the :py:obj:`LineGraphData` fields (with an optional</span>
 <span class="sd">    :py:obj:`LineGraphConfiguration`). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.line_graph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.line_graph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">LineGraph</span><span class="p">(</span>
@@ -976,7 +976,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LinesGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Configure a graph showing multiple lines. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LinesGraphConfiguration&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LinesGraphConfiguration&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -1058,7 +1058,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LineData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    One line of a :py:obj:`LinesGraphData`. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LineData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -1128,7 +1128,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LinesGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The data of a graph showing multiple lines. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LinesGraphData&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LinesGraphData&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -1178,7 +1178,7 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">LinesGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph visualizing multiple lines. See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.LinesGraph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LinesGraph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
 
@@ -1235,7 +1235,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a :py:obj:`LinesGraph` by specifying only the :py:obj:`LinesGraphData` fields (with an optional</span>
 <span class="sd">    :py:obj:`LinesGraphConfiguration`). See the Julia</span>
-<span class="sd">    `documentation &lt;https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/scatters.html#SomeGraphs.Scatters.lines_graph&gt;`__</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.lines_graph&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">LinesGraph</span><span class="p">(</span>
