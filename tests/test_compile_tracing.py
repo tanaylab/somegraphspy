@@ -13,7 +13,8 @@ from textwrap import dedent
 from somegraphspy.compile_tracing import SWITCH
 from somegraphspy.compile_tracing import report
 
-# A graph of ``int8`` values, which no workload makes, so Julia compiles for it, both to build it and to compile it. The second, same graph compiles nothing.
+# A graph of ``int8`` values, which no workload makes, so Julia compiles for it, both to build it and to compile it. The
+# second, same graph compiles nothing.
 SESSION = dedent("""
     import numpy as np
     import somegraphspy as sg
@@ -26,14 +27,17 @@ SESSION = dedent("""
 
 
 def test_compile_tracing(tmp_path) -> None:
-    subprocess.run([sys.executable, "-c", SESSION], env=dict(os.environ, **{SWITCH: str(tmp_path)}), check=True)
+    base_name = tmp_path / "traces" / "traced"
+    subprocess.run([sys.executable, "-c", SESSION], env=dict(os.environ, **{SWITCH: str(base_name)}), check=True)
 
-    names = os.listdir(tmp_path)
-    assert any(name.startswith("trace.") and name.endswith(".jl") for name in names)
-    records_names = [name for name in names if name.startswith("compiles.") and name.endswith(".jsonl")]
-    assert len(records_names) == 1
+    names = os.listdir(base_name.parent)
+    pids = {name.split(".")[1] for name in names}
+    assert len(pids) == 1
+    pid = pids.pop()
+    assert sorted(names) == sorted(f"traced.{pid}.{suffix}" for suffix in ("jl", "jsonl", "py.txt", "txt"))
 
-    with open(tmp_path / records_names[0], encoding="utf8") as file:
+    records_path = base_name.parent / f"traced.{pid}.jsonl"
+    with open(records_path, encoding="utf8") as file:
         entries = [json.loads(line) for line in file]
     assert entries
     assert all(entry["callable"].startswith("somegraphspy.") for entry in entries)
@@ -44,6 +48,11 @@ def test_compile_tracing(tmp_path) -> None:
     )
     assert not any(entry["call_site"] == "<string>:8" for entry in entries)
 
-    text = report(str(tmp_path))
-    assert entries[0]["callable"] in text
-    assert "SomeGraphs:" in text.split("for their Workloads", 1)[1]
+    # The report written at exit, and the report of our Julia packages, which TanayLabUtilities writes when Julia exits.
+    with open(base_name.parent / f"traced.{pid}.py.txt", encoding="utf8") as file:
+        saved = file.read()
+    assert entries[0]["callable"] in saved
+    assert entries[0]["callable"] in report(str(records_path))
+    assert saved.endswith(f"written when Julia exits: {base_name}.{pid}.txt\n")
+    with open(base_name.parent / f"traced.{pid}.txt", encoding="utf8") as file:
+        assert "SomeGraphs." in file.read()

@@ -66,8 +66,8 @@ tell us, so we cover your case too:
 
 2. Work as usual. Each call which had to compile shows a warning.
 
-3. If ``dafpy`` is installed too, call ``dafpy.compile_report()``. Otherwise, run
-   ``python -m somegraphspy.compile_tracing metacells_compiles > report.txt``. Send us the report.
+3. End the session (in a notebook, shut down the kernel). It writes 2 reports in the working directory, named after its
+   process id: ``metacells_compiles.<pid>.py.txt`` and ``metacells_compiles.<pid>.txt``. Send us both files.
 
 Status
 ------

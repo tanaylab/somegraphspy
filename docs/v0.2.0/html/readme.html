@@ -462,30 +462,16 @@ tell us, so we cover your case too:
 </li>
 
 <li>
-<p>If 
+<p>End the session (in a notebook, shut down the kernel). It writes 2 reports in the working directory, named after its
+process id: 
 <code class="docutils literal notranslate">
-<span class="pre">dafpy
+<span class="pre">metacells_compiles.&lt;pid&gt;.py.txt
 </span>
-</code> is installed too, call 
+</code> and 
 <code class="docutils literal notranslate">
-<span class="pre">dafpy.compile_report()
+<span class="pre">metacells_compiles.&lt;pid&gt;.txt
 </span>
-</code>. Otherwise, run
-
-<code class="docutils literal notranslate">
-<span class="pre">python
-</span> 
-<span class="pre">-m
-</span> 
-<span class="pre">somegraphspy.compile_tracing
-</span> 
-<span class="pre">metacells_compiles
-</span> 
-<span class="pre">&gt;
-</span> 
-<span class="pre">report.txt
-</span>
-</code>. Send us the report.
+</code>. Send us both files.
 </p>
 </li>
 
