@@ -1024,7 +1024,7 @@ class LinesGraph(Graph):
     ) -> None:
         super().__init__(jl.SomeGraphs.LinesGraph(**_given(data=data, configuration=configuration)))
 
-    def line_part_fields(self, index: int) -> PartFields:
+    def line_part_fields(self, *, index: int) -> PartFields:
         """
         The data source view of the (1-based) ``index`` line. Its ``x`` and ``y`` are along the (shared) ``x_axis`` and
         ``y_axis``.

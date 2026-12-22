@@ -567,13 +567,13 @@ class HeatmapGraph(Graph):
         """
         return _from_julia(jl.SomeGraphs.columns_order_by_vector_data_fields(self.jl_obj))
 
-    def rows_annotations_colors_vector_fields(self, index: int) -> ColorsVectorFields:
+    def rows_annotations_colors_vector_fields(self, *, index: int) -> ColorsVectorFields:
         """
         The data source view of the (1-based) ``index`` annotation of the rows, which shares the entities of the rows.
         """
         return _from_julia(jl.SomeGraphs.rows_annotations_colors_vector_fields(self.jl_obj, index=index))
 
-    def columns_annotations_colors_vector_fields(self, index: int) -> ColorsVectorFields:
+    def columns_annotations_colors_vector_fields(self, *, index: int) -> ColorsVectorFields:
         """
         The data source view of the (1-based) ``index`` annotation of the columns, which shares the entities of the
         columns.

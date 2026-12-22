@@ -76,7 +76,7 @@ def test_part_and_data_only_views() -> None:
             sg.LineData(x=sg.VectorValuesData(vector=[1.0, 3.0]), y=sg.VectorValuesData(vector=[2.0, 4.0])),
         ]
     )
-    part = graph.line_part_fields(2)
+    part = graph.line_part_fields(index=2)
     assert isinstance(part, sg.PartFields)
     assert part.index == 2
     assert _is_same(part.data, graph.data.lines[1])
@@ -140,10 +140,10 @@ def test_add_parts() -> None:
     part.name = "second"
     assert _values(bars.data.series[1].values) == [3.0, 4.0]
     assert bars.data.series[1].name == "second"
-    assert _is_same(bars.series_part_fields(2).data, bars.data.series[1])
+    assert _is_same(bars.series_part_fields(index=2).data, bars.data.series[1])
 
     assert bars.add_annotation() == 1
-    bars.annotations_colors_vector_fields(1).data.values.vector = [1.0, 0.0]
+    bars.annotations_colors_vector_fields(index=1).data.values.vector = [1.0, 0.0]
     assert bars.add_annotation(sg.AnnotationData(values=sg.VectorValuesData(vector=[0.0, 1.0]))) == 2
     assert len(bars.data.annotations) == 2
     assert _is_same(bars.bars_entities(), bars.data.bars)
@@ -166,7 +166,7 @@ def test_add_parts() -> None:
     heatmap = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
     assert heatmap.add_rows_annotation() == 1
     assert heatmap.add_columns_annotation(sg.AnnotationData(values=sg.VectorValuesData(vector=[1.0, 0.0]))) == 1
-    heatmap.rows_annotations_colors_vector_fields(1).data.values.vector = [0.0, 1.0]
+    heatmap.rows_annotations_colors_vector_fields(index=1).data.values.vector = [0.0, 1.0]
     assert len(heatmap.data.rows.annotations) == 1
     assert len(heatmap.data.columns.annotations) == 1
     heatmap.validate()

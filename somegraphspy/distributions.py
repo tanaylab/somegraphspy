@@ -431,7 +431,7 @@ class DistributionsGraph(Graph):
     ) -> None:
         super().__init__(jl.SomeGraphs.DistributionsGraph(**_given(data=data, configuration=configuration)))
 
-    def distribution_part_fields(self, index: int) -> PartFields:
+    def distribution_part_fields(self, *, index: int) -> PartFields:
         """
         The data source view of the (1-based) ``index`` distribution. Its ``values`` are along the (shared)
         ``value_axis``.

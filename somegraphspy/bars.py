@@ -209,7 +209,7 @@ class BarsGraph(Graph):
         """
         return _from_julia(jl.SomeGraphs.colors_vector_fields(self.jl_obj))
 
-    def annotations_colors_vector_fields(self, index: int) -> ColorsVectorFields:
+    def annotations_colors_vector_fields(self, *, index: int) -> ColorsVectorFields:
         """
         The data source view of the (1-based) ``index`` annotation of the bars, which shares the entities of the bars.
         """
@@ -433,14 +433,14 @@ class SeriesBarsGraph(Graph):
     ) -> None:
         super().__init__(jl.SomeGraphs.SeriesBarsGraph(**_given(data=data, configuration=configuration)))
 
-    def series_part_fields(self, index: int) -> PartFields:
+    def series_part_fields(self, *, index: int) -> PartFields:
         """
         The data source view of the (1-based) ``index`` series of bars. Its ``values`` are along the (shared)
         ``value_axis``, and its entities are the bars of the series alone.
         """
         return _from_julia(jl.SomeGraphs.series_part_fields(self.jl_obj, index=index))
 
-    def annotations_colors_vector_fields(self, index: int) -> ColorsVectorFields:
+    def annotations_colors_vector_fields(self, *, index: int) -> ColorsVectorFields:
         """
         The data source view of the (1-based) ``index`` annotation of the bars, which shares the entities of the bars
         (the ones shared by all the series).
