@@ -164,6 +164,7 @@ __all__ = [
     "VectorValuesData",
     "from_wire",
     "set_driver",
+    "set_graph_operations",
     "to_wire",
 ]
 
@@ -510,7 +511,8 @@ def _dtype_name(dtype: np.dtype[Any]) -> str | None:
 
 # The vector of a value: a 1-dimensional array of a dtype of the elements as it is, an array of 64-bit integers
 # converted (see ``_narrowed_array``), and otherwise (another array, or a sequence) an array of the default dtype of
-# the elements. An array of another library is converted by numpy first.
+# the elements, or of ``int32`` for numbers which are all ints that fit (see ``_are_int32s``). An array of another
+# library is converted by numpy first.
 def _to_array(value: Any, path: str, elements: _Elements) -> npt.NDArray[Any]:
     if _is_array_like(value):
         value = np.asarray(value)
@@ -534,17 +536,20 @@ def _to_array(value: Any, path: str, elements: _Elements) -> npt.NDArray[Any]:
     elif not _is_sequence(value):
         raise _type_error(path, f"a sequence of {elements.name}", value)
     values = [elements.check_element(element, _element_path(path, index)) for index, element in enumerate(value)]
+    if elements in (_NUMBERS, _NUMBERS_OR_STRINGS) and _are_int32s(value):
+        return np.asarray(values, dtype=np.int32)
     return _default_array(values, path, elements)
 
 
-# An array of 64-bit integers, which no buffer holds, as one of ``int32`` for integers and indices, or of ``float64``
-# for numbers, which holds integers exactly up to 2**53. A value which doesn't fit fails.
+# An array of 64-bit integers, which no buffer holds, as one of ``int32``. For numbers, one with a value which doesn't
+# fit in an ``int32`` is one of ``float64`` instead, which holds integers exactly up to 2**53. A value which doesn't fit
+# fails.
 def _narrowed_array(array: npt.NDArray[Any], path: str, elements: _Elements) -> npt.NDArray[Any]:
-    if elements.default == "int32":
-        outside = np.argwhere((array < -(2**31)) | (array >= 2**31))
-        if len(outside) > 0:
-            raise _wire_error(_indexed_path(path, tuple(outside[0])), "does not fit in an int32")
+    outside = np.argwhere((array < -(2**31)) | (array >= 2**31))
+    if len(outside) == 0:
         return array.astype(np.int32)
+    if elements.default == "int32":
+        raise _wire_error(_indexed_path(path, tuple(outside[0])), "does not fit in an int32")
     inexact = np.argwhere((array < -(2**53)) | (array > 2**53))
     if len(inexact) > 0:
         raise _wire_error(_indexed_path(path, tuple(inexact[0])), "does not fit exactly in a float64")
@@ -560,7 +565,8 @@ def _check_indices(array: npt.NDArray[Any], path: str) -> None:
 
 # The matrix of a value: a 2-dimensional array of a dtype of the elements as it is, an array of 64-bit integers
 # converted (see ``_narrowed_array``), and otherwise (another array, or a sequence of rows) a C-ordered array of the
-# default dtype of the elements. An array of another library is converted by numpy first.
+# default dtype of the elements, or of ``int32`` for numbers which are all ints that fit (see ``_are_int32s``). An
+# array of another library is converted by numpy first.
 def _to_matrix(value: Any, path: str, elements: _Elements) -> npt.NDArray[Any]:
     if _is_array_like(value):
         value = np.asarray(value)
@@ -582,7 +588,15 @@ def _to_matrix(value: Any, path: str, elements: _Elements) -> npt.NDArray[Any]:
     rows = [check_row(row, _element_path(path, index)) for index, row in enumerate(value)]
     _check_rows(rows, path)
     n_columns = len(rows[0]) if len(rows) > 0 else 0
+    if elements in (_NUMBERS, _NUMBERS_OR_STRINGS) and all(_are_int32s(row) for row in value):
+        return np.asarray(rows, dtype=np.int32).reshape(len(rows), n_columns)
     return _default_array(rows, path, elements).reshape(len(rows), n_columns)
+
+
+# Whether every element of a sequence of numbers is an int which fits in an ``int32``. A sequence of them becomes an
+# array of ``int32``, rather than of the default ``float32``.
+def _are_int32s(values: Any) -> bool:
+    return all(_is_int(value) and -(2**31) <= value < 2**31 for value in values)
 
 
 # Fail unless the rows of a matrix have the same length.
@@ -618,12 +632,10 @@ def _default_array(values: list[Any], path: str, elements: _Elements) -> npt.NDA
     return np.asarray(values, dtype=_STRING_DTYPE)
 
 
-# The elements of checked numbers or strings (a list, or a list of rows of the same length): the numbers, or the
-# strings, as is the first value. Fail on the first value of the other kind.
+# The elements of checked numbers or strings (a non-empty list, or a list of rows of the same length): the numbers, or
+# the strings, as is the first value. Fail on the first value of the other kind.
 def _unmixed_elements(values: list[Any], path: str) -> _Elements:
     array = np.asarray(values, dtype=object)
-    if array.size == 0:
-        return _NUMBERS
     is_strings = np.reshape([_is_str(value) for value in array.flat], array.shape)
     is_string = bool(is_strings.flat[0])
     mixed = np.argwhere(is_strings != is_string)
@@ -751,7 +763,8 @@ def from_wire(
     ``{"dtype": ..., "rows": ..., "columns": ..., "layout": ...}`` for a matrix). An array given as a buffer becomes an
     array of the buffer's dtype, and a matrix keeps the buffer's layout. An inline array (a matrix is a list of rows)
     becomes a C-ordered array of the default dtype of its elements (``float32`` for floats, ``int32`` for ints,
-    ``bool``, and ``StringDType`` for strings). A reference to a buffer of indices may give their ``base`` (0 or 1), and
+    ``bool``, and ``StringDType`` for strings). Numbers which are all ints that fit in an ``int32`` become ``int32``,
+    as TS and Julia read them. A reference to a buffer of indices may give their ``base`` (0 or 1), and
     they become 0-based. The references which read a buffer the same way share one (read-only) array. Raises a
     ``ValueError`` naming the path (starting with the ``name``) of anything which doesn't fit the type, of another
     version, and if a buffer isn't referenced. The ``struct_type`` may be a union, such as ``Graph``, whose value is
@@ -812,6 +825,28 @@ def _call_driver(call_name: str, call_arguments: list[Any]) -> Any:
             f"no driver is set to make the call {call_name} of the SomeGraphs page (import somegraphspy)"
         )
     return _DRIVER(call_name, call_arguments)
+
+
+# The code which does the graph operations of the package of the language (see ``set_graph_operations``), or ``None``
+# before one is set.
+_GRAPH_OPERATIONS: Callable[[str, SchemaStruct, dict[str, Any]], Any] | None = None
+
+
+def set_graph_operations(operations: Callable[[str, SchemaStruct, dict[str, Any]], Any] | None) -> None:
+    """
+    Set the code which does the graph operations which the package of the language writes by hand, or clear it with
+    ``None``. ``somegraphspy`` sets it when it is imported. The code takes the name of an operation (the name of the
+    method which calls it), the object it works on, and its keyword arguments, and returns its result.
+    """
+    global _GRAPH_OPERATIONS  # pylint: disable=global-statement
+    _GRAPH_OPERATIONS = operations
+
+
+# The result of a graph operation, which the code of the package does. Fail if no code is set.
+def _call_graph_operation(operation_name: str, value: SchemaStruct, arguments: dict[str, Any]) -> Any:
+    if _GRAPH_OPERATIONS is None:
+        raise RuntimeError(f"no code is set to do the graph operation {operation_name} (import somegraphspy)")
+    return _GRAPH_OPERATIONS(operation_name, value, arguments)
 
 
 # The parsed message of a page of a value: ``{"message": <wire JSON>, "buffers": [<base64>, ...]}``.
@@ -1182,21 +1217,25 @@ def _read_maybe(
     return read
 
 
-# A reader of a vector, given either inline (as an array of the default dtype) or as a reference to a binary buffer
-# (as an array of its dtype).
+# A reader of a vector, given either inline (as an array of the default dtype, or of ``int32`` for numbers which are all
+# ints that fit) or as a reference to a binary buffer (as an array of its dtype).
 def _read_array(elements: _Elements) -> Callable[[Any, _WireReader, str], npt.NDArray[Any]]:
     read_values = _read_sequence(elements.read_element, is_never_empty=True)
 
     def read(json: Any, reader: _WireReader, path: str) -> npt.NDArray[Any]:
         if isinstance(json, dict):
             return _read_buffer(json, reader, path, elements, 1)
-        return _default_array(read_values(json, reader, path), path, elements)
+        values = read_values(json, reader, path)
+        if elements in (_NUMBERS, _NUMBERS_OR_STRINGS) and _are_int32s(json):
+            return np.asarray(json, dtype=np.int32)
+        return _default_array(values, path, elements)
 
     return read
 
 
-# A reader of a matrix, given either inline (as a list of rows, which becomes a C-ordered array of the default dtype) or
-# as a reference to a binary buffer (as an array of its dtype, in its layout).
+# A reader of a matrix, given either inline (as a list of rows, which becomes a C-ordered array of the default dtype, or
+# of ``int32`` for numbers which are all ints that fit) or as a reference to a binary buffer (as an array of its dtype,
+# in its layout).
 def _read_matrix(elements: _Elements) -> Callable[[Any, _WireReader, str], npt.NDArray[Any]]:
     read_rows = _read_sequence(_read_sequence(elements.read_element, is_never_empty=True), is_never_empty=True)
 
@@ -1205,6 +1244,8 @@ def _read_matrix(elements: _Elements) -> Callable[[Any, _WireReader, str], npt.N
             return _read_buffer(json, reader, path, elements, 2)
         rows = read_rows(json, reader, path)
         _check_rows(rows, path)
+        if elements in (_NUMBERS, _NUMBERS_OR_STRINGS) and all(_are_int32s(row) for row in json):
+            return np.asarray(json, dtype=np.int32)
         return _default_array(rows, path, elements)
 
     return read
@@ -1939,6 +1980,31 @@ class Graph(SchemaStruct):
         """
         How to display it.
         """
+
+    def flip_axes(self) -> Self:
+        """
+        A new graph with the axes of this one flipped: X and Y, or the rows and the columns of a heatmap. It shares the
+        arrays and matrices of this graph. This graph stays as it was. Raises a ``ValueError`` if the graph is of a kind
+        which has no axes to flip. The package of the language does it, by the code it sets with
+        :py:obj:`set_graph_operations`.
+        """
+        return cast(Self, _call_graph_operation("flip_axes", self, {}))
+
+    def flip_axes_in_place(self) -> Self:
+        """
+        Flip the axes of this graph: X and Y, or the rows and the columns of a heatmap. Returns this graph. Raises a
+        ``ValueError`` if the graph is of a kind which has no axes to flip. The package of the language does it, by the
+        code it sets with :py:obj:`set_graph_operations`.
+        """
+        return cast(Self, _call_graph_operation("flip_axes_in_place", self, {}))
+
+    def clone_sharing_data(self) -> Self:
+        """
+        A clone of this graph which shares its arrays and matrices. Every struct it holds is new, so setting a field of
+        the clone, or of a struct it holds, leaves this graph as it is. The package of the language does it, by the code
+        it sets with :py:obj:`set_graph_operations`.
+        """
+        return cast(Self, _call_graph_operation("clone_sharing_data", self, {}))
 
 
 class Palette(SchemaStruct):
@@ -4245,6 +4311,15 @@ class VectorEntitiesData(SchemaStruct):
         """
         self._order = None if value is None else _to_array(value, "VectorEntitiesData.order", _INDICES)
 
+    def add_hovers(self, hovers: npt.ArrayLike, *, title: str | None = None) -> None:
+        """
+        Add a line to the hover of each of the entities: its text, prefixed by the ``title`` (if any) as
+        ``title: text``. The hover lines of the same entities must all have the same size. Raises a ``ValueError`` if
+        the texts don't fit the entities, or if the entities already have hover lines of another size. The package of
+        the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        _call_graph_operation("add_hovers", self, {"hovers": hovers, "title": title})
+
 
 class ArrangementData(SchemaStruct):
     """
@@ -4473,6 +4548,15 @@ class MatrixEntitiesData(SchemaStruct):
                 pairs_member=None,
             )
         )(value, "MatrixEntitiesData.hover_lines")
+
+    def add_hovers(self, hovers: npt.ArrayLike, *, title: str | None = None) -> None:
+        """
+        Add a line to the hover of each of the entities: its text, prefixed by the ``title`` (if any) as
+        ``title: text``. The hover lines of the same entities must all have the same size. Raises a ``ValueError`` if
+        the texts don't fit the entities, or if the entities already have hover lines of another size. The package of
+        the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        _call_graph_operation("add_hovers", self, {"hovers": hovers, "title": title})
 
 
 class AnnotationData(SchemaStruct):
