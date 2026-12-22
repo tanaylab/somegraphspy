@@ -20,7 +20,9 @@ from collections.abc import Sequence
 from enum import Enum
 from json import dumps
 from json import loads
+from os import PathLike
 from types import EllipsisType
+from typing import TYPE_CHECKING
 from typing import Any
 from typing import ClassVar
 from typing import Generic
@@ -32,6 +34,11 @@ from typing import cast
 
 import numpy as np
 import numpy.typing as npt
+
+if TYPE_CHECKING:
+    from somegraphspy import Drawing
+    from somegraphspy import GraphFigure
+
 
 __all__ = [
     "AbstractGraphConfiguration",
@@ -1988,7 +1995,7 @@ class Graph(SchemaStruct):
         which has no axes to flip. The package of the language does it, by the code it sets with
         :py:obj:`set_graph_operations`.
         """
-        return cast(Self, _call_graph_operation("flip_axes", self, {}))
+        return cast("Self", _call_graph_operation("flip_axes", self, {}))
 
     def flip_axes_in_place(self) -> Self:
         """
@@ -1996,7 +2003,7 @@ class Graph(SchemaStruct):
         ``ValueError`` if the graph is of a kind which has no axes to flip. The package of the language does it, by the
         code it sets with :py:obj:`set_graph_operations`.
         """
-        return cast(Self, _call_graph_operation("flip_axes_in_place", self, {}))
+        return cast("Self", _call_graph_operation("flip_axes_in_place", self, {}))
 
     def clone_sharing_data(self) -> Self:
         """
@@ -2004,7 +2011,63 @@ class Graph(SchemaStruct):
         the clone, or of a struct it holds, leaves this graph as it is. The package of the language does it, by the code
         it sets with :py:obj:`set_graph_operations`.
         """
-        return cast(Self, _call_graph_operation("clone_sharing_data", self, {}))
+        return cast("Self", _call_graph_operation("clone_sharing_data", self, {}))
+
+    def compile(self, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...) -> GraphFigure:
+        """
+        The figure of this graph, with its sizes. The ``size`` gives the length in whole pixels of each dimension which
+        the graph's configuration leaves free (it gives neither its ``size`` nor its ``data_size``). A length left out
+        is Plotly's default: 700 for the width, and 450 for the height. The figure grows if needed to fit the graph.
+        Raises a ``ValueError`` for a given length of a dimension which the configuration fixes. The package of the
+        language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        return cast("GraphFigure", _call_graph_operation("compile", self, {"size": size}))
+
+    def render(self, *, format: DrawingFormat, size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...) -> Drawing:
+        """
+        A drawing of this graph in the ``format``, at the ``size`` which :py:meth:`compile` takes. Raises a
+        ``ValueError`` for any given length of an HTML page, since the page lays out the graph at each size it is shown
+        at. The package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        return cast("Drawing", _call_graph_operation("render", self, {"format": format, "size": size}))
+
+    def show(
+        self,
+        *,
+        format: DrawingFormat | EllipsisType = ...,
+        directory: str | PathLike[str] | None | EllipsisType = ...,
+        base_path: str | PathLike[str] | EllipsisType = ...,
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
+    ) -> None:
+        """
+        Render this graph (see :py:meth:`render`), then show the drawing where there is a display (a notebook), and save
+        it in the ``directory`` if it isn't ``None``. The file is the ``base_path`` with the suffix of the format (see
+        ``FILE_SUFFIXES``), and a relative ``base_path`` is in the ``directory``. The default ``format`` and
+        ``directory`` are those which the package of the language sets as the figure defaults. The default ``base_path``
+        is the graph kind's (see ``DEFAULT_BASE_PATHS``). The package of the language does it, by the code it sets with
+        :py:obj:`set_graph_operations`.
+        """
+        _call_graph_operation(
+            "show", self, {"format": format, "directory": directory, "base_path": base_path, "size": size}
+        )
+
+    def save(
+        self,
+        *,
+        format: DrawingFormat | EllipsisType = ...,
+        directory: str | PathLike[str] | None | EllipsisType = ...,
+        base_path: str | PathLike[str] | EllipsisType = ...,
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
+    ) -> None:
+        """
+        Render this graph (see :py:meth:`render`), then save the drawing in a file, as :py:meth:`show` does, and show
+        nothing. The default ``format`` and ``directory`` are those which the package of the language sets as the figure
+        defaults. The default ``base_path`` is the graph kind's (see ``DEFAULT_BASE_PATHS``). The package of the
+        language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        _call_graph_operation(
+            "save", self, {"format": format, "directory": directory, "base_path": base_path, "size": size}
+        )
 
 
 class Palette(SchemaStruct):
@@ -3631,6 +3694,10 @@ class ColorsConfiguration(SchemaStruct):
     If the ``legend`` is shown, categorical colors (cases 7 and 8 above) will be shown in a legend; numerical colors
     will be shown in a color scale. Either takes its place in the side panel (see :py:obj:`FigureConfiguration`). A
     color scale is half the plot's height by default.
+
+    A categorical legend has an entry per category of the shown entities, except the empty one, so it lists only what is
+    drawn. The legend of an annotation lists its entries in the order of the palette. A legend without entries isn't
+    shown at all.
 
     If ``title`` is specified, it will be used when showing the legend (whatever it is). However, in some cases the
     correct title depends on the data set, so you can override this in the data.
@@ -5259,6 +5326,10 @@ class PointsData(SchemaStruct):
     The ``label_directions`` give the points shown with a label (see :py:obj:`LabelsConfiguration`). Each is the general
     direction of the label of its point (see :py:obj:`LabelDirection`), or ``None`` for no label. The label is the
     point's name, so specifying any direction requires the names. Hidden points have no labels.
+
+    The figure may split the points between several traces (e.g., one per category of colors). Each trace holds in its
+    ``customdata`` the index of the entity of each of its points. This index is 1-based in every language. So a
+    selection in an interactive figure maps back to the entities.
     """
 
     __slots__ = ("label_directions", "_colors", "_sizes", "_entities")
