@@ -10,6 +10,8 @@ writing into them changes the graph.
 # The juliacall module ``sources`` has aliases of the same names.
 # pylint: disable=duplicate-code
 
+import json
+from types import EllipsisType
 from typing import Any
 from typing import Callable
 from typing import NamedTuple
@@ -25,20 +27,28 @@ from .somegraphs_schema import ColorsConfiguration
 from .somegraphs_schema import ColorsConfigurationFields
 from .somegraphs_schema import Graph
 from .somegraphs_schema import HeatmapSide
+from .somegraphs_schema import HoverFormat
 from .somegraphs_schema import LegendConfiguration
 from .somegraphs_schema import MatrixConfigurationFields
 from .somegraphs_schema import MatrixDataFields
 from .somegraphs_schema import MatrixEntitiesData
 from .somegraphs_schema import MatrixFields
+from .somegraphs_schema import MatrixHoverLine
+from .somegraphs_schema import MatrixHoverTexts
+from .somegraphs_schema import MatrixHoverValues
 from .somegraphs_schema import MatrixValuesData
 from .somegraphs_schema import PartFields
 from .somegraphs_schema import ScaleConfiguration
 from .somegraphs_schema import SchemaStruct
 from .somegraphs_schema import SizesConfiguration
 from .somegraphs_schema import SizesConfigurationFields
+from .somegraphs_schema import Tree
 from .somegraphs_schema import VectorDataFields
 from .somegraphs_schema import VectorEntitiesData
 from .somegraphs_schema import VectorFields
+from .somegraphs_schema import VectorHoverLine
+from .somegraphs_schema import VectorHoverTexts
+from .somegraphs_schema import VectorHoverValues
 from .somegraphs_schema import VectorValuesData
 
 __all__ = [
@@ -59,6 +69,13 @@ __all__ = [
     "VectorDataSinks",
     "get_matrix_names_data",
     "get_vector_names_data",
+    "put_matrix_data",
+    "put_matrix_names_data",
+    "put_vector_data",
+    "put_vector_mask_data",
+    "put_vector_names_data",
+    "put_vector_order_data",
+    "put_vector_tree_data",
     "visit_configuration_sinks",
     "visit_data_sinks",
     "visit_graph_parts",
@@ -176,9 +193,67 @@ def visit_graph_parts(visitor: Callable[[Any], None], target: Sinks | Graph) -> 
         _visit_part(visitor, part, visited)
 
 
+def put_vector_data(
+    sinks: VectorDataSinks,
+    value_per_entry: npt.ArrayLike,
+    *,
+    title: str | None = None,
+    hover_title: str | None | EllipsisType = ...,
+    hover_format: HoverFormat | None = None,
+    is_hovered: bool = True,
+) -> None:
+    """
+    Put a ``value_per_entry`` (numbers or strings) into the ``sinks``: as the values of a role, with the ``title``, and
+    as a hover line of the entities, unless it isn't ``is_hovered``. Values which only arrange the entries, whose
+    numbers mean nothing to the viewer, aren't hovered. The ``hover_title`` is the prefix of the hover line. It is the
+    ``title`` if it is left out, and ``None`` gives no prefix. The ``hover_format`` says how to show each value in the
+    hover line (e.g. as a percent). By default, a number is shown with 3 significant digits.
+
+    The values are stored as they are: their configuration put says how to show them. That put should match the
+    ``hover_format`` (e.g. a percent axis and a percent hover). A sink of a matrix, which has no place for a value per
+    entity, is a ``ValueError``, and so are entities which already have hover lines of another size.
+    """
+    values = VectorValuesData(vector=value_per_entry).vector
+    if values is None:
+        raise ValueError("put_vector_data.value_per_entry: expected numbers or strings, got None")
+    line_title = title if isinstance(hover_title, EllipsisType) else hover_title
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, VectorValuesData):
+            leaf.vector = values
+            leaf.title = title
+        elif isinstance(leaf, VectorEntitiesData):
+            if is_hovered:
+                _add_vector_hover_line(
+                    leaf, VectorHoverValues(values=values, title=line_title, hover_format=hover_format)
+                )
+        elif not isinstance(leaf, ArrangementData):
+            # The arrangement of a heatmap side is written through its own views (its groups, its subgroups).
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
+def put_vector_names_data(sinks: VectorDataSinks, name_per_entry: npt.ArrayLike) -> None:
+    """
+    Name the entities of the ``sinks``. Where the graph has room to label the entities, the names are their tick labels.
+    They are also the first line of the hover of each entity. Entities which already have names must have the same
+    names, in the same order, so the values written so far stay under their names. A sink of a matrix, which has no
+    place for a value per entity, is a ``ValueError``, and so are entities which already have other names.
+    """
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, VectorEntitiesData):
+            _put_entities_names(leaf, name_per_entry)
+        elif isinstance(leaf, MatrixDataLeaf):
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
 def get_vector_names_data(sinks: VectorDataSinks) -> npt.NDArray[Any] | None:
     """
-    The names of the entities of the ``sinks``, as ``put_vector_names_data`` gave them, or ``None`` if none of the
+    The names of the entities of the ``sinks``, as :py:obj:`put_vector_names_data` gave them, or ``None`` if none of the
     entities have names. This lets a fill get the data of the entities which were already named, without being told
     again which entries they are. Entities with no names don't count. Sinks which reach entities with different names
     are a ``ValueError``.
@@ -190,11 +265,111 @@ def get_vector_names_data(sinks: VectorDataSinks) -> npt.NDArray[Any] | None:
     return names
 
 
+def put_vector_mask_data(sinks: VectorDataSinks, is_shown_per_entry: npt.ArrayLike) -> None:
+    """
+    Hide the entities of the ``sinks`` which the mask doesn't show. Hidden entities are still part of the data, so they
+    take part in whatever is computed from it, unless the configuration says otherwise. A sink of a matrix, which has no
+    place for a value per entity, is a ``ValueError``.
+    """
+    mask = VectorEntitiesData(mask=is_shown_per_entry).mask
+    if mask is None:
+        raise ValueError("put_vector_mask_data.is_shown_per_entry: expected booleans, got None")
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, VectorEntitiesData):
+            leaf.mask = mask
+        elif isinstance(leaf, MatrixDataLeaf):
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
+def put_vector_order_data(sinks: VectorDataSinks, order: npt.ArrayLike) -> None:
+    """
+    Give the entities of the ``sinks`` an ``order``: a permutation of their (0-based) indices. What the order means
+    depends on the graph: the order the points are drawn in, the order of the bars, or the layout of a heatmap side. A
+    sink of a matrix, which has no place for a value per entity, is a ``ValueError``.
+    """
+    indices = VectorEntitiesData(order=order).order
+    if indices is None:
+        raise ValueError("put_vector_order_data.order: expected indices, got None")
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, VectorEntitiesData):
+            leaf.order = indices
+        elif isinstance(leaf, MatrixDataLeaf):
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
+def put_vector_tree_data(sinks: VectorDataSinks, hclust: Tree | None) -> None:
+    """
+    Give the arrangement of the ``sinks`` (of the sides of a heatmap among them) a clustering tree of its entries, or
+    ``None`` for none. A sink of a matrix, which has no place for a value per entity, is a ``ValueError``.
+    """
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, ArrangementData):
+            leaf.hclust = hclust
+        elif isinstance(leaf, MatrixDataLeaf):
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
+def put_matrix_data(
+    sinks: MatrixDataSinks,
+    value_per_row_per_column: npt.ArrayLike,
+    *,
+    title: str | None = None,
+    hover_title: str | None | EllipsisType = ...,
+    hover_format: HoverFormat | None = None,
+) -> None:
+    """
+    Put a ``value_per_row_per_column`` into the ``sinks``: as the values of the entries, with the ``title``, and as a
+    hover line of the cells. The twin of :py:obj:`put_vector_data`, with the same ``hover_title`` and ``hover_format``.
+    The entities of the rows and of the columns aren't written. Each of them is sized by one side, so they are named by
+    :py:obj:`put_matrix_names_data`. A sink of a vector, which has no place for a value per entry of a matrix, is a
+    ``ValueError``, and so are cells which already have hover lines of another size.
+    """
+    matrix = MatrixValuesData(matrix=value_per_row_per_column).matrix
+    if matrix is None:
+        raise ValueError("put_matrix_data.value_per_row_per_column: expected a matrix of numbers, got None")
+    line_title = title if isinstance(hover_title, EllipsisType) else hover_title
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, MatrixValuesData):
+            leaf.matrix = matrix
+            leaf.title = title
+        elif isinstance(leaf, MatrixEntitiesData):
+            _add_matrix_hover_line(leaf, MatrixHoverValues(values=matrix, title=line_title, hover_format=hover_format))
+        else:
+            raise ValueError(f"can't put a value per matrix entry into a vector sink: {type(leaf).__name__}")
+
+    visit_data_sinks(put_into, sinks)
+
+
+def put_matrix_names_data(
+    sinks: MatrixDataSinks, *, name_per_row: npt.ArrayLike, name_per_column: npt.ArrayLike
+) -> None:
+    """
+    Name the rows and the columns of the matrix ``sinks``. The twin of :py:obj:`put_vector_names_data`, with the same
+    check of the names the entities already have. The rows and the columns are named together. A matrix is walked into
+    its entries only, so this is what reaches the entities of its sides. A configuration has no rows or columns, so it
+    is ignored. A sink of a vector, which has no rows or columns, is a ``ValueError``, and so are rows or columns which
+    already have other names.
+    """
+    for data_fields in _matrix_data_fields(sinks, "name"):
+        _put_entities_names(data_fields.rows_entities, name_per_row)
+        _put_entities_names(data_fields.columns_entities, name_per_column)
+
+
 def get_matrix_names_data(sinks: MatrixDataSinks) -> MatrixNames:
     """
-    The names of the rows and of the columns of the matrix ``sinks``, as ``put_matrix_names_data`` gave them. The twin
-    of :py:obj:`get_vector_names_data`. Each is ``None`` if they have none. A sink of a vector, which has no rows or
-    columns, is a ``ValueError``, and so are sinks which reach rows, or columns, with different names.
+    The names of the rows and of the columns of the matrix ``sinks``, as :py:obj:`put_matrix_names_data` gave them.
+    The twin of :py:obj:`get_vector_names_data`. Each is ``None`` if they have none. A sink of a vector, which has no
+    rows or columns, is a ``ValueError``, and so are sinks which reach rows, or columns, with different names.
     """
     name_per_row: npt.NDArray[Any] | None = None
     name_per_column: npt.NDArray[Any] | None = None
@@ -309,3 +484,66 @@ def _merged_names(names: npt.NDArray[Any] | None, other_names: npt.NDArray[Any] 
     if other_names is not None and not np.array_equal(names, other_names):
         raise ValueError("the sinks have entities with different names")
     return names
+
+
+# The error of a matrix ``leaf`` given to a put of a value per entity.
+def _matrix_sink_error(leaf: DataLeaf) -> ValueError:
+    return ValueError(f"can't put a value per entity into a matrix sink: {type(leaf).__name__}")
+
+
+# Name the ``entities``, unless they already have other names.
+def _put_entities_names(entities: VectorEntitiesData, name_per_entry: npt.ArrayLike) -> None:
+    if name_per_entry is None:
+        raise ValueError("expected the names of the entities, got None")
+    if entities.names is not None and not np.array_equal(entities.names, name_per_entry):
+        raise ValueError(
+            f"the names: {_names_text(name_per_entry)}\n"
+            f"differ from the names the entities already have: {_names_text(entities.names)}"
+        )
+    entities.names = name_per_entry
+
+
+# Some names as a JSON array, for errors.
+def _names_text(names: npt.ArrayLike) -> str:
+    return json.dumps([str(name) for name in np.asarray(names)])
+
+
+# Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines
+# is a new one, since a list in a graph is never changed in place.
+def _add_vector_hover_line(entities: VectorEntitiesData, line: VectorHoverLine) -> None:
+    if len(entities.hover_lines) > 0:
+        _check_hover_line_size(_vector_hover_line_size(entities.hover_lines[0]), _vector_hover_line_size(line))
+    entities.hover_lines = [*entities.hover_lines, line]
+
+
+# Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.
+def _add_matrix_hover_line(entities: MatrixEntitiesData, line: MatrixHoverLine) -> None:
+    if len(entities.hover_lines) > 0:
+        _check_hover_line_size(_matrix_hover_line_size(entities.hover_lines[0]), _matrix_hover_line_size(line))
+    entities.hover_lines = [*entities.hover_lines, line]
+
+
+# Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.
+def _check_hover_line_size(existing_size: int | str, added_size: int | str) -> None:
+    if added_size != existing_size:
+        raise ValueError(
+            f"invalid size of added hovers: {added_size}\nis different from size of existing hovers: {existing_size}"
+        )
+
+
+# The number of entities of a vector hover line.
+def _vector_hover_line_size(line: VectorHoverLine) -> int:
+    if isinstance(line, VectorHoverTexts):
+        return len(line.texts)
+    assert isinstance(line, VectorHoverValues)
+    return len(line.values)
+
+
+# The size of a matrix hover line, as ``rows x columns``.
+def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
+    if isinstance(line, MatrixHoverTexts):
+        rows, columns = line.texts.shape
+    else:
+        assert isinstance(line, MatrixHoverValues)
+        rows, columns = line.values.shape
+    return f"{rows} x {columns}"

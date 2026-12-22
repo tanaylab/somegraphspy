@@ -4,7 +4,7 @@ calls a function on its sinks in its graph, and expects the graph's data (and co
 returns. The cases of the functions which ``somegraphspy`` does run here.
 """
 
-# pylint: disable=missing-function-docstring
+# pylint: disable=missing-function-docstring,duplicate-code
 
 import json
 from pathlib import Path
@@ -17,21 +17,44 @@ import pytest
 
 from somegraphspy.schema_sources import get_matrix_names_data
 from somegraphspy.schema_sources import get_vector_names_data
+from somegraphspy.schema_sources import put_matrix_data
+from somegraphspy.schema_sources import put_matrix_names_data
+from somegraphspy.schema_sources import put_vector_data
+from somegraphspy.schema_sources import put_vector_mask_data
+from somegraphspy.schema_sources import put_vector_names_data
+from somegraphspy.schema_sources import put_vector_order_data
+from somegraphspy.schema_sources import put_vector_tree_data
 from somegraphspy.schema_sources import visit_graph_parts
+from somegraphspy.somegraphs_schema import ArrangementData
 from somegraphspy.somegraphs_schema import Graph
 from somegraphspy.somegraphs_schema import HeatmapSide
 from somegraphspy.somegraphs_schema import PartFields
 from somegraphspy.somegraphs_schema import SchemaStruct
+from somegraphspy.somegraphs_schema import Tree
+from somegraphspy.somegraphs_schema import to_wire
 
 from .utilities import ERROR_OF_KIND
 from .utilities import assert_graph_state
 from .utilities import read_graph
+from .utilities import read_wire
 
 # The folder of the fixture sets.
 FIXTURES = Path(__file__).parent / "fixtures"
 
 # The functions of the cases which run here.
-FUNCTIONS = {"clone_sharing_data", "get_matrix_names_data", "get_vector_names_data", "visit_graph_parts"}
+FUNCTIONS = {
+    "clone_sharing_data",
+    "get_matrix_names_data",
+    "get_vector_names_data",
+    "put_matrix_data",
+    "put_matrix_names_data",
+    "put_vector_data",
+    "put_vector_mask_data",
+    "put_vector_names_data",
+    "put_vector_order_data",
+    "put_vector_tree_data",
+    "visit_graph_parts",
+}
 
 # The cases of the fixture which run here, one JSON file each.
 CASE_PATHS = [
@@ -86,7 +109,40 @@ def _case_result(graph: Graph, inputs: Mapping[str, Any]) -> Mapping[str, Any] |
     if function == "get_matrix_names_data":
         name_per_row, name_per_column = get_matrix_names_data(sinks)
         return {"name_per_row": _listed(name_per_row), "name_per_column": _listed(name_per_column)}
-    raise AssertionError(f"no runner of the function {function}")
+    given = inputs["arguments"]
+    if function == "put_vector_data":
+        put_vector_data(sinks, given["value_per_entry"], **_data_options(given))
+    elif function == "put_vector_names_data":
+        put_vector_names_data(sinks, given["name_per_entry"])
+    elif function == "put_vector_mask_data":
+        put_vector_mask_data(sinks, given["is_shown_per_entry"])
+    elif function == "put_vector_order_data":
+        put_vector_order_data(sinks, given["order"])
+    elif function == "put_vector_tree_data":
+        put_vector_tree_data(sinks, _read_tree(given["hclust"]))
+    elif function == "put_matrix_data":
+        put_matrix_data(sinks, given["value_per_row_per_column"], **_data_options(given))
+    elif function == "put_matrix_names_data":
+        put_matrix_names_data(sinks, name_per_row=given["name_per_row"], name_per_column=given["name_per_column"])
+    else:
+        raise AssertionError(f"no runner of the function {function}")
+    return None
+
+
+# The keyword arguments of a data put, from the arguments of a case. A hover format is a wire value.
+def _data_options(given: Mapping[str, Any]) -> dict[str, Any]:
+    options = {name: given[name] for name in ("title", "hover_title", "is_hovered") if name in given}
+    if given.get("hover_format") is not None:
+        options["hover_format"] = read_wire("HoverFormat", given["hover_format"])
+    return options
+
+
+# A tree (or ``None``), from its value in a wire message whose arrays are inline. A tree isn't a type of the schema. It
+# is only a field of one, so it is read as the ``hclust`` of an arrangement.
+def _read_tree(value: Any) -> Tree | None:
+    arrangement = read_wire("ArrangementData", {**json.loads(to_wire(ArrangementData())[0])["value"], "hclust": value})
+    assert isinstance(arrangement, ArrangementData)
+    return arrangement.hclust
 
 
 # Names as a list, as a case expects them.
