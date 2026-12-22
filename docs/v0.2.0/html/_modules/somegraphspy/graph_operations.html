@@ -81,7 +81,17 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">BandsConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">BandsData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatmapGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabelDirection</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinesGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverTexts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverValues</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PointsGraph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaStruct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SelectionData</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"graph_operation"</span><span class="p">]</span>
 
@@ -116,9 +126,149 @@
     <span class="k">return</span> <span class="n">value</span>
 
 
+<span class="c1"># Each label direction mirrored across the rising diagonal, which is what swapping X and Y does to it. The directions</span>
+<span class="c1"># which aren't listed stay as they are.</span>
+<span class="n">_FLIPPED_LABEL_DIRECTIONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">UpDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">RightDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">RightDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">UpDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">DownRightDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">UpLeftDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">UpLeftDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">DownRightDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">DownDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">LeftDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">LeftDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">DownDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">AwayFromTopLeftDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">AwayFromBottomRightDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">AwayFromBottomRightDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">AwayFromTopLeftDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">TowardsTopLeftDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">TowardsBottomRightDirection</span><span class="p">,</span>
+    <span class="n">LabelDirection</span><span class="o">.</span><span class="n">TowardsBottomRightDirection</span><span class="p">:</span> <span class="n">LabelDirection</span><span class="o">.</span><span class="n">TowardsTopLeftDirection</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<span class="c1"># A new graph with the axes of a graph flipped, which shares the graph's data. The graph stays as it was.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_axes</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">SchemaStruct</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SchemaStruct</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_flip_axes_in_place</span><span class="p">(</span><span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">graph</span><span class="p">))</span>
+
+
+<span class="c1"># Flip the axes of a graph in place: X and Y of a points, line or lines graph, or the rows and the columns of a heatmap</span>
+<span class="c1"># graph. A flip changes the graph's own structs. It never changes an array in place, so a clone which shares the data</span>
+<span class="c1"># may be flipped.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_axes_in_place</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">SchemaStruct</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SchemaStruct</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">PointsGraph</span><span class="p">):</span>
+        <span class="n">_flip_points_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">LineGraph</span><span class="p">):</span>
+        <span class="n">_flip_line_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">LinesGraph</span><span class="p">):</span>
+        <span class="n">_flip_lines_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">HeatmapGraph</span><span class="p">):</span>
+        <span class="n">_flip_heatmap_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't flip the axes of a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">, which has no axes to flip"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">graph</span>
+
+
+<span class="c1"># Flip X and Y of a points graph: its values, axes and bands, the directions of its labels, and its selection.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_points_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">PointsGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">x</span>
+    <span class="n">_flip_selection</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">selection</span><span class="p">)</span>
+    <span class="n">directions</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">points</span><span class="o">.</span><span class="n">label_directions</span>
+    <span class="k">if</span> <span class="n">directions</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">points</span><span class="o">.</span><span class="n">label_directions</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="kc">None</span> <span class="k">if</span> <span class="n">direction</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_FLIPPED_LABEL_DIRECTIONS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">direction</span><span class="p">,</span> <span class="n">direction</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">direction</span> <span class="ow">in</span> <span class="n">directions</span>
+        <span class="p">]</span>
+    <span class="n">_flip_axes_and_bands</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+
+
+<span class="c1"># Flip X and Y of a line graph: its values, axes and bands.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_line_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">LineGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">x</span>
+    <span class="n">_flip_axes_and_bands</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+
+
+<span class="c1"># Flip X and Y of a lines graph: the values of each line, its axes and its bands.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_lines_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">LinesGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">lines</span><span class="p">:</span>
+        <span class="n">line</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">x</span>
+    <span class="n">_flip_axes_and_bands</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+
+
+<span class="c1"># Flip the axes and the bands of a points, line or lines graph: its X and Y axes swap, its vertical and horizontal</span>
+<span class="c1"># bands swap, and its diagonal bands flip across the X = Y line.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_axes_and_bands</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">PointsGraph</span> <span class="o">|</span> <span class="n">LineGraph</span> <span class="o">|</span> <span class="n">LinesGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">configuration</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">configuration</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">x_axis</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">y_axis</span> <span class="o">=</span> <span class="n">configuration</span><span class="o">.</span><span class="n">y_axis</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">x_axis</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">vertical_bands</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">horizontal_bands</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">horizontal_bands</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">vertical_bands</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">vertical_bands</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">horizontal_bands</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">horizontal_bands</span><span class="p">,</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">vertical_bands</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">_flip_diagonal_bands</span><span class="p">(</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">diagonal_bands</span><span class="p">,</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">diagonal_bands</span><span class="p">,</span>
+        <span class="n">is_log</span><span class="o">=</span><span class="n">configuration</span><span class="o">.</span><span class="n">x_axis</span><span class="o">.</span><span class="n">scale</span><span class="o">.</span><span class="n">log_base</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="c1"># Flip diagonal bands across the X = Y line. A band's line is Y = X + offset. The low band is below its line, and the</span>
+<span class="c1"># high band above it, so the two swap. Each offset is negated on a linear scale, and inverted on a log scale, where it</span>
+<span class="c1"># is a fold. Both axes have the same scale.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_diagonal_bands</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">BandsData</span><span class="p">,</span> <span class="n">configuration</span><span class="p">:</span> <span class="n">BandsConfiguration</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">is_log</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flipped</span><span class="p">(</span><span class="n">offset</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">is_log</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">offset</span>
+        <span class="c1"># ``0 - offset`` rather than ``-offset``, so an offset of 0 stays 0 rather than -0.</span>
+        <span class="k">return</span> <span class="mi">0</span> <span class="o">-</span> <span class="n">offset</span>
+
+    <span class="n">data</span><span class="o">.</span><span class="n">low_offset</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">middle_offset</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">high_offset</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">flipped</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">high_offset</span><span class="p">),</span>
+        <span class="n">flipped</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">middle_offset</span><span class="p">),</span>
+        <span class="n">flipped</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">low_offset</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">high</span> <span class="o">=</span> <span class="n">configuration</span><span class="o">.</span><span class="n">high</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">low</span>
+    <span class="k">for</span> <span class="n">band</span> <span class="ow">in</span> <span class="p">(</span><span class="n">configuration</span><span class="o">.</span><span class="n">low</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">middle</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">high</span><span class="p">):</span>
+        <span class="n">band</span><span class="o">.</span><span class="n">offset</span> <span class="o">=</span> <span class="n">flipped</span><span class="p">(</span><span class="n">band</span><span class="o">.</span><span class="n">offset</span><span class="p">)</span>
+
+
+<span class="c1"># Flip the rows and the columns of a heatmap graph: its sides, and the transpose of its entries, of the hover lines of</span>
+<span class="c1"># its cells, and of the ``arrange_by`` of each side. A transpose shares the values of its matrix.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_heatmap_graph</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">HeatmapGraph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">data</span>
+    <span class="n">configuration</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">configuration</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">entries</span>
+    <span class="k">if</span> <span class="n">entries</span><span class="o">.</span><span class="n">matrix</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">entries</span><span class="o">.</span><span class="n">matrix</span> <span class="o">=</span> <span class="n">entries</span><span class="o">.</span><span class="n">matrix</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">cells</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">MatrixHoverTexts</span><span class="p">):</span>
+            <span class="n">line</span><span class="o">.</span><span class="n">texts</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">texts</span><span class="o">.</span><span class="n">T</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">MatrixHoverValues</span><span class="p">):</span>
+            <span class="n">line</span><span class="o">.</span><span class="n">values</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">rows</span>
+    <span class="k">for</span> <span class="n">side</span> <span class="ow">in</span> <span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">):</span>
+        <span class="n">arrangement</span> <span class="o">=</span> <span class="n">side</span><span class="o">.</span><span class="n">arrangement</span>
+        <span class="k">if</span> <span class="n">arrangement</span><span class="o">.</span><span class="n">arrange_by</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">arrangement</span><span class="o">.</span><span class="n">arrange_by</span> <span class="o">=</span> <span class="n">arrangement</span><span class="o">.</span><span class="n">arrange_by</span><span class="o">.</span><span class="n">T</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">configuration</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">configuration</span><span class="o">.</span><span class="n">rows</span>
+
+
+<span class="c1"># Swap X and Y of a selection: of its box, or of each vertex of its polygon.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_flip_selection</span><span class="p">(</span><span class="n">selection</span><span class="p">:</span> <span class="n">SelectionData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">box</span> <span class="o">=</span> <span class="n">selection</span><span class="o">.</span><span class="n">box</span>
+    <span class="k">if</span> <span class="n">box</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">box</span><span class="o">.</span><span class="n">x0</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">x1</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">y0</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">y1</span> <span class="o">=</span> <span class="n">box</span><span class="o">.</span><span class="n">y0</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">y1</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">x0</span><span class="p">,</span> <span class="n">box</span><span class="o">.</span><span class="n">x1</span>
+    <span class="n">polygon</span> <span class="o">=</span> <span class="n">selection</span><span class="o">.</span><span class="n">polygon</span>
+    <span class="k">if</span> <span class="n">polygon</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">polygon</span><span class="p">:</span>
+            <span class="n">point</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">point</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">point</span><span class="o">.</span><span class="n">x</span>
+
+
 <span class="c1"># The code of each graph operation, by the name of its method.</span>
 <span class="n">_OPERATIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"clone_sharing_data"</span><span class="p">:</span> <span class="n">_clone_sharing_data</span><span class="p">,</span>
+    <span class="s2">"flip_axes"</span><span class="p">:</span> <span class="n">_flip_axes</span><span class="p">,</span>
+    <span class="s2">"flip_axes_in_place"</span><span class="p">:</span> <span class="n">_flip_axes_in_place</span><span class="p">,</span>
 <span class="p">}</span>
 </pre></div>
 
