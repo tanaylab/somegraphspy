@@ -17,4 +17,5 @@ API
   enums
   export_driver
   graph_operations
+  schema_sources
   pages

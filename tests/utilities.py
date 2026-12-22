@@ -18,6 +18,9 @@ from somegraphspy.somegraphs_schema import Graph
 from somegraphspy.somegraphs_schema import SchemaStruct
 from somegraphspy.somegraphs_schema import from_wire
 
+# The Python exception of each kind of error a fixture case expects.
+ERROR_OF_KIND = {"invalid": ValueError, "io": OSError, "internal": Exception}
+
 
 def read_wire(type_name: str, value: Any) -> SchemaStruct:
     """

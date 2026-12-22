@@ -21,11 +21,10 @@ from somegraphspy.somegraphs_schema import HeatmapGraph
 from somegraphspy.somegraphs_schema import HeatmapGraphPlacement
 from somegraphspy.somegraphs_schema import from_wire
 
+from .utilities import ERROR_OF_KIND
+
 # The cases of the page fixture, one JSON file each.
 CASE_PATHS = sorted((Path(__file__).parent / "fixtures" / "pages").glob("*.json"))
-
-# The Python exception of each kind of error a case expects.
-_ERROR_OF_KIND = {"invalid": ValueError, "io": OSError, "internal": Exception}
 
 
 def _wire(entry: Mapping[str, Any]) -> tuple[str, list[bytes]]:
@@ -63,7 +62,7 @@ def test_page_fixture(path: Path) -> None:
     if "expected" in case:
         assert _page(case["inputs"]) == case["expected"]
     else:
-        with pytest.raises(_ERROR_OF_KIND[case["error"]]):
+        with pytest.raises(ERROR_OF_KIND[case["error"]]):
             _page(case["inputs"])
 
 

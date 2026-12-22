@@ -1,0 +1,432 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somegraphspy.schema_sources &mdash; SomeGraphs 0.2.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SomeGraphs
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SomeGraphs</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">somegraphspy.schema_sources</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for somegraphspy.schema_sources</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Write data into graph objects: the sinks which a put writes, and the kind-neutral puts of data (see "Sinks and puts" in</span>
+<span class="sd">the usage page of somegraphsts). A put takes data in hand and writes it into its sinks. It never reads a data source.</span>
+
+<span class="sd">A sink is a view of a graph, which its ``..._fields`` methods (e.g. ``graph.x_axis_vector_fields()``) return, a half of</span>
+<span class="sd">a view, a side of a heatmap, or a leaf. The views hold no data of their own. They reference the graph's own structs, so</span>
+<span class="sd">writing into them changes the graph.</span>
+<span class="sd">"""</span>
+
+<span class="c1"># The juliacall module ``sources`` has aliases of the same names.</span>
+<span class="c1"># pylint: disable=duplicate-code</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrangementData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatmapSide</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">LegendConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixDataFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixValuesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PartFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScaleConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaStruct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorDataFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorValuesData</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"AnyContainer"</span><span class="p">,</span>
+    <span class="s2">"AnyLeaf"</span><span class="p">,</span>
+    <span class="s2">"AnySink"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationContainer"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationLeaf"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationSink"</span><span class="p">,</span>
+    <span class="s2">"DataContainer"</span><span class="p">,</span>
+    <span class="s2">"DataLeaf"</span><span class="p">,</span>
+    <span class="s2">"DataSink"</span><span class="p">,</span>
+    <span class="s2">"MatrixDataLeaf"</span><span class="p">,</span>
+    <span class="s2">"MatrixDataSinks"</span><span class="p">,</span>
+    <span class="s2">"MatrixNames"</span><span class="p">,</span>
+    <span class="s2">"Sinks"</span><span class="p">,</span>
+    <span class="s2">"VectorDataLeaf"</span><span class="p">,</span>
+    <span class="s2">"VectorDataSinks"</span><span class="p">,</span>
+    <span class="s2">"get_matrix_names_data"</span><span class="p">,</span>
+    <span class="s2">"get_vector_names_data"</span><span class="p">,</span>
+    <span class="s2">"visit_configuration_sinks"</span><span class="p">,</span>
+    <span class="s2">"visit_data_sinks"</span><span class="p">,</span>
+    <span class="s2">"visit_graph_parts"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: A leaf which holds a value per entity: the values of a role, the entities they belong to, or the arrangement of the</span>
+<span class="c1">#: entities of a heatmap side.</span>
+<span class="n">VectorDataLeaf</span> <span class="o">=</span> <span class="n">VectorValuesData</span> <span class="o">|</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">ArrangementData</span>
+
+<span class="c1">#: A leaf which holds a value per entry of a matrix: the entries of a heatmap, or the cells they belong to.</span>
+<span class="n">MatrixDataLeaf</span> <span class="o">=</span> <span class="n">MatrixValuesData</span> <span class="o">|</span> <span class="n">MatrixEntitiesData</span>
+
+<span class="c1">#: A leaf which holds graph data: a :py:obj:`VectorDataLeaf` or a :py:obj:`MatrixDataLeaf`.</span>
+<span class="n">DataLeaf</span> <span class="o">=</span> <span class="n">VectorDataLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span>
+
+<span class="c1">#: A leaf which holds graph configuration: how a role is shown.</span>
+<span class="n">ConfigurationLeaf</span> <span class="o">=</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">ScaleConfiguration</span> <span class="o">|</span> <span class="n">ColorsConfiguration</span> <span class="o">|</span> <span class="n">SizesConfiguration</span>
+
+<span class="c1">#: A :py:obj:`DataLeaf` or a :py:obj:`ConfigurationLeaf`.</span>
+<span class="n">AnyLeaf</span> <span class="o">=</span> <span class="n">DataLeaf</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span>
+
+<span class="c1">#: A sink which holds graph data: a view, the data half of one, or a side of a heatmap.</span>
+<span class="n">DataContainer</span> <span class="o">=</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span> <span class="o">|</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">MatrixDataFields</span> <span class="o">|</span> <span class="n">HeatmapSide</span>
+
+<span class="c1">#: A sink which holds graph configuration: a view, or the configuration half of one.</span>
+<span class="n">ConfigurationContainer</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">VectorFields</span>
+    <span class="o">|</span> <span class="n">MatrixFields</span>
+    <span class="o">|</span> <span class="n">AxisConfigurationFields</span>
+    <span class="o">|</span> <span class="n">ColorsConfigurationFields</span>
+    <span class="o">|</span> <span class="n">SizesConfigurationFields</span>
+    <span class="o">|</span> <span class="n">MatrixConfigurationFields</span>
+<span class="p">)</span>
+
+<span class="c1">#: A :py:obj:`DataContainer` or a :py:obj:`ConfigurationContainer`.</span>
+<span class="n">AnyContainer</span> <span class="o">=</span> <span class="n">DataContainer</span> <span class="o">|</span> <span class="n">ConfigurationContainer</span>
+
+<span class="c1">#: One object which a put writes data into: a :py:obj:`DataContainer` or a :py:obj:`DataLeaf`.</span>
+<span class="n">DataSink</span> <span class="o">=</span> <span class="n">DataContainer</span> <span class="o">|</span> <span class="n">DataLeaf</span>
+
+<span class="c1">#: One object which a put writes configuration into: a :py:obj:`ConfigurationContainer` or a</span>
+<span class="c1">#: :py:obj:`ConfigurationLeaf`.</span>
+<span class="n">ConfigurationSink</span> <span class="o">=</span> <span class="n">ConfigurationContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span>
+
+<span class="c1">#: One object which a put writes into. A part of a graph (a ``PartFields``) isn't a sink, since it may play several</span>
+<span class="c1">#: roles. A put is given one of its roles (e.g. ``part.x``) or its ``entities`` instead.</span>
+<span class="n">AnySink</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">AnyLeaf</span>
+
+<span class="c1">#: What a put takes: one :py:obj:`AnySink`, or a sequence of them, so one set of data can feed several places in the</span>
+<span class="c1">#: graph. A put writes only the leaves of the half it writes, and ignores the rest. So a mixed sequence is fine, and</span>
+<span class="c1">#: either half may match nothing at all.</span>
+<span class="n">Sinks</span> <span class="o">=</span> <span class="n">AnySink</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
+
+<span class="c1">#: What a put of a value per entity takes: every :py:obj:`Sinks` but a :py:obj:`MatrixDataLeaf`.</span>
+<span class="n">VectorDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">VectorDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
+
+<span class="c1">#: What a put of a value per entry of a matrix takes: every :py:obj:`Sinks` but a :py:obj:`VectorDataLeaf`.</span>
+<span class="n">MatrixDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="MatrixNames">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.MatrixNames">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MatrixNames</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The names of the rows and of the columns of some matrix sinks, as :py:obj:`get_matrix_names_data` gives them. It</span>
+<span class="sd">    unpacks as a tuple.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The name of each row, or ``None`` if the rows have no names.</span>
+    <span class="n">name_per_row</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The name of each column, or ``None`` if the columns have no names.</span>
+    <span class="n">name_per_column</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="visit_data_sinks">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.visit_data_sinks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_data_sinks</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">DataLeaf</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call the ``visitor`` on each data leaf which the ``sinks`` reach. A leaf is visited once, however many sinks reach</span>
+<span class="sd">    it. All the roles of the same entities share them, so a hover line added to them is added once. A matrix is walked</span>
+<span class="sd">    into its entries only. Its rows and columns aren't walked into, since a value per entry doesn't fit them. A sink</span>
+<span class="sd">    which isn't an :py:obj:`AnySink` is a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">DataLeaf</span><span class="p">):</span>
+            <span class="n">visitor</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="visit_configuration_sinks">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.visit_configuration_sinks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_configuration_sinks</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ConfigurationLeaf</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call the ``visitor`` on each configuration leaf which the ``sinks`` reach, once (see :py:obj:`visit_data_sinks`). A</span>
+<span class="sd">    sink which isn't an :py:obj:`AnySink` is a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">ConfigurationLeaf</span><span class="p">):</span>
+            <span class="n">visitor</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="visit_graph_parts">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.visit_graph_parts">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_graph_parts</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="n">Sinks</span> <span class="o">|</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call the ``visitor`` on every struct which the ``target`` reaches: a whole graph, or some sinks. Each is visited</span>
+<span class="sd">    once, however many reach it, before the structs it holds. A view, and a half of one, are visited too. The walk</span>
+<span class="sd">    doesn't go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles</span>
+<span class="sd">    whole. Nor does it go into a ``LegendConfiguration``. For example, this hides every legend of a graph:</span>
+
+<span class="sd">    .. code-block:: python</span>
+
+<span class="sd">        def hide_legend(part: Any) -&gt; None:</span>
+<span class="sd">            if isinstance(part, ColorsConfiguration | SizesConfiguration | LinesGraphConfiguration):</span>
+<span class="sd">                part.legend = LegendConfiguration()</span>
+
+<span class="sd">        visit_graph_parts(hide_legend, graph)</span>
+
+<span class="sd">    A put uses :py:obj:`visit_data_sinks` or :py:obj:`visit_configuration_sinks` instead. These call the ``visitor``</span>
+<span class="sd">    only on the leaves of their half. A target which isn't a graph or :py:obj:`Sinks` is a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="n">visited</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">_sinks_collection</span><span class="p">(</span><span class="n">target</span><span class="p">):</span>
+        <span class="n">_visit_part</span><span class="p">(</span><span class="n">visitor</span><span class="p">,</span> <span class="n">part</span><span class="p">,</span> <span class="n">visited</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_vector_names_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.get_vector_names_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_vector_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The names of the entities of the ``sinks``, as ``put_vector_names_data`` gave them, or ``None`` if none of the</span>
+<span class="sd">    entities have names. This lets a fill get the data of the entities which were already named, without being told</span>
+<span class="sd">    again which entries they are. Entities with no names don't count. Sinks which reach entities with different names</span>
+<span class="sd">    are a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="n">_merged_names</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">leaf</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">names</span></div>
+
+
+
+<div class="viewcode-block" id="get_matrix_names_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.get_matrix_names_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_matrix_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MatrixNames</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The names of the rows and of the columns of the matrix ``sinks``, as ``put_matrix_names_data`` gave them. The twin</span>
+<span class="sd">    of :py:obj:`get_vector_names_data`. Each is ``None`` if they have none. A sink of a vector, which has no rows or</span>
+<span class="sd">    columns, is a ``ValueError``, and so are sinks which reach rows, or columns, with different names.</span>
+<span class="sd">    """</span>
+    <span class="n">name_per_row</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">name_per_column</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">data_fields</span> <span class="ow">in</span> <span class="n">_matrix_data_fields</span><span class="p">(</span><span class="n">sinks</span><span class="p">,</span> <span class="s2">"get the names of"</span><span class="p">):</span>
+        <span class="n">name_per_row</span> <span class="o">=</span> <span class="n">_merged_names</span><span class="p">(</span><span class="n">name_per_row</span><span class="p">,</span> <span class="n">data_fields</span><span class="o">.</span><span class="n">rows_entities</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+        <span class="n">name_per_column</span> <span class="o">=</span> <span class="n">_merged_names</span><span class="p">(</span><span class="n">name_per_column</span><span class="p">,</span> <span class="n">data_fields</span><span class="o">.</span><span class="n">columns_entities</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">MatrixNames</span><span class="p">(</span><span class="n">name_per_row</span><span class="o">=</span><span class="n">name_per_row</span><span class="p">,</span> <span class="n">name_per_column</span><span class="o">=</span><span class="n">name_per_column</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># Each leaf which the ``sinks`` reach, once, in the order they are reached.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnyLeaf</span><span class="p">]:</span>
+    <span class="n">leaves</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AnyLeaf</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">_sinks_collection</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sink_leaves</span><span class="p">(</span><span class="n">sink</span><span class="p">):</span>
+            <span class="n">leaves</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">leaf</span><span class="p">),</span> <span class="n">leaf</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">leaves</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+
+
+<span class="c1"># The leaves of one ``sink``.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sink_leaves</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">AnySink</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnyLeaf</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">AnyLeaf</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">leaf</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">_sink_parts</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sink_leaves</span><span class="p">(</span><span class="n">part</span><span class="p">)]</span>
+
+
+<span class="c1"># The sinks which a ``sink`` other than a leaf holds. A view holds its data half and its configuration half. A data half</span>
+<span class="c1"># holds its values and its entities, and a matrix one only those of its entries. A configuration half holds its</span>
+<span class="c1"># configuration, whose scale is the one inside it. A side of a heatmap holds its entities and its arrangement, but not</span>
+<span class="c1"># its annotations, which are roles of their own.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sink_parts</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">AnyContainer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">sink</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">entities</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">arrangement</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">sink</span><span class="o">.</span><span class="n">configuration</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">MatrixDataFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">sink</span><span class="o">.</span><span class="n">entities</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">AxisConfigurationFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">axis</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">ColorsConfigurationFields</span> <span class="o">|</span> <span class="n">MatrixConfigurationFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">colors</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">SizesConfigurationFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">sizes</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="n">_not_a_sink_error</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span>
+
+
+<span class="c1"># Call the ``visitor`` on a ``part`` of a graph and on the structs it holds (see ``visit_graph_parts``), unless it was</span>
+<span class="c1"># already ``visited``. The ``visited`` parts are kept by their ``id``, which also keeps them alive during the walk.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_visit_part</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">part</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">visited</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">id</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
+        <span class="n">visited</span><span class="p">[</span><span class="nb">id</span><span class="p">(</span><span class="n">part</span><span class="p">)]</span> <span class="o">=</span> <span class="n">part</span>
+        <span class="n">visitor</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">held_part</span> <span class="ow">in</span> <span class="n">_held_parts</span><span class="p">(</span><span class="n">part</span><span class="p">):</span>
+            <span class="n">_visit_part</span><span class="p">(</span><span class="n">visitor</span><span class="p">,</span> <span class="n">held_part</span><span class="p">,</span> <span class="n">visited</span><span class="p">)</span>
+
+
+<span class="c1"># The structs which a ``part`` of a graph holds, which the walk goes into: none for a leaf or a legend, which the</span>
+<span class="c1"># visitor handles whole, the structs which the fields of a struct hold (directly or in a list), or the sinks which a</span>
+<span class="c1"># view holds.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_held_parts</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">AnyLeaf</span> <span class="o">|</span> <span class="n">LegendConfiguration</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">held_part</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">part</span><span class="o">.</span><span class="n">__match_args__</span> <span class="k">for</span> <span class="n">held_part</span> <span class="ow">in</span> <span class="n">_field_structs</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">name</span><span class="p">))]</span>
+    <span class="k">return</span> <span class="n">_sink_parts</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+
+
+<span class="c1"># The structs which the value of a field holds: the value itself if it is a struct, or its structs if it is a list.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_field_structs</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SchemaStruct</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">element</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="c1"># The data halves of the matrix views among the ``sinks``. The ``what`` names what is done to their rows and columns,</span>
+<span class="c1"># for the error of a vector sink. Configurations and the leaves of a matrix are ignored, since they have no rows or</span>
+<span class="c1"># columns.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_matrix_data_fields</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MatrixDataFields</span><span class="p">]:</span>
+    <span class="n">data_fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MatrixDataFields</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">_sinks_collection</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">MatrixFields</span><span class="p">):</span>
+            <span class="n">data_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sink</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">MatrixDataFields</span><span class="p">):</span>
+            <span class="n">data_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">HeatmapSide</span> <span class="o">|</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">VectorDataLeaf</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> the rows and columns of a vector sink: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">ConfigurationContainer</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">_not_a_sink_error</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data_fields</span>
+
+
+<span class="c1"># The ``sinks`` as a sequence: a single sink (or a graph) on its own.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sinks_collection</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span> <span class="o">|</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sinks</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">sinks</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">sinks</span><span class="p">]</span>
+
+
+<span class="c1"># The error of a ``sink`` which isn't one: a part, or any other value.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_not_a_sink_error</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">PartFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a part isn't a sink, so give one of its roles or its entities: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not a sink: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="c1"># The names of entities reached by several sinks, which must agree. Entities with no names don't count.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_merged_names</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">other_names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">other_names</span>
+    <span class="k">if</span> <span class="n">other_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">other_names</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the sinks have entities with different names"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">names</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 Weizmann Institute of Science.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

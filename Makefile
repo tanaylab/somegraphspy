@@ -207,14 +207,16 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 # Use `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of
 # the export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so
 # it isn't fetched. The generated Python module of the schema comes from the same commit too, into the package. So do
-# the fixture sets of the tests, into tests/fixtures.
+# the fixture sets of the tests, into tests/fixtures. So does the views file of the schema, which names the views that
+# the cases of the puts and copies write into.
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
 VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 SCHEMA_FILE = somegraphs_schema.py
+VIEWS_FILE = somegraphs.views.json
 FIXTURE_SETS = flips pages puts_and_copies template_filler
-FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS)))
+FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS))) tests/fixtures/$(VIEWS_FILE)
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
@@ -233,6 +235,7 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	    do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:$$FILE" > tests/fixtures/$$SET/$$(basename $$FILE); \
 	    done; \
 	done; \
+	git -C $(SOMEGRAPHS_TS) show "$$COMMIT:schema/$(VIEWS_FILE)" > tests/fixtures/$(VIEWS_FILE); \
 	TEMPLATE=$$(git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/somegraphs.small.html"); \
 	URL=$$(echo "$$TEMPLATE" | sed -n 's/.*src="\(https:[^"]*\/plotly.min.js\)".*/\1/p'); \
 	INTEGRITY=$$(echo "$$TEMPLATE" | grep -A1 '/plotly.min.js"' | sed -n 's/.*integrity="\([^"]*\)".*/\1/p'); \

@@ -1,0 +1,309 @@
+{
+    "$schema": "./somegraphs.views.schema.json",
+    "version": "1.0",
+    "title": "SomeGraphs views",
+    "description": "The views of each graph kind: the named roles a data source fills. A view gives the paths of its fields in a graph object of its kind. The generator writes each language's view accessors from these.",
+    "views": {
+        "PointsGraph": {
+            "x_axis": {
+                "view": "axis",
+                "values": "data.x",
+                "entities": "data.points.entities",
+                "configuration": "configuration.x_axis",
+                "doc": "The X coordinates of the points, along the `x_axis`."
+            },
+            "y_axis": {
+                "view": "axis",
+                "values": "data.y",
+                "entities": "data.points.entities",
+                "configuration": "configuration.y_axis",
+                "doc": "The Y coordinates of the points, along the `y_axis`."
+            },
+            "points_colors": {
+                "view": "colors",
+                "values": "data.points.colors",
+                "entities": "data.points.entities",
+                "configuration": "configuration.points.colors",
+                "doc": "The colors of the points."
+            },
+            "points_sizes": {
+                "view": "sizes",
+                "values": "data.points.sizes",
+                "entities": "data.points.entities",
+                "configuration": "configuration.points.sizes",
+                "doc": "The sizes of the points."
+            },
+            "borders_colors": {
+                "view": "colors",
+                "values": "data.borders.colors",
+                "entities": "data.points.entities",
+                "configuration": "configuration.borders.colors",
+                "doc": "The colors of the borders of the points, which share the entities of the points."
+            },
+            "borders_sizes": {
+                "view": "sizes",
+                "values": "data.borders.sizes",
+                "entities": "data.points.entities",
+                "configuration": "configuration.borders.sizes",
+                "doc": "The sizes of the borders of the points, which share the entities of the points."
+            },
+            "edges_colors": {
+                "view": "colors",
+                "values": "data.edges.colors",
+                "entities": "data.edges.entities",
+                "configuration": "configuration.edges.colors",
+                "doc": "The colors of the edges."
+            },
+            "edges_sizes": {
+                "view": "sizes",
+                "values": "data.edges.sizes",
+                "entities": "data.edges.entities",
+                "configuration": "configuration.edges.sizes",
+                "doc": "The sizes (widths) of the edges."
+            },
+            "points": {
+                "view": "entities",
+                "entities": "data.points.entities",
+                "doc": "The entities of the points, shared by all their roles. Use this to add a hover line, or to hide points with a mask, without filling any role."
+            },
+            "edges": {
+                "view": "entities",
+                "entities": "data.edges.entities",
+                "doc": "The entities of the edges, shared by all their roles."
+            }
+        },
+        "LineGraph": {
+            "x_axis": {
+                "view": "axis",
+                "values": "data.x",
+                "entities": "data.points",
+                "configuration": "configuration.x_axis",
+                "doc": "The X coordinates of the points of the line, along the `x_axis`."
+            },
+            "y_axis": {
+                "view": "axis",
+                "values": "data.y",
+                "entities": "data.points",
+                "configuration": "configuration.y_axis",
+                "doc": "The Y coordinates of the points of the line, along the `y_axis`."
+            },
+            "points": {
+                "view": "entities",
+                "entities": "data.points",
+                "doc": "The entities of the points of the line, shared by all their roles."
+            }
+        },
+        "LinesGraph": {
+            "lines": {
+                "view": "parts",
+                "part": "line",
+                "array": "data.lines",
+                "entities": "points",
+                "roles": {
+                    "x": {
+                        "view": "axis",
+                        "values": "x",
+                        "configuration": "configuration.x_axis",
+                        "doc": "The X coordinates of the points of the line, along the `x_axis`."
+                    },
+                    "y": {
+                        "view": "axis",
+                        "values": "y",
+                        "configuration": "configuration.y_axis",
+                        "doc": "The Y coordinates of the points of the line, along the `y_axis`."
+                    }
+                },
+                "doc": "The lines. Each line has its own points."
+            }
+        },
+        "BarsGraph": {
+            "values_axis": {
+                "view": "axis",
+                "values": "data.values",
+                "entities": "data.bars",
+                "configuration": "configuration.value_axis",
+                "doc": "The values of the bars, along the `value_axis`."
+            },
+            "colors": {
+                "view": "colors",
+                "values": "data.colors",
+                "entities": "data.bars",
+                "configuration": "configuration.colors",
+                "doc": "The colors of the bars."
+            },
+            "bars": {
+                "view": "entities",
+                "entities": "data.bars",
+                "doc": "The entities of the bars, shared by all their roles."
+            },
+            "annotations": {
+                "view": "annotations",
+                "part": "annotation",
+                "array": "data.annotations",
+                "values": "values",
+                "entities": "data.bars",
+                "configuration": "colors",
+                "doc": "The annotations of the bars, which share the entities of the bars."
+            }
+        },
+        "SeriesBarsGraph": {
+            "series": {
+                "view": "parts",
+                "part": "series",
+                "array": "data.series",
+                "entities": "bars",
+                "roles": {
+                    "values": {
+                        "view": "axis",
+                        "values": "values",
+                        "configuration": "configuration.value_axis",
+                        "doc": "The values of the bars of the series, along the `value_axis`."
+                    }
+                },
+                "doc": "The series of bars. The entities of a series are the bars of that series alone, rather than the bars shared by all of them."
+            },
+            "bars": {
+                "view": "entities",
+                "entities": "data.bars",
+                "doc": "The entities of the bars shared by all the series, and by all their roles. For the bars of one series, use the `entities` of its part."
+            },
+            "annotations": {
+                "view": "annotations",
+                "part": "annotation",
+                "array": "data.annotations",
+                "values": "values",
+                "entities": "data.bars",
+                "configuration": "colors",
+                "doc": "The annotations of the bars, which share the entities of the bars (the ones shared by all the series)."
+            }
+        },
+        "DistributionGraph": {
+            "distribution_axis": {
+                "view": "axis",
+                "values": "data.distribution.values",
+                "entities": "data.distribution.points",
+                "configuration": "configuration.value_axis",
+                "doc": "The values of the distribution, along the `value_axis`."
+            },
+            "distribution": {
+                "view": "entities",
+                "entities": "data.distribution.points",
+                "doc": "The entities of the points of the distribution."
+            }
+        },
+        "DistributionsGraph": {
+            "distributions": {
+                "view": "parts",
+                "part": "distribution",
+                "array": "data.distributions",
+                "entities": "points",
+                "roles": {
+                    "values": {
+                        "view": "axis",
+                        "values": "values",
+                        "configuration": "configuration.value_axis",
+                        "doc": "The values of the distribution, along the `value_axis`."
+                    }
+                },
+                "doc": "The distributions. Each distribution has its own points."
+            }
+        },
+        "HeatmapGraph": {
+            "entries": {
+                "view": "matrix",
+                "values": "data.entries",
+                "entities": "data.cells",
+                "rows": "data.rows.entities",
+                "columns": "data.columns.entities",
+                "configuration": "configuration.entries.colors",
+                "doc": "The entries of the heatmap, colored by the `entries.colors`. This also gives access to the entities of the rows and of the columns, so a source can add hovers per cell, per row and per column."
+            },
+            "rows": {
+                "view": "entities",
+                "entities": "data.rows.entities",
+                "doc": "The entities of the rows, shared by all their roles."
+            },
+            "columns": {
+                "view": "entities",
+                "entities": "data.columns.entities",
+                "doc": "The entities of the columns, shared by all their roles."
+            },
+            "rows_arrangement": {
+                "view": "arrangement",
+                "arrangement": "data.rows.arrangement",
+                "doc": "The arrangement of the rows: the tree, groups and matrix they are arranged by."
+            },
+            "columns_arrangement": {
+                "view": "arrangement",
+                "arrangement": "data.columns.arrangement",
+                "doc": "The arrangement of the columns: the tree, groups and matrix they are arranged by."
+            },
+            "rows_side": {
+                "view": "side",
+                "data": "data.rows",
+                "configuration": "configuration.rows",
+                "doc": "The side of the rows: its data, configuration and placement."
+            },
+            "columns_side": {
+                "view": "side",
+                "data": "data.columns",
+                "configuration": "configuration.columns",
+                "doc": "The side of the columns: its data, configuration and placement."
+            },
+            "rows_annotations": {
+                "view": "annotations",
+                "part": "rows_annotation",
+                "array": "data.rows.annotations",
+                "values": "values",
+                "entities": "data.rows.entities",
+                "configuration": "colors",
+                "doc": "The annotations of the rows, which share the entities of the rows."
+            },
+            "columns_annotations": {
+                "view": "annotations",
+                "part": "columns_annotation",
+                "array": "data.columns.annotations",
+                "values": "values",
+                "entities": "data.columns.entities",
+                "configuration": "colors",
+                "doc": "The annotations of the columns, which share the entities of the columns."
+            },
+            "rows_groups": {
+                "view": "vector_data",
+                "values": "data.rows.arrangement.groups",
+                "entities": "data.rows.entities",
+                "doc": "The groups of the rows. The groups have no title."
+            },
+            "rows_subgroups": {
+                "view": "vector_data",
+                "values": "data.rows.arrangement.subgroups",
+                "entities": "data.rows.entities",
+                "doc": "The subgroups of the rows. The subgroups have no title."
+            },
+            "rows_order_by": {
+                "view": "vector_data",
+                "values": "data.rows.arrangement.order_by",
+                "entities": "data.rows.entities",
+                "doc": "The values to order the rows by. The values have no title."
+            },
+            "columns_groups": {
+                "view": "vector_data",
+                "values": "data.columns.arrangement.groups",
+                "entities": "data.columns.entities",
+                "doc": "The groups of the columns. The groups have no title."
+            },
+            "columns_subgroups": {
+                "view": "vector_data",
+                "values": "data.columns.arrangement.subgroups",
+                "entities": "data.columns.entities",
+                "doc": "The subgroups of the columns. The subgroups have no title."
+            },
+            "columns_order_by": {
+                "view": "vector_data",
+                "values": "data.columns.arrangement.order_by",
+                "entities": "data.columns.entities",
+                "doc": "The values to order the columns by. The values have no title."
+            }
+        }
+    }
+}
