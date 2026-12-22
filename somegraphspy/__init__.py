@@ -66,10 +66,15 @@ from .heatmaps import *  # isort: skip
 from . import enums  # isort: skip
 from .enums import *  # isort: skip
 from .export_driver import export_call as _export_call  # isort: skip
+from .graph_operations import graph_operation as _graph_operation  # isort: skip
 from .somegraphs_schema import set_driver as _set_driver  # isort: skip
+from .somegraphs_schema import set_graph_operations as _set_graph_operations  # isort: skip
 
 # The generated module of the schema makes the calls of the SomeGraphs page through the export driver.
 _set_driver(_export_call)
+
+# The methods of the generated module of the schema do their graph operations by ``graph_operations``.
+_set_graph_operations(_graph_operation)
 
 # If ``METACELLS_TRACE_COMPILE`` is set, each public function records what Julia compiles while it runs (see
 # ``compile_tracing``). The module is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it

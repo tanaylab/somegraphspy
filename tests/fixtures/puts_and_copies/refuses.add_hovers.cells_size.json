@@ -1,0 +1,88 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "HeatmapGraph",
+            "data": {
+                "kind": "HeatmapGraphData",
+                "figure_title": null,
+                "entries": {
+                    "matrix": null,
+                    "title": null
+                },
+                "cells": {
+                    "hover_lines": [
+                        {
+                            "kind": "MatrixHoverTexts",
+                            "texts": [
+                                ["a", "b"],
+                                ["c", "d"],
+                                ["e", "f"]
+                            ]
+                        }
+                    ]
+                },
+                "rows": {
+                    "entities": {
+                        "names": null,
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                },
+                "columns": {
+                    "entities": {
+                        "names": null,
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                }
+            }
+        },
+        "function": "add_hovers",
+        "sinks": {
+            "view": "entries",
+            "leaf": "entities"
+        },
+        "arguments": {
+            "hovers": [["a", "b"]]
+        }
+    },
+    "error": true
+}

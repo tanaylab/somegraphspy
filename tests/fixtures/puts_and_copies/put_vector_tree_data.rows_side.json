@@ -1,0 +1,156 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "HeatmapGraph",
+            "data": {
+                "kind": "HeatmapGraphData",
+                "figure_title": null,
+                "entries": {
+                    "matrix": null,
+                    "title": null
+                },
+                "cells": {
+                    "hover_lines": []
+                },
+                "rows": {
+                    "entities": {
+                        "names": ["r1", "r2", "r3"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                },
+                "columns": {
+                    "entities": {
+                        "names": ["c1", "c2"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                }
+            }
+        },
+        "function": "put_vector_tree_data",
+        "sinks": {
+            "view": "rows_side"
+        },
+        "arguments": {
+            "hclust": {
+                "lefts": [0, 3],
+                "rights": [1, 2],
+                "heights": [1, 2.5],
+                "sizes": [2, 3],
+                "order": [0, 1, 2],
+                "linkage": "ward"
+            }
+        }
+    },
+    "expected": {
+        "data": {
+            "kind": "HeatmapGraphData",
+            "figure_title": null,
+            "entries": {
+                "matrix": null,
+                "title": null
+            },
+            "cells": {
+                "hover_lines": []
+            },
+            "rows": {
+                "entities": {
+                    "names": ["r1", "r2", "r3"],
+                    "hover_lines": [],
+                    "mask": null,
+                    "order": null
+                },
+                "arrangement": {
+                    "hclust": {
+                        "lefts": [0, 3],
+                        "rights": [1, 2],
+                        "heights": [1, 2.5],
+                        "sizes": [2, 3],
+                        "order": [0, 1, 2],
+                        "linkage": "ward"
+                    },
+                    "groups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "subgroups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "order_by": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "arrange_by": null
+                },
+                "annotations": [],
+                "annotations_order": null
+            },
+            "columns": {
+                "entities": {
+                    "names": ["c1", "c2"],
+                    "hover_lines": [],
+                    "mask": null,
+                    "order": null
+                },
+                "arrangement": {
+                    "hclust": null,
+                    "groups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "subgroups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "order_by": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "arrange_by": null
+                },
+                "annotations": [],
+                "annotations_order": null
+            }
+        }
+    }
+}

@@ -1,0 +1,152 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "BarsGraph",
+            "data": {
+                "kind": "BarsGraphData",
+                "figure_title": null,
+                "values": {
+                    "vector": null,
+                    "title": null
+                },
+                "bars": {
+                    "names": null,
+                    "hover_lines": [],
+                    "mask": null,
+                    "order": null
+                },
+                "colors": {
+                    "vector": null,
+                    "title": null
+                },
+                "annotations": [
+                    {
+                        "values": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "colors": {
+                            "palette": null,
+                            "fixed": null,
+                            "scale": {
+                                "minimum": null,
+                                "maximum": null,
+                                "include_hidden": true,
+                                "log_base": null,
+                                "log_regularization": 0,
+                                "percent": false,
+                                "ticks_digits": null
+                            },
+                            "legend": {
+                                "show": false,
+                                "width": null,
+                                "height": null,
+                                "column": null,
+                                "order": null,
+                                "font": {
+                                    "size": 12,
+                                    "is_bold": false,
+                                    "is_italic": false
+                                },
+                                "title_font": {
+                                    "size": 14,
+                                    "is_bold": true,
+                                    "is_italic": false
+                                }
+                            },
+                            "title": null
+                        },
+                        "is_shown": true
+                    }
+                ],
+                "annotations_order": null,
+                "value_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                }
+            }
+        },
+        "function": "put_vector_data",
+        "sinks": {
+            "view": "annotations",
+            "index": 0
+        },
+        "arguments": {
+            "value_per_entry": ["x", "y", "x"]
+        }
+    },
+    "expected": {
+        "data": {
+            "kind": "BarsGraphData",
+            "figure_title": null,
+            "values": {
+                "vector": null,
+                "title": null
+            },
+            "bars": {
+                "names": null,
+                "hover_lines": [
+                    {
+                        "kind": "VectorHoverValues",
+                        "values": ["x", "y", "x"],
+                        "title": null,
+                        "hover_format": null
+                    }
+                ],
+                "mask": null,
+                "order": null
+            },
+            "colors": {
+                "vector": null,
+                "title": null
+            },
+            "annotations": [
+                {
+                    "values": {
+                        "vector": ["x", "y", "x"],
+                        "title": null
+                    },
+                    "colors": {
+                        "palette": null,
+                        "fixed": null,
+                        "scale": {
+                            "minimum": null,
+                            "maximum": null,
+                            "include_hidden": true,
+                            "log_base": null,
+                            "log_regularization": 0,
+                            "percent": false,
+                            "ticks_digits": null
+                        },
+                        "legend": {
+                            "show": false,
+                            "width": null,
+                            "height": null,
+                            "column": null,
+                            "order": null,
+                            "font": {
+                                "size": 12,
+                                "is_bold": false,
+                                "is_italic": false
+                            },
+                            "title_font": {
+                                "size": 14,
+                                "is_bold": true,
+                                "is_italic": false
+                            }
+                        },
+                        "title": null
+                    },
+                    "is_shown": true
+                }
+            ],
+            "annotations_order": null,
+            "value_bands": {
+                "low_offset": null,
+                "middle_offset": null,
+                "high_offset": null
+            }
+        }
+    }
+}

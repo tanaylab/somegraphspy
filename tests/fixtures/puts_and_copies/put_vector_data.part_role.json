@@ -1,0 +1,90 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "SeriesBarsGraph",
+            "data": {
+                "kind": "SeriesBarsGraphData",
+                "figure_title": null,
+                "series": [
+                    {
+                        "kind": "SeriesData",
+                        "values": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "bars": {
+                            "names": null,
+                            "hover_lines": [],
+                            "mask": null,
+                            "order": null
+                        },
+                        "name": null,
+                        "hover": null,
+                        "is_shown": true,
+                        "color": null
+                    }
+                ],
+                "order": null,
+                "bars": {
+                    "names": null,
+                    "hover_lines": [],
+                    "mask": null,
+                    "order": null
+                },
+                "annotations": [],
+                "annotations_order": null
+            }
+        },
+        "function": "put_vector_data",
+        "sinks": {
+            "view": "series",
+            "index": 0,
+            "role": "values"
+        },
+        "arguments": {
+            "value_per_entry": [1.5, 2, -0.25],
+            "title": "series"
+        }
+    },
+    "expected": {
+        "data": {
+            "kind": "SeriesBarsGraphData",
+            "figure_title": null,
+            "series": [
+                {
+                    "kind": "SeriesData",
+                    "values": {
+                        "vector": [1.5, 2, -0.25],
+                        "title": "series"
+                    },
+                    "bars": {
+                        "names": null,
+                        "hover_lines": [
+                            {
+                                "kind": "VectorHoverValues",
+                                "values": [1.5, 2, -0.25],
+                                "title": "series",
+                                "hover_format": null
+                            }
+                        ],
+                        "mask": null,
+                        "order": null
+                    },
+                    "name": null,
+                    "hover": null,
+                    "is_shown": true,
+                    "color": null
+                }
+            ],
+            "order": null,
+            "bars": {
+                "names": null,
+                "hover_lines": [],
+                "mask": null,
+                "order": null
+            },
+            "annotations": [],
+            "annotations_order": null
+        }
+    }
+}

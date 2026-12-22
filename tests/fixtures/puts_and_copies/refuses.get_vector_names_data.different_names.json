@@ -1,0 +1,95 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "PointsGraph",
+            "data": {
+                "kind": "PointsGraphData",
+                "figure_title": null,
+                "x": {
+                    "vector": null,
+                    "title": null
+                },
+                "y": {
+                    "vector": null,
+                    "title": null
+                },
+                "points": {
+                    "colors": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "sizes": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "entities": {
+                        "names": ["a", "b"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "label_directions": null
+                },
+                "borders": {
+                    "colors": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "sizes": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "mask": null
+                },
+                "edges": {
+                    "points": null,
+                    "colors": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "sizes": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "styles": null,
+                    "entities": {
+                        "names": ["e"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    }
+                },
+                "vertical_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                },
+                "horizontal_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                },
+                "diagonal_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                },
+                "selection": {
+                    "box": null,
+                    "polygon": null
+                }
+            }
+        },
+        "function": "get_vector_names_data",
+        "sinks": [
+            {
+                "view": "points"
+            },
+            {
+                "view": "edges"
+            }
+        ],
+        "arguments": {}
+    },
+    "error": true
+}

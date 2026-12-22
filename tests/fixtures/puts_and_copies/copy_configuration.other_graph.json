@@ -1,0 +1,790 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "HeatmapGraph",
+            "data": {
+                "kind": "HeatmapGraphData",
+                "figure_title": null,
+                "entries": {
+                    "matrix": null,
+                    "title": null
+                },
+                "cells": {
+                    "hover_lines": []
+                },
+                "rows": {
+                    "entities": {
+                        "names": ["r1", "r2", "r3"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                },
+                "columns": {
+                    "entities": {
+                        "names": ["c1", "c2"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                }
+            },
+            "configuration": {
+                "kind": "HeatmapGraphConfiguration",
+                "figure": {
+                    "margins": {
+                        "left": 10,
+                        "bottom": 10,
+                        "right": 10,
+                        "top": 10
+                    },
+                    "size": {
+                        "width": null,
+                        "height": null
+                    },
+                    "data_size": {
+                        "width": null,
+                        "height": null
+                    },
+                    "minimal_net_data_size": {
+                        "width": 100,
+                        "height": 100
+                    },
+                    "background_color": "white",
+                    "paper_color": "white",
+                    "title_font": {
+                        "size": 17,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "legends_gap": 10,
+                    "font_family": "Arial, \"Liberation Sans\", Arimo, Helvetica, \"Nimbus Sans\", sans-serif",
+                    "fonts": []
+                },
+                "entries": {
+                    "colors": {
+                        "palette": null,
+                        "fixed": null,
+                        "scale": {
+                            "minimum": null,
+                            "maximum": null,
+                            "include_hidden": true,
+                            "log_base": null,
+                            "log_regularization": 0,
+                            "percent": false,
+                            "ticks_digits": null
+                        },
+                        "legend": {
+                            "show": false,
+                            "width": null,
+                            "height": null,
+                            "column": null,
+                            "order": null,
+                            "font": {
+                                "size": 12,
+                                "is_bold": false,
+                                "is_italic": false
+                            },
+                            "title_font": {
+                                "size": 14,
+                                "is_bold": true,
+                                "is_italic": false
+                            }
+                        },
+                        "title": null
+                    }
+                },
+                "rows": {
+                    "title": null,
+                    "title_font": {
+                        "size": 14,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "show_ticks": true,
+                    "ticks_angle": null,
+                    "ticks_font": {
+                        "size": 12,
+                        "is_bold": false,
+                        "is_italic": false
+                    },
+                    "alternate_names": false,
+                    "ticks_source": "EntriesTicks",
+                    "annotations": {
+                        "size": 16,
+                        "gap": 2
+                    },
+                    "annotations_font": {
+                        "size": 12,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "tree_source": null,
+                    "order_source": null,
+                    "linkage": null,
+                    "metric": null,
+                    "include_hidden": true,
+                    "groups_gap": 5,
+                    "subgroups_gap": 0,
+                    "dendogram_size": 0,
+                    "dendogram_line": {
+                        "width": null,
+                        "style": "SolidLine",
+                        "is_filled": false,
+                        "color": null
+                    },
+                    "max_entries_per_pixel": 10
+                },
+                "columns": {
+                    "title": null,
+                    "title_font": {
+                        "size": 14,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "show_ticks": true,
+                    "ticks_angle": null,
+                    "ticks_font": {
+                        "size": 12,
+                        "is_bold": false,
+                        "is_italic": false
+                    },
+                    "alternate_names": false,
+                    "ticks_source": "EntriesTicks",
+                    "annotations": {
+                        "size": 16,
+                        "gap": 2
+                    },
+                    "annotations_font": {
+                        "size": 12,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "tree_source": null,
+                    "order_source": null,
+                    "linkage": null,
+                    "metric": null,
+                    "include_hidden": true,
+                    "groups_gap": 5,
+                    "subgroups_gap": 0,
+                    "dendogram_size": 0,
+                    "dendogram_line": {
+                        "width": null,
+                        "style": "SolidLine",
+                        "is_filled": false,
+                        "color": null
+                    },
+                    "max_entries_per_pixel": 10
+                },
+                "origin": "HeatmapBottomLeft"
+            }
+        },
+        "source_graph": {
+            "kind": "HeatmapGraph",
+            "data": {
+                "kind": "HeatmapGraphData",
+                "figure_title": null,
+                "entries": {
+                    "matrix": null,
+                    "title": null
+                },
+                "cells": {
+                    "hover_lines": []
+                },
+                "rows": {
+                    "entities": {
+                        "names": ["r1", "r2", "r3"],
+                        "hover_lines": [
+                            {
+                                "kind": "VectorHoverTexts",
+                                "texts": ["h1", "h2", "h3"]
+                            }
+                        ],
+                        "mask": [true, true, false],
+                        "order": [1, 2, 0]
+                    },
+                    "arrangement": {
+                        "hclust": {
+                            "lefts": [0, 3],
+                            "rights": [1, 2],
+                            "heights": [1, 2.5],
+                            "sizes": [2, 3],
+                            "order": [0, 1, 2],
+                            "linkage": "ward"
+                        },
+                        "groups": {
+                            "vector": ["g", "g", "h"],
+                            "title": "G"
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": [1.5, 2, -0.25],
+                            "title": "O"
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [
+                        {
+                            "values": {
+                                "vector": [1.5, 2, -0.25],
+                                "title": "A"
+                            },
+                            "colors": {
+                                "palette": null,
+                                "fixed": null,
+                                "scale": {
+                                    "minimum": null,
+                                    "maximum": null,
+                                    "include_hidden": true,
+                                    "log_base": null,
+                                    "log_regularization": 0,
+                                    "percent": false,
+                                    "ticks_digits": null
+                                },
+                                "legend": {
+                                    "show": false,
+                                    "width": null,
+                                    "height": null,
+                                    "column": null,
+                                    "order": null,
+                                    "font": {
+                                        "size": 12,
+                                        "is_bold": false,
+                                        "is_italic": false
+                                    },
+                                    "title_font": {
+                                        "size": 14,
+                                        "is_bold": true,
+                                        "is_italic": false
+                                    }
+                                },
+                                "title": null
+                            },
+                            "is_shown": true
+                        },
+                        {
+                            "values": {
+                                "vector": ["x", "y", "x"],
+                                "title": null
+                            },
+                            "colors": {
+                                "palette": null,
+                                "fixed": null,
+                                "scale": {
+                                    "minimum": null,
+                                    "maximum": null,
+                                    "include_hidden": true,
+                                    "log_base": null,
+                                    "log_regularization": 0,
+                                    "percent": false,
+                                    "ticks_digits": null
+                                },
+                                "legend": {
+                                    "show": false,
+                                    "width": null,
+                                    "height": null,
+                                    "column": null,
+                                    "order": null,
+                                    "font": {
+                                        "size": 12,
+                                        "is_bold": false,
+                                        "is_italic": false
+                                    },
+                                    "title_font": {
+                                        "size": 14,
+                                        "is_bold": true,
+                                        "is_italic": false
+                                    }
+                                },
+                                "title": null
+                            },
+                            "is_shown": true
+                        }
+                    ],
+                    "annotations_order": [1, 0]
+                },
+                "columns": {
+                    "entities": {
+                        "names": ["c1", "c2"],
+                        "hover_lines": [
+                            {
+                                "kind": "VectorHoverTexts",
+                                "texts": ["k1", "k2"]
+                            }
+                        ],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": ["s", "t"],
+                            "title": "S"
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [
+                        {
+                            "values": {
+                                "vector": [0.5, 1],
+                                "title": null
+                            },
+                            "colors": {
+                                "palette": null,
+                                "fixed": null,
+                                "scale": {
+                                    "minimum": null,
+                                    "maximum": null,
+                                    "include_hidden": true,
+                                    "log_base": null,
+                                    "log_regularization": 0,
+                                    "percent": false,
+                                    "ticks_digits": null
+                                },
+                                "legend": {
+                                    "show": false,
+                                    "width": null,
+                                    "height": null,
+                                    "column": null,
+                                    "order": null,
+                                    "font": {
+                                        "size": 12,
+                                        "is_bold": false,
+                                        "is_italic": false
+                                    },
+                                    "title_font": {
+                                        "size": 14,
+                                        "is_bold": true,
+                                        "is_italic": false
+                                    }
+                                },
+                                "title": null
+                            },
+                            "is_shown": false
+                        }
+                    ],
+                    "annotations_order": null
+                }
+            },
+            "configuration": {
+                "kind": "HeatmapGraphConfiguration",
+                "figure": {
+                    "margins": {
+                        "left": 10,
+                        "bottom": 10,
+                        "right": 10,
+                        "top": 10
+                    },
+                    "size": {
+                        "width": null,
+                        "height": null
+                    },
+                    "data_size": {
+                        "width": null,
+                        "height": null
+                    },
+                    "minimal_net_data_size": {
+                        "width": 100,
+                        "height": 100
+                    },
+                    "background_color": "white",
+                    "paper_color": "white",
+                    "title_font": {
+                        "size": 17,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "legends_gap": 10,
+                    "font_family": "Arial, \"Liberation Sans\", Arimo, Helvetica, \"Nimbus Sans\", sans-serif",
+                    "fonts": []
+                },
+                "entries": {
+                    "colors": {
+                        "palette": null,
+                        "fixed": null,
+                        "scale": {
+                            "minimum": null,
+                            "maximum": null,
+                            "include_hidden": true,
+                            "log_base": null,
+                            "log_regularization": 0,
+                            "percent": false,
+                            "ticks_digits": null
+                        },
+                        "legend": {
+                            "show": false,
+                            "width": null,
+                            "height": null,
+                            "column": null,
+                            "order": null,
+                            "font": {
+                                "size": 12,
+                                "is_bold": false,
+                                "is_italic": false
+                            },
+                            "title_font": {
+                                "size": 14,
+                                "is_bold": true,
+                                "is_italic": false
+                            }
+                        },
+                        "title": null
+                    }
+                },
+                "rows": {
+                    "title": "Rows",
+                    "title_font": {
+                        "size": 14,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "show_ticks": true,
+                    "ticks_angle": null,
+                    "ticks_font": {
+                        "size": 12,
+                        "is_bold": false,
+                        "is_italic": false
+                    },
+                    "alternate_names": false,
+                    "ticks_source": "EntriesTicks",
+                    "annotations": {
+                        "size": 16,
+                        "gap": 2
+                    },
+                    "annotations_font": {
+                        "size": 12,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "tree_source": "ClusteredTree",
+                    "order_source": null,
+                    "linkage": "AverageLinkage",
+                    "metric": null,
+                    "include_hidden": true,
+                    "groups_gap": 5,
+                    "subgroups_gap": 0,
+                    "dendogram_size": 0,
+                    "dendogram_line": {
+                        "width": null,
+                        "style": "SolidLine",
+                        "is_filled": false,
+                        "color": null
+                    },
+                    "max_entries_per_pixel": 10
+                },
+                "columns": {
+                    "title": "Columns",
+                    "title_font": {
+                        "size": 14,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "show_ticks": false,
+                    "ticks_angle": null,
+                    "ticks_font": {
+                        "size": 12,
+                        "is_bold": false,
+                        "is_italic": false
+                    },
+                    "alternate_names": false,
+                    "ticks_source": "EntriesTicks",
+                    "annotations": {
+                        "size": 16,
+                        "gap": 2
+                    },
+                    "annotations_font": {
+                        "size": 12,
+                        "is_bold": true,
+                        "is_italic": false
+                    },
+                    "tree_source": null,
+                    "order_source": null,
+                    "linkage": null,
+                    "metric": null,
+                    "include_hidden": true,
+                    "groups_gap": 5,
+                    "subgroups_gap": 3,
+                    "dendogram_size": 0,
+                    "dendogram_line": {
+                        "width": null,
+                        "style": "SolidLine",
+                        "is_filled": false,
+                        "color": null
+                    },
+                    "max_entries_per_pixel": 10
+                },
+                "origin": "HeatmapBottomLeft"
+            }
+        },
+        "function": "copy_configuration",
+        "sinks": {
+            "view": "columns_side"
+        },
+        "arguments": {
+            "source": {
+                "view": "rows_side"
+            }
+        }
+    },
+    "expected": {
+        "data": {
+            "kind": "HeatmapGraphData",
+            "figure_title": null,
+            "entries": {
+                "matrix": null,
+                "title": null
+            },
+            "cells": {
+                "hover_lines": []
+            },
+            "rows": {
+                "entities": {
+                    "names": ["r1", "r2", "r3"],
+                    "hover_lines": [],
+                    "mask": null,
+                    "order": null
+                },
+                "arrangement": {
+                    "hclust": null,
+                    "groups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "subgroups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "order_by": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "arrange_by": null
+                },
+                "annotations": [],
+                "annotations_order": null
+            },
+            "columns": {
+                "entities": {
+                    "names": ["c1", "c2"],
+                    "hover_lines": [],
+                    "mask": null,
+                    "order": null
+                },
+                "arrangement": {
+                    "hclust": null,
+                    "groups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "subgroups": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "order_by": {
+                        "vector": null,
+                        "title": null
+                    },
+                    "arrange_by": null
+                },
+                "annotations": [],
+                "annotations_order": null
+            }
+        },
+        "configuration": {
+            "kind": "HeatmapGraphConfiguration",
+            "figure": {
+                "margins": {
+                    "left": 10,
+                    "bottom": 10,
+                    "right": 10,
+                    "top": 10
+                },
+                "size": {
+                    "width": null,
+                    "height": null
+                },
+                "data_size": {
+                    "width": null,
+                    "height": null
+                },
+                "minimal_net_data_size": {
+                    "width": 100,
+                    "height": 100
+                },
+                "background_color": "white",
+                "paper_color": "white",
+                "title_font": {
+                    "size": 17,
+                    "is_bold": true,
+                    "is_italic": false
+                },
+                "legends_gap": 10,
+                "font_family": "Arial, \"Liberation Sans\", Arimo, Helvetica, \"Nimbus Sans\", sans-serif",
+                "fonts": []
+            },
+            "entries": {
+                "colors": {
+                    "palette": null,
+                    "fixed": null,
+                    "scale": {
+                        "minimum": null,
+                        "maximum": null,
+                        "include_hidden": true,
+                        "log_base": null,
+                        "log_regularization": 0,
+                        "percent": false,
+                        "ticks_digits": null
+                    },
+                    "legend": {
+                        "show": false,
+                        "width": null,
+                        "height": null,
+                        "column": null,
+                        "order": null,
+                        "font": {
+                            "size": 12,
+                            "is_bold": false,
+                            "is_italic": false
+                        },
+                        "title_font": {
+                            "size": 14,
+                            "is_bold": true,
+                            "is_italic": false
+                        }
+                    },
+                    "title": null
+                }
+            },
+            "rows": {
+                "title": null,
+                "title_font": {
+                    "size": 14,
+                    "is_bold": true,
+                    "is_italic": false
+                },
+                "show_ticks": true,
+                "ticks_angle": null,
+                "ticks_font": {
+                    "size": 12,
+                    "is_bold": false,
+                    "is_italic": false
+                },
+                "alternate_names": false,
+                "ticks_source": "EntriesTicks",
+                "annotations": {
+                    "size": 16,
+                    "gap": 2
+                },
+                "annotations_font": {
+                    "size": 12,
+                    "is_bold": true,
+                    "is_italic": false
+                },
+                "tree_source": null,
+                "order_source": null,
+                "linkage": null,
+                "metric": null,
+                "include_hidden": true,
+                "groups_gap": 5,
+                "subgroups_gap": 0,
+                "dendogram_size": 0,
+                "dendogram_line": {
+                    "width": null,
+                    "style": "SolidLine",
+                    "is_filled": false,
+                    "color": null
+                },
+                "max_entries_per_pixel": 10
+            },
+            "columns": {
+                "title": "Rows",
+                "title_font": {
+                    "size": 14,
+                    "is_bold": true,
+                    "is_italic": false
+                },
+                "show_ticks": true,
+                "ticks_angle": null,
+                "ticks_font": {
+                    "size": 12,
+                    "is_bold": false,
+                    "is_italic": false
+                },
+                "alternate_names": false,
+                "ticks_source": "EntriesTicks",
+                "annotations": {
+                    "size": 16,
+                    "gap": 2
+                },
+                "annotations_font": {
+                    "size": 12,
+                    "is_bold": true,
+                    "is_italic": false
+                },
+                "tree_source": "ClusteredTree",
+                "order_source": null,
+                "linkage": "AverageLinkage",
+                "metric": null,
+                "include_hidden": true,
+                "groups_gap": 5,
+                "subgroups_gap": 0,
+                "dendogram_size": 0,
+                "dendogram_line": {
+                    "width": null,
+                    "style": "SolidLine",
+                    "is_filled": false,
+                    "color": null
+                },
+                "max_entries_per_pixel": 10
+            },
+            "origin": "HeatmapBottomLeft"
+        }
+    }
+}

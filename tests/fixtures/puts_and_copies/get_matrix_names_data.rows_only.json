@@ -1,0 +1,80 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "HeatmapGraph",
+            "data": {
+                "kind": "HeatmapGraphData",
+                "figure_title": null,
+                "entries": {
+                    "matrix": null,
+                    "title": null
+                },
+                "cells": {
+                    "hover_lines": []
+                },
+                "rows": {
+                    "entities": {
+                        "names": ["r1", "r2"],
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                },
+                "columns": {
+                    "entities": {
+                        "names": null,
+                        "hover_lines": [],
+                        "mask": null,
+                        "order": null
+                    },
+                    "arrangement": {
+                        "hclust": null,
+                        "groups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "subgroups": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "order_by": {
+                            "vector": null,
+                            "title": null
+                        },
+                        "arrange_by": null
+                    },
+                    "annotations": [],
+                    "annotations_order": null
+                }
+            }
+        },
+        "function": "get_matrix_names_data",
+        "sinks": {
+            "view": "entries",
+            "half": "data"
+        },
+        "arguments": {}
+    },
+    "expected": {
+        "name_per_row": ["r1", "r2"],
+        "name_per_column": null
+    }
+}
