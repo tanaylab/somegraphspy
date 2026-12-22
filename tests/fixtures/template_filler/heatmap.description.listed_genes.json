@@ -1,0 +1,39 @@
+{
+    "inputs": {
+        "template": "{genes}[ in {axis}s {entries}]",
+        "parameters": {
+            "genes": {
+                "templates": {
+                    "FileNamePurpose": "listed_genes",
+                    "TitlePurpose": "{names}",
+                    "DescriptionPurpose": "{names:title}"
+                },
+                "parameters": {
+                    "names": {
+                        "names": ["Foxa2", "Eomes"],
+                        "counted": "genes"
+                    }
+                }
+            },
+            "axis": "block",
+            "entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "{names}",
+                        "TitlePurpose": "{names}",
+                        "DescriptionPurpose": "{names:title}"
+                    },
+                    "parameters": {
+                        "names": {
+                            "names": ["B1"],
+                            "counted": "entries"
+                        }
+                    }
+                }
+            ]
+        },
+        "purpose": "DescriptionPurpose",
+        "axis": null
+    },
+    "expected": "Foxa2, Eomes in blocks B1"
+}

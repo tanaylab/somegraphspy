@@ -1,0 +1,14 @@
+{
+    "inputs": {
+        "template": "{count} {fold} {big} {small}",
+        "parameters": {
+            "count": 100,
+            "fold": 1.5,
+            "big": 1e21,
+            "small": 0.30000000000000004
+        },
+        "purpose": "TitlePurpose",
+        "axis": null
+    },
+    "expected": "100 1.5 1e+21 0.30000000000000004"
+}

@@ -1,0 +1,22 @@
+{
+    "inputs": {
+        "template": "{genes}[ in {axis}s {entries}]",
+        "parameters": {
+            "genes": {
+                "templates": {
+                    "FileNamePurpose": "top_{count}_markers",
+                    "TitlePurpose": "top {count} markers",
+                    "DescriptionPurpose": "top {count} markers"
+                },
+                "parameters": {
+                    "count": 100
+                }
+            },
+            "axis": "metacell",
+            "entries": []
+        },
+        "purpose": "DescriptionPurpose",
+        "axis": null
+    },
+    "expected": "top 100 markers"
+}

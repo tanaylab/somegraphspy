@@ -1,0 +1,18 @@
+{
+    "inputs": {
+        "template": "{types} / {more}",
+        "parameters": {
+            "types": {
+                "names": ["A", "B"],
+                "counted": "types"
+            },
+            "more": {
+                "names": ["A", "B", "C"],
+                "counted": "types"
+            }
+        },
+        "purpose": "TitlePurpose",
+        "axis": null
+    },
+    "expected": "A, B / 3 types"
+}

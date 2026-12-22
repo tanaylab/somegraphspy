@@ -1,0 +1,14 @@
+{
+    "inputs": {
+        "template": "{types:file_name} {types:title} {types:description} {types}",
+        "parameters": {
+            "types": {
+                "names": ["A"],
+                "counted": "types"
+            }
+        },
+        "purpose": "TitlePurpose",
+        "axis": null
+    },
+    "expected": "of_A A of types A A"
+}

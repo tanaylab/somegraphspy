@@ -7,6 +7,7 @@ API
 
   julia_import
   number_texts
+  templates
   common
   distributions
   scatters

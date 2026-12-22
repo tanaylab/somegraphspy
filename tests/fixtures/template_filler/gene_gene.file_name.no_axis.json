@@ -1,0 +1,12 @@
+{
+    "inputs": {
+        "template": "{x_gene}_vs_{y_gene}",
+        "parameters": {
+            "x_gene": "Foxa2",
+            "y_gene": "Eomes"
+        },
+        "purpose": "FileNamePurpose",
+        "axis": null
+    },
+    "expected": "Foxa2_vs_Eomes"
+}

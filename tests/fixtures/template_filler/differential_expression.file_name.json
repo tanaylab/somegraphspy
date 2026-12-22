@@ -1,0 +1,40 @@
+{
+    "inputs": {
+        "template": "{x_entries}_vs_{y_entries}.differential_expression",
+        "parameters": {
+            "x_entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "{types}",
+                        "TitlePurpose": "{types}",
+                        "DescriptionPurpose": "{types}"
+                    },
+                    "parameters": {
+                        "types": {
+                            "names": ["Endoderm"],
+                            "counted": "types"
+                        }
+                    }
+                }
+            ],
+            "y_entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "{types}",
+                        "TitlePurpose": "{types}",
+                        "DescriptionPurpose": "{types}"
+                    },
+                    "parameters": {
+                        "types": {
+                            "names": ["Mesoderm", "Ectoderm"],
+                            "counted": "types"
+                        }
+                    }
+                }
+            ]
+        },
+        "purpose": "FileNamePurpose",
+        "axis": "metacell"
+    },
+    "expected": "of_Endoderm_vs_of_Mesoderm_Ectoderm.differential_expression.metacells"
+}

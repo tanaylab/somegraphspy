@@ -1,0 +1,1292 @@
+
+
+
+<!DOCTYPE html>
+
+<html class="writer-html5" lang="en" data-content_root="./">
+
+<head>
+  
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+<title>templates &mdash; SomeGraphs 0.2.0 documentation
+</title>
+      
+<link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      
+<link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      
+<script src="_static/jquery.js?v=5d32c60e">
+</script>
+      
+<script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c">
+</script>
+      
+<script src="_static/documentation_options.js?v=938c9ccc">
+</script>
+      
+<script src="_static/doctools.js?v=fd6eb6e6">
+</script>
+      
+<script src="_static/sphinx_highlight.js?v=6ffebe34">
+</script>
+    
+<script src="_static/js/theme.js">
+</script>
+    
+<link rel="index" title="Index" href="genindex.html" />
+    
+<link rel="search" title="Search" href="search.html" />
+    
+<link rel="next" title="common" href="common.html" />
+    
+<link rel="prev" title="number_texts" href="number_texts.html" /> 
+
+</head>
+
+
+<body class="wy-body-for-nav"> 
+  
+<div class="wy-grid-for-nav">
+    
+<nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      
+<div class="wy-side-scroll">
+        
+<div class="wy-side-nav-search" >
+
+          
+          
+          
+<a href="index.html" class="icon icon-home">
+            SomeGraphs
+          
+</a>
+
+<div role="search">
+  
+<form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    
+<input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    
+<input type="hidden" name="check_keywords" value="yes" />
+    
+<input type="hidden" name="area" value="default" />
+  
+</form>
+
+</div>
+        
+</div>
+<div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              
+<ul>
+
+<li class="toctree-l1">
+<a class="reference internal" href="readme.html">README
+</a>
+</li>
+
+</ul>
+
+<ul class="current">
+
+<li class="toctree-l1 current">
+<a class="reference internal" href="API.html">API
+</a>
+<ul class="current">
+
+<li class="toctree-l2">
+<a class="reference internal" href="julia_import.html">julia_import
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="number_texts.html">number_texts
+</a>
+</li>
+
+<li class="toctree-l2 current">
+<a class="current reference internal" href="#">templates
+</a>
+<ul>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.templates.TemplateNames">
+<code class="docutils literal notranslate">
+<span class="pre">TemplateNames
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.templates.TemplateNames.names">
+<code class="docutils literal notranslate">
+<span class="pre">TemplateNames.names
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.templates.TemplateNames.counted">
+<code class="docutils literal notranslate">
+<span class="pre">TemplateNames.counted
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.templates.TemplatePart">
+<code class="docutils literal notranslate">
+<span class="pre">TemplatePart
+</span>
+</code>
+</a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.templates.TemplatePart.templates">
+<code class="docutils literal notranslate">
+<span class="pre">TemplatePart.templates
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.templates.TemplatePart.parameters">
+<code class="docutils literal notranslate">
+<span class="pre">TemplatePart.parameters
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.templates.TemplatePurpose">
+<code class="docutils literal notranslate">
+<span class="pre">TemplatePurpose
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.templates.fill_template">
+<code class="docutils literal notranslate">
+<span class="pre">fill_template()
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="common.html">common
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="distributions.html">distributions
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="scatters.html">scatters
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="bars.html">bars
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="heatmaps.html">heatmaps
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="sources.html">sources
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="enums.html">enums
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="export_driver.html">export_driver
+</a>
+</li>
+
+<li class="toctree-l2">
+<a class="reference internal" href="pages.html">pages
+</a>
+</li>
+
+</ul>
+
+</li>
+
+</ul>
+
+        
+</div>
+      
+</div>
+    
+</nav>
+
+    
+<section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+<nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          
+<i data-toggle="wy-nav-top" class="fa fa-bars">
+</i>
+          
+<a href="index.html">SomeGraphs
+</a>
+      
+</nav>
+
+      
+<div class="wy-nav-content">
+        
+<div class="rst-content">
+          
+<div role="navigation" aria-label="Page navigation">
+  
+<ul class="wy-breadcrumbs">
+      
+<li>
+<a href="index.html" class="icon icon-home" aria-label="Home">
+</a>
+</li>
+          
+<li class="breadcrumb-item">
+<a href="API.html">API
+</a>
+</li>
+      
+<li class="breadcrumb-item active">templates
+</li>
+      
+<li class="wy-breadcrumbs-aside">
+            
+<a href="_sources/templates.rst.txt" rel="nofollow"> View page source
+</a>
+      
+</li>
+  
+</ul>
+  
+<hr/>
+
+</div>
+          
+<div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           
+<div itemprop="articleBody">
+             
+  
+<section id="module-somegraphspy.templates">
+
+<span id="templates">
+</span>
+<h1>templates
+<a class="headerlink" href="#module-somegraphspy.templates" title="Link to this heading">
+</a>
+</h1>
+
+<p>Fill the templates of file names and titles, the same way in every language (see “Templates of names and titles” in
+the usage page of somegraphsts).
+</p>
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplateNames">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.templates.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">TemplateNames
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">names
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">counted
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/templates.html#TemplateNames">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.templates.TemplateNames" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A list of 
+<code class="docutils literal notranslate">
+<span class="pre">names
+</span>
+</code>, such as the types of the shown entries. Up to 2 are named, and more are counted by the word
+
+<code class="docutils literal notranslate">
+<span class="pre">counted
+</span>
+</code>, such as 
+<code class="docutils literal notranslate">
+<span class="pre">types
+</span>
+</code> in 
+<code class="docutils literal notranslate">
+<span class="pre">3
+</span> 
+<span class="pre">types
+</span>
+</code>.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>names
+</strong> (
+<em>Sequence
+</em>
+<em>[
+</em>
+<em>str
+</em>
+<em>]
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>counted
+</strong> (
+<em>str
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplateNames.names">
+
+<span class="sig-name descname">
+<span class="pre">names
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">Sequence
+</span>
+<span class="p">
+<span class="pre">[
+</span>
+</span>
+<span class="pre">str
+</span>
+<span class="p">
+<span class="pre">]
+</span>
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.templates.TemplateNames.names" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The names, in their order.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplateNames.counted">
+
+<span class="sig-name descname">
+<span class="pre">counted
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">str
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.templates.TemplateNames.counted" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The word which counts more than 2 names.
+</p>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplatePart">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.templates.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">TemplatePart
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">templates
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">parameters
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/templates.html#TemplatePart">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.templates.TemplatePart" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A part with its own 
+<code class="docutils literal notranslate">
+<span class="pre">templates
+</span>
+</code>, such as a gene selection or an entry filter. It has a template for each
+
+<a class="reference internal" href="#somegraphspy.templates.TemplatePurpose" title="somegraphspy.templates.TemplatePurpose">
+<code class="xref py py-class docutils literal notranslate">
+<span class="pre">TemplatePurpose
+</span>
+</code>
+</a>, and the values of their 
+<code class="docutils literal notranslate">
+<span class="pre">parameters
+</span>
+</code>.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>templates
+</strong> (
+<em>Mapping
+</em>
+<em>[
+</em>
+<a class="reference internal" href="#somegraphspy.templates.TemplatePurpose" title="somegraphspy.templates.TemplatePurpose">
+<em>TemplatePurpose
+</em>
+</a>
+<em>, 
+</em>
+<em>str
+</em>
+<em>]
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>parameters
+</strong> (
+<em>Mapping
+</em>
+<em>[
+</em>
+<em>str
+</em>
+<em>, 
+</em>
+<em>Any
+</em>
+<em>]
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplatePart.templates">
+
+<span class="sig-name descname">
+<span class="pre">templates
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">Mapping
+</span>
+<span class="p">
+<span class="pre">[
+</span>
+</span>
+<a class="reference internal" href="#somegraphspy.templates.TemplatePurpose" title="somegraphspy.templates.TemplatePurpose">
+<span class="pre">TemplatePurpose
+</span>
+</a>
+<span class="p">
+<span class="pre">,
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">str
+</span>
+<span class="p">
+<span class="pre">]
+</span>
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.templates.TemplatePart.templates" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The template of each purpose.
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplatePart.parameters">
+
+<span class="sig-name descname">
+<span class="pre">parameters
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">Mapping
+</span>
+<span class="p">
+<span class="pre">[
+</span>
+</span>
+<span class="pre">str
+</span>
+<span class="p">
+<span class="pre">,
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">Any
+</span>
+<span class="p">
+<span class="pre">]
+</span>
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.templates.TemplatePart.parameters" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The values of the parameters of the templates, by name.
+</p>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.TemplatePurpose">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.templates.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">TemplatePurpose
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="o">
+<span class="pre">*
+</span>
+</span>
+<span class="n">
+<span class="pre">values
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/templates.html#TemplatePurpose">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.templates.TemplatePurpose" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>What a filled template is for.
+</p>
+
+<ul class="simple">
+
+<li>
+<p>
+<code class="docutils literal notranslate">
+<span class="pre">FileNamePurpose
+</span>
+</code> fills the file name of a graph.
+</p>
+</li>
+
+<li>
+<p>
+<code class="docutils literal notranslate">
+<span class="pre">TitlePurpose
+</span>
+</code> fills a title of a graph.
+</p>
+</li>
+
+<li>
+<p>
+<code class="docutils literal notranslate">
+<span class="pre">DescriptionPurpose
+</span>
+</code> fills the description of a graph.
+</p>
+</li>
+
+</ul>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="somegraphspy.templates.fill_template">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.templates.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">fill_template
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">template
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="keyword-only-separator o">
+<abbr title="Keyword-only parameters separator (PEP 3102)">
+<span class="pre">*
+</span>
+</abbr>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">parameters
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">purpose
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">axis
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/templates.html#fill_template">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.templates.fill_template" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Fill a 
+<code class="docutils literal notranslate">
+<span class="pre">template
+</span>
+</code> with the values of its 
+<code class="docutils literal notranslate">
+<span class="pre">parameters
+</span>
+</code>, for a 
+<code class="docutils literal notranslate">
+<span class="pre">purpose
+</span>
+</code>. The 
+<code class="docutils literal notranslate">
+<span class="pre">axis
+</span>
+</code> of the entries of the
+graph is given only for a file name. A template which can’t be filled is a 
+<code class="docutils literal notranslate">
+<span class="pre">ValueError
+</span>
+</code>.
+</p>
+
+<ul class="simple">
+
+<li>
+<p>
+<code class="docutils literal notranslate">
+<span class="pre">{name}
+</span>
+</code> puts in the value of the parameter 
+<code class="docutils literal notranslate">
+<span class="pre">name
+</span>
+</code>. Other text stays as it is.
+</p>
+</li>
+
+<li>
+<p>A value is a string, a number, a 
+<a class="reference internal" href="#somegraphspy.templates.TemplateNames" title="somegraphspy.templates.TemplateNames">
+<code class="xref py py-class docutils literal notranslate">
+<span class="pre">TemplateNames
+</span>
+</code>
+</a>, a 
+<a class="reference internal" href="#somegraphspy.templates.TemplatePart" title="somegraphspy.templates.TemplatePart">
+<code class="xref py py-class docutils literal notranslate">
+<span class="pre">TemplatePart
+</span>
+</code>
+</a>, or a list of parts. A
+number is written in its shortest form which reads back the same, as JavaScript’s 
+<code class="docutils literal notranslate">
+<span class="pre">String
+</span>
+</code> writes it (
+<code class="docutils literal notranslate">
+<span class="pre">100
+</span>
+</code>,
+
+<code class="docutils literal notranslate">
+<span class="pre">1.5
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">1e+21
+</span>
+</code>). A list of parts is joined by 
+<code class="docutils literal notranslate">
+<span class="pre">_
+</span>
+</code> in a file name, and by a space otherwise.
+</p>
+</li>
+
+<li>
+<p>A list of names is named if it has up to 2, and counted otherwise. Its form follows the 
+<code class="docutils literal notranslate">
+<span class="pre">purpose
+</span>
+</code>. A file name
+gets 
+<code class="docutils literal notranslate">
+<span class="pre">of_A_B
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">of_3_types
+</span>
+</code>. A title gets 
+<code class="docutils literal notranslate">
+<span class="pre">A,
+</span> 
+<span class="pre">B
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">3
+</span> 
+<span class="pre">types
+</span>
+</code>. A description gets 
+<code class="docutils literal notranslate">
+<span class="pre">of
+</span> 
+<span class="pre">types
+</span> 
+<span class="pre">A,
+</span> 
+<span class="pre">B
+</span>
+</code> or
+
+<code class="docutils literal notranslate">
+<span class="pre">of
+</span> 
+<span class="pre">3
+</span> 
+<span class="pre">types
+</span>
+</code>. 
+<code class="docutils literal notranslate">
+<span class="pre">{name:file_name}
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">{name:title}
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">{name:description}
+</span>
+</code> picks the form of a list of
+names instead.
+</p>
+</li>
+
+<li>
+<p>A part is filled by its own template of the 
+<code class="docutils literal notranslate">
+<span class="pre">purpose
+</span>
+</code>, with its own parameters.
+</p>
+</li>
+
+<li>
+<p>An optional section 
+<code class="docutils literal notranslate">
+<span class="pre">[...]
+</span>
+</code> drops out if a list inside it is empty.
+</p>
+</li>
+
+<li>
+<p>A file name is made safe: each character other than an ASCII letter, a digit, 
+<code class="docutils literal notranslate">
+<span class="pre">_
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">.
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">-
+</span>
+</code> becomes
+
+<code class="docutils literal notranslate">
+<span class="pre">_
+</span>
+</code>. If an 
+<code class="docutils literal notranslate">
+<span class="pre">axis
+</span>
+</code> is given, 
+<code class="docutils literal notranslate">
+<span class="pre">.&lt;axis&gt;s
+</span>
+</code> is added first, as in 
+<code class="docutils literal notranslate">
+<span class="pre">.metacells
+</span>
+</code>.
+</p>
+</li>
+
+</ul>
+
+<p>For example, take the parameter 
+<code class="docutils literal notranslate">
+<span class="pre">gene
+</span>
+</code> of 
+<code class="docutils literal notranslate">
+<span class="pre">Foxa2
+</span>
+</code>, and the parameter 
+<code class="docutils literal notranslate">
+<span class="pre">types
+</span>
+</code> of the names 
+<code class="docutils literal notranslate">
+<span class="pre">T1
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">T2
+</span>
+</code> and
+
+<code class="docutils literal notranslate">
+<span class="pre">T3
+</span>
+</code>, counted as 
+<code class="docutils literal notranslate">
+<span class="pre">types
+</span>
+</code>. The title of the template 
+<code class="docutils literal notranslate">
+<span class="pre">{gene}[
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">{types}]
+</span>
+</code> is then 
+<code class="docutils literal notranslate">
+<span class="pre">Foxa2
+</span> 
+<span class="pre">in
+</span> 
+<span class="pre">3
+</span> 
+<span class="pre">types
+</span>
+</code>.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>template
+</strong> (
+<em>str
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>parameters
+</strong> (
+<em>Mapping
+</em>
+<em>[
+</em>
+<em>str
+</em>
+<em>, 
+</em>
+<em>Any
+</em>
+<em>]
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>purpose
+</strong> (
+<a class="reference internal" href="#somegraphspy.templates.TemplatePurpose" title="somegraphspy.templates.TemplatePurpose">
+<em>TemplatePurpose
+</em>
+</a>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>axis
+</strong> (
+<em>str
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>str
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+</section>
+
+
+           
+</div>
+          
+</div>
+          
+<footer>
+<div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        
+<a href="number_texts.html" class="btn btn-neutral float-left" title="number_texts" accesskey="p" rel="prev">
+<span class="fa fa-arrow-circle-left" aria-hidden="true">
+</span> Previous
+</a>
+        
+<a href="common.html" class="btn btn-neutral float-right" title="common" accesskey="n" rel="next">Next 
+<span class="fa fa-arrow-circle-right" aria-hidden="true">
+</span>
+</a>
+    
+</div>
+
+  
+<hr/>
+
+  
+<div role="contentinfo">
+    
+<p>&#169; Copyright 2025 Weizmann Institute of Science.
+</p>
+  
+</div>
+
+  Built with 
+<a href="https://www.sphinx-doc.org/">Sphinx
+</a> using a
+    
+<a href="https://github.com/readthedocs/sphinx_rtd_theme">theme
+</a>
+    provided by 
+<a href="https://readthedocs.org">Read the Docs
+</a>.
+   
+
+
+</footer>
+        
+</div>
+      
+</div>
+    
+</section>
+  
+</div>
+  
+<script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  
+</script> 
+
+
+</body>
+
+</html>

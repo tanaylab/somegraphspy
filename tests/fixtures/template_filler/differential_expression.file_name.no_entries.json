@@ -1,0 +1,26 @@
+{
+    "inputs": {
+        "template": "{x_entries}_vs_{y_entries}.differential_expression",
+        "parameters": {
+            "x_entries": [],
+            "y_entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "{names}",
+                        "TitlePurpose": "{names}",
+                        "DescriptionPurpose": "{names:title}"
+                    },
+                    "parameters": {
+                        "names": {
+                            "names": ["M1", "M2", "M3"],
+                            "counted": "entries"
+                        }
+                    }
+                }
+            ]
+        },
+        "purpose": "FileNamePurpose",
+        "axis": "metacell"
+    },
+    "expected": "_vs_of_3_entries.differential_expression.metacells"
+}

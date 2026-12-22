@@ -1,0 +1,32 @@
+{
+    "inputs": {
+        "template": "{genes}_heatmap[_{entries}]",
+        "parameters": {
+            "genes": {
+                "templates": {
+                    "FileNamePurpose": "top_{count}_markers",
+                    "TitlePurpose": "top {count} markers",
+                    "DescriptionPurpose": "top {count} markers"
+                },
+                "parameters": {
+                    "count": 100
+                }
+            },
+            "entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "in_neighborhood_{block}",
+                        "TitlePurpose": "neighborhood of {block}",
+                        "DescriptionPurpose": "in the neighborhood of {block}"
+                    },
+                    "parameters": {
+                        "block": "B12"
+                    }
+                }
+            ]
+        },
+        "purpose": "FileNamePurpose",
+        "axis": "block"
+    },
+    "expected": "top_100_markers_heatmap_in_neighborhood_B12.blocks"
+}

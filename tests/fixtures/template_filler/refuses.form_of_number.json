@@ -1,0 +1,26 @@
+{
+    "inputs": {
+        "template": "{count:title}",
+        "parameters": {
+            "gene": "Foxa2",
+            "types": {
+                "names": ["A"],
+                "counted": "types"
+            },
+            "count": 3,
+            "part": {
+                "templates": {
+                    "FileNamePurpose": "top_{count}_markers",
+                    "TitlePurpose": "top {count} markers",
+                    "DescriptionPurpose": "top {count} markers"
+                },
+                "parameters": {
+                    "count": 100
+                }
+            }
+        },
+        "purpose": "TitlePurpose",
+        "axis": null
+    },
+    "error": true
+}

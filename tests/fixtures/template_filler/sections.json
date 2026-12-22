@@ -1,0 +1,18 @@
+{
+    "inputs": {
+        "template": "a[b]c[ {none}][ {some}]",
+        "parameters": {
+            "none": {
+                "names": [],
+                "counted": "types"
+            },
+            "some": {
+                "names": ["A"],
+                "counted": "types"
+            }
+        },
+        "purpose": "TitlePurpose",
+        "axis": null
+    },
+    "expected": "abc A"
+}

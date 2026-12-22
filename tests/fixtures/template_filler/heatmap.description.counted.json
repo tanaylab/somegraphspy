@@ -1,0 +1,52 @@
+{
+    "inputs": {
+        "template": "{genes}[ in {axis}s {entries}]",
+        "parameters": {
+            "genes": {
+                "templates": {
+                    "FileNamePurpose": "listed_genes",
+                    "TitlePurpose": "{names}",
+                    "DescriptionPurpose": "{names:title}"
+                },
+                "parameters": {
+                    "names": {
+                        "names": ["Foxa2", "Eomes", "Sox17"],
+                        "counted": "genes"
+                    }
+                }
+            },
+            "axis": "metacell",
+            "entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "{types}",
+                        "TitlePurpose": "{types}",
+                        "DescriptionPurpose": "{types}"
+                    },
+                    "parameters": {
+                        "types": {
+                            "names": ["T1", "T2", "T3"],
+                            "counted": "types"
+                        }
+                    }
+                },
+                {
+                    "templates": {
+                        "FileNamePurpose": "{names}",
+                        "TitlePurpose": "{names}",
+                        "DescriptionPurpose": "{names:title}"
+                    },
+                    "parameters": {
+                        "names": {
+                            "names": ["M1", "M2", "M3", "M4"],
+                            "counted": "entries"
+                        }
+                    }
+                }
+            ]
+        },
+        "purpose": "DescriptionPurpose",
+        "axis": null
+    },
+    "expected": "3 genes in metacells of 3 types 4 entries"
+}

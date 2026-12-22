@@ -1,0 +1,12 @@
+{
+    "inputs": {
+        "template": "{x_gene} vs. {y_gene}",
+        "parameters": {
+            "x_gene": "H2-K1/b",
+            "y_gene": "Gene \u00e9\ud83d\ude00"
+        },
+        "purpose": "TitlePurpose",
+        "axis": null
+    },
+    "expected": "H2-K1/b vs. Gene \u00e9\ud83d\ude00"
+}

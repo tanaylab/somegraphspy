@@ -1,0 +1,46 @@
+{
+    "inputs": {
+        "template": "{genes}[ in {axis}s {entries}]",
+        "parameters": {
+            "genes": {
+                "templates": {
+                    "FileNamePurpose": "top_{count}_markers",
+                    "TitlePurpose": "top {count} markers",
+                    "DescriptionPurpose": "top {count} markers"
+                },
+                "parameters": {
+                    "count": 100
+                }
+            },
+            "axis": "metacell",
+            "entries": [
+                {
+                    "templates": {
+                        "FileNamePurpose": "{types}",
+                        "TitlePurpose": "{types}",
+                        "DescriptionPurpose": "{types}"
+                    },
+                    "parameters": {
+                        "types": {
+                            "names": ["T1", "T2"],
+                            "counted": "types"
+                        }
+                    }
+                },
+                {
+                    "templates": {
+                        "FileNamePurpose": "in_neighborhood_{block}",
+                        "TitlePurpose": "neighborhood of {block}",
+                        "DescriptionPurpose": "in the neighborhood of {block}"
+                    },
+                    "parameters": {
+                        "block": "B12"
+                    }
+                }
+            ]
+        },
+        "purpose": "DescriptionPurpose",
+        "axis": null
+    },
+    "expected": "top 100 markers in metacells of types T1, T2 in the neighborhood of B12"
+}
