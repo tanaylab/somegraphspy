@@ -598,7 +598,7 @@ def test_invalid_graph_is_rejected() -> None:
         graph.validate()
         raise AssertionError("an invalid graph was accepted")
     except Exception as exception:  # pylint: disable=broad-exception-caught
-        assert "y.vector" in str(exception)
+        assert "graph.data.y.vector" in str(exception)
 
 
 def test_sizes() -> None:

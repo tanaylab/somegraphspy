@@ -1627,7 +1627,7 @@ class GraphFigure:
         return self.figure.to_json()
 
 
-class Graph(Validated):
+class Graph(JlObject):
     """
     A combination of some :py:obj:`AbstractGraphData` and some :py:obj:`AbstractGraphConfiguration`. See the Julia
     :jl:`documentation <common.html#SomeGraphs.Common.Graph>`
@@ -1755,13 +1755,13 @@ class Graph(Validated):
         """
         return self.__class__.wrap_jl_object(jl.SomeGraphs.clone_graph_sharing_data(self.jl_obj))
 
-    def validate(self, *, name: str = "graph") -> None:
+    def validate(self) -> None:
         """
-        Validate the graph, raising an exception describing the problem if it isn't valid.
-
-        The ``name`` is used as the prefix of the path reported in the error message.
+        Validate the graph, raising an exception describing the problem if it isn't valid. The path reported in the
+        error message starts with ``graph``.
         """
-        super().validate(name=name)
+        context = jl.SomeGraphs.Validations.ValidationContext(jl.Vector(["graph"]))
+        jl.SomeGraphs.Validations.validate(context, self.jl_obj)
 
 
 def categorical_palette(

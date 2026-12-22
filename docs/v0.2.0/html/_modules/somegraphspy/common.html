@@ -1855,7 +1855,7 @@
 
 <div class="viewcode-block" id="Graph">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Graph</span><span class="p">(</span><span class="n">Validated</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Graph</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A combination of some :py:obj:`AbstractGraphData` and some :py:obj:`AbstractGraphConfiguration`. See the Julia</span>
 <span class="sd">    :jl:`documentation &lt;common.html#SomeGraphs.Common.Graph&gt;`</span>
@@ -2006,13 +2006,13 @@
 
 <div class="viewcode-block" id="Graph.validate">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.validate">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"graph"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Validate the graph, raising an exception describing the problem if it isn't valid.</span>
-
-<span class="sd">        The ``name`` is used as the prefix of the path reported in the error message.</span>
+<span class="sd">        Validate the graph, raising an exception describing the problem if it isn't valid. The path reported in the</span>
+<span class="sd">        error message starts with ``graph``.</span>
 <span class="sd">        """</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+        <span class="n">context</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">Validations</span><span class="o">.</span><span class="n">ValidationContext</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">([</span><span class="s2">"graph"</span><span class="p">]))</span>
+        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">Validations</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
 </div>
 
 
