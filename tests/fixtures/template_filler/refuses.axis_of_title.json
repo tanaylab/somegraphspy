@@ -22,5 +22,5 @@
         "purpose": "TitlePurpose",
         "axis": "metacell"
     },
-    "error": true
+    "error": "invalid"
 }

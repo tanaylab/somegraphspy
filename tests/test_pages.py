@@ -24,6 +24,9 @@ from somegraphspy.somegraphs_schema import from_wire
 # The cases of the page fixture, one JSON file each.
 CASE_PATHS = sorted((Path(__file__).parent / "fixtures" / "pages").glob("*.json"))
 
+# The Python exception of each kind of error a case expects.
+_ERROR_OF_KIND = {"invalid": ValueError, "io": OSError, "internal": Exception}
+
 
 def _wire(entry: Mapping[str, Any]) -> tuple[str, list[bytes]]:
     return entry["json"], [base64.b64decode(buffer) for buffer in entry["buffers"]]
@@ -60,8 +63,7 @@ def test_page_fixture(path: Path) -> None:
     if "expected" in case:
         assert _page(case["inputs"]) == case["expected"]
     else:
-        assert case["error"] is True
-        with pytest.raises(Exception):
+        with pytest.raises(_ERROR_OF_KIND[case["error"]]):
             _page(case["inputs"])
 
 

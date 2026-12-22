@@ -28,7 +28,7 @@ def test_flips_fixture(path: Path) -> None:
     if "expected" in case:
         assert_graph_state(graph.flip_axes(), case["expected"]["graph"], case["expected"]["graph"])
     else:
-        assert case["error"] is True
+        assert case["error"] == "invalid"
         with pytest.raises(ValueError, match="which has no axes to flip"):
             graph.flip_axes()
 

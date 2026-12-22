@@ -74,5 +74,5 @@
             "hclust": null
         }
     },
-    "error": true
+    "error": "invalid"
 }

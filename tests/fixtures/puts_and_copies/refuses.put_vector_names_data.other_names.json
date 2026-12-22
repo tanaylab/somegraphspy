@@ -88,5 +88,5 @@
             "name_per_entry": ["a", "c", "b"]
         }
     },
-    "error": true
+    "error": "invalid"
 }

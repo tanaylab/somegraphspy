@@ -89,5 +89,5 @@
             }
         }
     },
-    "error": true
+    "error": "invalid"
 }

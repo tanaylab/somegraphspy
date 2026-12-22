@@ -358,5 +358,5 @@
             }
         }
     },
-    "error": true
+    "error": "invalid"
 }

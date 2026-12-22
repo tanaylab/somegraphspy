@@ -1,0 +1,102 @@
+{
+    "inputs": {
+        "graph": {
+            "kind": "LinesGraph",
+            "data": {
+                "kind": "LinesGraphData",
+                "figure_title": null,
+                "lines": [
+                    {
+                        "kind": "LineData",
+                        "x": {
+                            "vector": [1.5, 2, -0.25],
+                            "title": null
+                        },
+                        "y": {
+                            "vector": [1.5, 2, -0.25],
+                            "title": null
+                        },
+                        "points": {
+                            "names": null,
+                            "hover_lines": [],
+                            "mask": null,
+                            "order": null
+                        },
+                        "name": null,
+                        "hover": null,
+                        "is_shown": true,
+                        "color": null,
+                        "width": null,
+                        "style": null,
+                        "points_size": null,
+                        "points_color": null
+                    }
+                ],
+                "order": null,
+                "vertical_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                },
+                "horizontal_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                },
+                "diagonal_bands": {
+                    "low_offset": null,
+                    "middle_offset": null,
+                    "high_offset": null
+                }
+            }
+        },
+        "function": "visit_graph_parts",
+        "sinks": [],
+        "arguments": {}
+    },
+    "expected": {
+        "kinds": [
+            "AxisConfiguration",
+            "AxisConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandConfiguration",
+            "BandsConfiguration",
+            "BandsConfiguration",
+            "BandsConfiguration",
+            "BandsData",
+            "BandsData",
+            "BandsData",
+            "FigureConfiguration",
+            "FontConfiguration",
+            "LegendConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineConfiguration",
+            "LineData",
+            "LinesGraph",
+            "LinesGraphConfiguration",
+            "LinesGraphData",
+            "MarginsConfiguration",
+            "MaybePixelSize",
+            "MaybePixelSize",
+            "PixelSize",
+            "VectorEntitiesData",
+            "VectorValuesData",
+            "VectorValuesData"
+        ]
+    }
+}

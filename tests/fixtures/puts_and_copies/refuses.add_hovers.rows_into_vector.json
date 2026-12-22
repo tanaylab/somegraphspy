@@ -88,5 +88,5 @@
             "hovers": [["x"], ["y"], ["z"]]
         }
     },
-    "error": true
+    "error": "invalid"
 }

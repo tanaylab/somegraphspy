@@ -88,5 +88,5 @@
             "value_per_row_per_column": [[1, 2]]
         }
     },
-    "error": true
+    "error": "invalid"
 }

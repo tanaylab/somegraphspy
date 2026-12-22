@@ -91,5 +91,5 @@
         ],
         "arguments": {}
     },
-    "error": true
+    "error": "invalid"
 }

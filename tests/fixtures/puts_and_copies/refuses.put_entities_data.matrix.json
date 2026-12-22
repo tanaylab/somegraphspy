@@ -79,5 +79,5 @@
             }
         }
     },
-    "error": true
+    "error": "invalid"
 }

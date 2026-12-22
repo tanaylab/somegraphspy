@@ -74,5 +74,5 @@
             "name_per_entry": ["a", "b", "c"]
         }
     },
-    "error": true
+    "error": "invalid"
 }

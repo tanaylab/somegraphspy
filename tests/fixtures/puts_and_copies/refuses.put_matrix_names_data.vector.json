@@ -89,5 +89,5 @@
             "name_per_column": ["c"]
         }
     },
-    "error": true
+    "error": "invalid"
 }

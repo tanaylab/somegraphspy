@@ -22,5 +22,5 @@
         "purpose": "TitlePurpose",
         "axis": null
     },
-    "error": true
+    "error": "invalid"
 }

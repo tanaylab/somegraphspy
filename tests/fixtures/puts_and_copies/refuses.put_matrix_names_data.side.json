@@ -75,5 +75,5 @@
             "name_per_column": ["c1", "c2"]
         }
     },
-    "error": true
+    "error": "invalid"
 }

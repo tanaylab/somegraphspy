@@ -93,5 +93,5 @@
             "hovers": ["x", "y"]
         }
     },
-    "error": true
+    "error": "invalid"
 }

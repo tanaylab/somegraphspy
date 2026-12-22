@@ -74,5 +74,5 @@
             "order": [2, 0, 1]
         }
     },
-    "error": true
+    "error": "invalid"
 }
