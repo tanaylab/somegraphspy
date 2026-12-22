@@ -1708,7 +1708,7 @@
 
 <div class="viewcode-block" id="Drawing">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Drawing">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Drawing</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph rendered in some format, as :py:meth:`Graph.render` returns it.</span>
@@ -1827,7 +1827,7 @@
 
 <div class="viewcode-block" id="GraphFigure">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.GraphFigure">[docs]</a>
-<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">GraphFigure</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A graph compiled to a ``plotly`` figure, as :py:meth:`Graph.compile` returns it.</span>

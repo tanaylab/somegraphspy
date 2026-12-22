@@ -1495,7 +1495,7 @@ def _file_bytes(drawing: "Drawing") -> bytes:
     return drawing.content if isinstance(drawing.content, bytes) else drawing.content.encode("utf-8")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Drawing:
     """
     A graph rendered in some format, as :py:meth:`Graph.render` returns it.
@@ -1605,7 +1605,7 @@ class Drawing:
         display({"text/html": iframe, "text/plain": ""}, raw=True)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GraphFigure:
     """
     A graph compiled to a ``plotly`` figure, as :py:meth:`Graph.compile` returns it.
