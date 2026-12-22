@@ -3,8 +3,7 @@
     The export page, which a driver loads over file:// in a headless browser, to compile graphs and to render them as
     static drawings (see the usage page). It loads plotly.js, the bundle, the subsetter code and the export entry from
     its own directory. The bundle loads the PDF code from there too, when the page first makes a PDF. The first script
-    checks the
-    features which these scripts need, in code which every browser runs. It sets the global
+    checks the features which these scripts need, in code which every browser runs. It sets the global
     `somegraphs_missing_features` to the names of the missing ones, so a driver can name them before it calls anything.
 -->
 <html lang="en">
@@ -45,7 +44,5 @@
         <script src="somegraphs.subset.js"></script>
         <script src="somegraphs.export.js"></script>
     </head>
-    <body>
-        <div id="somegraphs-graph"></div>
-    </body>
+    <body></body>
 </html>

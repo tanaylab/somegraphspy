@@ -30,7 +30,7 @@ def _buffers(wire: Mapping[str, Any]) -> list[bytes]:
 
 
 def _graph(inputs: Mapping[str, Any]) -> Graph:
-    return from_wire(Graph, json.loads(inputs["graph"]["json"]), _buffers(inputs["graph"]), name="graph")
+    return from_wire(Graph, inputs["graph"]["json"], _buffers(inputs["graph"]), name="graph")
 
 
 def _page(inputs: Mapping[str, Any]) -> str:
@@ -89,7 +89,7 @@ def test_side_placement_through_the_driver(path: Path) -> None:
     graph = _graph(inputs)
     assert isinstance(graph, HeatmapGraph)
     placement = inputs["placement"]
-    expected = from_wire(HeatmapGraphPlacement, json.loads(placement["json"]), _buffers(placement), name="placement")
+    expected = from_wire(HeatmapGraphPlacement, placement["json"], _buffers(placement), name="placement")
     assert graph.rows_side().placement() == expected.rows
     assert graph.columns_side().placement() == expected.columns
 
