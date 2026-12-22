@@ -785,13 +785,7 @@ from the
 </span>
 <em class="sig-param">
 <span class="n">
-<span class="pre">message
-</span>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="n">
-<span class="pre">buffers
+<span class="pre">wire
 </span>
 </span>
 </em>
@@ -808,16 +802,16 @@ from the
 </dt>
 
 <dd>
-<p>The text of the page message of a value: the JSON text 
+<p>The text of the page message of a value, from its 
 <code class="docutils literal notranslate">
-<span class="pre">message
+<span class="pre">wire
 </span>
-</code> of its wire form, and its binary 
+</code> form (see 
 <code class="docutils literal notranslate">
-<span class="pre">buffers
+<span class="pre">to_wire
 </span>
-</code> in
-base64. Each 
+</code>): its JSON text, and its binary
+buffers in base64. Each 
 <code class="docutils literal notranslate">
 <span class="pre">&lt;
 </span>
@@ -832,21 +826,17 @@ base64. Each
 </dt>
 
 <dd class="field-odd">
-<ul class="simple">
-
-<li>
 <p>
-<strong>message
+<strong>wire
 </strong> (
+<em>Tuple
+</em>
+<em>[
+</em>
 <em>str
-</em>)
-</p>
-</li>
-
-<li>
-<p>
-<strong>buffers
-</strong> (
+</em>
+<em>, 
+</em>
 <em>Sequence
 </em>
 <em>[
@@ -862,11 +852,10 @@ base64. Each
 <em>memoryview
 </em>
 <em>]
+</em>
+<em>]
 </em>)
 </p>
-</li>
-
-</ul>
 
 </dd>
 

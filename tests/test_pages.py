@@ -25,12 +25,12 @@ from somegraphspy.somegraphs_schema import from_wire
 CASE_PATHS = sorted((Path(__file__).parent / "fixtures" / "pages").glob("*.json"))
 
 
-def _buffers(wire: Mapping[str, Any]) -> list[bytes]:
-    return [base64.b64decode(buffer) for buffer in wire["buffers"]]
+def _wire(entry: Mapping[str, Any]) -> tuple[str, list[bytes]]:
+    return entry["json"], [base64.b64decode(buffer) for buffer in entry["buffers"]]
 
 
 def _graph(inputs: Mapping[str, Any]) -> Graph:
-    return from_wire(Graph, inputs["graph"]["json"], _buffers(inputs["graph"]), name="graph")
+    return from_wire(Graph, *_wire(inputs["graph"]), name="graph")
 
 
 def _page(inputs: Mapping[str, Any]) -> str:
@@ -38,8 +38,8 @@ def _page(inputs: Mapping[str, Any]) -> str:
     return page_html(
         inputs["template"],
         _graph(inputs),
-        page_message(inputs["graph"]["json"], _buffers(inputs["graph"])),
-        placement_message=None if placement is None else page_message(placement["json"], _buffers(placement)),
+        page_message(_wire(inputs["graph"])),
+        placement_message=None if placement is None else page_message(_wire(placement)),
         title=inputs["title"],
         base_path=inputs["base_path"],
         plotly=inputs["plotly"],
@@ -69,12 +69,12 @@ def test_page_fixture(path: Path) -> None:
 def test_graph_placement_message(path: Path) -> None:
     inputs = json.loads(path.read_text(encoding="utf-8"))["inputs"]
     graph = _graph(inputs)
-    placement_message = graph_placement_message(graph, page_message(inputs["graph"]["json"], _buffers(inputs["graph"])))
+    placement_message = graph_placement_message(graph, page_message(_wire(inputs["graph"])))
     placement = inputs["placement"]
     if placement is None:
         assert placement_message is None
     else:
-        assert placement_message == page_message(placement["json"], _buffers(placement))
+        assert placement_message == page_message(_wire(placement))
 
 
 # The cases of a heatmap graph, which have a placement.
@@ -89,7 +89,7 @@ def test_side_placement_through_the_driver(path: Path) -> None:
     graph = _graph(inputs)
     assert isinstance(graph, HeatmapGraph)
     placement = inputs["placement"]
-    expected = from_wire(HeatmapGraphPlacement, placement["json"], _buffers(placement), name="placement")
+    expected = from_wire(HeatmapGraphPlacement, *_wire(placement), name="placement")
     assert graph.rows_side().placement() == expected.rows
     assert graph.columns_side().placement() == expected.columns
 

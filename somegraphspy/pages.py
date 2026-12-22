@@ -31,11 +31,12 @@ _JSON_ESCAPES = {
 }
 
 
-def page_message(message: str, buffers: Sequence[bytes | bytearray | memoryview]) -> str:
+def page_message(wire: Tuple[str, Sequence[bytes | bytearray | memoryview]]) -> str:
     """
-    The text of the page message of a value: the JSON text ``message`` of its wire form, and its binary ``buffers`` in
-    base64. Each ``<`` is written as its JSON escape, so the text can be in a script element.
+    The text of the page message of a value, from its ``wire`` form (see ``to_wire``): its JSON text, and its binary
+    buffers in base64. Each ``<`` is written as its JSON escape, so the text can be in a script element.
     """
+    message, buffers = wire
     buffers_json = ",".join('"' + base64.b64encode(buffer).decode("ascii") + '"' for buffer in buffers)
     return _script_text('{"message":' + message + ',"buffers":[' + buffers_json + "]}")
 
