@@ -28,10 +28,11 @@ def _points_graph() -> sg.PointsGraph:
 @pytest.fixture(name="fresh_files", autouse=True)
 def fresh_files_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """
-    Run in the empty ``tmp_path``, outside a notebook, with no saved files and the figure defaults unset (all as
-    before, after the test).
+    Run in the empty ``tmp_path``, outside a notebook, with no saved files, the figure defaults unset, and a released
+    somegraphsts (all as before, after the test).
     """
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", False)
     monkeypatch.setattr(common, "_SAVED_FILES", {})
     monkeypatch.setattr(common, "_FIGURE_FORMAT", sg.DEFAULT)
     monkeypatch.setattr(common, "_FIGURE_DIRECTORY", sg.DEFAULT)
@@ -132,13 +133,18 @@ def test_file_is_saved_once_per_cell_run(monkeypatch: pytest.MonkeyPatch) -> Non
 def test_figure_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """
     The default format and directory are those set by ``set_figure_defaults``, and a ``DEFAULT`` argument keeps its
-    default. Until set, they are ``"html"`` and ``None`` in a notebook, and ``"png"`` and ``"."`` elsewhere. An unknown
-    format is an error, and keeps the default.
+    default. Until set, they are ``"html"`` and ``None`` in a notebook, and ``"png"`` and ``"."`` elsewhere. With a
+    build of somegraphsts between releases, the default format in a notebook is ``"standalone_html"``. An unknown format
+    is an error, and keeps the default.
     """
     assert common._picked_format(sg.DEFAULT) == "png" and common._picked_directory(sg.DEFAULT) == "."
     monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
     assert common._picked_format(sg.DEFAULT) == "html" and common._picked_directory(sg.DEFAULT) is None
+    monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", True)
+    assert common._picked_format(sg.DEFAULT) == "standalone_html"
     monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
+    assert common._picked_format(sg.DEFAULT) == "png"
+    monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", False)
     (tmp_path / "figures").mkdir()
     sg.set_figure_defaults(format="svg", directory="figures")
     _points_graph().save()

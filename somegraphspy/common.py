@@ -14,6 +14,7 @@ Common data types for specifying graphs. See the Julia
 
 import base64
 import html
+import json
 import re
 import sys
 import uuid
@@ -1419,6 +1420,12 @@ def _current_cell_id() -> str | None:
     return kernel.get_parent().get("metadata", {}).get("cellId")
 
 
+# Whether the vendored somegraphsts is a build between releases, whose version ends in ``-dev``. The small page of such
+# a build can't load its scripts from jsDelivr.
+_IS_DEVELOPMENT_BUNDLE = json.loads((Path(__file__).parent / "vendored" / "package.json").read_text(encoding="utf8"))[
+    "version"
+].endswith("-dev")
+
 # The default format and directory of a shown or saved graph, as set by ``set_figure_defaults`` (``DEFAULT`` until set).
 _FIGURE_FORMAT: str | DefaultValue = DEFAULT
 _FIGURE_DIRECTORY: str | Path | None | DefaultValue = DEFAULT
@@ -1435,6 +1442,10 @@ def set_figure_defaults(
 
     Until set, the default format is ``"html"`` in a notebook, and ``"png"`` elsewhere (e.g. in a script). The default
     directory is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file there. Elsewhere it is ``"."``.
+
+    With a build of somegraphsts between releases (whose version ends in ``-dev``), the default format in a notebook is
+    ``"standalone_html"``. The small ``"html"`` page loads its scripts from jsDelivr, which has no such build. A
+    standalone page holds its scripts, so it draws offline too, but it is about 8 MB per graph.
     """
     global _FIGURE_FORMAT, _FIGURE_DIRECTORY  # pylint: disable=global-statement
     if not isinstance(format, DefaultValue):
@@ -1448,7 +1459,12 @@ def _picked_format(format: str | DefaultValue) -> DrawingFormat:  # pylint: disa
     if isinstance(format, DefaultValue):
         format = _FIGURE_FORMAT
     if isinstance(format, DefaultValue):
-        format = "html" if _is_in_notebook() else "png"
+        if not _is_in_notebook():
+            format = "png"
+        elif _IS_DEVELOPMENT_BUNDLE:
+            format = "standalone_html"
+        else:
+            format = "html"
     return _checked_format(format)
 
 

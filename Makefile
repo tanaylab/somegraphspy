@@ -202,16 +202,18 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	touch $@
 
 # The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its subsetter code, its
-# export page, and the plotly.js which its pages load. They come from the somegraphsts commit whose schema SomeGraphs.jl
-# writes the wire messages with. That commit is the second word of the first line of SomeGraphs.jl's `vendored/SOURCE`.
-# Use `make fetch_vendored SOMEGRAPHS_TS=<clone> SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of
+# export page, its npm package's manifest (which holds its version), and the plotly.js which its pages load. They come
+# from the somegraphsts commit whose schema SomeGraphs.jl writes the wire messages with. That commit is the second word
+# of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use `make fetch_vendored SOMEGRAPHS_TS=<clone>
+# SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of
 # the export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so
 # it isn't fetched. The generated Python module of the schema comes from the same commit too, into the package. So do
 # the fixture sets of the tests, into tests/fixtures. So does the views file of the schema, which names the views that
 # the cases of the puts and copies write into.
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
-VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js
+VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js \
+    package.json
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 SCHEMA_FILE = somegraphs_schema.py
 VIEWS_FILE = somegraphs.views.json

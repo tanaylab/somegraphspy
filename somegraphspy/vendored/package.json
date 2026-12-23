@@ -1,0 +1,28 @@
+{
+    "name": "somegraphsts",
+    "version": "0.1.0-dev",
+    "description": "Language-agnostic graphs: a single schema, a TypeScript renderer, and WebAssembly numerics.",
+    "type": "module",
+    "main": "somegraphs.mjs",
+    "types": "somegraphs.d.ts",
+    "exports": {
+        ".": {
+            "types": "./somegraphs.d.ts",
+            "default": "./somegraphs.mjs"
+        }
+    },
+    "files": [
+        "somegraphs.mjs",
+        "somegraphs.d.ts",
+        "somegraphs.js",
+        "somegraphs.iife.js",
+        "somegraphs.pdf.js",
+        "somegraphs.subset.js",
+        "somegraphs.standalone.html",
+        "somegraphs.small.html"
+    ],
+    "dependencies": {
+        "plotly.js-dist-min": "4.3.1"
+    },
+    "license": "MIT"
+}

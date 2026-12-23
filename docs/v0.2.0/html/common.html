@@ -19976,6 +19976,23 @@ directory is
 </code>.
 </p>
 
+<p>With a build of somegraphsts between releases (whose version ends in 
+<code class="docutils literal notranslate">
+<span class="pre">-dev
+</span>
+</code>), the default format in a notebook is
+
+<code class="docutils literal notranslate">
+<span class="pre">&quot;standalone_html&quot;
+</span>
+</code>. The small 
+<code class="docutils literal notranslate">
+<span class="pre">&quot;html&quot;
+</span>
+</code> page loads its scripts from jsDelivr, which has no such build. A
+standalone page holds its scripts, so it draws offline too, but it is about 8 MB per graph.
+</p>
+
 <dl class="field-list simple">
 
 <dt class="field-odd">Parameters

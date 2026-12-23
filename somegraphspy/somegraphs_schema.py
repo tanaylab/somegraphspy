@@ -2040,17 +2040,21 @@ class Graph(SchemaStruct):
         directory: str | PathLike[str] | None | EllipsisType = ...,
         base_path: str | PathLike[str] | EllipsisType = ...,
         size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
-    ) -> None:
+    ) -> Drawing:
         """
-        Render this graph (see :py:meth:`render`), then show the drawing where there is a display (a notebook), and save
-        it in the ``directory`` if it isn't ``None``. The file is the ``base_path`` with the suffix of the format (see
-        ``FILE_SUFFIXES``), and a relative ``base_path`` is in the ``directory``. The default ``format`` and
-        ``directory`` are those which the package of the language sets as the figure defaults. The default ``base_path``
-        is the graph kind's (see ``DEFAULT_BASE_PATHS``). The package of the language does it, by the code it sets with
+        Render this graph (see :py:meth:`render`), save the drawing in the ``directory`` if it isn't ``None``, and
+        return the drawing. The file is the ``base_path`` with the suffix of the format (see ``FILE_SUFFIXES``), and a
+        relative ``base_path`` is in the ``directory``. Show never displays anything. A notebook displays the drawing
+        when it is the value of a cell. The default ``format`` and ``directory`` are those which the package of the
+        language sets as the figure defaults. The default ``base_path`` is the graph kind's (see
+        ``DEFAULT_BASE_PATHS``). The package of the language does it, by the code it sets with
         :py:obj:`set_graph_operations`.
         """
-        _call_graph_operation(
-            "show", self, {"format": format, "directory": directory, "base_path": base_path, "size": size}
+        return cast(
+            "Drawing",
+            _call_graph_operation(
+                "show", self, {"format": format, "directory": directory, "base_path": base_path, "size": size}
+            ),
         )
 
     def save(
@@ -2062,10 +2066,11 @@ class Graph(SchemaStruct):
         size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
     ) -> None:
         """
-        Render this graph (see :py:meth:`render`), then save the drawing in a file, as :py:meth:`show` does, and show
-        nothing. The default ``format`` and ``directory`` are those which the package of the language sets as the figure
-        defaults. The default ``base_path`` is the graph kind's (see ``DEFAULT_BASE_PATHS``). The package of the
-        language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        Render this graph (see :py:meth:`render`), then save the drawing in a file, named as :py:meth:`show` names it.
+        Save always saves, and displays nothing. The default ``format`` and ``directory`` are those which the package of
+        the language sets as the figure defaults. The default ``base_path`` is the graph kind's (see
+        ``DEFAULT_BASE_PATHS``). The package of the language does it, by the code it sets with
+        :py:obj:`set_graph_operations`.
         """
         _call_graph_operation(
             "save", self, {"format": format, "directory": directory, "base_path": base_path, "size": size}
@@ -2807,9 +2812,10 @@ class AxisConfiguration(SchemaStruct):
     Generic configuration for a drawn graph axis. The ``scale`` says how the values are mapped to the range they are
     shown in (see :py:obj:`ScaleConfiguration`); the rest says how the axis is drawn.
 
-    The plot spans exactly the range of the values, after the ``minimum`` and ``maximum`` of the ``scale`` are applied.
-    Markers of points at the ends of the range aren't clipped: they extend past the plot's border, and the margins grow
-    to hold them.
+    The plot spans the range of the values, after the ``minimum`` and ``maximum`` of the ``scale`` are applied. The axes
+    of points, line and lines graphs pad this range at each end by the radius of their largest marker, in pixels. So
+    every marker is inside the plot, where its hover shows. The padding doesn't move the line of the other axis (see
+    :py:obj:`AxisPosition`). The lines of the axes and the grid lines run through the padding.
 
     The ``position`` is where the line of the axis is drawn, with its ticks and their labels, across the other axis (see
     :py:obj:`AxisPosition`); the ``position_value`` is given only with ``ValuePosition``, in the other axis' values. The
@@ -5086,13 +5092,15 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
     at the bottom. An HTML page of the graph does the same whatever its width. With explicit ranges on both axes, the
     part of the plot area which the data is drawn in must be at least the ``minimal_net_data_size`` (see
     :py:obj:`FigureConfiguration`). Like ``diagonal_bands``, ``same_scale`` requires both axes to have the same
-    ``log_base`` and ``percent``.
+    ``log_base`` and ``percent``. If all the values of one axis are the same, its range is as long as the other axis'
+    scale makes it, around the value (or from its only given bound). If all the values of both axes are the same, each
+    range is first 2 units long (on a log axis, 2 powers of its base).
 
-    A point outside an explicit ``minimum`` or ``maximum`` of an axis is drawn at the edge, as an arrow pointing toward
-    its real place.
+    A point outside an explicit ``minimum`` or ``maximum`` of an axis is drawn as an arrow pointing toward its real
+    place. The arrow's tip is at that bound, inside the plot.
 
-    The points at the extreme values aren't clipped by the plot's border: they extend past it, and the margins grow to
-    hold them. The arrow of a point outside an explicit range ends at the plot's border, inside the plot.
+    The points at the extreme values are inside the plot, since the axes pad their ranges by the radius of the largest
+    marker (see :py:obj:`AxisConfiguration`).
 
     Both axes are positioned (see :py:obj:`AxisConfiguration`). By default, the line of each axis is at the minimum of
     the other axis' values.

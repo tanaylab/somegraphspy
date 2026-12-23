@@ -87,6 +87,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">html</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
@@ -1627,6 +1628,12 @@
     <span class="k">return</span> <span class="n">kernel</span><span class="o">.</span><span class="n">get_parent</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cellId"</span><span class="p">)</span>
 
 
+<span class="c1"># Whether the vendored somegraphsts is a build between releases, whose version ends in ``-dev``. The small page of such</span>
+<span class="c1"># a build can't load its scripts from jsDelivr.</span>
+<span class="n">_IS_DEVELOPMENT_BUNDLE</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"vendored"</span> <span class="o">/</span> <span class="s2">"package.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf8"</span><span class="p">))[</span>
+    <span class="s2">"version"</span>
+<span class="p">]</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"-dev"</span><span class="p">)</span>
+
 <span class="c1"># The default format and directory of a shown or saved graph, as set by ``set_figure_defaults`` (``DEFAULT`` until set).</span>
 <span class="n">_FIGURE_FORMAT</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span>
 <span class="n">_FIGURE_DIRECTORY</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span>
@@ -1645,6 +1652,10 @@
 
 <span class="sd">    Until set, the default format is ``"html"`` in a notebook, and ``"png"`` elsewhere (e.g. in a script). The default</span>
 <span class="sd">    directory is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file there. Elsewhere it is ``"."``.</span>
+
+<span class="sd">    With a build of somegraphsts between releases (whose version ends in ``-dev``), the default format in a notebook is</span>
+<span class="sd">    ``"standalone_html"``. The small ``"html"`` page loads its scripts from jsDelivr, which has no such build. A</span>
+<span class="sd">    standalone page holds its scripts, so it draws offline too, but it is about 8 MB per graph.</span>
 <span class="sd">    """</span>
     <span class="k">global</span> <span class="n">_FIGURE_FORMAT</span><span class="p">,</span> <span class="n">_FIGURE_DIRECTORY</span>  <span class="c1"># pylint: disable=global-statement</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">format</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
@@ -1659,7 +1670,12 @@
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">format</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
         <span class="nb">format</span> <span class="o">=</span> <span class="n">_FIGURE_FORMAT</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="nb">format</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">):</span>
-        <span class="nb">format</span> <span class="o">=</span> <span class="s2">"html"</span> <span class="k">if</span> <span class="n">_is_in_notebook</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"png"</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
+            <span class="nb">format</span> <span class="o">=</span> <span class="s2">"png"</span>
+        <span class="k">elif</span> <span class="n">_IS_DEVELOPMENT_BUNDLE</span><span class="p">:</span>
+            <span class="nb">format</span> <span class="o">=</span> <span class="s2">"standalone_html"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">format</span> <span class="o">=</span> <span class="s2">"html"</span>
     <span class="k">return</span> <span class="n">_checked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">)</span>
 
 
