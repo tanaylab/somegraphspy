@@ -20,6 +20,9 @@ from typing import Sequence
 import numpy as np
 import numpy.typing as npt
 
+from .graph_operations import _add_matrix_hover_line
+from .graph_operations import _add_vector_hover_line
+from .graph_operations import _clone_sharing_data
 from .somegraphs_schema import ArrangementData
 from .somegraphs_schema import AxisConfiguration
 from .somegraphs_schema import AxisConfigurationFields
@@ -33,8 +36,6 @@ from .somegraphs_schema import MatrixConfigurationFields
 from .somegraphs_schema import MatrixDataFields
 from .somegraphs_schema import MatrixEntitiesData
 from .somegraphs_schema import MatrixFields
-from .somegraphs_schema import MatrixHoverLine
-from .somegraphs_schema import MatrixHoverTexts
 from .somegraphs_schema import MatrixHoverValues
 from .somegraphs_schema import MatrixValuesData
 from .somegraphs_schema import PartFields
@@ -46,8 +47,6 @@ from .somegraphs_schema import Tree
 from .somegraphs_schema import VectorDataFields
 from .somegraphs_schema import VectorEntitiesData
 from .somegraphs_schema import VectorFields
-from .somegraphs_schema import VectorHoverLine
-from .somegraphs_schema import VectorHoverTexts
 from .somegraphs_schema import VectorHoverValues
 from .somegraphs_schema import VectorValuesData
 
@@ -69,6 +68,8 @@ __all__ = [
     "VectorDataSinks",
     "get_matrix_names_data",
     "get_vector_names_data",
+    "put_arrangement_data",
+    "put_entities_data",
     "put_matrix_data",
     "put_matrix_names_data",
     "put_vector_data",
@@ -379,6 +380,46 @@ def get_matrix_names_data(sinks: MatrixDataSinks) -> MatrixNames:
     return MatrixNames(name_per_row=name_per_row, name_per_column=name_per_column)
 
 
+def put_entities_data(sinks: VectorDataSinks, source: VectorEntitiesData) -> None:
+    """
+    Put the entities of a ``source`` into the entities of the ``sinks``: its names, hover lines, mask and order. Each
+    hover line is a new line, which shares the arrays of the source's line. A sink of a matrix, which has no place for a
+    value per entity, is a ``ValueError``.
+    """
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, VectorEntitiesData):
+            leaf.names = source.names
+            leaf.hover_lines = [_clone_sharing_data(line) for line in source.hover_lines]
+            leaf.mask = source.mask
+            leaf.order = source.order
+        elif isinstance(leaf, MatrixDataLeaf):
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
+def put_arrangement_data(sinks: VectorDataSinks, source: ArrangementData) -> None:
+    """
+    Put an arrangement into the arrangement of the ``sinks`` (of the sides of a heatmap among them): its tree, groups,
+    subgroups, ``order_by`` values and ``arrange_by`` matrix. The tree is the source's. The groups, subgroups and
+    ``order_by`` values are new structs, which share the arrays of the source's. A sink of a matrix, which has no place
+    for a value per entity, is a ``ValueError``.
+    """
+
+    def put_into(leaf: DataLeaf) -> None:
+        if isinstance(leaf, ArrangementData):
+            leaf.hclust = source.hclust
+            leaf.groups = _clone_sharing_data(source.groups)
+            leaf.subgroups = _clone_sharing_data(source.subgroups)
+            leaf.order_by = _clone_sharing_data(source.order_by)
+            leaf.arrange_by = source.arrange_by
+        elif isinstance(leaf, MatrixDataLeaf):
+            raise _matrix_sink_error(leaf)
+
+    visit_data_sinks(put_into, sinks)
+
+
 # Each leaf which the ``sinks`` reach, once, in the order they are reached.
 def _sinks_leaves(sinks: Sinks) -> list[AnyLeaf]:
     leaves: dict[int, AnyLeaf] = {}
@@ -506,44 +547,3 @@ def _put_entities_names(entities: VectorEntitiesData, name_per_entry: npt.ArrayL
 # Some names as a JSON array, for errors.
 def _names_text(names: npt.ArrayLike) -> str:
     return json.dumps([str(name) for name in np.asarray(names)])
-
-
-# Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines
-# is a new one, since a list in a graph is never changed in place.
-def _add_vector_hover_line(entities: VectorEntitiesData, line: VectorHoverLine) -> None:
-    if len(entities.hover_lines) > 0:
-        _check_hover_line_size(_vector_hover_line_size(entities.hover_lines[0]), _vector_hover_line_size(line))
-    entities.hover_lines = [*entities.hover_lines, line]
-
-
-# Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.
-def _add_matrix_hover_line(entities: MatrixEntitiesData, line: MatrixHoverLine) -> None:
-    if len(entities.hover_lines) > 0:
-        _check_hover_line_size(_matrix_hover_line_size(entities.hover_lines[0]), _matrix_hover_line_size(line))
-    entities.hover_lines = [*entities.hover_lines, line]
-
-
-# Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.
-def _check_hover_line_size(existing_size: int | str, added_size: int | str) -> None:
-    if added_size != existing_size:
-        raise ValueError(
-            f"invalid size of added hovers: {added_size}\nis different from size of existing hovers: {existing_size}"
-        )
-
-
-# The number of entities of a vector hover line.
-def _vector_hover_line_size(line: VectorHoverLine) -> int:
-    if isinstance(line, VectorHoverTexts):
-        return len(line.texts)
-    assert isinstance(line, VectorHoverValues)
-    return len(line.values)
-
-
-# The size of a matrix hover line, as ``rows x columns``.
-def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
-    if isinstance(line, MatrixHoverTexts):
-        rows, columns = line.texts.shape
-    else:
-        assert isinstance(line, MatrixHoverValues)
-        rows, columns = line.values.shape
-    return f"{rows} x {columns}"

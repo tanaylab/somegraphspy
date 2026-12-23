@@ -9,14 +9,18 @@ returns. The cases of the functions which ``somegraphspy`` does run here.
 import json
 from pathlib import Path
 from typing import Any
+from typing import Callable
 from typing import Mapping
 from typing import Sequence
+from typing import TypeVar
 
 import numpy.typing as npt
 import pytest
 
 from somegraphspy.schema_sources import get_matrix_names_data
 from somegraphspy.schema_sources import get_vector_names_data
+from somegraphspy.schema_sources import put_arrangement_data
+from somegraphspy.schema_sources import put_entities_data
 from somegraphspy.schema_sources import put_matrix_data
 from somegraphspy.schema_sources import put_matrix_names_data
 from somegraphspy.schema_sources import put_vector_data
@@ -28,9 +32,11 @@ from somegraphspy.schema_sources import visit_graph_parts
 from somegraphspy.somegraphs_schema import ArrangementData
 from somegraphspy.somegraphs_schema import Graph
 from somegraphspy.somegraphs_schema import HeatmapSide
+from somegraphspy.somegraphs_schema import MatrixEntitiesData
 from somegraphspy.somegraphs_schema import PartFields
 from somegraphspy.somegraphs_schema import SchemaStruct
 from somegraphspy.somegraphs_schema import Tree
+from somegraphspy.somegraphs_schema import VectorEntitiesData
 from somegraphspy.somegraphs_schema import to_wire
 
 from .utilities import ERROR_OF_KIND
@@ -38,14 +44,20 @@ from .utilities import assert_graph_state
 from .utilities import read_graph
 from .utilities import read_wire
 
+# A struct of the schema, which a value of a wire message is read as.
+Struct = TypeVar("Struct", bound=SchemaStruct)
+
 # The folder of the fixture sets.
 FIXTURES = Path(__file__).parent / "fixtures"
 
 # The functions of the cases which run here.
 FUNCTIONS = {
+    "add_hovers",
     "clone_sharing_data",
     "get_matrix_names_data",
     "get_vector_names_data",
+    "put_arrangement_data",
+    "put_entities_data",
     "put_matrix_data",
     "put_matrix_names_data",
     "put_vector_data",
@@ -109,24 +121,17 @@ def _case_result(graph: Graph, inputs: Mapping[str, Any]) -> Mapping[str, Any] |
     if function == "get_matrix_names_data":
         name_per_row, name_per_column = get_matrix_names_data(sinks)
         return {"name_per_row": _listed(name_per_row), "name_per_column": _listed(name_per_column)}
-    given = inputs["arguments"]
-    if function == "put_vector_data":
-        put_vector_data(sinks, given["value_per_entry"], **_data_options(given))
-    elif function == "put_vector_names_data":
-        put_vector_names_data(sinks, given["name_per_entry"])
-    elif function == "put_vector_mask_data":
-        put_vector_mask_data(sinks, given["is_shown_per_entry"])
-    elif function == "put_vector_order_data":
-        put_vector_order_data(sinks, given["order"])
-    elif function == "put_vector_tree_data":
-        put_vector_tree_data(sinks, _read_tree(given["hclust"]))
-    elif function == "put_matrix_data":
-        put_matrix_data(sinks, given["value_per_row_per_column"], **_data_options(given))
-    elif function == "put_matrix_names_data":
-        put_matrix_names_data(sinks, name_per_row=given["name_per_row"], name_per_column=given["name_per_column"])
-    else:
+    runner = _PUT_RUNNERS.get(function)
+    if runner is None:
         raise AssertionError(f"no runner of the function {function}")
+    runner(sinks, inputs["arguments"])
     return None
+
+
+# Add the hovers of a case to its one sink, the entities whose method ``add_hovers`` is.
+def _add_hovers(sinks: Any, given: Mapping[str, Any]) -> None:
+    assert isinstance(sinks, VectorEntitiesData | MatrixEntitiesData)
+    sinks.add_hovers(given["hovers"], title=given.get("title"))
 
 
 # The keyword arguments of a data put, from the arguments of a case. A hover format is a wire value.
@@ -140,9 +145,15 @@ def _data_options(given: Mapping[str, Any]) -> dict[str, Any]:
 # A tree (or ``None``), from its value in a wire message whose arrays are inline. A tree isn't a type of the schema. It
 # is only a field of one, so it is read as the ``hclust`` of an arrangement.
 def _read_tree(value: Any) -> Tree | None:
-    arrangement = read_wire("ArrangementData", {**json.loads(to_wire(ArrangementData())[0])["value"], "hclust": value})
-    assert isinstance(arrangement, ArrangementData)
-    return arrangement.hclust
+    empty_arrangement = json.loads(to_wire(ArrangementData())[0])["value"]
+    return _read_struct(ArrangementData, {**empty_arrangement, "hclust": value}).hclust
+
+
+# A value of a struct of the schema, from its value in a wire message whose arrays are inline.
+def _read_struct(struct_type: type[Struct], value: Any) -> Struct:
+    struct = read_wire(struct_type.__name__, value)
+    assert isinstance(struct, struct_type)
+    return struct
 
 
 # Names as a list, as a case expects them.
@@ -218,4 +229,26 @@ _VIEW_METHOD_SUFFIXES = {
     "vector_data": "_vector_data_fields",
     "matrix": "_matrix_fields",
     "annotations": "_colors_vector_fields",
+}
+
+# The runner of each put, by its function: it calls the put on the sinks of a case, with the case's arguments.
+_PUT_RUNNERS: dict[str, Callable[[Any, Mapping[str, Any]], None]] = {
+    "put_vector_data": lambda sinks, given: put_vector_data(sinks, given["value_per_entry"], **_data_options(given)),
+    "put_vector_names_data": lambda sinks, given: put_vector_names_data(sinks, given["name_per_entry"]),
+    "put_vector_mask_data": lambda sinks, given: put_vector_mask_data(sinks, given["is_shown_per_entry"]),
+    "put_vector_order_data": lambda sinks, given: put_vector_order_data(sinks, given["order"]),
+    "put_vector_tree_data": lambda sinks, given: put_vector_tree_data(sinks, _read_tree(given["hclust"])),
+    "put_matrix_data": lambda sinks, given: put_matrix_data(
+        sinks, given["value_per_row_per_column"], **_data_options(given)
+    ),
+    "put_matrix_names_data": lambda sinks, given: put_matrix_names_data(
+        sinks, name_per_row=given["name_per_row"], name_per_column=given["name_per_column"]
+    ),
+    "add_hovers": _add_hovers,
+    "put_entities_data": lambda sinks, given: put_entities_data(
+        sinks, _read_struct(VectorEntitiesData, given["source"])
+    ),
+    "put_arrangement_data": lambda sinks, given: put_arrangement_data(
+        sinks, _read_struct(ArrangementData, given["source"])
+    ),
 }

@@ -7,6 +7,10 @@ re-export it.
 from typing import Any
 from typing import Callable
 from typing import Mapping
+from typing import TypeVar
+
+import numpy as np
+import numpy.typing as npt
 
 from .somegraphs_schema import BandsConfiguration
 from .somegraphs_schema import BandsData
@@ -14,13 +18,22 @@ from .somegraphs_schema import HeatmapGraph
 from .somegraphs_schema import LabelDirection
 from .somegraphs_schema import LineGraph
 from .somegraphs_schema import LinesGraph
+from .somegraphs_schema import MatrixEntitiesData
+from .somegraphs_schema import MatrixHoverLine
 from .somegraphs_schema import MatrixHoverTexts
 from .somegraphs_schema import MatrixHoverValues
 from .somegraphs_schema import PointsGraph
 from .somegraphs_schema import SchemaStruct
 from .somegraphs_schema import SelectionData
+from .somegraphs_schema import VectorEntitiesData
+from .somegraphs_schema import VectorHoverLine
+from .somegraphs_schema import VectorHoverTexts
+from .somegraphs_schema import VectorHoverValues
 
 __all__ = ["graph_operation"]
+
+# A struct of the schema, whose clone is of its own class.
+_Struct = TypeVar("_Struct", bound=SchemaStruct)
 
 
 def graph_operation(operation_name: str, value: SchemaStruct, arguments: Mapping[str, Any]) -> Any:
@@ -37,7 +50,7 @@ def graph_operation(operation_name: str, value: SchemaStruct, arguments: Mapping
 # A clone of a value of a struct of the schema, which shares its data. Every struct which it holds is a new value of its
 # class, and so is every list of structs. Every other array, and every matrix, is the value's own. Each new struct
 # checks its fields, as its constructor does.
-def _clone_sharing_data(value: SchemaStruct) -> SchemaStruct:
+def _clone_sharing_data(value: _Struct) -> _Struct:
     return type(value)(**{name: _cloned_field(getattr(value, name)) for name in value.__match_args__})
 
 
@@ -188,8 +201,73 @@ def _flip_selection(selection: SelectionData) -> None:
             point.x, point.y = point.y, point.x
 
 
+# Add a line to the hover of each of some ``entities``: the text of each, prefixed by the ``title`` (if any) as
+# ``title: text``. The struct of the line converts and checks the texts: an array for the entities of a vector, and a
+# matrix (or a sequence of rows) for the cells of a matrix.
+def _add_hovers(entities: SchemaStruct, *, hovers: npt.ArrayLike, title: str | None) -> None:
+    if isinstance(entities, VectorEntitiesData):
+        vector_line = VectorHoverTexts(texts=hovers)
+        vector_line.texts = _titled_hovers(vector_line.texts, title)
+        _add_vector_hover_line(entities, vector_line)
+    elif isinstance(entities, MatrixEntitiesData):
+        matrix_line = MatrixHoverTexts(texts=hovers)
+        matrix_line.texts = _titled_hovers(matrix_line.texts, title)
+        _add_matrix_hover_line(entities, matrix_line)
+    else:
+        raise ValueError(f"can't add hovers to a {type(entities).__name__}, which isn't entities")
+
+
+# The ``texts`` of a hover line, each prefixed by the ``title`` (if any) as ``title: text``.
+def _titled_hovers(texts: npt.NDArray[Any], title: str | None) -> npt.NDArray[Any]:
+    if title is None:
+        return texts
+    return np.strings.add(f"{title}: ", texts)
+
+
+# Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines
+# is a new one, since a list in a graph is never changed in place.
+def _add_vector_hover_line(entities: VectorEntitiesData, line: VectorHoverLine) -> None:
+    if len(entities.hover_lines) > 0:
+        _check_hover_line_size(_vector_hover_line_size(entities.hover_lines[0]), _vector_hover_line_size(line))
+    entities.hover_lines = [*entities.hover_lines, line]
+
+
+# Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.
+def _add_matrix_hover_line(entities: MatrixEntitiesData, line: MatrixHoverLine) -> None:
+    if len(entities.hover_lines) > 0:
+        _check_hover_line_size(_matrix_hover_line_size(entities.hover_lines[0]), _matrix_hover_line_size(line))
+    entities.hover_lines = [*entities.hover_lines, line]
+
+
+# Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.
+def _check_hover_line_size(existing_size: int | str, added_size: int | str) -> None:
+    if added_size != existing_size:
+        raise ValueError(
+            f"invalid size of added hovers: {added_size}\nis different from size of existing hovers: {existing_size}"
+        )
+
+
+# The number of entities of a vector hover line.
+def _vector_hover_line_size(line: VectorHoverLine) -> int:
+    if isinstance(line, VectorHoverTexts):
+        return len(line.texts)
+    assert isinstance(line, VectorHoverValues)
+    return len(line.values)
+
+
+# The size of a matrix hover line, as ``rows x columns``.
+def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
+    if isinstance(line, MatrixHoverTexts):
+        rows, columns = line.texts.shape
+    else:
+        assert isinstance(line, MatrixHoverValues)
+        rows, columns = line.values.shape
+    return f"{rows} x {columns}"
+
+
 # The code of each graph operation, by the name of its method.
 _OPERATIONS: dict[str, Callable[..., Any]] = {
+    "add_hovers": _add_hovers,
     "clone_sharing_data": _clone_sharing_data,
     "flip_axes": _flip_axes,
     "flip_axes_in_place": _flip_axes_in_place,

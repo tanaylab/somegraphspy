@@ -93,6 +93,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.graph_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">_add_matrix_hover_line</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.graph_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">_add_vector_hover_line</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.graph_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">_clone_sharing_data</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrangementData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfigurationFields</span>
@@ -106,8 +109,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixDataFields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixEntitiesData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixFields</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverLine</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverTexts</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverValues</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixValuesData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PartFields</span>
@@ -119,8 +120,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorDataFields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorEntitiesData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorFields</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorHoverLine</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorHoverTexts</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorHoverValues</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorValuesData</span>
 
@@ -142,6 +141,8 @@
     <span class="s2">"VectorDataSinks"</span><span class="p">,</span>
     <span class="s2">"get_matrix_names_data"</span><span class="p">,</span>
     <span class="s2">"get_vector_names_data"</span><span class="p">,</span>
+    <span class="s2">"put_arrangement_data"</span><span class="p">,</span>
+    <span class="s2">"put_entities_data"</span><span class="p">,</span>
     <span class="s2">"put_matrix_data"</span><span class="p">,</span>
     <span class="s2">"put_matrix_names_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_data"</span><span class="p">,</span>
@@ -491,6 +492,52 @@
 
 
 
+<div class="viewcode-block" id="put_entities_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.put_entities_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_entities_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">VectorEntitiesData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Put the entities of a ``source`` into the entities of the ``sinks``: its names, hover lines, mask and order. Each</span>
+<span class="sd">    hover line is a new line, which shares the arrays of the source's line. A sink of a matrix, which has no place for a</span>
+<span class="sd">    value per entity, is a ``ValueError``.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">names</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">names</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">hover_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">source</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">]</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">mask</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">mask</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">order</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+    <span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="put_arrangement_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.put_arrangement_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_arrangement_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">ArrangementData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Put an arrangement into the arrangement of the ``sinks`` (of the sides of a heatmap among them): its tree, groups,</span>
+<span class="sd">    subgroups, ``order_by`` values and ``arrange_by`` matrix. The tree is the source's. The groups, subgroups and</span>
+<span class="sd">    ``order_by`` values are new structs, which share the arrays of the source's. A sink of a matrix, which has no place</span>
+<span class="sd">    for a value per entity, is a ``ValueError``.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">ArrangementData</span><span class="p">):</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">hclust</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">hclust</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">groups</span><span class="p">)</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">subgroups</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">subgroups</span><span class="p">)</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">order_by</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">order_by</span><span class="p">)</span>
+            <span class="n">leaf</span><span class="o">.</span><span class="n">arrange_by</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">arrange_by</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+    <span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+
 <span class="c1"># Each leaf which the ``sinks`` reach, once, in the order they are reached.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnyLeaf</span><span class="p">]:</span>
     <span class="n">leaves</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AnyLeaf</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -618,47 +665,6 @@
 <span class="c1"># Some names as a JSON array, for errors.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_names_text</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">names</span><span class="p">)])</span>
-
-
-<span class="c1"># Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines</span>
-<span class="c1"># is a new one, since a list in a graph is never changed in place.</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_add_vector_hover_line</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="n">VectorHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">_check_hover_line_size</span><span class="p">(</span><span class="n">_vector_hover_line_size</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">_vector_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
-    <span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">,</span> <span class="n">line</span><span class="p">]</span>
-
-
-<span class="c1"># Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_add_matrix_hover_line</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="n">MatrixEntitiesData</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="n">MatrixHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">_check_hover_line_size</span><span class="p">(</span><span class="n">_matrix_hover_line_size</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">_matrix_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
-    <span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">,</span> <span class="n">line</span><span class="p">]</span>
-
-
-<span class="c1"># Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_check_hover_line_size</span><span class="p">(</span><span class="n">existing_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">added_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">added_size</span> <span class="o">!=</span> <span class="n">existing_size</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"invalid size of added hovers: </span><span class="si">{</span><span class="n">added_size</span><span class="si">}</span><span class="se">\n</span><span class="s2">is different from size of existing hovers: </span><span class="si">{</span><span class="n">existing_size</span><span class="si">}</span><span class="s2">"</span>
-        <span class="p">)</span>
-
-
-<span class="c1"># The number of entities of a vector hover line.</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_vector_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="n">VectorHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">VectorHoverTexts</span><span class="p">):</span>
-        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">texts</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">VectorHoverValues</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
-
-
-<span class="c1"># The size of a matrix hover line, as ``rows x columns``.</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">_matrix_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="n">MatrixHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">MatrixHoverTexts</span><span class="p">):</span>
-        <span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">texts</span><span class="o">.</span><span class="n">shape</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">MatrixHoverValues</span><span class="p">)</span>
-        <span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">columns</span><span class="si">}</span><span class="s2">"</span>
 </pre></div>
 
            </div>
