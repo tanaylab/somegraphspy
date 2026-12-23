@@ -751,6 +751,15 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.common.Drawings">
+<code class="docutils literal notranslate">
+<span class="pre">Drawings
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.common.EMPTY_CATEGORY_COLOR">
 <code class="docutils literal notranslate">
 <span class="pre">EMPTY_CATEGORY_COLOR
@@ -8741,7 +8750,18 @@ for details.
 <span class="pre">Graph.render()
 </span>
 </code>
-</a> returns it.
+</a> returns it. It prints short, as its format, its graph
+kind, and the size of its content in bytes, e.g. 
+<code class="docutils literal notranslate">
+<span class="pre">Drawing(png,
+</span> 
+<span class="pre">PointsGraph,
+</span> 
+<span class="pre">51234
+</span> 
+<span class="pre">bytes)
+</span>
+</code>.
 </p>
 
 <dl class="field-list simple">
@@ -9108,7 +9128,7 @@ for details.
 </dt>
 
 <dd>
-<p>Show the drawing in a notebook, and save it to a file in the 
+<p>Save the drawing to a file in the 
 <code class="docutils literal notranslate">
 <span class="pre">directory
 </span>
@@ -9118,12 +9138,12 @@ for details.
 <span class="pre">save()
 </span>
 </code>
-</a>) if it isn’t
-
+</a>) if it isn’t 
 <code class="docutils literal notranslate">
 <span class="pre">None
 </span>
-</code>. The default 
+</code>, and return it. The
+default 
 <code class="docutils literal notranslate">
 <span class="pre">directory
 </span>
@@ -9133,12 +9153,23 @@ for details.
 <span class="pre">set_figure_defaults()
 </span>
 </code>
-</a>. A notebook shows what the file
-would show. Outside a notebook (e.g. in a script, or in a console such as qtconsole), nothing is shown.
+</a>. This displays nothing. A notebook displays a
+drawing when it is the value of a cell, as the file would show it. So a 
+<code class="docutils literal notranslate">
+<span class="pre">show
+</span>
+</code> which isn’t the last value of
+its cell displays nothing. To display several drawings in one cell, make its value a 
+<a class="reference internal" href="#somegraphspy.common.Drawings" title="somegraphspy.common.Drawings">
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">Drawings
+</span>
+</code>
+</a>.
 </p>
 
-<p>An HTML drawing shows only if it was rendered in the notebook. The notebook also holds a PNG of the graph. It
-shows the PNG wherever the page doesn’t show (e.g. in an untrusted notebook).
+<p>An HTML drawing displays only if it was rendered in the notebook. The notebook also holds a PNG of the graph.
+It shows the PNG wherever the page doesn’t show (e.g. in an untrusted notebook).
 </p>
 
 <div class="admonition warning">
@@ -9268,7 +9299,11 @@ file, show the graph as
 </dt>
 
 <dd class="field-even">
-<p>None
+<p>
+<a class="reference internal" href="#somegraphspy.common.Drawing" title="somegraphspy.common.Drawing">
+<em>Drawing
+</em>
+</a>
 </p>
 
 </dd>
@@ -9544,6 +9579,79 @@ offline (
 <span class="pre">Literal
 </span>
 </code>[‘png’, ‘svg’, ‘pdf’, ‘html’, ‘standalone_html’]
+</p>
+
+</dd>
+</dl>
+
+
+<dl class="py class">
+
+<dt class="sig sig-object py" id="somegraphspy.common.Drawings">
+
+<span class="property">
+<span class="k">
+<span class="pre">class
+</span>
+</span>
+<span class="w"> 
+</span>
+</span>
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.common.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">Drawings
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">iterable
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">()
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="positional-only-separator o">
+<abbr title="Positional-only parameter separator (PEP 570)">
+<span class="pre">/
+</span>
+</abbr>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/common.html#Drawings">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.common.Drawings" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>A list of drawings, made from any list or tuple of them. A notebook displays the drawings one after another when
+the list is the value of a cell. A plain 
+<code class="docutils literal notranslate">
+<span class="pre">list
+</span>
+</code> or 
+<code class="docutils literal notranslate">
+<span class="pre">tuple
+</span>
+</code> of drawings displays only as text.
 </p>
 
 </dd>

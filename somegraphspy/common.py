@@ -22,6 +22,7 @@ from dataclasses import field
 from pathlib import Path
 from typing import Any
 from typing import Dict
+from typing import List
 from typing import Literal
 from typing import Mapping
 from typing import NewType
@@ -65,6 +66,7 @@ __all__ = [
     "DEFAULT_HOVER_FORMAT",
     "Drawing",
     "DrawingFormat",
+    "Drawings",
     "EMPTY_CATEGORY_COLOR",
     "FigureConfiguration",
     "FontConfiguration",
@@ -1507,7 +1509,8 @@ def _file_bytes(drawing: "Drawing") -> bytes:
 @dataclass(frozen=True, kw_only=True)
 class Drawing:
     """
-    A graph rendered in some format, as :py:meth:`Graph.render` returns it.
+    A graph rendered in some format, as :py:meth:`Graph.render` returns it. It prints short, as its format, its graph
+    kind, and the size of its content in bytes, e.g. ``Drawing(png, PointsGraph, 51234 bytes)``.
     """
 
     #: The format of the drawing.
@@ -1519,22 +1522,28 @@ class Drawing:
     #: The kind of the drawn graph: the name of its class, e.g. ``"HeatmapGraph"``.
     graph_kind: str
     # The PNG of the graph of an HTML drawing rendered in a notebook, which shows where the page can't (see
-    # ``_display``).
+    # ``_ipython_display_``).
     _static_image: "Drawing | None" = field(default=None, repr=False, compare=False)
+
+    def __repr__(self) -> str:
+        # The format, the graph kind, and the size in bytes of the file which ``save`` writes.
+        size = len(self.content) if isinstance(self.content, bytes) else len(self.content.encode("utf-8"))
+        return f"Drawing({self.format}, {self.graph_kind}, {size} bytes)"
 
     def show(
         self,
         *,
         directory: str | Path | None | DefaultValue = DEFAULT,
         base_path: str | Path | DefaultValue = DEFAULT,
-    ) -> None:
+    ) -> "Drawing":
         """
-        Show the drawing in a notebook, and save it to a file in the ``directory`` (see :py:meth:`save`) if it isn't
-        ``None``. The default ``directory`` is set by :py:func:`set_figure_defaults`. A notebook shows what the file
-        would show. Outside a notebook (e.g. in a script, or in a console such as qtconsole), nothing is shown.
+        Save the drawing to a file in the ``directory`` (see :py:meth:`save`) if it isn't ``None``, and return it. The
+        default ``directory`` is set by :py:func:`set_figure_defaults`. This displays nothing. A notebook displays a
+        drawing when it is the value of a cell, as the file would show it. So a ``show`` which isn't the last value of
+        its cell displays nothing. To display several drawings in one cell, make its value a :py:obj:`Drawings`.
 
-        An HTML drawing shows only if it was rendered in the notebook. The notebook also holds a PNG of the graph. It
-        shows the PNG wherever the page doesn't show (e.g. in an untrusted notebook).
+        An HTML drawing displays only if it was rendered in the notebook. The notebook also holds a PNG of the graph.
+        It shows the PNG wherever the page doesn't show (e.g. in an untrusted notebook).
 
         .. warning::
 
@@ -1550,8 +1559,7 @@ class Drawing:
         picked_directory = _picked_directory(directory)
         if picked_directory is not None:
             _save_file(self._file_path(picked_directory, base_path), self)
-        if _is_in_notebook():
-            self._display()
+        return self
 
     def save(
         self,
@@ -1581,9 +1589,9 @@ class Drawing:
         base = _default_base_path(self.graph_kind) if isinstance(base_path, DefaultValue) else base_path
         return _file_path(base, self.format, directory)
 
-    def _display(self) -> None:
-        # Display the drawing in the running notebook. Binary content goes in as base64 text, as a notebook's output
-        # holds it.
+    def _ipython_display_(self) -> None:
+        # Display the drawing in the running notebook, when it is the value of a cell. Binary content goes in as base64
+        # text, as a notebook's output holds it.
         from IPython.display import display  # pylint: disable=import-outside-toplevel
 
         mime_type = _NOTEBOOK_MIME_TYPES.get(self.format)
@@ -1612,6 +1620,18 @@ class Drawing:
             ' style="border: 0"></iframe>'
         )
         display({"text/html": iframe, "text/plain": ""}, raw=True)
+
+
+class Drawings(List[Drawing]):
+    """
+    A list of drawings, made from any list or tuple of them. A notebook displays the drawings one after another when
+    the list is the value of a cell. A plain ``list`` or ``tuple`` of drawings displays only as text.
+    """
+
+    def _ipython_display_(self) -> None:
+        # Display the drawings in the running notebook, in order, when the list is the value of a cell.
+        for drawing in self:
+            drawing._ipython_display_()  # pylint: disable=protected-access
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1724,7 +1744,9 @@ class Graph(JlObject):
         drawing_format = _picked_format(format)
         picked_directory = _picked_directory(directory)
         if picked_directory is not None or _is_in_notebook():
-            self.render(format=drawing_format).show(directory=picked_directory, base_path=base_path)
+            drawing = self.render(format=drawing_format).show(directory=picked_directory, base_path=base_path)
+            if _is_in_notebook():
+                drawing._ipython_display_()
 
     def save(
         self,

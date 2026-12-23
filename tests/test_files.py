@@ -189,6 +189,34 @@ def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
 
 
+def test_drawings_display_in_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    A ``Drawings`` is a list, made from any list or tuple of drawings. The notebook displays its drawings in order.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    graph = _points_graph()
+    png_drawing = graph.render(format="png")
+    svg_drawing = graph.render(format="svg")
+    drawings = sg.Drawings((png_drawing, svg_drawing))
+    assert drawings == [png_drawing, svg_drawing]
+    drawings._ipython_display_()
+    assert [list(data)[0] for data in displayed] == ["image/png", "image/svg+xml"]
+
+
+def test_drawings_print_short() -> None:
+    """
+    A drawing prints as its format, its graph kind, and the size of its content in bytes. A text content counts its
+    UTF-8 bytes. A ``Drawings`` prints as the list of these.
+    """
+    png_drawing = sg.Drawing(format="png", content=b"\x89PNG", sizes=None, graph_kind="PointsGraph")
+    svg_drawing = sg.Drawing(format="svg", content="<svg>" + chr(0xE9) + "</svg>", sizes=None, graph_kind="PointsGraph")
+    assert repr(png_drawing) == "Drawing(png, PointsGraph, 4 bytes)"
+    assert repr(svg_drawing) == "Drawing(svg, PointsGraph, 13 bytes)"
+    assert repr(sg.Drawings((png_drawing, svg_drawing))) == (
+        "[Drawing(png, PointsGraph, 4 bytes), Drawing(svg, PointsGraph, 13 bytes)]"
+    )
+
+
 def _request(msg_type: str, metadata: Dict[str, Any], content: Dict[str, Any]) -> Dict[str, Any]:
     # A message to the kernel.
     return {"header": {"msg_type": msg_type}, "metadata": metadata, "content": content}
@@ -268,9 +296,9 @@ def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_html_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    An HTML drawing which wasn't rendered in a notebook has no PNG, so it can't show in one.
+    An HTML drawing which wasn't rendered in a notebook has no PNG, so it can't display in one.
     """
     drawing = _points_graph().render(format="html")
     _notebook_displays(monkeypatch)
     with pytest.raises(ValueError, match="an HTML drawing shows in a notebook only if it was rendered in the notebook"):
-        drawing.show()
+        drawing._ipython_display_()

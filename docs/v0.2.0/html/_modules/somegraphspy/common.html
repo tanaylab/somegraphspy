@@ -95,6 +95,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NewType</span>
@@ -138,6 +139,7 @@
     <span class="s2">"DEFAULT_HOVER_FORMAT"</span><span class="p">,</span>
     <span class="s2">"Drawing"</span><span class="p">,</span>
     <span class="s2">"DrawingFormat"</span><span class="p">,</span>
+    <span class="s2">"Drawings"</span><span class="p">,</span>
     <span class="s2">"EMPTY_CATEGORY_COLOR"</span><span class="p">,</span>
     <span class="s2">"FigureConfiguration"</span><span class="p">,</span>
     <span class="s2">"FontConfiguration"</span><span class="p">,</span>
@@ -1720,7 +1722,8 @@
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Drawing</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    A graph rendered in some format, as :py:meth:`Graph.render` returns it.</span>
+<span class="sd">    A graph rendered in some format, as :py:meth:`Graph.render` returns it. It prints short, as its format, its graph</span>
+<span class="sd">    kind, and the size of its content in bytes, e.g. ``Drawing(png, PointsGraph, 51234 bytes)``.</span>
 <span class="sd">    """</span>
 
     <span class="c1">#: The format of the drawing.</span>
@@ -1732,8 +1735,13 @@
     <span class="c1">#: The kind of the drawn graph: the name of its class, e.g. ``"HeatmapGraph"``.</span>
     <span class="n">graph_kind</span><span class="p">:</span> <span class="nb">str</span>
     <span class="c1"># The PNG of the graph of an HTML drawing rendered in a notebook, which shows where the page can't (see</span>
-    <span class="c1"># ``_display``).</span>
+    <span class="c1"># ``_ipython_display_``).</span>
     <span class="n">_static_image</span><span class="p">:</span> <span class="s2">"Drawing | None"</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="c1"># The format, the graph kind, and the size in bytes of the file which ``save`` writes.</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Drawing(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">graph_kind</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s2"> bytes)"</span>
 
 <div class="viewcode-block" id="Drawing.show">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Drawing.show">[docs]</a>
@@ -1742,14 +1750,15 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Drawing"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Show the drawing in a notebook, and save it to a file in the ``directory`` (see :py:meth:`save`) if it isn't</span>
-<span class="sd">        ``None``. The default ``directory`` is set by :py:func:`set_figure_defaults`. A notebook shows what the file</span>
-<span class="sd">        would show. Outside a notebook (e.g. in a script, or in a console such as qtconsole), nothing is shown.</span>
+<span class="sd">        Save the drawing to a file in the ``directory`` (see :py:meth:`save`) if it isn't ``None``, and return it. The</span>
+<span class="sd">        default ``directory`` is set by :py:func:`set_figure_defaults`. This displays nothing. A notebook displays a</span>
+<span class="sd">        drawing when it is the value of a cell, as the file would show it. So a ``show`` which isn't the last value of</span>
+<span class="sd">        its cell displays nothing. To display several drawings in one cell, make its value a :py:obj:`Drawings`.</span>
 
-<span class="sd">        An HTML drawing shows only if it was rendered in the notebook. The notebook also holds a PNG of the graph. It</span>
-<span class="sd">        shows the PNG wherever the page doesn't show (e.g. in an untrusted notebook).</span>
+<span class="sd">        An HTML drawing displays only if it was rendered in the notebook. The notebook also holds a PNG of the graph.</span>
+<span class="sd">        It shows the PNG wherever the page doesn't show (e.g. in an untrusted notebook).</span>
 
 <span class="sd">        .. warning::</span>
 
@@ -1765,8 +1774,7 @@
         <span class="n">picked_directory</span> <span class="o">=</span> <span class="n">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">picked_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">_save_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_file_path</span><span class="p">(</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="p">),</span> <span class="bp">self</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_display</span><span class="p">()</span></div>
+        <span class="k">return</span> <span class="bp">self</span></div>
 
 
 <div class="viewcode-block" id="Drawing.save">
@@ -1800,9 +1808,9 @@
         <span class="n">base</span> <span class="o">=</span> <span class="n">_default_base_path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">graph_kind</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="k">else</span> <span class="n">base_path</span>
         <span class="k">return</span> <span class="n">_file_path</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">,</span> <span class="n">directory</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_display</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># Display the drawing in the running notebook. Binary content goes in as base64 text, as a notebook's output</span>
-        <span class="c1"># holds it.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ipython_display_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Display the drawing in the running notebook, when it is the value of a cell. Binary content goes in as base64</span>
+        <span class="c1"># text, as a notebook's output holds it.</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
 
         <span class="n">mime_type</span> <span class="o">=</span> <span class="n">_NOTEBOOK_MIME_TYPES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
@@ -1831,6 +1839,21 @@
             <span class="s1">' style="border: 0"&gt;&lt;/iframe&gt;'</span>
         <span class="p">)</span>
         <span class="n">display</span><span class="p">({</span><span class="s2">"text/html"</span><span class="p">:</span> <span class="n">iframe</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Drawings">
+<a class="viewcode-back" href="../../common.html#somegraphspy.common.Drawings">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Drawings</span><span class="p">(</span><span class="n">List</span><span class="p">[</span><span class="n">Drawing</span><span class="p">]):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A list of drawings, made from any list or tuple of them. A notebook displays the drawings one after another when</span>
+<span class="sd">    the list is the value of a cell. A plain ``list`` or ``tuple`` of drawings displays only as text.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_ipython_display_</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Display the drawings in the running notebook, in order, when the list is the value of a cell.</span>
+        <span class="k">for</span> <span class="n">drawing</span> <span class="ow">in</span> <span class="bp">self</span><span class="p">:</span>
+            <span class="n">drawing</span><span class="o">.</span><span class="n">_ipython_display_</span><span class="p">()</span>  <span class="c1"># pylint: disable=protected-access</span></div>
 
 
 
@@ -1960,7 +1983,9 @@
         <span class="n">drawing_format</span> <span class="o">=</span> <span class="n">_picked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">)</span>
         <span class="n">picked_directory</span> <span class="o">=</span> <span class="n">_picked_directory</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">picked_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span></div>
+            <span class="n">drawing</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="n">picked_directory</span><span class="p">,</span> <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">_is_in_notebook</span><span class="p">():</span>
+                <span class="n">drawing</span><span class="o">.</span><span class="n">_ipython_display_</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Graph.save">
