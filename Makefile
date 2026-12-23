@@ -164,8 +164,8 @@ isort: .make.isort  ## check imports with isort
 $(TODO): .make.$(TODO)  ## check there are no leftover TODO-X
 
 .make.$(TODO): $(REAL_SOURCE_FILES)
-	@echo 'grep -n -i $(TODO) `git ls-files`'
-	@if grep -n -i $(TODO) `git ls-files`; \
+	@echo 'grep -n -i $(TODO) $$(REAL_SOURCE_FILES)'
+	@if grep -n -i $(TODO) $(REAL_SOURCE_FILES); \
 	then \
 	    echo "Files contain $(TODO) markers (fix manually)."; \
 	    false; \
