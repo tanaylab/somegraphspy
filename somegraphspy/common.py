@@ -1356,6 +1356,15 @@ _FILE_SUFFIXES: Mapping[str, str] = {
 # The MIME type which shows each static format of a drawing in a notebook.
 _NOTEBOOK_MIME_TYPES: Mapping[str, str] = {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}
 
+# The name of the Julia ``DrawingFormat`` value of each format of a drawing.
+_JULIA_FORMAT_NAMES: Mapping[str, str] = {
+    "png": "PngFormat",
+    "svg": "SvgFormat",
+    "pdf": "PdfFormat",
+    "html": "HtmlFormat",
+    "standalone_html": "StandaloneHtmlFormat",
+}
+
 
 def _checked_format(format: str) -> DrawingFormat:  # pylint: disable=redefined-builtin
     # The ``format``, if it is one of the formats of a drawing (see ``DrawingFormat``).
@@ -1645,12 +1654,13 @@ class Graph(JlObject):
     def compile(self) -> GraphFigure:
         """
         Compile the graph to a ``plotly`` figure, with its sizes. See the Julia
-        :jl:`documentation <utilities.html#SomeGraphs.Common.graph_to_json>`
+        :jl:`documentation <common.html#SomeGraphs.Common.compile_graph>`
         for details.
         """
-        figure = from_json(str(jl.SomeGraphs.graph_to_json(self.jl_obj)))
+        compiled = jl.SomeGraphs.compile_graph(self.jl_obj)
+        figure = from_json(str(jl.SomeGraphs.figure_to_json(compiled)))
         figure.layout.template = "none"
-        return GraphFigure(figure=figure, sizes=self._final_sizes(), graph_kind=type(self).__name__)
+        return GraphFigure(figure=figure, sizes=_from_julia(compiled.sizes), graph_kind=type(self).__name__)
 
     def render(self, *, format: str) -> Drawing:  # pylint: disable=redefined-builtin
         """
@@ -1658,12 +1668,8 @@ class Graph(JlObject):
 
         A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds
         where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the
-        first time. See the Julia
-        :jl:`documentation <utilities.html#SomeGraphs.Common.graph_to_image>`
-        for details.
-
-        An HTML page shows the interactive figure. See the Julia
-        :jl:`documentation <utilities.html#SomeGraphs.Common.graph_to_html>`
+        first time. An HTML page shows the interactive figure. See the Julia
+        :jl:`documentation <common.html#SomeGraphs.Common.render_graph>`
         for details. In a notebook, rendering an HTML page also renders the graph's PNG, which the notebook shows where
         the page doesn't show (see :py:meth:`Drawing.show`).
         """
@@ -1672,27 +1678,35 @@ class Graph(JlObject):
     def _render(self, drawing_format: DrawingFormat, *, is_shown: bool) -> Drawing:
         # Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an
         # HTML drawing also holds the graph's PNG.
-        graph_kind = type(self).__name__
+        drawing = jl.SomeGraphs.render_graph(
+            self.jl_obj, format=getattr(jl.SomeGraphs, _JULIA_FORMAT_NAMES[drawing_format])
+        )
+        content: bytes | str
+        if drawing_format in ("png", "pdf"):
+            content = np.asarray(drawing.content, dtype=np.uint8).tobytes()
+        else:
+            content = str(drawing.content)
+        static_image: Drawing | None = None
+        sizes: GraphSizes | None = None
         if drawing_format in ("html", "standalone_html"):
-            page = str(jl.SomeGraphs.graph_to_html(self.jl_obj, standalone=drawing_format == "standalone_html"))
-            static_image = self._render("png", is_shown=False) if is_shown else None
-            return Drawing(
-                format=drawing_format, content=page, sizes=None, graph_kind=graph_kind, _static_image=static_image
-            )
-        image = np.asarray(jl.SomeGraphs.graph_to_image(self.jl_obj, format=drawing_format), dtype=np.uint8).tobytes()
-        content = image.decode("utf-8") if drawing_format == "svg" else image
-        return Drawing(format=drawing_format, content=content, sizes=self._final_sizes(), graph_kind=graph_kind)
+            if is_shown:
+                static_image = self._render("png", is_shown=False)
+        else:
+            sizes = _from_julia(drawing.sizes)
+        return Drawing(
+            format=drawing_format,
+            content=content,
+            sizes=sizes,
+            graph_kind=type(self).__name__,
+            _static_image=static_image,
+        )
 
     def _compile_scripted(self) -> Tuple[str, GraphSizes]:
         # The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs
         # SomeGraphs.jl's ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser
         # (the hover of each cell of a heatmap), so it may be much smaller.
         figure_json = str(jl.SomeGraphs.graph_to_json(self.jl_obj, kind=jl.SomeGraphs.ScriptedFigure))
-        return figure_json, self._final_sizes()
-
-    def _final_sizes(self) -> GraphSizes:
-        # The sizes of the figure which the last compile or render of the graph laid out.
-        return _from_julia(jl.getproperty(self.jl_obj, jl.Symbol("sizes")))
+        return figure_json, _from_julia(jl.getproperty(self.jl_obj, jl.Symbol("sizes")))
 
     def show(
         self,

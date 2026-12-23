@@ -1564,6 +1564,15 @@
 <span class="c1"># The MIME type which shows each static format of a drawing in a notebook.</span>
 <span class="n">_NOTEBOOK_MIME_TYPES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"png"</span><span class="p">:</span> <span class="s2">"image/png"</span><span class="p">,</span> <span class="s2">"svg"</span><span class="p">:</span> <span class="s2">"image/svg+xml"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">:</span> <span class="s2">"application/pdf"</span><span class="p">}</span>
 
+<span class="c1"># The name of the Julia ``DrawingFormat`` value of each format of a drawing.</span>
+<span class="n">_JULIA_FORMAT_NAMES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"png"</span><span class="p">:</span> <span class="s2">"PngFormat"</span><span class="p">,</span>
+    <span class="s2">"svg"</span><span class="p">:</span> <span class="s2">"SvgFormat"</span><span class="p">,</span>
+    <span class="s2">"pdf"</span><span class="p">:</span> <span class="s2">"PdfFormat"</span><span class="p">,</span>
+    <span class="s2">"html"</span><span class="p">:</span> <span class="s2">"HtmlFormat"</span><span class="p">,</span>
+    <span class="s2">"standalone_html"</span><span class="p">:</span> <span class="s2">"StandaloneHtmlFormat"</span><span class="p">,</span>
+<span class="p">}</span>
+
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_checked_format</span><span class="p">(</span><span class="nb">format</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DrawingFormat</span><span class="p">:</span>  <span class="c1"># pylint: disable=redefined-builtin</span>
     <span class="c1"># The ``format``, if it is one of the formats of a drawing (see ``DrawingFormat``).</span>
@@ -1875,12 +1884,13 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GraphFigure</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Compile the graph to a ``plotly`` figure, with its sizes. See the Julia</span>
-<span class="sd">        :jl:`documentation &lt;utilities.html#SomeGraphs.Common.graph_to_json&gt;`</span>
+<span class="sd">        :jl:`documentation &lt;common.html#SomeGraphs.Common.compile_graph&gt;`</span>
 <span class="sd">        for details.</span>
 <span class="sd">        """</span>
-        <span class="n">figure</span> <span class="o">=</span> <span class="n">from_json</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)))</span>
+        <span class="n">compiled</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">compile_graph</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span>
+        <span class="n">figure</span> <span class="o">=</span> <span class="n">from_json</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">figure_to_json</span><span class="p">(</span><span class="n">compiled</span><span class="p">)))</span>
         <span class="n">figure</span><span class="o">.</span><span class="n">layout</span><span class="o">.</span><span class="n">template</span> <span class="o">=</span> <span class="s2">"none"</span>
-        <span class="k">return</span> <span class="n">GraphFigure</span><span class="p">(</span><span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_final_sizes</span><span class="p">(),</span> <span class="n">graph_kind</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">GraphFigure</span><span class="p">(</span><span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">compiled</span><span class="o">.</span><span class="n">sizes</span><span class="p">),</span> <span class="n">graph_kind</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Graph.render">
@@ -1891,12 +1901,8 @@
 
 <span class="sd">        A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds</span>
 <span class="sd">        where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the</span>
-<span class="sd">        first time. See the Julia</span>
-<span class="sd">        :jl:`documentation &lt;utilities.html#SomeGraphs.Common.graph_to_image&gt;`</span>
-<span class="sd">        for details.</span>
-
-<span class="sd">        An HTML page shows the interactive figure. See the Julia</span>
-<span class="sd">        :jl:`documentation &lt;utilities.html#SomeGraphs.Common.graph_to_html&gt;`</span>
+<span class="sd">        first time. An HTML page shows the interactive figure. See the Julia</span>
+<span class="sd">        :jl:`documentation &lt;common.html#SomeGraphs.Common.render_graph&gt;`</span>
 <span class="sd">        for details. In a notebook, rendering an HTML page also renders the graph's PNG, which the notebook shows where</span>
 <span class="sd">        the page doesn't show (see :py:meth:`Drawing.show`).</span>
 <span class="sd">        """</span>
@@ -1906,27 +1912,35 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">drawing_format</span><span class="p">:</span> <span class="n">DrawingFormat</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">is_shown</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>
         <span class="c1"># Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an</span>
         <span class="c1"># HTML drawing also holds the graph's PNG.</span>
-        <span class="n">graph_kind</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+        <span class="n">drawing</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">render_graph</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="p">,</span> <span class="n">_JULIA_FORMAT_NAMES</span><span class="p">[</span><span class="n">drawing_format</span><span class="p">])</span>
+        <span class="p">)</span>
+        <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">str</span>
+        <span class="k">if</span> <span class="n">drawing_format</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">):</span>
+            <span class="n">content</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">content</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+        <span class="n">static_image</span><span class="p">:</span> <span class="n">Drawing</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">drawing_format</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"html"</span><span class="p">,</span> <span class="s2">"standalone_html"</span><span class="p">):</span>
-            <span class="n">page</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_html</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">standalone</span><span class="o">=</span><span class="n">drawing_format</span> <span class="o">==</span> <span class="s2">"standalone_html"</span><span class="p">))</span>
-            <span class="n">static_image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">is_shown</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_shown</span> <span class="k">else</span> <span class="kc">None</span>
-            <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span>
-                <span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="n">page</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">graph_kind</span><span class="o">=</span><span class="n">graph_kind</span><span class="p">,</span> <span class="n">_static_image</span><span class="o">=</span><span class="n">static_image</span>
-            <span class="p">)</span>
-        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_image</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
-        <span class="n">content</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">if</span> <span class="n">drawing_format</span> <span class="o">==</span> <span class="s2">"svg"</span> <span class="k">else</span> <span class="n">image</span>
-        <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span> <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_final_sizes</span><span class="p">(),</span> <span class="n">graph_kind</span><span class="o">=</span><span class="n">graph_kind</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">is_shown</span><span class="p">:</span>
+                <span class="n">static_image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">is_shown</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">sizes</span> <span class="o">=</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">sizes</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span>
+            <span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span>
+            <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
+            <span class="n">sizes</span><span class="o">=</span><span class="n">sizes</span><span class="p">,</span>
+            <span class="n">graph_kind</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+            <span class="n">_static_image</span><span class="o">=</span><span class="n">static_image</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_compile_scripted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">GraphSizes</span><span class="p">]:</span>
         <span class="c1"># The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs</span>
         <span class="c1"># SomeGraphs.jl's ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser</span>
         <span class="c1"># (the hover of each cell of a heatmap), so it may be much smaller.</span>
         <span class="n">figure_json</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_to_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">ScriptedFigure</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">figure_json</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_final_sizes</span><span class="p">()</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_final_sizes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GraphSizes</span><span class="p">:</span>
-        <span class="c1"># The sizes of the figure which the last compile or render of the graph laid out.</span>
-        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="s2">"sizes"</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="n">figure_json</span><span class="p">,</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="s2">"sizes"</span><span class="p">)))</span>
 
 <div class="viewcode-block" id="Graph.show">
 <a class="viewcode-back" href="../../common.html#somegraphspy.common.Graph.show">[docs]</a>
