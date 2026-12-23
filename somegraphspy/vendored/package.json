@@ -19,7 +19,11 @@
         "somegraphs.pdf.js",
         "somegraphs.subset.js",
         "somegraphs.standalone.html",
-        "somegraphs.small.html"
+        "somegraphs.small.html",
+        "somegraphs.notebook_page.html",
+        "somegraphs.notebook_image.html",
+        "somegraphs.notebook_pdf.html",
+        "somegraphs.notebook_part.html"
     ],
     "dependencies": {
         "plotly.js-dist-min": "4.3.1"

@@ -166,6 +166,11 @@ if "juliacall" not in sys.modules and os.environ.get("JULIA_DEPOT_PATH"):
 # This has to happen before ``juliacall`` is imported, since that is when it reads them. If something else imported it
 # first, then it has already rejected ``@default`` as a path which does not exist - which is the point of using a value
 # it cannot accept, rather than a variable of our own which it would silently ignore.
+_IS_DEFAULT_JULIA = _DEFAULT_JULIA in (
+    os.environ.get("PYTHON_JULIACALL_EXE"),
+    os.environ.get("PYTHON_JULIACALL_PROJECT"),
+)
+
 if os.environ.get("PYTHON_JULIACALL_EXE") == _DEFAULT_JULIA:
     os.environ["PYTHON_JULIACALL_EXE"] = _default_julia_exe()
 
@@ -201,9 +206,23 @@ if os.environ.get("METACELLS_TRACE_COMPILE"):
 _BLOCKING_STANDARD_DESCRIPTORS = _blocking_standard_descriptors()
 
 from juliacall import AnyValue  # type: ignore # isort: skip
+from juliacall import JuliaError  # type: ignore # isort: skip # pylint: disable=unused-import
 from juliacall import Main  # type: ignore # isort: skip
 
 _make_blocking(_BLOCKING_STANDARD_DESCRIPTORS)
+
+# Julia locks a compile by a file whose name hashes the path of its binary. In this process that binary is Python's, so
+# a ``julia`` process would compile the same package at the same time, rather than wait, and make a second build. With
+# the Julia of ``@default``, this process names its binary as that ``julia`` does, so the two share the lock.
+if _IS_DEFAULT_JULIA:
+    Main.seval("""
+        let index = findfirst(==(:julia_bin), fieldnames(Base.JLOptions))
+            index === nothing && error("Base.JLOptions has no julia_bin")
+            path = realpath(joinpath(Sys.BINDIR, Base.julia_exename()))
+            field = Ptr{Ptr{UInt8}}(cglobal(:jl_options) + fieldoffset(Base.JLOptions, index))
+            unsafe_store!(field, ccall(:strdup, Ptr{UInt8}, (Cstring,), path))
+        end
+        """)
 
 # Our Julia code is the Julia package ``SomeGraphsPy``, in ``julia/SomeGraphsPy`` beside this file. It also caches the
 # code our calls compile. Its ``Project.toml`` lists the Julia packages we use.

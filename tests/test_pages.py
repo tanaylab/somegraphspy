@@ -42,6 +42,7 @@ def _page(inputs: Mapping[str, Any]) -> str:
         _graph(inputs),
         page_message(_wire(inputs["graph"])),
         placement_message=None if placement is None else page_message(_wire(placement)),
+        notebook_part=inputs["notebook_part"],
         title=inputs["title"],
         base_path=inputs["base_path"],
         plotly=inputs["plotly"],

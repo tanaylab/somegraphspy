@@ -239,6 +239,11 @@
 <span class="c1"># This has to happen before ``juliacall`` is imported, since that is when it reads them. If something else imported it</span>
 <span class="c1"># first, then it has already rejected ``@default`` as a path which does not exist - which is the point of using a value</span>
 <span class="c1"># it cannot accept, rather than a variable of our own which it would silently ignore.</span>
+<span class="n">_IS_DEFAULT_JULIA</span> <span class="o">=</span> <span class="n">_DEFAULT_JULIA</span> <span class="ow">in</span> <span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">),</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_PROJECT"</span><span class="p">),</span>
+<span class="p">)</span>
+
 <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">)</span> <span class="o">==</span> <span class="n">_DEFAULT_JULIA</span><span class="p">:</span>
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_default_julia_exe</span><span class="p">()</span>
 
@@ -274,9 +279,23 @@
 <span class="n">_BLOCKING_STANDARD_DESCRIPTORS</span> <span class="o">=</span> <span class="n">_blocking_standard_descriptors</span><span class="p">()</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyValue</span>  <span class="c1"># type: ignore # isort: skip</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">JuliaError</span>  <span class="c1"># type: ignore # isort: skip # pylint: disable=unused-import</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">Main</span>  <span class="c1"># type: ignore # isort: skip</span>
 
 <span class="n">_make_blocking</span><span class="p">(</span><span class="n">_BLOCKING_STANDARD_DESCRIPTORS</span><span class="p">)</span>
+
+<span class="c1"># Julia locks a compile by a file whose name hashes the path of its binary. In this process that binary is Python's, so</span>
+<span class="c1"># a ``julia`` process would compile the same package at the same time, rather than wait, and make a second build. With</span>
+<span class="c1"># the Julia of ``@default``, this process names its binary as that ``julia`` does, so the two share the lock.</span>
+<span class="k">if</span> <span class="n">_IS_DEFAULT_JULIA</span><span class="p">:</span>
+    <span class="n">Main</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">        let index = findfirst(==(:julia_bin), fieldnames(Base.JLOptions))</span>
+<span class="s2">            index === nothing &amp;&amp; error("Base.JLOptions has no julia_bin")</span>
+<span class="s2">            path = realpath(joinpath(Sys.BINDIR, Base.julia_exename()))</span>
+<span class="s2">            field = Ptr{Ptr</span><span class="si">{UInt8}</span><span class="s2">}(cglobal(:jl_options) + fieldoffset(Base.JLOptions, index))</span>
+<span class="s2">            unsafe_store!(field, ccall(:strdup, Ptr</span><span class="si">{UInt8}</span><span class="s2">, (Cstring,), path))</span>
+<span class="s2">        end</span>
+<span class="s2">        """</span><span class="p">)</span>
 
 <span class="c1"># Our Julia code is the Julia package ``SomeGraphsPy``, in ``julia/SomeGraphsPy`` beside this file. It also caches the</span>
 <span class="c1"># code our calls compile. Its ``Project.toml`` lists the Julia packages we use.</span>

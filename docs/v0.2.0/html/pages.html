@@ -454,6 +454,20 @@ The export page places the graph, by the export driver’s
 </em>, 
 <em class="sig-param">
 <span class="n">
+<span class="pre">notebook_part
+</span>
+</span>
+<span class="o">
+<span class="pre">=
+</span>
+</span>
+<span class="default_value">
+<span class="pre">None
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
 <span class="pre">title
 </span>
 </span>
@@ -609,7 +623,12 @@ from the
 <code class="docutils literal notranslate">
 <span class="pre">fonts_bytes
 </span>
-</code> by their URLs. A page given only some of these texts is an error.
+</code> by their URLs. A page given only some of these texts is an error. The page of a notebook
+output holds the 
+<code class="docutils literal notranslate">
+<span class="pre">notebook_part
+</span>
+</code> at the start of its body, and a file holds nothing there.
 </p>
 
 <dl class="field-list simple">
@@ -652,6 +671,19 @@ from the
 <li>
 <p>
 <strong>placement_message
+</strong> (
+<em>str
+</em>
+<em> | 
+</em>
+<em>None
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>notebook_part
 </strong> (
 <em>str
 </em>

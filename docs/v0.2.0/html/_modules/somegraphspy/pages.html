@@ -140,6 +140,7 @@
     <span class="n">graph_message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">placement_message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">notebook_part</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">plotly</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -153,13 +154,15 @@
 <span class="sd">    value, as plain text. The page holds the ``graph_message`` (see :py:func:`page_message`), and the</span>
 <span class="sd">    ``placement_message`` of a heatmap graph, if given. A page given the texts of ``plotly``, the ``bundle``, the</span>
 <span class="sd">    ``pdf`` code and the ``subset`` code is standalone. It holds them, and the bytes of the fonts which the graph uses,</span>
-<span class="sd">    from the ``fonts_bytes`` by their URLs. A page given only some of these texts is an error.</span>
+<span class="sd">    from the ``fonts_bytes`` by their URLs. A page given only some of these texts is an error. The page of a notebook</span>
+<span class="sd">    output holds the ``notebook_part`` at the start of its body, and a file holds nothing there.</span>
 <span class="sd">    """</span>
     <span class="n">replacements</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_TITLE--&gt;"</span><span class="p">,</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">title</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_html_text</span><span class="p">(</span><span class="n">title</span><span class="p">)),</span>
         <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_BASE_PATH--&gt;"</span><span class="p">,</span> <span class="s2">"null"</span> <span class="k">if</span> <span class="n">base_path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_script_text</span><span class="p">(</span><span class="n">_json_string</span><span class="p">(</span><span class="n">base_path</span><span class="p">))),</span>
         <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_GRAPH--&gt;"</span><span class="p">,</span> <span class="n">graph_message</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_PLACEMENT--&gt;"</span><span class="p">,</span> <span class="s2">"null"</span> <span class="k">if</span> <span class="n">placement_message</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">placement_message</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_NOTEBOOK_PART--&gt;"</span><span class="p">,</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">notebook_part</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">notebook_part</span><span class="p">),</span>
     <span class="p">]</span>
     <span class="n">scripts</span> <span class="o">=</span> <span class="p">(</span><span class="n">plotly</span><span class="p">,</span> <span class="n">bundle</span><span class="p">,</span> <span class="n">pdf</span><span class="p">,</span> <span class="n">subset</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">plotly</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">bundle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">pdf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">subset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>

@@ -59,6 +59,7 @@ def page_html(
     graph_message: str,
     *,
     placement_message: str | None = None,
+    notebook_part: str | None = None,
     title: str | None = None,
     base_path: str | None = None,
     plotly: str | None = None,
@@ -72,13 +73,15 @@ def page_html(
     value, as plain text. The page holds the ``graph_message`` (see :py:func:`page_message`), and the
     ``placement_message`` of a heatmap graph, if given. A page given the texts of ``plotly``, the ``bundle``, the
     ``pdf`` code and the ``subset`` code is standalone. It holds them, and the bytes of the fonts which the graph uses,
-    from the ``fonts_bytes`` by their URLs. A page given only some of these texts is an error.
+    from the ``fonts_bytes`` by their URLs. A page given only some of these texts is an error. The page of a notebook
+    output holds the ``notebook_part`` at the start of its body, and a file holds nothing there.
     """
     replacements = [
         ("<!--SOMEGRAPHS_TITLE-->", "" if title is None else _html_text(title)),
         ("<!--SOMEGRAPHS_BASE_PATH-->", "null" if base_path is None else _script_text(_json_string(base_path))),
         ("<!--SOMEGRAPHS_GRAPH-->", graph_message),
         ("<!--SOMEGRAPHS_PLACEMENT-->", "null" if placement_message is None else placement_message),
+        ("<!--SOMEGRAPHS_NOTEBOOK_PART-->", "" if notebook_part is None else notebook_part),
     ]
     scripts = (plotly, bundle, pdf, subset)
     if plotly is not None and bundle is not None and pdf is not None and subset is not None:

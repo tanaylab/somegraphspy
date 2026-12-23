@@ -19,9 +19,11 @@ import pytest
 
 import somegraphspy
 from somegraphspy.julia_import import _GLUE_PROJECT_PATH
+from somegraphspy.julia_import import _IS_DEFAULT_JULIA
 from somegraphspy.julia_import import _JULIA_ARRAY_OF_ID
 from somegraphspy.julia_import import DEFAULT
 from somegraphspy.julia_import import JlObject
+from somegraphspy.julia_import import _default_julia_exe
 from somegraphspy.julia_import import _given
 from somegraphspy.julia_import import _real_depot_path
 from somegraphspy.julia_import import _to_julia
@@ -158,6 +160,16 @@ def test_julia_lists_each_depot_once() -> None:
     depot_path = list(jl.seval("Base.DEPOT_PATH"))
     depots = [os.path.realpath(str(depot)) for depot in depot_path if os.path.isdir(str(depot))]
     assert len(depots) == len(set(depots)), f"a depot is listed twice: {depot_path}"
+
+
+def test_julia_bin_is_the_julia_binary() -> None:
+    # The tests run with the ``@default`` Julia. So this process names its binary as ``julia`` does, and the two share
+    # the lock of a compile.
+    assert _IS_DEFAULT_JULIA
+    julia_bin = "unsafe_string(Base.JLOptions().julia_bin)"
+    program = f"print({julia_bin})"
+    result = subprocess.run([_default_julia_exe(), "-e", program], check=True, capture_output=True, text=True)
+    assert str(jl.seval(julia_bin)) == result.stdout
 
 
 def _is_julia_strings_vector(value: Any) -> bool:
