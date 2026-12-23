@@ -17,6 +17,11 @@ from typing import TypeVar
 import numpy.typing as npt
 import pytest
 
+from somegraphspy.schema_sources import copy_annotations
+from somegraphspy.schema_sources import copy_arrangement
+from somegraphspy.schema_sources import copy_configuration
+from somegraphspy.schema_sources import copy_entities
+from somegraphspy.schema_sources import copy_side
 from somegraphspy.schema_sources import get_matrix_names_data
 from somegraphspy.schema_sources import get_vector_names_data
 from somegraphspy.schema_sources import put_arrangement_data
@@ -56,6 +61,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 FUNCTIONS = {
     "add_hovers",
     "clone_sharing_data",
+    "copy_annotations",
+    "copy_arrangement",
+    "copy_configuration",
+    "copy_entities",
+    "copy_side",
     "get_matrix_names_data",
     "get_vector_names_data",
     "put_arrangement_data",
@@ -106,7 +116,7 @@ def test_puts_and_copies_fixture(path: Path) -> None:
 
 
 # Run a case: call its function on its sinks in the ``graph``, with its arguments. Return what a get returns, or the
-# clone of ``clone_sharing_data`` after its changes, or ``None`` for a put.
+# clone of ``clone_sharing_data`` after its changes, or ``None`` for a put or a copy.
 def _case_result(graph: Graph, inputs: Mapping[str, Any]) -> Mapping[str, Any] | Graph | None:
     function = inputs["function"]
     if function == "clone_sharing_data":
@@ -124,6 +134,10 @@ def _case_result(graph: Graph, inputs: Mapping[str, Any]) -> Mapping[str, Any] |
     if function == "get_matrix_names_data":
         name_per_row, name_per_column = get_matrix_names_data(sinks)
         return {"name_per_row": _listed(name_per_row), "name_per_column": _listed(name_per_column)}
+    copy_runner = _COPY_RUNNERS.get(function)
+    if copy_runner is not None:
+        copy_runner(sinks, _copy_source(graph, inputs), inputs["arguments"])
+        return None
     runner = _PUT_RUNNERS.get(function)
     if runner is None:
         raise AssertionError(f"no runner of the function {function}")
@@ -135,6 +149,13 @@ def _case_result(graph: Graph, inputs: Mapping[str, Any]) -> Mapping[str, Any] |
 def _add_hovers(sinks: Any, given: Mapping[str, Any]) -> None:
     assert isinstance(sinks, VectorEntitiesData | MatrixEntitiesData)
     sinks.add_hovers(given["hovers"], title=given.get("title"))
+
+
+# The side which a copy case copies from: the sink which its ``source`` argument names, in its ``source_graph`` if it
+# has one, or else in the ``graph`` of the case.
+def _copy_source(graph: Graph, inputs: Mapping[str, Any]) -> Any:
+    source_graph = graph if "source_graph" not in inputs else read_graph(inputs["source_graph"])
+    return _resolved_sink(source_graph, inputs["arguments"]["source"])
 
 
 # The keyword arguments of a data put, from the arguments of a case. A hover format is a wire value.
@@ -255,4 +276,18 @@ _PUT_RUNNERS: dict[str, Callable[[Any, Mapping[str, Any]], None]] = {
         sinks, _read_struct(ArrangementData, given["source"])
     ),
     "put_placement": lambda sinks, given: put_placement(sinks, _read_struct(SidePlacement, given["placement"])),
+}
+
+# The runner of each copy, by its function: it calls the copy into the sinks of a case, from its source side, with the
+# case's arguments.
+_COPY_RUNNERS: dict[str, Callable[[Any, Any, Mapping[str, Any]], None]] = {
+    "copy_entities": lambda destination, source, _given: copy_entities(destination=destination, source=source),
+    "copy_arrangement": lambda destination, source, _given: copy_arrangement(destination=destination, source=source),
+    "copy_annotations": lambda destination, source, _given: copy_annotations(destination=destination, source=source),
+    "copy_configuration": lambda destination, source, _given: copy_configuration(
+        destination=destination, source=source
+    ),
+    "copy_side": lambda destination, source, given: copy_side(
+        destination=destination, source=source, placement=_read_struct(SidePlacement, given["placement"])
+    ),
 }

@@ -140,6 +140,11 @@
     <span class="s2">"Sinks"</span><span class="p">,</span>
     <span class="s2">"VectorDataLeaf"</span><span class="p">,</span>
     <span class="s2">"VectorDataSinks"</span><span class="p">,</span>
+    <span class="s2">"copy_annotations"</span><span class="p">,</span>
+    <span class="s2">"copy_arrangement"</span><span class="p">,</span>
+    <span class="s2">"copy_configuration"</span><span class="p">,</span>
+    <span class="s2">"copy_entities"</span><span class="p">,</span>
+    <span class="s2">"copy_side"</span><span class="p">,</span>
     <span class="s2">"get_matrix_names_data"</span><span class="p">,</span>
     <span class="s2">"get_vector_names_data"</span><span class="p">,</span>
     <span class="s2">"put_arrangement_data"</span><span class="p">,</span>
@@ -562,8 +567,7 @@
 <span class="sd">    What is cleared depends on the configuration of the side, so put a configuration into it first. A ``target`` which</span>
 <span class="sd">    isn't a :py:obj:`HeatmapSide` is a ``ValueError``.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't put a placement into anything but a heatmap side: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"can't put a placement into anything but a heatmap side"</span><span class="p">)</span>
 
     <span class="n">data</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
     <span class="n">data</span><span class="o">.</span><span class="n">entities</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">placement</span><span class="o">.</span><span class="n">order</span>
@@ -582,6 +586,90 @@
         <span class="n">arrangement</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">configuration</span><span class="o">.</span><span class="n">subgroups_gap</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">arrangement</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="copy_entities">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.copy_entities">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_entities</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Copy the entities of a side of a heatmap into the entities of the ``destination`` sinks: its names, hover lines,</span>
+<span class="sd">    mask and order. This is :py:obj:`put_entities_data` of the entities of the ``source``. A ``source`` which isn't a</span>
+<span class="sd">    :py:obj:`HeatmapSide` is a ``ValueError``, and so is a sink of a matrix, which has no place for a value per entity.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"can't copy entities from anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">put_entities_data</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">data</span><span class="p">()</span><span class="o">.</span><span class="n">entities</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="copy_arrangement">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.copy_arrangement">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_arrangement</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Copy the arrangement of a side of a heatmap into the arrangement of the ``destination`` sinks (of the sides of a</span>
+<span class="sd">    heatmap among them): its tree, groups, subgroups, ``order_by`` values and ``arrange_by`` matrix. This is</span>
+<span class="sd">    :py:obj:`put_arrangement_data` of the arrangement of the ``source``. A ``source`` which isn't a</span>
+<span class="sd">    :py:obj:`HeatmapSide` is a ``ValueError``, and so is a sink of a matrix, which has no place for a value per entity.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"can't copy an arrangement from anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">put_arrangement_data</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">data</span><span class="p">()</span><span class="o">.</span><span class="n">arrangement</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="copy_annotations">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.copy_annotations">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_annotations</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Copy the annotations of a side of a heatmap into another side, and the order they are shown in. Each annotation is a</span>
+<span class="sd">    new struct, which shares the arrays of the source's. A ``destination`` or ``source`` which isn't a</span>
+<span class="sd">    :py:obj:`HeatmapSide` is a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="s2">"can't copy annotations into anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"can't copy annotations from anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">destination_data</span> <span class="o">=</span> <span class="n">destination</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+    <span class="n">source_data</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+    <span class="n">destination_data</span><span class="o">.</span><span class="n">annotations</span> <span class="o">=</span> <span class="p">[</span><span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span> <span class="k">for</span> <span class="n">annotation</span> <span class="ow">in</span> <span class="n">source_data</span><span class="o">.</span><span class="n">annotations</span><span class="p">]</span>
+    <span class="n">destination_data</span><span class="o">.</span><span class="n">annotations_order</span> <span class="o">=</span> <span class="n">source_data</span><span class="o">.</span><span class="n">annotations_order</span></div>
+
+
+
+<div class="viewcode-block" id="copy_configuration">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.copy_configuration">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_configuration</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Copy the configuration of a side of a heatmap into another side. The side's configuration becomes a new struct,</span>
+<span class="sd">    which is a clone of the source's. A ``destination`` or ``source`` which isn't a :py:obj:`HeatmapSide` is a</span>
+<span class="sd">    ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="s2">"can't copy a configuration into anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"can't copy a configuration from anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">configuration</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">configuration</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">destination</span><span class="o">.</span><span class="n">is_rows</span><span class="p">:</span>
+        <span class="n">destination</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="n">configuration</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">destination</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">configuration</span></div>
+
+
+
+<div class="viewcode-block" id="copy_side">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.copy_side">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">copy_side</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">SidePlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Copy everything about a side of a heatmap into another side: its entities, arrangement, annotations and</span>
+<span class="sd">    configuration, then its ``placement`` (see :py:obj:`put_placement`). The ``destination`` is then laid out exactly</span>
+<span class="sd">    as the ``source``, even when the data of their graphs differ.</span>
+
+<span class="sd">    The ``placement`` is the source's (its :py:obj:`HeatmapSide.placement`), as it was before the copy. When both sides</span>
+<span class="sd">    are in one graph, the copy changes the source's graph too, so take its placement first. A ``destination`` or</span>
+<span class="sd">    ``source`` which isn't a :py:obj:`HeatmapSide` is a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="s2">"can't copy a side into anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">_check_heatmap_side</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"can't copy a side from anything but a heatmap side"</span><span class="p">)</span>
+    <span class="n">copy_entities</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">copy_arrangement</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">copy_annotations</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">copy_configuration</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+    <span class="n">put_placement</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">placement</span><span class="p">)</span></div>
 
 
 
@@ -690,6 +778,12 @@
     <span class="k">if</span> <span class="n">other_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">other_names</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the sinks have entities with different names"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">names</span>
+
+
+<span class="c1"># Raise a ``ValueError`` with a ``message``, followed by the type of the ``value``, unless it is a side of a heatmap.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_heatmap_side</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
 <span class="c1"># The error of a matrix ``leaf`` given to a put of a value per entity.</span>

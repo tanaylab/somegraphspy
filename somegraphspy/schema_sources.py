@@ -67,6 +67,11 @@ __all__ = [
     "Sinks",
     "VectorDataLeaf",
     "VectorDataSinks",
+    "copy_annotations",
+    "copy_arrangement",
+    "copy_configuration",
+    "copy_entities",
+    "copy_side",
     "get_matrix_names_data",
     "get_vector_names_data",
     "put_arrangement_data",
@@ -442,8 +447,7 @@ def put_placement(target: HeatmapSide, placement: SidePlacement) -> None:
     What is cleared depends on the configuration of the side, so put a configuration into it first. A ``target`` which
     isn't a :py:obj:`HeatmapSide` is a ``ValueError``.
     """
-    if not isinstance(target, HeatmapSide):
-        raise ValueError(f"can't put a placement into anything but a heatmap side: {type(target).__name__}")
+    _check_heatmap_side(target, "can't put a placement into anything but a heatmap side")
 
     data = target.data()
     data.entities.order = placement.order
@@ -462,6 +466,75 @@ def put_placement(target: HeatmapSide, placement: SidePlacement) -> None:
         arrangement.groups.vector = None
     if configuration.subgroups_gap == 0:
         arrangement.subgroups.vector = None
+
+
+def copy_entities(*, destination: VectorDataSinks, source: HeatmapSide) -> None:
+    """
+    Copy the entities of a side of a heatmap into the entities of the ``destination`` sinks: its names, hover lines,
+    mask and order. This is :py:obj:`put_entities_data` of the entities of the ``source``. A ``source`` which isn't a
+    :py:obj:`HeatmapSide` is a ``ValueError``, and so is a sink of a matrix, which has no place for a value per entity.
+    """
+    _check_heatmap_side(source, "can't copy entities from anything but a heatmap side")
+    put_entities_data(destination, source.data().entities)
+
+
+def copy_arrangement(*, destination: VectorDataSinks, source: HeatmapSide) -> None:
+    """
+    Copy the arrangement of a side of a heatmap into the arrangement of the ``destination`` sinks (of the sides of a
+    heatmap among them): its tree, groups, subgroups, ``order_by`` values and ``arrange_by`` matrix. This is
+    :py:obj:`put_arrangement_data` of the arrangement of the ``source``. A ``source`` which isn't a
+    :py:obj:`HeatmapSide` is a ``ValueError``, and so is a sink of a matrix, which has no place for a value per entity.
+    """
+    _check_heatmap_side(source, "can't copy an arrangement from anything but a heatmap side")
+    put_arrangement_data(destination, source.data().arrangement)
+
+
+def copy_annotations(*, destination: HeatmapSide, source: HeatmapSide) -> None:
+    """
+    Copy the annotations of a side of a heatmap into another side, and the order they are shown in. Each annotation is a
+    new struct, which shares the arrays of the source's. A ``destination`` or ``source`` which isn't a
+    :py:obj:`HeatmapSide` is a ``ValueError``.
+    """
+    _check_heatmap_side(destination, "can't copy annotations into anything but a heatmap side")
+    _check_heatmap_side(source, "can't copy annotations from anything but a heatmap side")
+    destination_data = destination.data()
+    source_data = source.data()
+    destination_data.annotations = [_clone_sharing_data(annotation) for annotation in source_data.annotations]
+    destination_data.annotations_order = source_data.annotations_order
+
+
+def copy_configuration(*, destination: HeatmapSide, source: HeatmapSide) -> None:
+    """
+    Copy the configuration of a side of a heatmap into another side. The side's configuration becomes a new struct,
+    which is a clone of the source's. A ``destination`` or ``source`` which isn't a :py:obj:`HeatmapSide` is a
+    ``ValueError``.
+    """
+    _check_heatmap_side(destination, "can't copy a configuration into anything but a heatmap side")
+    _check_heatmap_side(source, "can't copy a configuration from anything but a heatmap side")
+    configuration = _clone_sharing_data(source.configuration())
+    if destination.is_rows:
+        destination.graph.configuration.rows = configuration
+    else:
+        destination.graph.configuration.columns = configuration
+
+
+def copy_side(*, destination: HeatmapSide, source: HeatmapSide, placement: SidePlacement) -> None:
+    """
+    Copy everything about a side of a heatmap into another side: its entities, arrangement, annotations and
+    configuration, then its ``placement`` (see :py:obj:`put_placement`). The ``destination`` is then laid out exactly
+    as the ``source``, even when the data of their graphs differ.
+
+    The ``placement`` is the source's (its :py:obj:`HeatmapSide.placement`), as it was before the copy. When both sides
+    are in one graph, the copy changes the source's graph too, so take its placement first. A ``destination`` or
+    ``source`` which isn't a :py:obj:`HeatmapSide` is a ``ValueError``.
+    """
+    _check_heatmap_side(destination, "can't copy a side into anything but a heatmap side")
+    _check_heatmap_side(source, "can't copy a side from anything but a heatmap side")
+    copy_entities(destination=destination, source=source)
+    copy_arrangement(destination=destination, source=source)
+    copy_annotations(destination=destination, source=source)
+    copy_configuration(destination=destination, source=source)
+    put_placement(destination, placement)
 
 
 # Each leaf which the ``sinks`` reach, once, in the order they are reached.
@@ -569,6 +642,12 @@ def _merged_names(names: npt.NDArray[Any] | None, other_names: npt.NDArray[Any] 
     if other_names is not None and not np.array_equal(names, other_names):
         raise ValueError("the sinks have entities with different names")
     return names
+
+
+# Raise a ``ValueError`` with a ``message``, followed by the type of the ``value``, unless it is a side of a heatmap.
+def _check_heatmap_side(value: Any, message: str) -> None:
+    if not isinstance(value, HeatmapSide):
+        raise ValueError(f"{message}: {type(value).__name__}")
 
 
 # The error of a matrix ``leaf`` given to a put of a value per entity.
