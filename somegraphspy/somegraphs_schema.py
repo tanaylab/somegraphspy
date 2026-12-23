@@ -85,6 +85,7 @@ __all__ = [
     "EntriesConfiguration",
     "FILE_SUFFIXES",
     "FigureConfiguration",
+    "FloatSize",
     "FontConfiguration",
     "Graph",
     "GraphSizes",
@@ -123,6 +124,7 @@ __all__ = [
     "MatrixHoverTexts",
     "MatrixHoverValues",
     "MatrixValuesData",
+    "MaybeFloatSize",
     "MaybePixelSize",
     "NamedPalette",
     "NumberFormat",
@@ -2198,6 +2200,79 @@ class MaybePixelSize(SchemaStruct):
     """
 
     def __init__(self, *, width: int | None = None, height: int | None = None) -> None:
+        setattr(self, "width", width)
+        setattr(self, "height", height)
+
+
+class FloatSize(SchemaStruct):
+    """
+    A width and a height in pixels, which are 1/96 of an inch. Each may be a fraction of a pixel.
+    """
+
+    __slots__ = ("width", "height")
+
+    __match_args__ = ("width", "height")
+
+    _CHECKS: ClassVar[dict[str, Callable[[Any, str], Any]]] = {
+        "width": _check_scalar_float,
+        "height": _check_scalar_float,
+    }
+
+    _IS_ABSTRACT = False
+
+    _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
+        ("width", _write_float, _read_scalar_float),
+        ("height", _write_float, _read_scalar_float),
+    )
+
+    width: float
+    """
+    The width.
+    """
+
+    height: float
+    """
+    The height.
+    """
+
+    def __init__(self, *, width: float, height: float) -> None:
+        setattr(self, "width", width)
+        setattr(self, "height", height)
+
+
+class MaybeFloatSize(SchemaStruct):
+    """
+    A width and a height in pixels, which are 1/96 of an inch. Each may be a fraction of a pixel. Either or both may be
+    given. A dimension which is ``None`` isn't given. By default, neither is given.
+    """
+
+    __slots__ = ("width", "height")
+
+    __match_args__ = ("width", "height")
+
+    _CHECKS: ClassVar[dict[str, Callable[[Any, str], Any]]] = {
+        "width": _check_maybe(_check_scalar_float),
+        "height": _check_maybe(_check_scalar_float),
+    }
+
+    _IS_ABSTRACT = False
+
+    _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
+        ("width", _write_maybe(_write_float), _read_maybe(_read_scalar_float)),
+        ("height", _write_maybe(_write_float), _read_maybe(_read_scalar_float)),
+    )
+
+    width: float | None
+    """
+    The width, if given.
+    """
+
+    height: float | None
+    """
+    The height, if given.
+    """
+
+    def __init__(self, *, width: float | None = None, height: float | None = None) -> None:
         setattr(self, "width", width)
         setattr(self, "height", height)
 
