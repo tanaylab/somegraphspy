@@ -114,6 +114,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PartFields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScaleConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaStruct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SidePlacement</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfigurationFields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tree</span>
@@ -145,6 +146,7 @@
     <span class="s2">"put_entities_data"</span><span class="p">,</span>
     <span class="s2">"put_matrix_data"</span><span class="p">,</span>
     <span class="s2">"put_matrix_names_data"</span><span class="p">,</span>
+    <span class="s2">"put_placement"</span><span class="p">,</span>
     <span class="s2">"put_vector_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_mask_data"</span><span class="p">,</span>
     <span class="s2">"put_vector_names_data"</span><span class="p">,</span>
@@ -535,6 +537,51 @@
             <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
 
     <span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="put_placement">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.put_placement">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_placement</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">SidePlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Put a computed ``placement`` into a side of a heatmap. The side is then placed exactly as the placement says,</span>
+<span class="sd">    without clustering or slanting anything. The placement's order becomes the ``order`` of the entities, and the</span>
+<span class="sd">    placement's tree becomes the ``hclust`` of the arrangement. The placement of another side is its</span>
+<span class="sd">    :py:obj:`HeatmapSide.placement`.</span>
+
+<span class="sd">    The inputs of the side which computed its own placement then have no effect, and giving an input with no effect is</span>
+<span class="sd">    an error (see ``HeatmapSideConfiguration``). So this also clears them:</span>
+
+<span class="sd">    * The ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration. The sources are inferred</span>
+<span class="sd">      from the given order and tree instead.</span>
+<span class="sd">    * The ``arrange_by`` matrix of its arrangement, which nothing is clustered by.</span>
+<span class="sd">    * The ``order_by`` values of its arrangement, which the order replaces. Their title stays.</span>
+<span class="sd">    * The groups of its arrangement if its ``groups_gap`` is 0, and likewise the subgroups if its ``subgroups_gap`` is</span>
+<span class="sd">      0. Groups which are drawn as gaps are kept. The titles stay.</span>
+
+<span class="sd">    What is cleared depends on the configuration of the side, so put a configuration into it first. A ``target`` which</span>
+<span class="sd">    isn't a :py:obj:`HeatmapSide` is a ``ValueError``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't put a placement into anything but a heatmap side: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">data</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">entities</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">placement</span><span class="o">.</span><span class="n">order</span>
+
+    <span class="n">arrangement</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">arrangement</span>
+    <span class="n">arrangement</span><span class="o">.</span><span class="n">hclust</span> <span class="o">=</span> <span class="n">placement</span><span class="o">.</span><span class="n">hclust</span>
+    <span class="n">arrangement</span><span class="o">.</span><span class="n">order_by</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">arrangement</span><span class="o">.</span><span class="n">arrange_by</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">configuration</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">configuration</span><span class="p">()</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">tree_source</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">order_source</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">linkage</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">configuration</span><span class="o">.</span><span class="n">metric</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">configuration</span><span class="o">.</span><span class="n">groups_gap</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">arrangement</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">configuration</span><span class="o">.</span><span class="n">subgroups_gap</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">arrangement</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 

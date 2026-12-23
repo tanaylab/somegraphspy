@@ -41,6 +41,7 @@ from .somegraphs_schema import MatrixValuesData
 from .somegraphs_schema import PartFields
 from .somegraphs_schema import ScaleConfiguration
 from .somegraphs_schema import SchemaStruct
+from .somegraphs_schema import SidePlacement
 from .somegraphs_schema import SizesConfiguration
 from .somegraphs_schema import SizesConfigurationFields
 from .somegraphs_schema import Tree
@@ -72,6 +73,7 @@ __all__ = [
     "put_entities_data",
     "put_matrix_data",
     "put_matrix_names_data",
+    "put_placement",
     "put_vector_data",
     "put_vector_mask_data",
     "put_vector_names_data",
@@ -418,6 +420,48 @@ def put_arrangement_data(sinks: VectorDataSinks, source: ArrangementData) -> Non
             raise _matrix_sink_error(leaf)
 
     visit_data_sinks(put_into, sinks)
+
+
+def put_placement(target: HeatmapSide, placement: SidePlacement) -> None:
+    """
+    Put a computed ``placement`` into a side of a heatmap. The side is then placed exactly as the placement says,
+    without clustering or slanting anything. The placement's order becomes the ``order`` of the entities, and the
+    placement's tree becomes the ``hclust`` of the arrangement. The placement of another side is its
+    :py:obj:`HeatmapSide.placement`.
+
+    The inputs of the side which computed its own placement then have no effect, and giving an input with no effect is
+    an error (see ``HeatmapSideConfiguration``). So this also clears them:
+
+    * The ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration. The sources are inferred
+      from the given order and tree instead.
+    * The ``arrange_by`` matrix of its arrangement, which nothing is clustered by.
+    * The ``order_by`` values of its arrangement, which the order replaces. Their title stays.
+    * The groups of its arrangement if its ``groups_gap`` is 0, and likewise the subgroups if its ``subgroups_gap`` is
+      0. Groups which are drawn as gaps are kept. The titles stay.
+
+    What is cleared depends on the configuration of the side, so put a configuration into it first. A ``target`` which
+    isn't a :py:obj:`HeatmapSide` is a ``ValueError``.
+    """
+    if not isinstance(target, HeatmapSide):
+        raise ValueError(f"can't put a placement into anything but a heatmap side: {type(target).__name__}")
+
+    data = target.data()
+    data.entities.order = placement.order
+
+    arrangement = data.arrangement
+    arrangement.hclust = placement.hclust
+    arrangement.order_by.vector = None
+    arrangement.arrange_by = None
+
+    configuration = target.configuration()
+    configuration.tree_source = None
+    configuration.order_source = None
+    configuration.linkage = None
+    configuration.metric = None
+    if configuration.groups_gap == 0:
+        arrangement.groups.vector = None
+    if configuration.subgroups_gap == 0:
+        arrangement.subgroups.vector = None
 
 
 # Each leaf which the ``sinks`` reach, once, in the order they are reached.

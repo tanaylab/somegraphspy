@@ -23,6 +23,7 @@ from somegraphspy.schema_sources import put_arrangement_data
 from somegraphspy.schema_sources import put_entities_data
 from somegraphspy.schema_sources import put_matrix_data
 from somegraphspy.schema_sources import put_matrix_names_data
+from somegraphspy.schema_sources import put_placement
 from somegraphspy.schema_sources import put_vector_data
 from somegraphspy.schema_sources import put_vector_mask_data
 from somegraphspy.schema_sources import put_vector_names_data
@@ -35,6 +36,7 @@ from somegraphspy.somegraphs_schema import HeatmapSide
 from somegraphspy.somegraphs_schema import MatrixEntitiesData
 from somegraphspy.somegraphs_schema import PartFields
 from somegraphspy.somegraphs_schema import SchemaStruct
+from somegraphspy.somegraphs_schema import SidePlacement
 from somegraphspy.somegraphs_schema import Tree
 from somegraphspy.somegraphs_schema import VectorEntitiesData
 from somegraphspy.somegraphs_schema import to_wire
@@ -60,6 +62,7 @@ FUNCTIONS = {
     "put_entities_data",
     "put_matrix_data",
     "put_matrix_names_data",
+    "put_placement",
     "put_vector_data",
     "put_vector_mask_data",
     "put_vector_names_data",
@@ -251,4 +254,5 @@ _PUT_RUNNERS: dict[str, Callable[[Any, Mapping[str, Any]], None]] = {
     "put_arrangement_data": lambda sinks, given: put_arrangement_data(
         sinks, _read_struct(ArrangementData, given["source"])
     ),
+    "put_placement": lambda sinks, given: put_placement(sinks, _read_struct(SidePlacement, given["placement"])),
 }

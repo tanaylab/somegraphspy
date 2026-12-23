@@ -379,6 +379,15 @@
 </li>
 
 <li class="toctree-l3">
+<a class="reference internal" href="#somegraphspy.schema_sources.put_placement">
+<code class="docutils literal notranslate">
+<span class="pre">put_placement()
+</span>
+</code>
+</a>
+</li>
+
+<li class="toctree-l3">
 <a class="reference internal" href="#somegraphspy.schema_sources.put_vector_data">
 <code class="docutils literal notranslate">
 <span class="pre">put_vector_data()
@@ -3622,6 +3631,198 @@ already have other names.
 <strong>name_per_column
 </strong> (
 <em>ArrayLike
+</em>)
+</p>
+</li>
+
+</ul>
+
+</dd>
+
+<dt class="field-even">Return type
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-even">
+<p>None
+</p>
+
+</dd>
+
+</dl>
+
+</dd>
+</dl>
+
+
+<dl class="py function">
+
+<dt class="sig sig-object py" id="somegraphspy.schema_sources.put_placement">
+
+<span class="sig-prename descclassname">
+<span class="pre">somegraphspy.schema_sources.
+</span>
+</span>
+<span class="sig-name descname">
+<span class="pre">put_placement
+</span>
+</span>
+<span class="sig-paren">(
+</span>
+<em class="sig-param">
+<span class="n">
+<span class="pre">target
+</span>
+</span>
+</em>, 
+<em class="sig-param">
+<span class="n">
+<span class="pre">placement
+</span>
+</span>
+</em>
+<span class="sig-paren">)
+</span>
+<a class="reference internal" href="_modules/somegraphspy/schema_sources.html#put_placement">
+<span class="viewcode-link">
+<span class="pre">[source]
+</span>
+</span>
+</a>
+<a class="headerlink" href="#somegraphspy.schema_sources.put_placement" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>Put a computed 
+<code class="docutils literal notranslate">
+<span class="pre">placement
+</span>
+</code> into a side of a heatmap. The side is then placed exactly as the placement says,
+without clustering or slanting anything. The placement’s order becomes the 
+<code class="docutils literal notranslate">
+<span class="pre">order
+</span>
+</code> of the entities, and the
+placement’s tree becomes the 
+<code class="docutils literal notranslate">
+<span class="pre">hclust
+</span>
+</code> of the arrangement. The placement of another side is its
+
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">HeatmapSide.placement
+</span>
+</code>.
+</p>
+
+<p>The inputs of the side which computed its own placement then have no effect, and giving an input with no effect is
+an error (see 
+<code class="docutils literal notranslate">
+<span class="pre">HeatmapSideConfiguration
+</span>
+</code>). So this also clears them:
+</p>
+
+<ul class="simple">
+
+<li>
+<p>The 
+<code class="docutils literal notranslate">
+<span class="pre">tree_source
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">order_source
+</span>
+</code>, 
+<code class="docutils literal notranslate">
+<span class="pre">linkage
+</span>
+</code> and 
+<code class="docutils literal notranslate">
+<span class="pre">metric
+</span>
+</code> of its configuration. The sources are inferred
+from the given order and tree instead.
+</p>
+</li>
+
+<li>
+<p>The 
+<code class="docutils literal notranslate">
+<span class="pre">arrange_by
+</span>
+</code> matrix of its arrangement, which nothing is clustered by.
+</p>
+</li>
+
+<li>
+<p>The 
+<code class="docutils literal notranslate">
+<span class="pre">order_by
+</span>
+</code> values of its arrangement, which the order replaces. Their title stays.
+</p>
+</li>
+
+<li>
+<p>The groups of its arrangement if its 
+<code class="docutils literal notranslate">
+<span class="pre">groups_gap
+</span>
+</code> is 0, and likewise the subgroups if its 
+<code class="docutils literal notranslate">
+<span class="pre">subgroups_gap
+</span>
+</code> is
+0. Groups which are drawn as gaps are kept. The titles stay.
+</p>
+</li>
+
+</ul>
+
+<p>What is cleared depends on the configuration of the side, so put a configuration into it first. A 
+<code class="docutils literal notranslate">
+<span class="pre">target
+</span>
+</code> which
+isn’t a 
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">HeatmapSide
+</span>
+</code> is a 
+<code class="docutils literal notranslate">
+<span class="pre">ValueError
+</span>
+</code>.
+</p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<ul class="simple">
+
+<li>
+<p>
+<strong>target
+</strong> (
+<em>HeatmapSide
+</em>)
+</p>
+</li>
+
+<li>
+<p>
+<strong>placement
+</strong> (
+<em>SidePlacement
 </em>)
 </p>
 </li>
