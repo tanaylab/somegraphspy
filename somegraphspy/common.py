@@ -13,11 +13,12 @@ Common data types for specifying graphs. See the Julia
 # pylint: disable=duplicate-code
 
 import base64
+import hashlib
 import html
 import json
+import math
 import re
 import sys
-import uuid
 from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
@@ -1359,6 +1360,12 @@ _FILE_SUFFIXES: Mapping[str, str] = {
 # The MIME type which shows each static format of a drawing in a notebook.
 _NOTEBOOK_MIME_TYPES: Mapping[str, str] = {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}
 
+# The template of the notebook output of an HTML drawing: its PNG, and its page in an iframe (see "The notebook
+# templates" in the usage page of SomeGraphs.js).
+_NOTEBOOK_PAGE_TEMPLATE = (Path(__file__).parent / "vendored" / "somegraphs.notebook_page.html").read_text(
+    encoding="utf8"
+)
+
 # The name of the Julia ``DrawingFormat`` value of each format of a drawing.
 _JULIA_FORMAT_NAMES: Mapping[str, str] = {
     "png": "PngFormat",
@@ -1540,6 +1547,9 @@ class Drawing:
     # The PNG of the graph of an HTML drawing rendered in a notebook, which shows where the page can't (see
     # ``_ipython_display_``).
     _static_image: "Drawing | None" = field(default=None, repr=False, compare=False)
+    # The page of an HTML drawing rendered in a notebook, which holds the notebook part of SomeGraphs.js (see
+    # ``_ipython_display_``).
+    _notebook_page: str | None = field(default=None, repr=False, compare=False)
 
     def __repr__(self) -> str:
         # The format, the graph kind, and the size in bytes of the file which ``save`` writes.
@@ -1617,25 +1627,55 @@ class Drawing:
             display({mime_type: value, "text/plain": ""}, raw=True)
             return
 
-        # An HTML drawing is 2 outputs: the PNG, and then the page in an iframe, which keeps the page's styles out of
-        # the notebook. The PNG's style, named by an id which pairs the 2, hides it while the iframe is there. A
-        # notebook without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.
-        if self._static_image is None:
+        # An HTML drawing is one output: its PNG, and its page in an iframe, which keeps the page's styles out of the
+        # notebook. A notebook without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.
+        if self._static_image is None or self._notebook_page is None:
             raise ValueError("an HTML drawing shows in a notebook only if it was rendered in the notebook")
-        assert isinstance(self.content, str) and self._static_image.sizes is not None
-        pair = uuid.uuid4().hex
-        style = f"<style>body:has(.sg-page-{pair}) .sg-static-{pair} {{ display: none; }}</style>"
-        source = f"data:image/png;base64,{base64.b64encode(_file_bytes(self._static_image)).decode('ascii')}"
-        static_image = f'<div class="sg-static-{pair}"><img src="{source}"></div>'  # NOT F-STRING
-        display({"text/html": style + static_image, "text/plain": ""}, raw=True)
-        width = int(self._static_image.sizes.figure.width)
-        height = int(self._static_image.sizes.figure.height)
-        srcdoc = html.escape(self.content, quote=True)
-        iframe = (
-            f'<iframe class="sg-page-{pair}" srcdoc="{srcdoc}" width="{width}" height="{height}"'  # NOT F-STRING
-            ' style="border: 0"></iframe>'
-        )
-        display({"text/html": iframe, "text/plain": ""}, raw=True)
+        output = _notebook_page_output(self._static_image, self._notebook_page)
+        display({"text/html": output, "text/plain": ""}, raw=True)
+
+
+def _notebook_page_output(static_image: Drawing, notebook_page: str) -> str:
+    # The notebook output of an HTML drawing rendered in a notebook, from its ``static_image`` and its
+    # ``notebook_page``. The id which pairs the PNG with the iframe is a hash of the PNG and the page, so the same
+    # drawing always writes the same output. The page is replaced last, and escaped, so its text holds no placeholder.
+    png_bytes = static_image.content
+    assert isinstance(png_bytes, bytes) and static_image.sizes is not None
+    output_id = hashlib.sha256(png_bytes + notebook_page.encode("utf-8")).hexdigest()[:32]
+    replacements = [
+        ("<!--SOMEGRAPHS_ID-->", output_id),
+        ("<!--SOMEGRAPHS_IMAGE-->", f"data:image/png;base64,{base64.b64encode(png_bytes).decode('ascii')}"),
+        ("<!--SOMEGRAPHS_WIDTH-->", str(math.ceil(static_image.sizes.figure.width))),
+        ("<!--SOMEGRAPHS_HEIGHT-->", str(math.ceil(static_image.sizes.figure.height))),
+        ("<!--SOMEGRAPHS_PAGE-->", html.escape(notebook_page, quote=True)),
+    ]
+    output = _NOTEBOOK_PAGE_TEMPLATE
+    for placeholder, value in replacements:
+        output = output.replace(placeholder, value)
+    return output
+
+
+def _drawing_from_julia(drawing: Any, drawing_format: DrawingFormat, graph_kind: str) -> Drawing:
+    # The drawing of a Julia ``drawing`` in the ``drawing_format``, of a graph of the ``graph_kind``. An HTML drawing
+    # rendered in a notebook also holds the graph's PNG, and its page for the notebook.
+    content: bytes | str
+    if drawing_format in ("png", "pdf"):
+        content = np.asarray(drawing.content, dtype=np.uint8).tobytes()
+    else:
+        content = str(drawing.content)
+    static_image = None
+    notebook_page = None
+    if drawing._notebook_page is not None:
+        static_image = _drawing_from_julia(drawing._notebook_png, "png", graph_kind)
+        notebook_page = str(drawing._notebook_page)
+    return Drawing(
+        format=drawing_format,
+        content=content,
+        sizes=None if drawing.sizes is None else _from_julia(drawing.sizes),
+        graph_kind=graph_kind,
+        _static_image=static_image,
+        _notebook_page=notebook_page,
+    )
 
 
 class Drawings(List[Drawing]):
@@ -1713,29 +1753,16 @@ class Graph(JlObject):
 
     def _render(self, drawing_format: DrawingFormat, *, is_shown: bool) -> Drawing:
         # Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an
-        # HTML drawing also holds the graph's PNG.
-        drawing = jl.SomeGraphs.render_graph(
-            self.jl_obj, format=getattr(jl.SomeGraphs, _JULIA_FORMAT_NAMES[drawing_format])
+        # HTML drawing also holds the graph's PNG, and its page for the notebook. Julia's ``rendered_drawing`` renders
+        # as ``render_graph`` does, and is told whether the drawing is shown.
+        drawing = jl.SomeGraphs.Common.rendered_drawing(
+            self.jl_obj,
+            getattr(jl.SomeGraphs, _JULIA_FORMAT_NAMES[drawing_format]),
+            jl.SomeGraphs.MaybePixelSize(),
+            None,
+            is_shown,
         )
-        content: bytes | str
-        if drawing_format in ("png", "pdf"):
-            content = np.asarray(drawing.content, dtype=np.uint8).tobytes()
-        else:
-            content = str(drawing.content)
-        static_image: Drawing | None = None
-        sizes: GraphSizes | None = None
-        if drawing_format in ("html", "standalone_html"):
-            if is_shown:
-                static_image = self._render("png", is_shown=False)
-        else:
-            sizes = _from_julia(drawing.sizes)
-        return Drawing(
-            format=drawing_format,
-            content=content,
-            sizes=sizes,
-            graph_kind=type(self).__name__,
-            _static_image=static_image,
-        )
+        return _drawing_from_julia(drawing, drawing_format, type(self).__name__)
 
     def _compile_scripted(self) -> Tuple[str, GraphSizes]:
         # The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs

@@ -86,11 +86,12 @@
 <span class="c1"># pylint: disable=duplicate-code</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">html</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -1567,6 +1568,12 @@
 <span class="c1"># The MIME type which shows each static format of a drawing in a notebook.</span>
 <span class="n">_NOTEBOOK_MIME_TYPES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"png"</span><span class="p">:</span> <span class="s2">"image/png"</span><span class="p">,</span> <span class="s2">"svg"</span><span class="p">:</span> <span class="s2">"image/svg+xml"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">:</span> <span class="s2">"application/pdf"</span><span class="p">}</span>
 
+<span class="c1"># The template of the notebook output of an HTML drawing: its PNG, and its page in an iframe (see "The notebook</span>
+<span class="c1"># templates" in the usage page of SomeGraphs.js).</span>
+<span class="n">_NOTEBOOK_PAGE_TEMPLATE</span> <span class="o">=</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"vendored"</span> <span class="o">/</span> <span class="s2">"somegraphs.notebook_page.html"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span>
+    <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf8"</span>
+<span class="p">)</span>
+
 <span class="c1"># The name of the Julia ``DrawingFormat`` value of each format of a drawing.</span>
 <span class="n">_JULIA_FORMAT_NAMES</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"png"</span><span class="p">:</span> <span class="s2">"PngFormat"</span><span class="p">,</span>
@@ -1753,6 +1760,9 @@
     <span class="c1"># The PNG of the graph of an HTML drawing rendered in a notebook, which shows where the page can't (see</span>
     <span class="c1"># ``_ipython_display_``).</span>
     <span class="n">_static_image</span><span class="p">:</span> <span class="s2">"Drawing | None"</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="c1"># The page of an HTML drawing rendered in a notebook, which holds the notebook part of SomeGraphs.js (see</span>
+    <span class="c1"># ``_ipython_display_``).</span>
+    <span class="n">_notebook_page</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="c1"># The format, the graph kind, and the size in bytes of the file which ``save`` writes.</span>
@@ -1836,26 +1846,56 @@
             <span class="n">display</span><span class="p">({</span><span class="n">mime_type</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="k">return</span>
 
-        <span class="c1"># An HTML drawing is 2 outputs: the PNG, and then the page in an iframe, which keeps the page's styles out of</span>
-        <span class="c1"># the notebook. The PNG's style, named by an id which pairs the 2, hides it while the iframe is there. A</span>
-        <span class="c1"># notebook without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># An HTML drawing is one output: its PNG, and its page in an iframe, which keeps the page's styles out of the</span>
+        <span class="c1"># notebook. A notebook without scripts (e.g. an untrusted one) removes the iframe, and shows the PNG.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_notebook_page</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"an HTML drawing shows in a notebook only if it was rendered in the notebook"</span><span class="p">)</span>
-        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="o">.</span><span class="n">sizes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="n">pair</span> <span class="o">=</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span>
-        <span class="n">style</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&lt;style&gt;body:has(.sg-page-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2">) .sg-static-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s2"> </span><span class="se">{{</span><span class="s2"> display: none; </span><span class="se">}}</span><span class="s2">&lt;/style&gt;"</span>
-        <span class="n">source</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"data:image/png;base64,</span><span class="si">{</span><span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">_file_bytes</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="p">))</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">static_image</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'&lt;div class="sg-static-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s1">"&gt;&lt;img src="</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s1">"&gt;&lt;/div&gt;'</span>  <span class="c1"># NOT F-STRING</span>
-        <span class="n">display</span><span class="p">({</span><span class="s2">"text/html"</span><span class="p">:</span> <span class="n">style</span> <span class="o">+</span> <span class="n">static_image</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">width</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">width</span><span class="p">)</span>
-        <span class="n">height</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
-        <span class="n">srcdoc</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">iframe</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s1">'&lt;iframe class="sg-page-</span><span class="si">{</span><span class="n">pair</span><span class="si">}</span><span class="s1">" srcdoc="</span><span class="si">{</span><span class="n">srcdoc</span><span class="si">}</span><span class="s1">" width="</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s1">" height="</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s1">"'</span>  <span class="c1"># NOT F-STRING</span>
-            <span class="s1">' style="border: 0"&gt;&lt;/iframe&gt;'</span>
-        <span class="p">)</span>
-        <span class="n">display</span><span class="p">({</span><span class="s2">"text/html"</span><span class="p">:</span> <span class="n">iframe</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+        <span class="n">output</span> <span class="o">=</span> <span class="n">_notebook_page_output</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_static_image</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_notebook_page</span><span class="p">)</span>
+        <span class="n">display</span><span class="p">({</span><span class="s2">"text/html"</span><span class="p">:</span> <span class="n">output</span><span class="p">,</span> <span class="s2">"text/plain"</span><span class="p">:</span> <span class="s2">""</span><span class="p">},</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_notebook_page_output</span><span class="p">(</span><span class="n">static_image</span><span class="p">:</span> <span class="n">Drawing</span><span class="p">,</span> <span class="n">notebook_page</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># The notebook output of an HTML drawing rendered in a notebook, from its ``static_image`` and its</span>
+    <span class="c1"># ``notebook_page``. The id which pairs the PNG with the iframe is a hash of the PNG and the page, so the same</span>
+    <span class="c1"># drawing always writes the same output. The page is replaced last, and escaped, so its text holds no placeholder.</span>
+    <span class="n">png_bytes</span> <span class="o">=</span> <span class="n">static_image</span><span class="o">.</span><span class="n">content</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">png_bytes</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">)</span> <span class="ow">and</span> <span class="n">static_image</span><span class="o">.</span><span class="n">sizes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">output_id</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">png_bytes</span> <span class="o">+</span> <span class="n">notebook_page</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">32</span><span class="p">]</span>
+    <span class="n">replacements</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_ID--&gt;"</span><span class="p">,</span> <span class="n">output_id</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_IMAGE--&gt;"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"data:image/png;base64,</span><span class="si">{</span><span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">png_bytes</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'ascii'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_WIDTH--&gt;"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">static_image</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">width</span><span class="p">))),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_HEIGHT--&gt;"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">static_image</span><span class="o">.</span><span class="n">sizes</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">height</span><span class="p">))),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_PAGE--&gt;"</span><span class="p">,</span> <span class="n">html</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">notebook_page</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+    <span class="p">]</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">_NOTEBOOK_PAGE_TEMPLATE</span>
+    <span class="k">for</span> <span class="n">placeholder</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">replacements</span><span class="p">:</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">placeholder</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">output</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_drawing_from_julia</span><span class="p">(</span><span class="n">drawing</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">drawing_format</span><span class="p">:</span> <span class="n">DrawingFormat</span><span class="p">,</span> <span class="n">graph_kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>
+    <span class="c1"># The drawing of a Julia ``drawing`` in the ``drawing_format``, of a graph of the ``graph_kind``. An HTML drawing</span>
+    <span class="c1"># rendered in a notebook also holds the graph's PNG, and its page for the notebook.</span>
+    <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">str</span>
+    <span class="k">if</span> <span class="n">drawing_format</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">):</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+    <span class="n">static_image</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">notebook_page</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">drawing</span><span class="o">.</span><span class="n">_notebook_page</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">static_image</span> <span class="o">=</span> <span class="n">_drawing_from_julia</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">_notebook_png</span><span class="p">,</span> <span class="s2">"png"</span><span class="p">,</span> <span class="n">graph_kind</span><span class="p">)</span>
+        <span class="n">notebook_page</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">_notebook_page</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span>
+        <span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span>
+        <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
+        <span class="n">sizes</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">drawing</span><span class="o">.</span><span class="n">sizes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">sizes</span><span class="p">),</span>
+        <span class="n">graph_kind</span><span class="o">=</span><span class="n">graph_kind</span><span class="p">,</span>
+        <span class="n">_static_image</span><span class="o">=</span><span class="n">static_image</span><span class="p">,</span>
+        <span class="n">_notebook_page</span><span class="o">=</span><span class="n">notebook_page</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="Drawings">
@@ -1950,29 +1990,16 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_render</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">drawing_format</span><span class="p">:</span> <span class="n">DrawingFormat</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">is_shown</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Drawing</span><span class="p">:</span>
         <span class="c1"># Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an</span>
-        <span class="c1"># HTML drawing also holds the graph's PNG.</span>
-        <span class="n">drawing</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">render_graph</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="nb">getattr</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="p">,</span> <span class="n">_JULIA_FORMAT_NAMES</span><span class="p">[</span><span class="n">drawing_format</span><span class="p">])</span>
+        <span class="c1"># HTML drawing also holds the graph's PNG, and its page for the notebook. Julia's ``rendered_drawing`` renders</span>
+        <span class="c1"># as ``render_graph`` does, and is told whether the drawing is shown.</span>
+        <span class="n">drawing</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">Common</span><span class="o">.</span><span class="n">rendered_drawing</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span>
+            <span class="nb">getattr</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="p">,</span> <span class="n">_JULIA_FORMAT_NAMES</span><span class="p">[</span><span class="n">drawing_format</span><span class="p">]),</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">MaybePixelSize</span><span class="p">(),</span>
+            <span class="kc">None</span><span class="p">,</span>
+            <span class="n">is_shown</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">content</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">str</span>
-        <span class="k">if</span> <span class="n">drawing_format</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">):</span>
-            <span class="n">content</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">content</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
-        <span class="n">static_image</span><span class="p">:</span> <span class="n">Drawing</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">drawing_format</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"html"</span><span class="p">,</span> <span class="s2">"standalone_html"</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">is_shown</span><span class="p">:</span>
-                <span class="n">static_image</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_render</span><span class="p">(</span><span class="s2">"png"</span><span class="p">,</span> <span class="n">is_shown</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">sizes</span> <span class="o">=</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">drawing</span><span class="o">.</span><span class="n">sizes</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">Drawing</span><span class="p">(</span>
-            <span class="nb">format</span><span class="o">=</span><span class="n">drawing_format</span><span class="p">,</span>
-            <span class="n">content</span><span class="o">=</span><span class="n">content</span><span class="p">,</span>
-            <span class="n">sizes</span><span class="o">=</span><span class="n">sizes</span><span class="p">,</span>
-            <span class="n">graph_kind</span><span class="o">=</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
-            <span class="n">_static_image</span><span class="o">=</span><span class="n">static_image</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">_drawing_from_julia</span><span class="p">(</span><span class="n">drawing</span><span class="p">,</span> <span class="n">drawing_format</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_compile_scripted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">GraphSizes</span><span class="p">]:</span>
         <span class="c1"># The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs</span>

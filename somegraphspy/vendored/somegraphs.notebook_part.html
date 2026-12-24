@@ -1,0 +1,25 @@
+<!--
+    The part which the page of a notebook output holds at the start of its body (see `somegraphs.notebook_page.html`).
+    It shows the output's PNG over the graph's place, until the page holds the drawn graph or an error box. The script
+    copies the PNG from the output, so the output doesn't hold it twice. It copies it only from the element before the
+    page's iframe, and only if that element is the PNG of the same output. Otherwise it removes the image.
+-->
+<style>
+    body:has(.js-plotly-plot .main-svg, .somegraphs-error) .somegraphs-notebook-image {
+        display: none;
+    }
+</style>
+<img class="somegraphs-notebook-image" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%" />
+<script>
+    {
+        const image = document.currentScript.previousElementSibling;
+        const frame = window.frameElement;
+        const outer = frame === null ? null : frame.previousElementSibling;
+        const id = frame === null ? undefined : frame.dataset.somegraphsPage;
+        if (id !== undefined && outer !== null && outer.dataset.somegraphsStatic === id) {
+            image.src = outer.querySelector("img").src;
+        } else {
+            image.remove();
+        }
+    }
+</script>

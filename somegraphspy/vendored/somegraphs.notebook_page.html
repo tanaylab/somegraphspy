@@ -1,0 +1,24 @@
+<!--
+    The template of a notebook output which shows an HTML drawing: its PNG, and its page in an iframe. The style hides
+    the PNG while the iframe follows it, so a notebook which drops the iframe (e.g. an untrusted one) shows the PNG.
+    Another output with the same id doesn't hide it. The page holds the text of `somegraphs.notebook_part.html`, so it
+    shows the PNG until its graph draws. Each placeholder is an HTML comment, which a host replaces by its value (see
+    the usage page).
+-->
+<div>
+    <style>
+        [data-somegraphs-static="<!--SOMEGRAPHS_ID-->"]:has(+ iframe[data-somegraphs-page="<!--SOMEGRAPHS_ID-->"]) {
+            display: none;
+        }
+    </style>
+    <div data-somegraphs-static="<!--SOMEGRAPHS_ID-->">
+        <img src="<!--SOMEGRAPHS_IMAGE-->" width="<!--SOMEGRAPHS_WIDTH-->" height="<!--SOMEGRAPHS_HEIGHT-->" />
+    </div>
+    <iframe
+        data-somegraphs-page="<!--SOMEGRAPHS_ID-->"
+        srcdoc="<!--SOMEGRAPHS_PAGE-->"
+        width="<!--SOMEGRAPHS_WIDTH-->"
+        height="<!--SOMEGRAPHS_HEIGHT-->"
+        style="border: 0"
+    ></iframe>
+</div>

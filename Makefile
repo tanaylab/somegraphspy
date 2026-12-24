@@ -202,7 +202,8 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 	touch $@
 
 # The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its subsetter code, its
-# export page, its npm package's manifest (which holds its version), and the plotly.js which its pages load. They come
+# export page, its npm package's manifest (which holds its version), the templates of a notebook's outputs, and the
+# plotly.js which its pages load. They come
 # from the somegraphsts commit whose schema SomeGraphs.jl writes the wire messages with. That commit is the second word
 # of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use `make fetch_vendored SOMEGRAPHS_TS=<clone>
 # SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of
@@ -213,7 +214,8 @@ juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatte
 SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
 VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js \
-    package.json
+    package.json somegraphs.notebook_image.html somegraphs.notebook_page.html somegraphs.notebook_part.html \
+    somegraphs.notebook_pdf.html
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 SCHEMA_FILE = somegraphs_schema.py
 VIEWS_FILE = somegraphs.views.json
@@ -303,7 +305,8 @@ JULIA_PACKAGE_TOOLS ?= ../JuliaPackageTools
 
 floss: .make.floss  ## check the Julia package with floss
 
-.make.floss: $(JL_SOURCE_FILES) $(JULIA_PACKAGE_TOOLS)/floss.jl $(JULIA_PACKAGE_TOOLS)/package_methods.jl
+.make.floss: $(JL_SOURCE_FILES) $(JULIA_PACKAGE_TOOLS)/floss.jl $(JULIA_PACKAGE_TOOLS)/package_methods.jl \
+    $(JULIA_PACKAGE_TOOLS)/package_paths.jl
 	python -c 'import $(NAME); from juliacall import Main; Main.cd("$(NAME)/julia/SomeGraphsPy"); \
 	    Main.include("$(abspath $(JULIA_PACKAGE_TOOLS))/floss.jl")'
 	touch $@

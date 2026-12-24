@@ -5,6 +5,9 @@ shows.
 
 # pylint: disable=missing-function-docstring,protected-access
 
+import base64
+import hashlib
+import html
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -261,15 +264,19 @@ def test_notebook_is_known_by_its_requests(monkeypatch: pytest.MonkeyPatch, note
 
 def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """
-    Rendering an HTML drawing in a notebook also renders the graph's PNG, which the drawing holds. Elsewhere, and when
-    saving a graph, it doesn't.
+    Rendering an HTML drawing in a notebook also renders the graph's PNG, and its page for the notebook, which the
+    drawing holds. Only that page holds the notebook part. Elsewhere, and when saving a graph, the drawing holds
+    neither.
     """
     graph = _points_graph()
-    assert graph.render(format="html")._static_image is None
+    drawing = graph.render(format="html")
+    assert drawing._static_image is None and drawing._notebook_page is None
     _notebook_displays(monkeypatch)
     for drawing_format in ("html", "standalone_html"):
-        static_image = graph.render(format=drawing_format)._static_image
-        assert static_image is not None and static_image.format == "png"
+        drawing = graph.render(format=drawing_format)
+        assert drawing._static_image is not None and drawing._static_image.format == "png"
+        assert drawing._notebook_page is not None and 'class="somegraphs-notebook-image"' in drawing._notebook_page
+        assert isinstance(drawing.content, str) and "somegraphs-notebook-image" not in drawing.content
     rendered: List[bool] = []
     original_render = common.Graph._render
 
@@ -285,19 +292,28 @@ def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tm
 
 def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    In a notebook, an HTML drawing shows as 2 outputs: the graph's PNG, with a style which hides it while the page's
-    iframe is there, and the page in an iframe, as big as the PNG.
+    In a notebook, an HTML drawing shows as one output, which fills the template of the notebook page: the graph's PNG,
+    and its page for the notebook in an iframe, as big as the PNG. The output's id is the first 32 hex digits of the
+    SHA-256 of the PNG followed by the page, so the same drawing always shows the same output.
     """
     displayed = _notebook_displays(monkeypatch)
     _points_graph().show(format="html")
-    assert len(displayed) == 2
-    static_image = displayed[0]["text/html"]
-    pair = static_image.split(".sg-static-", 1)[1].split(" ", 1)[0]
-    assert f"<style>body:has(.sg-page-{pair}) .sg-static-{pair} {{ display: none; }}</style>" in static_image
-    assert f'<div class="sg-static-{pair}"><img src="data:image/png;base64,iVBORw0KGgo' in static_image  # NOT F-STRING
-    iframe = displayed[1]["text/html"]
-    assert iframe.startswith(f'<iframe class="sg-page-{pair}" srcdoc="&lt;!doctype html&gt;')  # NOT F-STRING
-    assert iframe.endswith('width="700" height="450" style="border: 0"></iframe>')
+    assert len(displayed) == 1
+    drawing = _points_graph().render(format="html")
+    drawing._ipython_display_()
+    drawing._ipython_display_()
+    assert len(displayed) == 3 and displayed[1] == displayed[2]
+    output = displayed[1]["text/html"]
+    assert "<!--SOMEGRAPHS_" not in output
+    assert drawing._static_image is not None and drawing._notebook_page is not None
+    png_bytes = drawing._static_image.content
+    assert isinstance(png_bytes, bytes)
+    output_id = hashlib.sha256(png_bytes + drawing._notebook_page.encode("utf-8")).hexdigest()[:32]
+    assert output.count(f'"{output_id}"') == 4  # NOT F-STRING
+    image = base64.b64encode(png_bytes).decode("ascii")
+    assert f'<img src="data:image/png;base64,{image}" width="700" height="450" />' in output  # NOT F-STRING
+    assert f'srcdoc="{html.escape(drawing._notebook_page, quote=True)}"' in output  # NOT F-STRING
+    assert output.count('width="700"') == 2 and output.count('height="450"') == 2
 
 
 def test_html_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
