@@ -3741,11 +3741,19 @@ class ColorsConfiguration(SchemaStruct):
          - Restricted(S)
          - Any
          - Automatic (8)
+       * - ``None``
+         - Numeric(P)
+         - ``by_density``
+         - Any
+         - Any
+         - By density (9)
 
     Any other combination of configuration is not allowed.
 
     **Restricted Scale:** The ``scale`` can't specify ``log_base``, ``percent``, ``minimum``, ``maximum`` as they make
     no sense in this case.
+
+    **Numeric Palette:** The ``palette`` is ``None``, a :py:obj:`NamedPalette` or a :py:obj:`ContinuousPalette`.
 
     **Named fixed (1):** All the data entities will be given the same ``fixed`` color.
 
@@ -3772,6 +3780,11 @@ class ColorsConfiguration(SchemaStruct):
     :py:obj:`AutomaticColors`, which is ``grey`` by default. The empty value takes none of the automatic colors. The
     legend has no entry for it. A ``None`` ``empty_color`` rejects an empty value of a shown entity.
 
+    **By density (9):** The ``by_density`` is ``True``, and no colors data is given. The colors data is the density of
+    the shown points around each of them, as drawn (so along a log axis, of the logs). It is divided by the largest
+    density, so it is in (0, 1], and the densest point has 1. It is shown as numeric colors data. Only the points colors
+    of a :py:obj:`PointsGraph` can be by density.
+
     If the ``legend`` is shown, categorical colors (cases 7 and 8 above) will be shown in a legend; numerical colors
     will be shown in a color scale. Either takes its place in the side panel (see :py:obj:`FigureConfiguration`). A
     color scale is half the plot's height by default.
@@ -3784,12 +3797,13 @@ class ColorsConfiguration(SchemaStruct):
     correct title depends on the data set, so you can override this in the data.
     """
 
-    __slots__ = ("fixed", "title", "_palette", "_scale", "_legend")
+    __slots__ = ("fixed", "by_density", "title", "_palette", "_scale", "_legend")
 
-    __match_args__ = ("palette", "fixed", "scale", "legend", "title")
+    __match_args__ = ("palette", "fixed", "by_density", "scale", "legend", "title")
 
     _CHECKS: ClassVar[dict[str, Callable[[Any, str], Any]]] = {
         "fixed": _check_maybe_str,
+        "by_density": _check_bool,
         "title": _check_maybe_str,
     }
 
@@ -3798,6 +3812,7 @@ class ColorsConfiguration(SchemaStruct):
     _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
         ("palette", _write_maybe(_write_struct(Palette)), _read_maybe(_read_union(Palette))),
         ("fixed", _write_maybe(_write_str), _read_maybe(_read_str)),
+        ("by_density", _write_bool, _read_bool),
         ("scale", _write_struct(ScaleConfiguration), _read_struct(ScaleConfiguration)),
         ("legend", _write_struct(LegendConfiguration), _read_struct(LegendConfiguration)),
         ("title", _write_maybe(_write_str), _read_maybe(_read_str)),
@@ -3806,6 +3821,11 @@ class ColorsConfiguration(SchemaStruct):
     fixed: str | None
     """
     Give all the entities this same color.
+    """
+
+    by_density: bool
+    """
+    Color the points by their density, instead of by colors data.
     """
 
     title: str | None
@@ -3818,12 +3838,14 @@ class ColorsConfiguration(SchemaStruct):
         *,
         palette: Palette | str | dict[Any, Any] | Sequence[tuple[Any, Any]] | None = None,
         fixed: str | None = None,
+        by_density: bool = False,
         scale: ScaleConfiguration | tuple[Any, ...] | EllipsisType = ...,
         legend: LegendConfiguration | tuple[Any, ...] | EllipsisType = ...,
         title: str | None = None,
     ) -> None:
         setattr(self, "palette", palette)
         setattr(self, "fixed", fixed)
+        setattr(self, "by_density", by_density)
         setattr(self, "scale", ScaleConfiguration() if isinstance(scale, EllipsisType) else scale)
         setattr(self, "legend", LegendConfiguration() if isinstance(legend, EllipsisType) else legend)
         setattr(self, "title", title)

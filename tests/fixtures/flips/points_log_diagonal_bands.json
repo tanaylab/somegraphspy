@@ -172,6 +172,7 @@
                     "colors": {
                         "palette": null,
                         "fixed": null,
+                        "by_density": false,
                         "scale": {
                             "minimum": null,
                             "maximum": null,
@@ -261,6 +262,7 @@
                     "colors": {
                         "palette": null,
                         "fixed": null,
+                        "by_density": false,
                         "scale": {
                             "minimum": null,
                             "maximum": null,
@@ -328,6 +330,7 @@
                     "colors": {
                         "palette": null,
                         "fixed": null,
+                        "by_density": false,
                         "scale": {
                             "minimum": null,
                             "maximum": null,
@@ -656,6 +659,7 @@
                     "colors": {
                         "palette": null,
                         "fixed": null,
+                        "by_density": false,
                         "scale": {
                             "minimum": null,
                             "maximum": null,
@@ -745,6 +749,7 @@
                     "colors": {
                         "palette": null,
                         "fixed": null,
+                        "by_density": false,
                         "scale": {
                             "minimum": null,
                             "maximum": null,
@@ -812,6 +817,7 @@
                     "colors": {
                         "palette": null,
                         "fixed": null,
+                        "by_density": false,
                         "scale": {
                             "minimum": null,
                             "maximum": null,
