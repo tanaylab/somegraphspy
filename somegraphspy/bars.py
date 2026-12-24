@@ -3,6 +3,10 @@ Graphs showing bars. See the Julia
 :jl:`documentation <bars.html>` for details.
 """
 
+# The generated module of the schema (``somegraphs_schema``) has builders of the same names, with the same fields, until
+# framework-S-PY-2d (the switch to the generated types) replaces these by them.
+# pylint: disable=duplicate-code
+
 from typing import Sequence
 
 from .common import AbstractGraphConfiguration

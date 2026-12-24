@@ -171,7 +171,15 @@ __all__ = [
     "VectorHoverTexts",
     "VectorHoverValues",
     "VectorValuesData",
+    "bars_graph",
+    "distribution_graph",
+    "distributions_graph",
     "from_wire",
+    "heatmap_graph",
+    "line_graph",
+    "lines_graph",
+    "points_graph",
+    "series_bars_graph",
     "set_driver",
     "set_graph_operations",
     "to_wire",
@@ -10942,6 +10950,222 @@ _UNION_MEMBERS[BaseHoverFormat] = {
 }
 _UNION_MEMBERS[VectorHoverLine] = {"VectorHoverTexts": VectorHoverTexts, "VectorHoverValues": VectorHoverValues}
 _UNION_MEMBERS[MatrixHoverLine] = {"MatrixHoverTexts": MatrixHoverTexts, "MatrixHoverValues": MatrixHoverValues}
+
+
+def points_graph(
+    *,
+    figure_title: str | None = None,
+    x: VectorValuesData | tuple[Any, ...] | EllipsisType = ...,
+    y: VectorValuesData | tuple[Any, ...] | EllipsisType = ...,
+    points: PointsData | tuple[Any, ...] | EllipsisType = ...,
+    borders: BordersData | tuple[Any, ...] | EllipsisType = ...,
+    edges: EdgesData | tuple[Any, ...] | EllipsisType = ...,
+    vertical_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    horizontal_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    diagonal_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    selection: SelectionData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: PointsGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> PointsGraph:
+    """
+    A :py:obj:`PointsGraph` of the fields of its :py:obj:`PointsGraphData`, and its :py:obj:`PointsGraphConfiguration`.
+    A field which isn't given has its default.
+    """
+    return PointsGraph(
+        data=PointsGraphData(
+            figure_title=figure_title,
+            x=x,
+            y=y,
+            points=points,
+            borders=borders,
+            edges=edges,
+            vertical_bands=vertical_bands,
+            horizontal_bands=horizontal_bands,
+            diagonal_bands=diagonal_bands,
+            selection=selection,
+        ),
+        configuration=configuration,
+    )
+
+
+def line_graph(
+    *,
+    figure_title: str | None = None,
+    x: VectorValuesData | tuple[Any, ...] | EllipsisType = ...,
+    y: VectorValuesData | tuple[Any, ...] | EllipsisType = ...,
+    points: VectorEntitiesData | tuple[Any, ...] | EllipsisType = ...,
+    vertical_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    horizontal_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    diagonal_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: LineGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> LineGraph:
+    """
+    A :py:obj:`LineGraph` of the fields of its :py:obj:`LineGraphData`, and its :py:obj:`LineGraphConfiguration`. A
+    field which isn't given has its default.
+    """
+    return LineGraph(
+        data=LineGraphData(
+            figure_title=figure_title,
+            x=x,
+            y=y,
+            points=points,
+            vertical_bands=vertical_bands,
+            horizontal_bands=horizontal_bands,
+            diagonal_bands=diagonal_bands,
+        ),
+        configuration=configuration,
+    )
+
+
+def lines_graph(
+    *,
+    figure_title: str | None = None,
+    lines: Sequence[LineData | tuple[Any, ...]] = (),
+    order: npt.ArrayLike | None = None,
+    vertical_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    horizontal_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    diagonal_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: LinesGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> LinesGraph:
+    """
+    A :py:obj:`LinesGraph` of the fields of its :py:obj:`LinesGraphData`, and its :py:obj:`LinesGraphConfiguration`. A
+    field which isn't given has its default.
+    """
+    return LinesGraph(
+        data=LinesGraphData(
+            figure_title=figure_title,
+            lines=lines,
+            order=order,
+            vertical_bands=vertical_bands,
+            horizontal_bands=horizontal_bands,
+            diagonal_bands=diagonal_bands,
+        ),
+        configuration=configuration,
+    )
+
+
+def bars_graph(
+    *,
+    figure_title: str | None = None,
+    values: VectorValuesData | tuple[Any, ...] | EllipsisType = ...,
+    bars: VectorEntitiesData | tuple[Any, ...] | EllipsisType = ...,
+    colors: VectorValuesData | tuple[Any, ...] | EllipsisType = ...,
+    annotations: Sequence[AnnotationData | tuple[Any, ...]] = (),
+    annotations_order: npt.ArrayLike | None = None,
+    value_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: BarsGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> BarsGraph:
+    """
+    A :py:obj:`BarsGraph` of the fields of its :py:obj:`BarsGraphData`, and its :py:obj:`BarsGraphConfiguration`. A
+    field which isn't given has its default.
+    """
+    return BarsGraph(
+        data=BarsGraphData(
+            figure_title=figure_title,
+            values=values,
+            bars=bars,
+            colors=colors,
+            annotations=annotations,
+            annotations_order=annotations_order,
+            value_bands=value_bands,
+        ),
+        configuration=configuration,
+    )
+
+
+def series_bars_graph(
+    *,
+    figure_title: str | None = None,
+    series: Sequence[SeriesData | tuple[Any, ...]] = (),
+    order: npt.ArrayLike | None = None,
+    bars: VectorEntitiesData | tuple[Any, ...] | EllipsisType = ...,
+    annotations: Sequence[AnnotationData | tuple[Any, ...]] = (),
+    annotations_order: npt.ArrayLike | None = None,
+    configuration: SeriesBarsGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> SeriesBarsGraph:
+    """
+    A :py:obj:`SeriesBarsGraph` of the fields of its :py:obj:`SeriesBarsGraphData`, and its
+    :py:obj:`SeriesBarsGraphConfiguration`. A field which isn't given has its default.
+    """
+    return SeriesBarsGraph(
+        data=SeriesBarsGraphData(
+            figure_title=figure_title,
+            series=series,
+            order=order,
+            bars=bars,
+            annotations=annotations,
+            annotations_order=annotations_order,
+        ),
+        configuration=configuration,
+    )
+
+
+def distribution_graph(
+    *,
+    figure_title: str | None = None,
+    distribution: DistributionData | tuple[Any, ...] | EllipsisType = ...,
+    value_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    cumulative_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: DistributionGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> DistributionGraph:
+    """
+    A :py:obj:`DistributionGraph` of the fields of its :py:obj:`DistributionGraphData`, and its
+    :py:obj:`DistributionGraphConfiguration`. A field which isn't given has its default.
+    """
+    return DistributionGraph(
+        data=DistributionGraphData(
+            figure_title=figure_title,
+            distribution=distribution,
+            value_bands=value_bands,
+            cumulative_bands=cumulative_bands,
+        ),
+        configuration=configuration,
+    )
+
+
+def distributions_graph(
+    *,
+    figure_title: str | None = None,
+    distributions: Sequence[DistributionData | tuple[Any, ...]] = (),
+    order: npt.ArrayLike | None = None,
+    density_axis_title: str | None = None,
+    series_axis_title: str | None = None,
+    value_bands: BandsData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: DistributionsGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> DistributionsGraph:
+    """
+    A :py:obj:`DistributionsGraph` of the fields of its :py:obj:`DistributionsGraphData`, and its
+    :py:obj:`DistributionsGraphConfiguration`. A field which isn't given has its default.
+    """
+    return DistributionsGraph(
+        data=DistributionsGraphData(
+            figure_title=figure_title,
+            distributions=distributions,
+            order=order,
+            density_axis_title=density_axis_title,
+            series_axis_title=series_axis_title,
+            value_bands=value_bands,
+        ),
+        configuration=configuration,
+    )
+
+
+def heatmap_graph(
+    *,
+    figure_title: str | None = None,
+    entries: MatrixValuesData | tuple[Any, ...] | EllipsisType = ...,
+    cells: MatrixEntitiesData | tuple[Any, ...] | EllipsisType = ...,
+    rows: HeatmapSideData | tuple[Any, ...] | EllipsisType = ...,
+    columns: HeatmapSideData | tuple[Any, ...] | EllipsisType = ...,
+    configuration: HeatmapGraphConfiguration | tuple[Any, ...] | EllipsisType = ...,
+) -> HeatmapGraph:
+    """
+    A :py:obj:`HeatmapGraph` of the fields of its :py:obj:`HeatmapGraphData`, and its
+    :py:obj:`HeatmapGraphConfiguration`. A field which isn't given has its default.
+    """
+    return HeatmapGraph(
+        data=HeatmapGraphData(figure_title=figure_title, entries=entries, cells=cells, rows=rows, columns=columns),
+        configuration=configuration,
+    )
 
 
 class _ReadOnly:
