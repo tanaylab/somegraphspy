@@ -78,6 +78,47 @@ Base.@nospecializeinfer function _precompile_graph_parts(@nospecialize(target::A
     return nothing
 end
 
+# The Julia half of the bridge, through which a Julia call fills the sinks of generated Python graphs (see
+# `somegraphspy.julia_bridge`). A leaf struct crosses by its wire message. SomeGraphs.jl reads it with its generated
+# `from_wire`, and converts it to its own struct with its `SchemaConverter`, the only code which knows both. A leaf, or
+# a graph, goes back the other way.
+
+# The SomeGraphs.jl leaf struct of the wire `message` and `buffers` of a leaf of the schema's type of the `type_name`.
+Base.@nospecializeinfer function _bridge_from_wire(
+    type_name::AbstractString,
+    message::AbstractString,
+    buffers::AbstractVector,
+)::Any
+    schema_type = getfield(SomeGraphs.SomeGraphsSchema, Symbol(type_name))
+    wire_buffers = AbstractVector{UInt8}[buffer for buffer in buffers]
+    schema_value = SomeGraphs.SomeGraphsSchema.from_wire(schema_type, String(message), wire_buffers)
+    return SomeGraphs.SchemaConverter.some_graphs_value(schema_value)
+end
+
+# The wire message and buffers of a SomeGraphs.jl leaf struct `value`, as a leaf of the schema.
+Base.@nospecializeinfer function _bridge_to_wire(@nospecialize(value::Any))::Tuple{String, Vector{Vector{UInt8}}}
+    return SomeGraphs.SomeGraphsSchema.to_wire(SomeGraphs.SchemaConverter.schema_value(value))
+end
+
+# Whether a `value` which a Julia call returned is a SomeGraphs.jl graph, which goes back to Python whole.
+Base.@nospecializeinfer function _bridge_is_graph(@nospecialize(value::Any))::Bool
+    return value isa SomeGraphs.Graph
+end
+
+# The name of the schema's type of a SomeGraphs.jl `graph`, and the wire message and buffers of it.
+Base.@nospecializeinfer function _bridge_graph_to_wire(
+    @nospecialize(graph::SomeGraphs.Graph),
+)::Tuple{String, String, Vector{Vector{UInt8}}}
+    schema_graph = SomeGraphs.SchemaConverter.schema_graph(graph)
+    message, buffers = SomeGraphs.SomeGraphsSchema.to_wire(schema_graph; name = "graph")
+    return (String(nameof(typeof(schema_graph))), message, buffers)
+end
+
+# A tuple of the `sinks`, which Python gives as a vector.
+Base.@nospecializeinfer function _bridge_tuple(@nospecialize(sinks::AbstractVector))::Tuple
+    return Tuple(sinks)
+end
+
 # A tree from a SciPy linkage matrix. Each row of it is a merge, ``[left, right, height, count]``. Its node indices are
 # 0-based, with the leaves first and each merge numbered after them. The matrix does not say which linkage built the
 # tree, so that is ``:unknown``.

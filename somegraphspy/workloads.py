@@ -27,11 +27,13 @@ from .heatmaps import HeatmapSideConfiguration
 from .heatmaps import HeatmapSideData
 from .heatmaps import TicksSource
 from .heatmaps import heatmap_graph
+from .julia_bridge import _julia_call
 from .julia_import import jl
 from .scatters import LineData
 from .scatters import line_graph
 from .scatters import lines_graph
 from .scatters import points_graph
+from .somegraphs_schema import PointsGraph
 from .sources import visit_graph_parts
 
 __all__ = ["run_workload"]
@@ -121,3 +123,9 @@ def run_workload() -> None:
 
     # metacellswidgets makes the default sizes configuration when it is imported.
     _ = SizesConfiguration()
+
+    # metacellsgraphspy's puts fill the sinks of a generated graph through the bridge, and its builders return graphs.
+    bridged_graph = PointsGraph()
+    bridged_sinks = (bridged_graph.points_colors_vector_fields(), bridged_graph.points_sizes_vector_fields())
+    _julia_call(jl.SomeGraphs.put_vector_data_b, bridged_sinks, [1.0, 2.0], title="Value")
+    _ = _julia_call(jl.SomeGraphs.points_graph, figure_title="Title")
