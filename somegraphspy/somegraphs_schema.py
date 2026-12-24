@@ -10545,6 +10545,27 @@ class HeatmapGraph(Graph):
         """
         return _vector_data_fields(self.data.columns.arrangement.order_by, self.data.columns.entities)
 
+    def data_size(self, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
+        """
+        The size in pixels of the data area of this graph whose cells are of the ``cell_size`` (in pixels, possibly less
+        than one). The columns give the width, and the rows the height. Each is the cell's size times the number of the
+        side's shown entries, plus the gaps between its groups, rounded up. A ``None`` dimension stays ``None``. Set the
+        result as the figure's ``data_size`` to show the cells at this size. Compute it again whenever the shown entries
+        or their groups change. Raises a ``ValueError`` if the graph can't be drawn or placed, or a cell size isn't
+        above zero. The package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        return cast("MaybePixelSize", _call_graph_operation("data_size", self, {"cell_size": cell_size}))
+
+    def cell_size(self, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
+        """
+        The size in pixels of the cells of this graph whose data area is of the ``data_size``, the reverse of
+        :py:meth:`data_size`. The columns give the width, and the rows the height. Each is what the gaps between the
+        side's groups leave of the data area, divided by the number of the side's shown entries, as a 32-bit float.
+        Raises a ``ValueError`` if the graph can't be drawn or placed, or the data size isn't above the gaps. The
+        package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        return cast("FloatSize", _call_graph_operation("cell_size", self, {"data_size": data_size}))
+
 
 class PixelRectangle(SchemaStruct):
     """
