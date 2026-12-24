@@ -757,6 +757,19 @@
 </span>
 </code>
 </a>
+<ul>
+
+<li class="toctree-l4">
+<a class="reference internal" href="#somegraphspy.common.Drawings.vector">
+<code class="docutils literal notranslate">
+<span class="pre">Drawings.vector
+</span>
+</code>
+</a>
+</li>
+
+</ul>
+
 </li>
 
 <li class="toctree-l3">
@@ -9195,8 +9208,10 @@ its cell displays nothing. To display several drawings in one cell, make its val
 </a>.
 </p>
 
-<p>An HTML drawing displays only if it was rendered in the notebook. The notebook also holds a PNG of the graph.
-It shows the PNG wherever the page doesn’t show (e.g. in an untrusted notebook).
+<p>A PNG or an SVG drawing displays as its image. An HTML or a PDF drawing displays only if it was rendered in the
+notebook. An HTML drawing then displays as its page. A PDF drawing then displays in the browser’s PDF viewer.
+Each also holds a PNG of the graph. The notebook shows the PNG wherever the page or the PDF doesn’t show (e.g.
+in an untrusted notebook).
 </p>
 
 <div class="admonition warning">
@@ -9236,34 +9251,6 @@ default directory is
 </span>
 </code>
 </a>.
-</p>
-
-</div>
-
-<div class="admonition warning">
-
-<p class="admonition-title">Warning
-</p>
-
-<p>Only some front ends show a 
-<code class="docutils literal notranslate">
-<span class="pre">&quot;pdf&quot;
-</span>
-</code>. JupyterLab shows it in its PDF viewer, but not in an untrusted
-notebook. Other front ends (e.g. VS Code) don’t show it. To see the graph everywhere and still get a PDF
-file, show the graph as 
-<code class="docutils literal notranslate">
-<span class="pre">&quot;png&quot;
-</span>
-</code> or 
-<code class="docutils literal notranslate">
-<span class="pre">&quot;svg&quot;
-</span>
-</code>, and save it as 
-<code class="docutils literal notranslate">
-<span class="pre">&quot;pdf&quot;
-</span>
-</code>.
 </p>
 
 </div>
@@ -9636,24 +9623,8 @@ offline (
 </span>
 <em class="sig-param">
 <span class="n">
-<span class="pre">iterable
+<span class="pre">drawings
 </span>
-</span>
-<span class="o">
-<span class="pre">=
-</span>
-</span>
-<span class="default_value">
-<span class="pre">()
-</span>
-</span>
-</em>, 
-<em class="sig-param">
-<span class="positional-only-separator o">
-<abbr title="Positional-only parameter separator (PEP 570)">
-<span class="pre">/
-</span>
-</abbr>
 </span>
 </em>
 <span class="sig-paren">)
@@ -9669,17 +9640,124 @@ offline (
 </dt>
 
 <dd>
-<p>A list of drawings, made from any list or tuple of them. A notebook displays the drawings one after another when
-the list is the value of a cell. A plain 
-<code class="docutils literal notranslate">
-<span class="pre">list
+<p>Some 
+<a class="reference internal" href="#somegraphspy.common.Drawing" title="somegraphspy.common.Drawing">
+<code class="xref py py-obj docutils literal notranslate">
+<span class="pre">Drawing
 </span>
-</code> or 
-<code class="docutils literal notranslate">
-<span class="pre">tuple
+</code>
+</a> objects, in order. It is made from any list or tuple of drawings, and its 
+<a class="reference internal" href="#somegraphspy.common.Drawings.vector" title="somegraphspy.common.Drawings.vector">
+<code class="xref py py-attr docutils literal notranslate">
+<span class="pre">vector
 </span>
-</code> of drawings displays only as text.
+</code>
+</a>
+holds a copy of them. A notebook displays the drawings one after another, in one output, when this is the value of
+a cell. This needs each HTML or PDF drawing to be rendered in the notebook (see 
+<a class="reference internal" href="#somegraphspy.common.Drawing.show" title="somegraphspy.common.Drawing.show">
+<code class="xref py py-meth docutils literal notranslate">
+<span class="pre">Drawing.show()
+</span>
+</code>
+</a>). It prints
+as its drawings, e.g. 
+<code class="docutils literal notranslate">
+<span class="pre">Drawings([Drawing(png,
+</span> 
+<span class="pre">PointsGraph,
+</span> 
+<span class="pre">51234
+</span> 
+<span class="pre">bytes)])
+</span>
+</code>.
 </p>
+
+<dl class="field-list simple">
+
+<dt class="field-odd">Parameters
+<span class="colon">:
+</span>
+</dt>
+
+<dd class="field-odd">
+<p>
+<strong>drawings
+</strong> (
+<em>List
+</em>
+<em>[
+</em>
+<a class="reference internal" href="#somegraphspy.common.Drawing" title="somegraphspy.common.Drawing">
+<em>Drawing
+</em>
+</a>
+<em>] 
+</em>
+<em>| 
+</em>
+<em>Tuple
+</em>
+<em>[
+</em>
+<a class="reference internal" href="#somegraphspy.common.Drawing" title="somegraphspy.common.Drawing">
+<em>Drawing
+</em>
+</a>
+<em>, 
+</em>
+<em>...
+</em>
+<em>]
+</em>)
+</p>
+
+</dd>
+
+</dl>
+
+<dl class="py attribute">
+
+<dt class="sig sig-object py" id="somegraphspy.common.Drawings.vector">
+
+<span class="sig-name descname">
+<span class="pre">vector
+</span>
+</span>
+<span class="property">
+<span class="p">
+<span class="pre">:
+</span>
+</span>
+<span class="w"> 
+</span>
+<span class="pre">List
+</span>
+<span class="p">
+<span class="pre">[
+</span>
+</span>
+<a class="reference internal" href="#somegraphspy.common.Drawing" title="somegraphspy.common.Drawing">
+<span class="pre">Drawing
+</span>
+</a>
+<span class="p">
+<span class="pre">]
+</span>
+</span>
+</span>
+<a class="headerlink" href="#somegraphspy.common.Drawings.vector" title="Link to this definition">
+</a>
+</dt>
+
+<dd>
+<p>The drawings, in order.
+</p>
+
+</dd>
+</dl>
+
 
 </dd>
 </dl>
@@ -10991,8 +11069,8 @@ first time. An HTML page shows the interactive figure. See the Julia
 
 <a class="extlink-jl reference external" href="https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/common.html#SomeGraphs.Common.render_graph">documentation
 </a>
-for details. In a notebook, rendering an HTML page also renders the graph’s PNG, which the notebook shows where
-the page doesn’t show (see 
+for details. In a notebook, rendering an HTML page or a PDF also renders the graph’s PNG, which the notebook
+shows where the page or the PDF doesn’t show (see 
 <a class="reference internal" href="#somegraphspy.common.Drawing.show" title="somegraphspy.common.Drawing.show">
 <code class="xref py py-meth docutils literal notranslate">
 <span class="pre">Drawing.show()

@@ -174,8 +174,8 @@ def test_show_outside_a_notebook(tmp_path: Path) -> None:
 
 def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """
-    In a notebook, showing a graph displays its drawing as it is, and saves no file by default. A PNG or a PDF goes in
-    as base64 text, and an SVG as its text.
+    In a notebook, showing a graph displays its drawing, and saves no file by default. A PNG goes in as base64 text,
+    an SVG as its text, and a PDF as HTML (see ``test_show_pdf_in_a_notebook``).
     """
     displayed = _notebook_displays(monkeypatch)
     graph = _points_graph()
@@ -185,7 +185,7 @@ def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     assert not list(tmp_path.iterdir())
     assert displayed[0]["image/png"].startswith("iVBORw0KGgo")
     assert displayed[1]["image/svg+xml"].startswith("<svg")
-    assert displayed[2]["application/pdf"].startswith("JVBERi0")
+    assert "JVBERi0" in displayed[2]["text/html"]
 
 
 def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -198,20 +198,6 @@ def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
 
 
-def test_drawings_display_in_order(monkeypatch: pytest.MonkeyPatch) -> None:
-    """
-    A ``Drawings`` is a list, made from any list or tuple of drawings. The notebook displays its drawings in order.
-    """
-    displayed = _notebook_displays(monkeypatch)
-    graph = _points_graph()
-    png_drawing = graph.render(format="png")
-    svg_drawing = graph.render(format="svg")
-    drawings = sg.Drawings((png_drawing, svg_drawing))
-    assert drawings == [png_drawing, svg_drawing]
-    drawings._ipython_display_()
-    assert [list(data)[0] for data in displayed] == ["image/png", "image/svg+xml"]
-
-
 def test_drawings_print_short() -> None:
     """
     A drawing prints as its format, its graph kind, and the size of its content in bytes. A text content counts its
@@ -222,7 +208,7 @@ def test_drawings_print_short() -> None:
     assert repr(png_drawing) == "Drawing(png, PointsGraph, 4 bytes)"
     assert repr(svg_drawing) == "Drawing(svg, PointsGraph, 13 bytes)"
     assert repr(sg.Drawings((png_drawing, svg_drawing))) == (
-        "[Drawing(png, PointsGraph, 4 bytes), Drawing(svg, PointsGraph, 13 bytes)]"
+        "Drawings([Drawing(png, PointsGraph, 4 bytes), Drawing(svg, PointsGraph, 13 bytes)])"
     )
 
 
@@ -316,11 +302,92 @@ def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     assert output.count('width="700"') == 2 and output.count('height="450"') == 2
 
 
-def test_html_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_show_pdf_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    An HTML drawing which wasn't rendered in a notebook has no PNG, so it can't display in one.
+    In a notebook, a PDF drawing shows as one output, which fills the template of the notebook PDF: the graph's PNG,
+    and the PDF in an iframe. The PNG is as big as the PDF's figure. Elsewhere, the drawing holds no PNG.
     """
-    drawing = _points_graph().render(format="html")
-    _notebook_displays(monkeypatch)
-    with pytest.raises(ValueError, match="an HTML drawing shows in a notebook only if it was rendered in the notebook"):
-        drawing._ipython_display_()
+    graph = _points_graph()
+    assert graph.render(format="pdf")._static_image is None
+    displayed = _notebook_displays(monkeypatch)
+    drawing = graph.render(format="pdf")
+    drawing._ipython_display_()
+    assert len(displayed) == 1 and list(displayed[0]) == ["text/html", "text/plain"]
+    output = displayed[0]["text/html"]
+    assert "<!--SOMEGRAPHS_" not in output
+    static_image = drawing._static_image
+    assert static_image is not None and static_image.format == "png"
+    assert static_image.sizes is not None and drawing.sizes is not None
+    assert static_image.sizes.figure.width == drawing.sizes.figure.width
+    assert static_image.sizes.figure.height == drawing.sizes.figure.height
+    assert isinstance(static_image.content, bytes) and isinstance(drawing.content, bytes)
+    image = base64.b64encode(static_image.content).decode("ascii")
+    assert f'<img src="data:image/png;base64,{image}" width="700" height="450" />' in output  # NOT F-STRING
+    pdf_text = base64.b64encode(drawing.content).decode("ascii")
+    assert f'atob("{pdf_text}")' in output  # NOT F-STRING
+    assert "width: calc(700px + 100px)" in output and "height: calc(450px + 150px)" in output
+
+
+def test_drawings_show_as_one_output(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Some drawings show as one output: the output of each drawing, in order. A PNG or an SVG drawing is an image of a
+    data URI, as big as its figure. A PDF or an HTML drawing is its own output.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    graph = _points_graph()
+    png_drawing = graph.render(format="png")
+    svg_drawing = graph.render(format="svg")
+    pdf_drawing = graph.render(format="pdf")
+    html_drawing = graph.render(format="html")
+    pdf_drawing._ipython_display_()
+    html_drawing._ipython_display_()
+    sg.Drawings([png_drawing, svg_drawing, pdf_drawing, html_drawing])._ipython_display_()
+    assert len(displayed) == 3 and list(displayed[2]) == ["text/html", "text/plain"]
+    output = displayed[2]["text/html"]
+    assert "<!--SOMEGRAPHS_" not in output
+    assert isinstance(png_drawing.content, bytes) and isinstance(svg_drawing.content, str)
+    png_image = base64.b64encode(png_drawing.content).decode("ascii")
+    png_output = f'<img src="data:image/png;base64,{png_image}" width="700" height="450" />'  # NOT F-STRING
+    svg_image = base64.b64encode(svg_drawing.content.encode("utf-8")).decode("ascii")
+    svg_output = f'<img src="data:image/svg+xml;base64,{svg_image}" width="700" height="450" />'  # NOT F-STRING
+    pdf_output = displayed[0]["text/html"]
+    html_output = displayed[1]["text/html"]
+    assert output.index(png_output) < output.index(svg_output) < output.index(pdf_output) < output.index(html_output)
+    assert output.endswith(html_output)
+    sg.Drawings(())._ipython_display_()
+    assert displayed[3] == {"text/html": "", "text/plain": ""}
+
+
+def test_drawings_hold_a_vector() -> None:
+    """
+    A ``Drawings`` is made from a list or a tuple of drawings, and its ``vector`` holds a copy of them. It isn't a list,
+    so it has no length, indexing or iteration of its own. Anything else is an error.
+    """
+    png_drawing = sg.Drawing(format="png", content=b"\x89PNG", sizes=None, graph_kind="PointsGraph")
+    drawings_list = [png_drawing]
+    drawings = sg.Drawings(drawings_list)
+    assert drawings.vector == drawings_list and drawings.vector is not drawings_list
+    assert sg.Drawings((png_drawing,)).vector == drawings_list
+    assert not isinstance(drawings, list) and not hasattr(drawings, "__len__") and not hasattr(drawings, "__iter__")
+    for wrong in (png_drawing, iter(drawings_list), [png_drawing, "png"]):
+        with pytest.raises(TypeError, match="Drawings must be made from a list or a tuple of Drawing objects"):
+            sg.Drawings(wrong)  # type: ignore
+
+
+def test_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    An HTML or a PDF drawing which wasn't rendered in a notebook has no PNG, so it can't display in one, alone or in
+    some drawings.
+    """
+    graph = _points_graph()
+    html_drawing = graph.render(format="html")
+    pdf_drawing = graph.render(format="pdf")
+    displayed = _notebook_displays(monkeypatch)
+    png_drawing = graph.render(format="png")
+    for kind, drawing in (("an HTML", html_drawing), ("a PDF", pdf_drawing)):
+        message = f"{kind} drawing shows in a notebook only if it was rendered in the notebook"
+        with pytest.raises(ValueError, match=message):
+            drawing._ipython_display_()
+        with pytest.raises(ValueError, match=message):
+            sg.Drawings([png_drawing, drawing])._ipython_display_()
+    assert not displayed
