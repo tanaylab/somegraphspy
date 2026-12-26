@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "percent_format",
+        "arguments": {
+            "digits": 1,
+            "sigdigits": 2
+        }
+    },
+    "error": "invalid"
+}

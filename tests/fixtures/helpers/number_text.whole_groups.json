@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "number_text",
+        "object": 123.456,
+        "arguments": {
+            "digits": 3
+        }
+    },
+    "expected": "123.456"
+}

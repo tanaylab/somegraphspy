@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "number_text",
+        "object": "NaN",
+        "arguments": {
+            "digits": 2
+        }
+    },
+    "expected": "NaN"
+}

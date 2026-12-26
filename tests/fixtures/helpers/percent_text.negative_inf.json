@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "percent_text",
+        "object": "-Inf",
+        "arguments": {
+            "digits": 1
+        }
+    },
+    "expected": "-Inf"
+}

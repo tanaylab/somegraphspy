@@ -1,0 +1,22 @@
+{
+    "inputs": {
+        "function": "categorical_palette",
+        "object": ["b", "a"],
+        "arguments": {
+            "palette": [
+                [0, "red"],
+                [10, "blue"]
+            ]
+        }
+    },
+    "expected": {
+        "kind": "ComputedCategoricalPalette",
+        "categories": ["b", "a"],
+        "palette": {
+            "kind": "ContinuousPalette",
+            "values": [0, 10],
+            "colors": ["red", "blue"]
+        },
+        "empty_color": "grey"
+    }
+}

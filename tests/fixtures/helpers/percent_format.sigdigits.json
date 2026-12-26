@@ -1,0 +1,14 @@
+{
+    "inputs": {
+        "function": "percent_format",
+        "arguments": {
+            "sigdigits": 2
+        }
+    },
+    "expected": {
+        "kind": "PercentFormat",
+        "digits": null,
+        "sigdigits": 2,
+        "separated": true
+    }
+}

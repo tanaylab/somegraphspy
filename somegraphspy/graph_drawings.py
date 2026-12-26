@@ -1,8 +1,10 @@
 """
-The graph operations which draw a generated graph: ``compile``, ``render``, ``show`` and ``save`` (for internal use).
+The graph operations which draw a generated graph: ``compile``, ``render``, ``show`` and ``save``, and a heatmap
+graph's ``data_size`` and ``cell_size``, which place it (for internal use).
 
 The generated ``Graph`` calls them by their names (see ``graph_operations``). Each sends the graph to Julia by its wire
-message (see ``julia_bridge``), and calls SomeGraphs.jl's ``compile_graph`` or ``rendered_drawing``. A keyword which the
+message (see ``julia_bridge``), and calls SomeGraphs.jl's ``compile_graph``, ``rendered_drawing``,
+``heatmap_data_size`` or ``heatmap_cell_size``. A keyword which the
 caller leaves out arrives as ``...``, and gets its default here: ``set_figure_defaults`` gives the format and the
 directory, and ``DEFAULT_BASE_PATHS`` the base path. A size which the graph can't take raises a ``ValueError``.
 """
@@ -100,6 +102,26 @@ def _rendered(
         is_shown,
     )
     return _drawing_from_julia(drawing, drawing_format, type(graph).__name__)
+
+
+def _data_size(graph: schema.HeatmapGraph, *, cell_size: Any) -> schema.MaybePixelSize:
+    # The size of the data area of a heatmap ``graph`` whose cells are of the ``cell_size``, by SomeGraphs.jl's
+    # ``heatmap_data_size``, which places the graph for the gaps between its groups.
+    cell_size = _to_struct(cell_size, "cell_size", schema.MaybeFloatSize)
+    julia_cell_size = jl.SomeGraphs.GenericSize[jl.Union[jl.Nothing, jl.Float64]](
+        width=cell_size.width, height=cell_size.height
+    )
+    data_size = _sized_call(jl.SomeGraphs.heatmap_data_size, _julia_graph(graph), cell_size=julia_cell_size)
+    return schema.MaybePixelSize(width=_from_julia(data_size.width), height=_from_julia(data_size.height))
+
+
+def _cell_size(graph: schema.HeatmapGraph, *, data_size: Any) -> schema.FloatSize:
+    # The size of the cells of a heatmap ``graph`` whose data area is of the ``data_size``, by SomeGraphs.jl's
+    # ``heatmap_cell_size``, the reverse of ``_data_size``. Its dimensions are 32-bit floats.
+    data_size = _to_struct(data_size, "data_size", schema.PixelSize)
+    julia_data_size = jl.SomeGraphs.PixelSize(width=data_size.width, height=data_size.height)
+    cell_size = _sized_call(jl.SomeGraphs.heatmap_cell_size, _julia_graph(graph), data_size=julia_data_size)
+    return schema.FloatSize(width=float(cell_size.width), height=float(cell_size.height))
 
 
 def _drawing_format(format: Any) -> DrawingFormat:  # pylint: disable=redefined-builtin

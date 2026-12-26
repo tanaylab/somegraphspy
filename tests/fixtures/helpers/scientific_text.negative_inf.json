@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "scientific_text",
+        "object": "-Inf",
+        "arguments": {
+            "digits": 2
+        }
+    },
+    "expected": "-Inf"
+}

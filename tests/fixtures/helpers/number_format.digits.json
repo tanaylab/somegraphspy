@@ -1,0 +1,14 @@
+{
+    "inputs": {
+        "function": "number_format",
+        "arguments": {
+            "digits": 2
+        }
+    },
+    "expected": {
+        "kind": "NumberFormat",
+        "digits": 2,
+        "sigdigits": null,
+        "separated": true
+    }
+}

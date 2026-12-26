@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "number_text",
+        "object": 12345.6789,
+        "arguments": {
+            "digits": 4
+        }
+    },
+    "expected": "12\u202f345.678\u202f9"
+}

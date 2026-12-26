@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "scientific_text",
+        "object": "NaN",
+        "arguments": {
+            "digits": 2
+        }
+    },
+    "expected": "NaN"
+}

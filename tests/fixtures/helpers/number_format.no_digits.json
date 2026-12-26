@@ -1,0 +1,7 @@
+{
+    "inputs": {
+        "function": "number_format",
+        "arguments": {}
+    },
+    "error": "invalid"
+}

@@ -138,3 +138,13 @@ def run_workload() -> None:
     _ = generated_graph.compile(size=schema.MaybePixelSize(width=800))
     for generated_format in (schema.DrawingFormat.HtmlFormat, schema.DrawingFormat.StandaloneHtmlFormat):
         _ = generated_graph.render(format=generated_format)
+
+    # A generated heatmap converts between the sizes of its data area and of its cells, by the graph operations.
+    generated_heatmap = schema.HeatmapGraph(
+        data=schema.HeatmapGraphData(
+            entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32"))
+        )
+    )
+    generated_cell_size = generated_heatmap.cell_size(data_size=(100, 50))
+    for generated_maybe_cell_size in ((generated_cell_size.width, generated_cell_size.height), (2.5, None)):
+        _ = generated_heatmap.data_size(cell_size=generated_maybe_cell_size)

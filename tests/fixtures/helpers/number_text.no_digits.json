@@ -1,0 +1,8 @@
+{
+    "inputs": {
+        "function": "number_text",
+        "object": 1,
+        "arguments": {}
+    },
+    "error": "invalid"
+}

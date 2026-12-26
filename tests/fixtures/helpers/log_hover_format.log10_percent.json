@@ -1,0 +1,26 @@
+{
+    "inputs": {
+        "function": "log_hover_format",
+        "object": {
+            "kind": "NumberFormat",
+            "digits": 2,
+            "sigdigits": null,
+            "separated": true
+        },
+        "arguments": {
+            "log_base": "Log10Base",
+            "percent": true
+        }
+    },
+    "expected": {
+        "kind": "LogFormat",
+        "format": {
+            "kind": "NumberFormat",
+            "digits": 2,
+            "sigdigits": null,
+            "separated": true
+        },
+        "log_base": "Log10Base",
+        "percent": true
+    }
+}

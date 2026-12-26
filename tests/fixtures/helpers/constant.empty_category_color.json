@@ -1,0 +1,6 @@
+{
+    "inputs": {
+        "constant": "EMPTY_CATEGORY_COLOR"
+    },
+    "expected": "grey"
+}

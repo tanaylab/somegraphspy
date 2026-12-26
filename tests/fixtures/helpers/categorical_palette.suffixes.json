@@ -1,0 +1,18 @@
+{
+    "inputs": {
+        "function": "categorical_palette",
+        "object": ["x", "y", "z"],
+        "arguments": {
+            "palette": "RdBu_r_c:0.2:0.2"
+        }
+    },
+    "expected": {
+        "kind": "ComputedCategoricalPalette",
+        "categories": ["x", "y", "z"],
+        "palette": {
+            "kind": "NamedPalette",
+            "name": "RdBu_r_c:0.2:0.2"
+        },
+        "empty_color": "grey"
+    }
+}

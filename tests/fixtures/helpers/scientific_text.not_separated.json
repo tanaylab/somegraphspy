@@ -1,0 +1,11 @@
+{
+    "inputs": {
+        "function": "scientific_text",
+        "object": 123456789,
+        "arguments": {
+            "digits": 5,
+            "separated": false
+        }
+    },
+    "expected": "1.23457e+08"
+}

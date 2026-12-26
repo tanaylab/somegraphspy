@@ -85,7 +85,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.graph_drawings</span><span class="w"> </span><span class="kn">import</span> <span class="n">_cell_size</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.graph_drawings</span><span class="w"> </span><span class="kn">import</span> <span class="n">_compile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.graph_drawings</span><span class="w"> </span><span class="kn">import</span> <span class="n">_data_size</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.graph_drawings</span><span class="w"> </span><span class="kn">import</span> <span class="n">_render</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.graph_drawings</span><span class="w"> </span><span class="kn">import</span> <span class="n">_save</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.graph_drawings</span><span class="w"> </span><span class="kn">import</span> <span class="n">_show</span>
@@ -348,8 +350,10 @@
 <span class="c1"># The code of each graph operation, by the name of its method.</span>
 <span class="n">_OPERATIONS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"add_hovers"</span><span class="p">:</span> <span class="n">_add_hovers</span><span class="p">,</span>
+    <span class="s2">"cell_size"</span><span class="p">:</span> <span class="n">_cell_size</span><span class="p">,</span>
     <span class="s2">"clone_sharing_data"</span><span class="p">:</span> <span class="n">_clone_sharing_data</span><span class="p">,</span>
     <span class="s2">"compile"</span><span class="p">:</span> <span class="n">_compile</span><span class="p">,</span>
+    <span class="s2">"data_size"</span><span class="p">:</span> <span class="n">_data_size</span><span class="p">,</span>
     <span class="s2">"flip_axes"</span><span class="p">:</span> <span class="n">_flip_axes</span><span class="p">,</span>
     <span class="s2">"flip_axes_in_place"</span><span class="p">:</span> <span class="n">_flip_axes_in_place</span><span class="p">,</span>
     <span class="s2">"render"</span><span class="p">:</span> <span class="n">_render</span><span class="p">,</span>

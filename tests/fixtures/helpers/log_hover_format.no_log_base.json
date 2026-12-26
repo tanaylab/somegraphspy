@@ -1,0 +1,20 @@
+{
+    "inputs": {
+        "function": "log_hover_format",
+        "object": {
+            "kind": "NumberFormat",
+            "digits": 2,
+            "sigdigits": null,
+            "separated": true
+        },
+        "arguments": {
+            "log_base": null
+        }
+    },
+    "expected": {
+        "kind": "NumberFormat",
+        "digits": 2,
+        "sigdigits": null,
+        "separated": true
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "percent_text",
+        "object": 0.25,
+        "arguments": {
+            "digits": 1
+        }
+    },
+    "expected": "25.0%"
+}

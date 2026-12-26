@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "percent_text",
+        "object": "NaN",
+        "arguments": {
+            "digits": 1
+        }
+    },
+    "expected": "NaN"
+}

@@ -1,0 +1,11 @@
+{
+    "inputs": {
+        "function": "percent_text",
+        "object": 1,
+        "arguments": {
+            "digits": 2,
+            "sigdigits": 3
+        }
+    },
+    "error": "invalid"
+}

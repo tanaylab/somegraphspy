@@ -1,0 +1,16 @@
+{
+    "inputs": {
+        "function": "categorical_palette",
+        "object": ["c", "a", "b", "a"],
+        "arguments": {}
+    },
+    "expected": {
+        "kind": "ComputedCategoricalPalette",
+        "categories": ["c", "a", "b", "a"],
+        "palette": {
+            "kind": "NamedPalette",
+            "name": "HSV"
+        },
+        "empty_color": "grey"
+    }
+}

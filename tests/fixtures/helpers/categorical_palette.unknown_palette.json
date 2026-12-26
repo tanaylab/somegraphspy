@@ -1,0 +1,18 @@
+{
+    "inputs": {
+        "function": "categorical_palette",
+        "object": ["a"],
+        "arguments": {
+            "palette": "Purples"
+        }
+    },
+    "expected": {
+        "kind": "ComputedCategoricalPalette",
+        "categories": ["a"],
+        "palette": {
+            "kind": "NamedPalette",
+            "name": "Purples"
+        },
+        "empty_color": "grey"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "inputs": {
+        "function": "scientific_format",
+        "arguments": {
+            "digits": 1,
+            "separated": false
+        }
+    },
+    "expected": {
+        "kind": "ScientificFormat",
+        "digits": 1,
+        "separated": false
+    }
+}

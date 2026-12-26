@@ -1,0 +1,11 @@
+{
+    "inputs": {
+        "function": "number_text",
+        "object": 1e21,
+        "arguments": {
+            "digits": 0,
+            "separated": false
+        }
+    },
+    "expected": "1000000000000000000000"
+}

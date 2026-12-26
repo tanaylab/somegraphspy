@@ -12,7 +12,9 @@ from typing import TypeVar
 import numpy as np
 import numpy.typing as npt
 
+from .graph_drawings import _cell_size
 from .graph_drawings import _compile
+from .graph_drawings import _data_size
 from .graph_drawings import _render
 from .graph_drawings import _save
 from .graph_drawings import _show
@@ -272,8 +274,10 @@ def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
 # The code of each graph operation, by the name of its method.
 _OPERATIONS: dict[str, Callable[..., Any]] = {
     "add_hovers": _add_hovers,
+    "cell_size": _cell_size,
     "clone_sharing_data": _clone_sharing_data,
     "compile": _compile,
+    "data_size": _data_size,
     "flip_axes": _flip_axes,
     "flip_axes_in_place": _flip_axes_in_place,
     "render": _render,

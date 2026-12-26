@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "scientific_text",
+        "object": 0,
+        "arguments": {
+            "digits": 2
+        }
+    },
+    "expected": "0.00e+00"
+}

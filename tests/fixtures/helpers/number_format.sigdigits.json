@@ -1,0 +1,15 @@
+{
+    "inputs": {
+        "function": "number_format",
+        "arguments": {
+            "sigdigits": 3,
+            "separated": false
+        }
+    },
+    "expected": {
+        "kind": "NumberFormat",
+        "digits": null,
+        "sigdigits": 3,
+        "separated": false
+    }
+}

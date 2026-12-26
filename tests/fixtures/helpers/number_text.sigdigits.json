@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "function": "number_text",
+        "object": 0.012345,
+        "arguments": {
+            "sigdigits": 3
+        }
+    },
+    "expected": "0.012\u202f3"
+}

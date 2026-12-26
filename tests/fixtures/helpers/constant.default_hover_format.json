@@ -1,0 +1,11 @@
+{
+    "inputs": {
+        "constant": "DEFAULT_HOVER_FORMAT"
+    },
+    "expected": {
+        "kind": "NumberFormat",
+        "digits": null,
+        "sigdigits": 3,
+        "separated": true
+    }
+}

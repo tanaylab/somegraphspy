@@ -1,0 +1,9 @@
+{
+    "inputs": {
+        "function": "scientific_format",
+        "arguments": {
+            "digits": -1
+        }
+    },
+    "error": "invalid"
+}
