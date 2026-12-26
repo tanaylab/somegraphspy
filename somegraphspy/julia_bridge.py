@@ -47,6 +47,16 @@ def _julia_call(function: Any, *arguments: Any, **keywords: Any) -> Any:
     return result
 
 
+def _julia_graph(graph: schema.Graph) -> Any:
+    """
+    The SomeGraphs.jl graph of a generated ``graph``, by its wire message, for the graph operations which draw it (see
+    ``graph_drawings``). Nothing comes back into the ``graph``.
+    """
+    message, buffers = schema.to_wire(graph, name="graph")
+    julia_buffers = [np.frombuffer(buffer, dtype=np.uint8) for buffer in buffers]
+    return jl.SomeGraphsPy._bridge_graph_from_wire(type(graph).__name__, message, julia_buffers)
+
+
 def _julia_argument(value: Any, sent: _Sent) -> Any:
     if _is_sink(value):
         return _julia_sink(value, sent)

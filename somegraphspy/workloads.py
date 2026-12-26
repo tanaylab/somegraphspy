@@ -7,6 +7,7 @@ session does not compile it again. It is not part of the API, so the package doe
 
 import numpy as np
 
+from . import somegraphs_schema as schema
 from .bars import SeriesData
 from .bars import bars_graph
 from .bars import series_bars_graph
@@ -129,3 +130,11 @@ def run_workload() -> None:
     bridged_sinks = (bridged_graph.points_colors_vector_fields(), bridged_graph.points_sizes_vector_fields())
     _julia_call(jl.SomeGraphs.put_vector_data_b, bridged_sinks, [1.0, 2.0], title="Value")
     _ = _julia_call(jl.SomeGraphs.points_graph, figure_title="Title")
+
+    # A generated graph compiles and renders by the graph operations which somegraphspy registers.
+    generated_graph = PointsGraph(
+        data=schema.PointsGraphData(x=schema.VectorValuesData(vector=values), y=schema.VectorValuesData(vector=values))
+    )
+    _ = generated_graph.compile(size=schema.MaybePixelSize(width=800))
+    for generated_format in (schema.DrawingFormat.HtmlFormat, schema.DrawingFormat.StandaloneHtmlFormat):
+        _ = generated_graph.render(format=generated_format)

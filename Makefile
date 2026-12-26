@@ -219,7 +219,7 @@ VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js someg
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 SCHEMA_FILE = somegraphs_schema.py
 VIEWS_FILE = somegraphs.views.json
-FIXTURE_SETS = flips pages puts_and_copies template_filler
+FIXTURE_SETS = flips pages puts_and_copies template_filler wrapper_shape
 FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS))) tests/fixtures/$(VIEWS_FILE)
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE

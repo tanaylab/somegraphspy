@@ -12,6 +12,10 @@ from typing import TypeVar
 import numpy as np
 import numpy.typing as npt
 
+from .graph_drawings import _compile
+from .graph_drawings import _render
+from .graph_drawings import _save
+from .graph_drawings import _show
 from .somegraphs_schema import BandsConfiguration
 from .somegraphs_schema import BandsData
 from .somegraphs_schema import HeatmapGraph
@@ -269,6 +273,10 @@ def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
 _OPERATIONS: dict[str, Callable[..., Any]] = {
     "add_hovers": _add_hovers,
     "clone_sharing_data": _clone_sharing_data,
+    "compile": _compile,
     "flip_axes": _flip_axes,
     "flip_axes_in_place": _flip_axes_in_place,
+    "render": _render,
+    "save": _save,
+    "show": _show,
 }

@@ -48,6 +48,8 @@ from .julia_import import _to_julia
 from .julia_import import _tree_to_julia
 from .julia_import import jl
 from .julia_import import register_jl_type
+from .somegraphs_schema import DEFAULT_BASE_PATHS
+from .somegraphs_schema import FILE_SUFFIXES
 
 __all__ = [
     "AbstractGraphConfiguration",
@@ -1348,13 +1350,20 @@ class AbstractGraphData(Validated):
 #: offline (``"standalone_html"``).
 DrawingFormat = Literal["png", "svg", "pdf", "html", "standalone_html"]
 
-# The suffix of the file of each format of a drawing.
+# The name of the Julia ``DrawingFormat`` value of each format of a drawing, which is also the name of the generated
+# ``DrawingFormat`` value.
+_JULIA_FORMAT_NAMES: Mapping[str, str] = {
+    "png": "PngFormat",
+    "svg": "SvgFormat",
+    "pdf": "PdfFormat",
+    "html": "HtmlFormat",
+    "standalone_html": "StandaloneHtmlFormat",
+}
+
+# The suffix of the file of each format of a drawing, from the generated ``FILE_SUFFIXES``. metacellswidgets' forms name
+# their files by it, until framework-E-PY-5 (retire metacellswidgets).
 _FILE_SUFFIXES: Mapping[str, str] = {
-    "png": ".png",
-    "svg": ".svg",
-    "pdf": ".pdf",
-    "html": ".html",
-    "standalone_html": ".standalone.html",
+    drawing_format: FILE_SUFFIXES[format_name] for drawing_format, format_name in _JULIA_FORMAT_NAMES.items()
 }
 
 # The MIME type of each image format of a drawing, which a notebook shows as it is.
@@ -1379,15 +1388,6 @@ _NOTEBOOK_PAGE_TEMPLATE = _notebook_template("page")
 
 # The template of the notebook output of a PDF drawing: its PNG, and the PDF in an iframe.
 _NOTEBOOK_PDF_TEMPLATE = _notebook_template("pdf")
-
-# The name of the Julia ``DrawingFormat`` value of each format of a drawing.
-_JULIA_FORMAT_NAMES: Mapping[str, str] = {
-    "png": "PngFormat",
-    "svg": "SvgFormat",
-    "pdf": "PdfFormat",
-    "html": "HtmlFormat",
-    "standalone_html": "StandaloneHtmlFormat",
-}
 
 
 def _checked_format(format: str) -> DrawingFormat:  # pylint: disable=redefined-builtin
@@ -1508,13 +1508,6 @@ def _file_path(base_path: str | Path, format: str, directory: str | Path) -> Pat
     return Path(directory) / (base + _FILE_SUFFIXES[format])
 
 
-def _default_base_path(graph_kind: str) -> str:
-    # The default base path of the file of a drawing of the ``graph_kind``: its name in snake case, without ``Graph``
-    # (e.g. ``series_bars`` for ``SeriesBarsGraph``).
-    name = graph_kind.removesuffix("Graph")
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
-
-
 # The files saved by this Python process, each with the run of IPython which saved it: the id of the notebook cell
 # (``None`` if the front end gives none), and the run (see ``_current_cell_token``). It is ``None`` if it wasn't saved
 # in IPython (e.g. by a script).
@@ -1622,7 +1615,7 @@ class Drawing:
 
     def _file_path(self, directory: str | Path, base_path: str | Path | DefaultValue) -> Path:
         # The path of the drawing's file in the ``directory`` (see ``save``).
-        base = _default_base_path(self.graph_kind) if isinstance(base_path, DefaultValue) else base_path
+        base = DEFAULT_BASE_PATHS[self.graph_kind] if isinstance(base_path, DefaultValue) else base_path
         return _file_path(base, self.format, directory)
 
     def _ipython_display_(self) -> None:

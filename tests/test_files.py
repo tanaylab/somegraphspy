@@ -51,11 +51,6 @@ def _notebook_displays(monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
     return displayed
 
 
-def test_default_base_path() -> None:
-    assert common._default_base_path("PointsGraph") == "points"
-    assert common._default_base_path("SeriesBarsGraph") == "series_bars"
-
-
 def test_saved_file_paths(tmp_path: Path) -> None:
     """
     A saved file's path is its base path (by default, the graph's kind), plus the suffix of its format. A relative base

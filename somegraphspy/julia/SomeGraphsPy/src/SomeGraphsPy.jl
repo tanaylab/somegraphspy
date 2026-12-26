@@ -95,6 +95,18 @@ Base.@nospecializeinfer function _bridge_from_wire(
     return SomeGraphs.SchemaConverter.some_graphs_value(schema_value)
 end
 
+# The SomeGraphs.jl graph of the wire `message` and `buffers` of a graph of the schema's type of the `type_name`.
+Base.@nospecializeinfer function _bridge_graph_from_wire(
+    type_name::AbstractString,
+    message::AbstractString,
+    buffers::AbstractVector,
+)::Any
+    schema_type = getfield(SomeGraphs.SomeGraphsSchema, Symbol(type_name))
+    wire_buffers = AbstractVector{UInt8}[buffer for buffer in buffers]
+    schema_graph = SomeGraphs.SomeGraphsSchema.from_wire(schema_type, String(message), wire_buffers)
+    return SomeGraphs.SchemaConverter.some_graphs_graph(schema_graph)
+end
+
 # The wire message and buffers of a SomeGraphs.jl leaf struct `value`, as a leaf of the schema.
 Base.@nospecializeinfer function _bridge_to_wire(@nospecialize(value::Any))::Tuple{String, Vector{Vector{UInt8}}}
     return SomeGraphs.SomeGraphsSchema.to_wire(SomeGraphs.SchemaConverter.schema_value(value))
