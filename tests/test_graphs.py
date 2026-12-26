@@ -9,6 +9,9 @@ cover.
 # pylint: disable=wildcard-import,unused-wildcard-import,missing-function-docstring
 # flake8: noqa: F403,F405
 
+# The tests of the generated graphs (``test_schema_graphs``) carry over many of these tests, with the same checks.
+# pylint: disable=duplicate-code
+
 from typing import Any
 from typing import List
 
