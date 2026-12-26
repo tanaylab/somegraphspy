@@ -108,9 +108,7 @@ def _data_size(graph: schema.HeatmapGraph, *, cell_size: Any) -> schema.MaybePix
     # The size of the data area of a heatmap ``graph`` whose cells are of the ``cell_size``, by SomeGraphs.jl's
     # ``heatmap_data_size``, which places the graph for the gaps between its groups.
     cell_size = _to_struct(cell_size, "cell_size", schema.MaybeFloatSize)
-    julia_cell_size = jl.SomeGraphs.GenericSize[jl.Union[jl.Nothing, jl.Float64]](
-        width=cell_size.width, height=cell_size.height
-    )
+    julia_cell_size = jl.SomeGraphs.MaybeFloatSize(width=cell_size.width, height=cell_size.height)
     data_size = _sized_call(jl.SomeGraphs.heatmap_data_size, _julia_graph(graph), cell_size=julia_cell_size)
     return schema.MaybePixelSize(width=_from_julia(data_size.width), height=_from_julia(data_size.height))
 

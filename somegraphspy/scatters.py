@@ -29,7 +29,6 @@ from .common import IntegersVector
 from .common import LegendConfiguration
 from .common import LineConfiguration
 from .common import LineStyle
-from .common import NumbersVector
 from .common import SizesConfiguration
 from .common import Stacking
 from .common import Validated
@@ -70,7 +69,6 @@ __all__ = [
     "SelectionData",
     "line_graph",
     "lines_graph",
-    "points_density",
     "points_graph",
 ]
 
@@ -605,15 +603,6 @@ def points_graph(
         ),
         configuration=configuration,
     )
-
-
-def points_density(*, points_xs: NumbersVector, points_ys: NumbersVector) -> NumbersVector:
-    """
-    Compute the density of the points, for coloring them. See the Julia
-    :jl:`documentation <scatters.html#SomeGraphs.Scatters.points_density>`
-    for details.
-    """
-    return _from_julia(jl.SomeGraphs.points_density(**_given(points_xs=points_xs, points_ys=points_ys)))
 
 
 class LineGraphConfiguration(AbstractGraphConfiguration):

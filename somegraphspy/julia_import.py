@@ -402,6 +402,10 @@ def _from_julia(value: Any) -> Any:  # pylint: disable=too-many-return-statement
     if bool(jl.isa(value, jl.SomeGraphsPy.Hclust)):
         return np.asarray(jl.SomeGraphsPy._linkage_from_hclust(value))
 
+    plain_value = _plain_schema_value(value)
+    if plain_value is not None:
+        return plain_value
+
     if bool(jl.isa(value, jl.AbstractDict)):
         return {str(key): _from_julia(jl.getindex(value, key)) for key in jl.keys(value)}
 
@@ -412,6 +416,24 @@ def _from_julia(value: Any) -> Any:  # pylint: disable=too-many-return-statement
         return tuple(_from_julia(entry) for entry in value)
 
     return value
+
+
+def _plain_schema_value(value: Any) -> Any:
+    # The plain Python value of a struct of SomeGraphs.jl's schema which the wrappers give as one: a palette as a dict
+    # of categories, a list of value and color pairs, or a name, and a box or a point as a tuple. ``None`` for any other
+    # value.
+    schema = jl.SomeGraphs.SomeGraphsSchema
+    if bool(jl.isa(value, schema.CategoricalPalette)):
+        return {str(category): str(color) for category, color in zip(value.categories, value.colors)}
+    if bool(jl.isa(value, schema.ContinuousPalette)):
+        return [(float(number), str(color)) for number, color in zip(value.values, value.colors)]
+    if bool(jl.isa(value, schema.NamedPalette)):
+        return str(value.name)
+    if bool(jl.isa(value, schema.Box)):
+        return (float(value.x0), float(value.x1), float(value.y0), float(value.y1))
+    if bool(jl.isa(value, schema.Point)):
+        return (float(value.x), float(value.y))
+    return None
 
 
 def _from_julia_array(julia_array: Any) -> Any:

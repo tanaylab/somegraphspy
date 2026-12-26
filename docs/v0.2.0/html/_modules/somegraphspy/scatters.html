@@ -102,7 +102,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LegendConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineStyle</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">NumbersVector</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfiguration</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stacking</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Validated</span>
@@ -143,7 +142,6 @@
     <span class="s2">"SelectionData"</span><span class="p">,</span>
     <span class="s2">"line_graph"</span><span class="p">,</span>
     <span class="s2">"lines_graph"</span><span class="p">,</span>
-    <span class="s2">"points_density"</span><span class="p">,</span>
     <span class="s2">"points_graph"</span><span class="p">,</span>
 <span class="p">]</span>
 
@@ -740,18 +738,6 @@
         <span class="p">),</span>
         <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">,</span>
     <span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="points_density">
-<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.points_density">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">points_density</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">points_xs</span><span class="p">:</span> <span class="n">NumbersVector</span><span class="p">,</span> <span class="n">points_ys</span><span class="p">:</span> <span class="n">NumbersVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NumbersVector</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Compute the density of the points, for coloring them. See the Julia</span>
-<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.points_density&gt;`</span>
-<span class="sd">    for details.</span>
-<span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">points_density</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">points_xs</span><span class="o">=</span><span class="n">points_xs</span><span class="p">,</span> <span class="n">points_ys</span><span class="o">=</span><span class="n">points_ys</span><span class="p">)))</span></div>
 
 
 

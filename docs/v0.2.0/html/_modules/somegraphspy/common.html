@@ -540,7 +540,7 @@
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    A :py:obj:`GenericSize` in pixels, which may be fractions of a pixel. It may give either or both of the ``width``</span>
 <span class="sd">    and ``height``. A dimension which is ``None`` isn't given. By default, neither is given. In Julia, this is a</span>
-<span class="sd">    ``GenericSize{Maybe{Float32}}``. See the Julia</span>
+<span class="sd">    ``MaybeFloatSize``. See the Julia</span>
 <span class="sd">    :jl:`documentation &lt;common.html#SomeGraphs.Common.GenericSize&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
@@ -551,8 +551,16 @@
     <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">GenericSize</span><span class="p">[</span><span class="n">jl</span><span class="o">.</span><span class="n">Union</span><span class="p">[</span><span class="n">jl</span><span class="o">.</span><span class="n">Nothing</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Float32</span><span class="p">]](</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">))</span></div>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">MaybeFloatSize</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">))</span></div>
 
+
+
+<span class="c1"># SomeGraphs.jl's sizes are the generated types, so each is read as the class of the same name. A ``FloatSize`` (the</span>
+<span class="c1"># size of the cells of a heatmap) is read as a ``MaybeFloatSize``.</span>
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"PixelSize"</span><span class="p">,</span> <span class="n">PixelSize</span><span class="p">)</span>
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"MaybePixelSize"</span><span class="p">,</span> <span class="n">MaybePixelSize</span><span class="p">)</span>
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"MaybeFloatSize"</span><span class="p">,</span> <span class="n">MaybeFloatSize</span><span class="p">)</span>
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"FloatSize"</span><span class="p">,</span> <span class="n">MaybeFloatSize</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="PixelRectangle">
@@ -643,8 +651,6 @@
     <span class="c1">#: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends</span>
     <span class="c1">#: of a column.</span>
     <span class="n">legends_gap</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="c1">#: The sizes of the graph's last figure; every figure refreshes it, and the graph's ``sizes`` reads it.</span>
-    <span class="n">final_sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -657,7 +663,6 @@
         <span class="n">paper_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">title_font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
         <span class="n">legends_gap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-        <span class="n">final_sizes</span><span class="p">:</span> <span class="n">GraphSizes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">FigureConfiguration</span><span class="p">(</span>
@@ -670,7 +675,6 @@
                     <span class="n">paper_color</span><span class="o">=</span><span class="n">paper_color</span><span class="p">,</span>
                     <span class="n">title_font</span><span class="o">=</span><span class="n">title_font</span><span class="p">,</span>
                     <span class="n">legends_gap</span><span class="o">=</span><span class="n">legends_gap</span><span class="p">,</span>
-                    <span class="n">final_sizes</span><span class="o">=</span><span class="n">final_sizes</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="p">)</span>
         <span class="p">)</span></div>

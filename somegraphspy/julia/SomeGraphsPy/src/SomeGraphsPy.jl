@@ -79,9 +79,9 @@ Base.@nospecializeinfer function _precompile_graph_parts(@nospecialize(target::A
 end
 
 # The Julia half of the bridge, through which a Julia call fills the sinks of generated Python graphs (see
-# `somegraphspy.julia_bridge`). A leaf struct crosses by its wire message. SomeGraphs.jl reads it with its generated
-# `from_wire`, and converts it to its own struct with its `SchemaConverter`, the only code which knows both. A leaf, or
-# a graph, goes back the other way.
+# `somegraphspy.julia_bridge`). A leaf struct crosses by its wire message. SomeGraphs.jl's public types are the
+# schema's, so it reads it with its generated `from_wire` and uses it as it is. A leaf, or a graph, goes back the other
+# way.
 
 # The SomeGraphs.jl leaf struct of the wire `message` and `buffers` of a leaf of the schema's type of the `type_name`.
 Base.@nospecializeinfer function _bridge_from_wire(
@@ -91,8 +91,7 @@ Base.@nospecializeinfer function _bridge_from_wire(
 )::Any
     schema_type = getfield(SomeGraphs.SomeGraphsSchema, Symbol(type_name))
     wire_buffers = AbstractVector{UInt8}[buffer for buffer in buffers]
-    schema_value = SomeGraphs.SomeGraphsSchema.from_wire(schema_type, String(message), wire_buffers)
-    return SomeGraphs.SchemaConverter.some_graphs_value(schema_value)
+    return SomeGraphs.SomeGraphsSchema.from_wire(schema_type, String(message), wire_buffers)
 end
 
 # The SomeGraphs.jl graph of the wire `message` and `buffers` of a graph of the schema's type of the `type_name`.
@@ -103,13 +102,12 @@ Base.@nospecializeinfer function _bridge_graph_from_wire(
 )::Any
     schema_type = getfield(SomeGraphs.SomeGraphsSchema, Symbol(type_name))
     wire_buffers = AbstractVector{UInt8}[buffer for buffer in buffers]
-    schema_graph = SomeGraphs.SomeGraphsSchema.from_wire(schema_type, String(message), wire_buffers)
-    return SomeGraphs.SchemaConverter.some_graphs_graph(schema_graph)
+    return SomeGraphs.SomeGraphsSchema.from_wire(schema_type, String(message), wire_buffers)
 end
 
-# The wire message and buffers of a SomeGraphs.jl leaf struct `value`, as a leaf of the schema.
+# The wire message and buffers of a SomeGraphs.jl leaf struct `value`.
 Base.@nospecializeinfer function _bridge_to_wire(@nospecialize(value::Any))::Tuple{String, Vector{Vector{UInt8}}}
-    return SomeGraphs.SomeGraphsSchema.to_wire(SomeGraphs.SchemaConverter.schema_value(value))
+    return SomeGraphs.SomeGraphsSchema.to_wire(value)
 end
 
 # Whether a `value` which a Julia call returned is a SomeGraphs.jl graph, which goes back to Python whole.
@@ -121,9 +119,8 @@ end
 Base.@nospecializeinfer function _bridge_graph_to_wire(
     @nospecialize(graph::SomeGraphs.Graph),
 )::Tuple{String, String, Vector{Vector{UInt8}}}
-    schema_graph = SomeGraphs.SchemaConverter.schema_graph(graph)
-    message, buffers = SomeGraphs.SomeGraphsSchema.to_wire(schema_graph; name = "graph")
-    return (String(nameof(typeof(schema_graph))), message, buffers)
+    message, buffers = SomeGraphs.SomeGraphsSchema.to_wire(graph; name = "graph")
+    return (String(nameof(typeof(graph))), message, buffers)
 end
 
 # A tuple of the `sinks`, which Python gives as a vector.

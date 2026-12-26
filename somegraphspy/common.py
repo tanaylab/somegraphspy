@@ -426,7 +426,7 @@ class MaybeFloatSize(GenericSize):
     """
     A :py:obj:`GenericSize` in pixels, which may be fractions of a pixel. It may give either or both of the ``width``
     and ``height``. A dimension which is ``None`` isn't given. By default, neither is given. In Julia, this is a
-    ``GenericSize{Maybe{Float32}}``. See the Julia
+    ``MaybeFloatSize``. See the Julia
     :jl:`documentation <common.html#SomeGraphs.Common.GenericSize>`
     for details.
     """
@@ -437,7 +437,15 @@ class MaybeFloatSize(GenericSize):
     height: float | None
 
     def __init__(self, *, width: float | None = None, height: float | None = None) -> None:
-        super().__init__(jl.SomeGraphs.GenericSize[jl.Union[jl.Nothing, jl.Float32]](width, height))
+        super().__init__(jl.SomeGraphs.MaybeFloatSize(width=width, height=height))
+
+
+# SomeGraphs.jl's sizes are the generated types, so each is read as the class of the same name. A ``FloatSize`` (the
+# size of the cells of a heatmap) is read as a ``MaybeFloatSize``.
+register_jl_type("PixelSize", PixelSize)
+register_jl_type("MaybePixelSize", MaybePixelSize)
+register_jl_type("MaybeFloatSize", MaybeFloatSize)
+register_jl_type("FloatSize", MaybeFloatSize)
 
 
 class PixelRectangle(JlObject):
@@ -520,8 +528,6 @@ class FigureConfiguration(Validated):
     #: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends
     #: of a column.
     legends_gap: int
-    #: The sizes of the graph's last figure; every figure refreshes it, and the graph's ``sizes`` reads it.
-    final_sizes: GraphSizes | None
 
     def __init__(
         self,
@@ -534,7 +540,6 @@ class FigureConfiguration(Validated):
         paper_color: str | DefaultValue = DEFAULT,
         title_font: FontConfiguration | DefaultValue = DEFAULT,
         legends_gap: int | DefaultValue = DEFAULT,
-        final_sizes: GraphSizes | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.FigureConfiguration(
@@ -547,7 +552,6 @@ class FigureConfiguration(Validated):
                     paper_color=paper_color,
                     title_font=title_font,
                     legends_gap=legends_gap,
-                    final_sizes=final_sizes,
                 )
             )
         )

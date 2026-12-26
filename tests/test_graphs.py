@@ -33,7 +33,8 @@ GRAPHS = {
             y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
             figure_title="t",
         ),
-        "points_graph(; x = VectorValuesData([1.0, 2.0, 3.0]), y = VectorValuesData([1.0, 4.0, 9.0]), "
+        "points_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]), "
         'figure_title = "t")',
     ),
     "points_box": (
@@ -42,7 +43,8 @@ GRAPHS = {
             y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
             selection=sg.SelectionData(box=(1.5, 3.0, 2.0, 9.0)),
         ),
-        "points_graph(; x = VectorValuesData([1.0, 2.0, 3.0]), y = VectorValuesData([1.0, 4.0, 9.0]), "
+        "points_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]), "
         "selection = SelectionData(; box = (1.5, 3.0, 2.0, 9.0)))",
     ),
     "points_polygon": (
@@ -51,12 +53,14 @@ GRAPHS = {
             y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
             selection=sg.SelectionData(polygon=[(1.0, 0.0), (3.0, 5.0), (2.0, 10.0)]),
         ),
-        "points_graph(; x = VectorValuesData([1.0, 2.0, 3.0]), y = VectorValuesData([1.0, 4.0, 9.0]), "
+        "points_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]), "
         "selection = SelectionData(; polygon = [(1.0, 0.0), (3.0, 5.0), (2.0, 10.0)]))",
     ),
     "line": (
         sg.line_graph(x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0])),
-        "line_graph(; x = VectorValuesData([1.0, 2.0, 3.0]), y = VectorValuesData([1.0, 4.0, 9.0]))",
+        "line_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]))",
     ),
     "lines": (
         sg.lines_graph(
@@ -65,14 +69,15 @@ GRAPHS = {
                 sg.LineData(x=sg.VectorValuesData(vector=[1.0, 3.0]), y=sg.VectorValuesData(vector=[2.0, 4.0])),
             ]
         ),
-        "lines_graph(; lines = [LineData(; x = VectorValuesData([1.0, 2.0]), y = VectorValuesData([1.0, 2.0])), "
-        "LineData(; x = VectorValuesData([1.0, 3.0]), y = VectorValuesData([2.0, 4.0]))])",
+        "lines_graph(; lines = [LineData(; x = VectorValuesData(; vector = [1.0, 2.0]), "
+        "y = VectorValuesData(; vector = [1.0, 2.0])), "
+        "LineData(; x = VectorValuesData(; vector = [1.0, 3.0]), y = VectorValuesData(; vector = [2.0, 4.0]))])",
     ),
     "bars": (
         sg.bars_graph(
             values=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), bars=sg.VectorEntitiesData(names=["a", "b", "c"])
         ),
-        "bars_graph(; values = VectorValuesData([1.0, 2.0, 3.0]), "
+        "bars_graph(; values = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
         'bars = VectorEntitiesData(; names = ["a", "b", "c"]))',
     ),
     "series_bars": (
@@ -83,8 +88,9 @@ GRAPHS = {
             ],
             bars=sg.VectorEntitiesData(names=["a", "b"]),
         ),
-        "series_bars_graph(; series = [SeriesData(; values = VectorValuesData([1.0, 2.0])), "
-        'SeriesData(; values = VectorValuesData([3.0, 4.0]))], bars = VectorEntitiesData(; names = ["a", "b"]))',
+        "series_bars_graph(; series = [SeriesData(; values = VectorValuesData(; vector = [1.0, 2.0])), "
+        "SeriesData(; values = VectorValuesData(; vector = [3.0, 4.0]))], "
+        'bars = VectorEntitiesData(; names = ["a", "b"]))',
     ),
     "series_bars_hovers": (
         sg.series_bars_graph(
@@ -101,9 +107,9 @@ GRAPHS = {
             bars=sg.VectorEntitiesData(names=["a", "b"]),
         ),
         "series_bars_graph(; series = ["
-        "SeriesData(; values = VectorValuesData([1.0, 2.0]), "
+        "SeriesData(; values = VectorValuesData(; vector = [1.0, 2.0]), "
         'bars = VectorEntitiesData(; hover_lines = [["a1", "b1"]])), '
-        "SeriesData(; values = VectorValuesData([3.0, 4.0]), "
+        "SeriesData(; values = VectorValuesData(; vector = [3.0, 4.0]), "
         'bars = VectorEntitiesData(; hover_lines = [["a2", "b2"]]))], '
         'bars = VectorEntitiesData(; names = ["a", "b"]))',
     ),
@@ -112,7 +118,7 @@ GRAPHS = {
             distribution=sg.DistributionData(values=sg.VectorValuesData(vector=[0.0, 0.0, 1.0, 1.0, 1.0, 3.0]))
         ),
         "distribution_graph(; "
-        "distribution = DistributionData(; values = VectorValuesData([0.0, 0.0, 1.0, 1.0, 1.0, 3.0])))",
+        "distribution = DistributionData(; values = VectorValuesData(; vector = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0])))",
     ),
     "distributions": (
         sg.distributions_graph(
@@ -121,12 +127,13 @@ GRAPHS = {
                 sg.DistributionData(values=sg.VectorValuesData(vector=[1.0, 2.0, 2.0, 3.0])),
             ]
         ),
-        "distributions_graph(; distributions = [DistributionData(; values = VectorValuesData([0.0, 1.0, 1.0, 2.0])), "
-        "DistributionData(; values = VectorValuesData([1.0, 2.0, 2.0, 3.0]))])",
+        "distributions_graph(; distributions = ["
+        "DistributionData(; values = VectorValuesData(; vector = [0.0, 1.0, 1.0, 2.0])), "
+        "DistributionData(; values = VectorValuesData(; vector = [1.0, 2.0, 2.0, 3.0]))])",
     ),
     "heatmap": (
         sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]))),
-        "heatmap_graph(; entries = MatrixValuesData([1.0 2.0 3.0; 4.0 5.0 6.0]))",
+        "heatmap_graph(; entries = MatrixValuesData(; matrix = [1.0 2.0 3.0; 4.0 5.0 6.0]))",
     ),
     "heatmap_groups_ticks": (
         sg.heatmap_graph(
@@ -136,8 +143,9 @@ GRAPHS = {
                 columns=sg.HeatmapSideConfiguration(ticks_source=sg.TicksSource.GroupsTicks)
             ),
         ),
-        "heatmap_graph(; entries = MatrixValuesData([1.0 2.0 3.0 4.0; 5.0 6.0 7.0 8.0]), "
-        "columns = HeatmapSideData(; arrangement = ArrangementData(; groups = VectorValuesData([1, 1, 2, 2]))), "
+        "heatmap_graph(; entries = MatrixValuesData(; matrix = [1.0 2.0 3.0 4.0; 5.0 6.0 7.0 8.0]), "
+        "columns = HeatmapSideData(; arrangement = ArrangementData(; "
+        "groups = VectorValuesData(; vector = [1, 1, 2, 2]))), "
         "configuration = HeatmapGraphConfiguration(; "
         "columns = HeatmapSideConfiguration(; ticks_source = GroupsTicks)))",
     ),
@@ -481,7 +489,6 @@ def test_reuse_placement() -> None:
     new_graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     new_graph.configuration.columns.ticks_angle = 45
     new_graph.reuse_placement(graph)
-    assert new_graph.configuration.final_placement is not None
     assert list(new_graph.placement().columns.order) == clustered_order
 
     # Other data, even with equal values, is placed again when needed. Both sides are clustered by it.
@@ -489,7 +496,7 @@ def test_reuse_placement() -> None:
     other_graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     other_graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     other_graph.reuse_placement(graph)
-    assert other_graph.configuration.final_placement is None
+    assert list(other_graph.placement().columns.order) == clustered_order
 
 
 def test_clone_sharing_data() -> None:
@@ -503,7 +510,6 @@ def test_clone_sharing_data() -> None:
     copied_graph.configuration.columns.ticks_angle = 45
     assert graph.configuration.columns.ticks_angle is None
     copied_graph.reuse_placement(graph)
-    assert copied_graph.configuration.final_placement is not None
     assert list(copied_graph.placement().columns.order) == clustered_order
 
 
@@ -626,7 +632,6 @@ def test_sizes() -> None:
     assert sizes.minimal.width == 700 - plot.width + graph.configuration.figure.minimal_net_data_size.width
     rectangle = sg.PixelRectangle(left=1, top=2, width=3, height=4)
     assert (rectangle.left, rectangle.top, rectangle.width, rectangle.height) == (1, 2, 3, 4)
-    assert graph.configuration.figure.final_sizes is not None
     graph.configuration.figure.size.width = sizes.minimal.width - 1
     with pytest.raises(Exception, match="too low graph.configuration.figure.size.width"):
         graph.compile()
@@ -779,15 +784,9 @@ def test_categorical_palette() -> None:
     assert sg.categorical_palette(["c", "a"], palette="Viridis")["c"] != "#FF0000"
 
 
-def test_points_density() -> None:
-    density = sg.points_density(points_xs=[0.0, 0.1, 0.2, 5.0], points_ys=[0.0, 0.1, 0.2, 5.0])
-    assert len(density) == 4
-    assert density[1] > density[3]
-
-
 def test_bare_graph_shows_its_type() -> None:
     graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
-    assert repr(graph).endswith("PointsGraphConfiguration} (use .show() to show the graph)")
+    assert repr(graph).endswith("PointsGraph (use .show() to show the graph)")
     assert not hasattr(graph, "_repr_mimebundle_")
 
 

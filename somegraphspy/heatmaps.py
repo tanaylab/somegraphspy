@@ -328,9 +328,6 @@ class HeatmapGraphConfiguration(AbstractGraphConfiguration):
     columns: HeatmapSideConfiguration
     #: Where the first entry of the matrix is shown.
     origin: HeatmapOrigin
-    #: Caches the computed placement of the rows and the columns; access it through the graph's ``placement``, and
-    #: reset it with the graph's ``reset_placement`` if anything it was computed from is changed after it was computed.
-    final_placement: HeatmapGraphPlacement | None
 
     def __init__(
         self,
@@ -340,7 +337,6 @@ class HeatmapGraphConfiguration(AbstractGraphConfiguration):
         rows: HeatmapSideConfiguration | DefaultValue = DEFAULT,
         columns: HeatmapSideConfiguration | DefaultValue = DEFAULT,
         origin: HeatmapOrigin | DefaultValue = DEFAULT,
-        final_placement: HeatmapGraphPlacement | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
             jl.SomeGraphs.HeatmapGraphConfiguration(
@@ -350,7 +346,6 @@ class HeatmapGraphConfiguration(AbstractGraphConfiguration):
                     rows=rows,
                     columns=columns,
                     origin=origin,
-                    final_placement=final_placement,
                 )
             )
         )

@@ -23,11 +23,14 @@ _SEPARATOR = "\N{NARROW NO-BREAK SPACE}"  # NOT F-STRING
 
 
 def _is_same(left: Any, right: Any) -> bool:
-    return bool(_IS_SAME(left.jl_obj, right.jl_obj))
+    # A visited part of a type with no wrapper class comes as the Julia value itself.
+    return bool(_IS_SAME(getattr(left, "jl_obj", left), getattr(right, "jl_obj", right)))
 
 
 def _hover_texts(entities: sg.VectorEntitiesData | sg.MatrixEntitiesData) -> np.ndarray:
-    texts = _from_julia(jl.SomeGraphs.Common.hover_lines_texts(entities.jl_obj.hover_lines))
+    # The texts of the hover lines, by SomeGraphs.jl's own struct of the schema's entities.
+    some_graphs_entities = jl.SomeGraphs.SchemaConverter.some_graphs_value(entities.jl_obj)
+    texts = _from_julia(jl.SomeGraphs.Common.hover_lines_texts(some_graphs_entities.hover_lines))
     assert texts is not None
     return texts
 
