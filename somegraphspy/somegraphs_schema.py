@@ -67,8 +67,10 @@ __all__ = [
     "ColorsConfiguration",
     "ColorsConfigurationFields",
     "ColorsVectorFields",
+    "ComputedCategoricalPalette",
     "ContinuousPalette",
     "DEFAULT_BASE_PATHS",
+    "DEFAULT_HOVER_FORMAT",
     "DistributionConfiguration",
     "DistributionData",
     "DistributionGraph",
@@ -80,6 +82,7 @@ __all__ = [
     "DistributionsGraphConfiguration",
     "DistributionsGraphData",
     "DrawingFormat",
+    "EMPTY_CATEGORY_COLOR",
     "Edge",
     "EdgesData",
     "EntriesConfiguration",
@@ -126,8 +129,10 @@ __all__ = [
     "MatrixValuesData",
     "MaybeFloatSize",
     "MaybePixelSize",
+    "NAMED_COLOR_SCALES",
     "NamedPalette",
     "NumberFormat",
+    "NumericPalette",
     "OrderSource",
     "Palette",
     "PartFields",
@@ -2088,7 +2093,16 @@ class Graph(SchemaStruct):
 class Palette(SchemaStruct):
     """
     How to map colors data to colors (see :py:obj:`ColorsConfiguration`): :py:obj:`AutomaticColors`, a
-    :py:obj:`NamedPalette`, a :py:obj:`ContinuousPalette` or a :py:obj:`CategoricalPalette`.
+    :py:obj:`NumericPalette` (a :py:obj:`NamedPalette` or a :py:obj:`ContinuousPalette`), a :py:obj:`CategoricalPalette`
+    or a :py:obj:`ComputedCategoricalPalette`.
+    """
+
+    __slots__ = ()
+
+
+class NumericPalette(Palette):
+    """
+    A color scale for numeric values: a :py:obj:`NamedPalette` or a :py:obj:`ContinuousPalette`.
     """
 
     __slots__ = ()
@@ -3262,11 +3276,11 @@ class BandsData(SchemaStruct):
 
 class AutomaticColors(Palette):
     """
-    The ``palette`` of a :py:obj:`ColorsConfiguration` specifying that string color values are categorical keys (rather
-    than explicit color names), to be shown as separate series whose colors are picked automatically (the same way
-    colors are picked for any other series). This is the only way to have separate auto-colored series without
-    specifying the colors at all. An entity whose value is empty is drawn in the ``empty_color``. The empty value takes
-    none of the automatic colors. The legend has no entry for it.
+    The ``palette`` of a :py:obj:`ColorsConfiguration` specifying that string color values are categories (rather than
+    explicit color names), to be shown as separate series whose colors are picked automatically (the same way colors are
+    picked for any other series). This is the only way to have separate auto-colored series without specifying the
+    colors at all. An entity whose value is empty is drawn in the ``empty_color``. The empty value takes none of the
+    automatic colors. The legend has no entry for it.
     """
 
     __slots__ = ("empty_color",)
@@ -3295,7 +3309,7 @@ class AutomaticColors(Palette):
         setattr(self, "empty_color", empty_color)
 
 
-class NamedPalette(Palette):
+class NamedPalette(NumericPalette):
     """
     A named color scale. The builtin color scales are from `Plotly <https://plotly.com/python/builtin-colorscales/>`_,
     both linear: ``Blackbody``, ``Bluered``, ``Blues``, ``Cividis``, ``Earth``, ``Electric``, ``Greens``, ``Greys``,
@@ -3349,7 +3363,7 @@ class NamedPalette(Palette):
         setattr(self, "name", name)
 
 
-class ContinuousPalette(Palette):
+class ContinuousPalette(NumericPalette):
     """
     A continuous palette, mapping numeric values to colors. The values must be in non-decreasing order, and the overall
     range of values must not be empty.
@@ -3405,14 +3419,14 @@ class ContinuousPalette(Palette):
 
 class CategoricalPalette(Palette):
     """
-    A categorical palette, mapping string values to colors. An entity whose value is empty is drawn in the color of the
-    empty key, so the palette needs one if a shown entity has the empty value. The legend lists the values in the order
-    of the palette, except the empty value, which has no entry in it.
+    A categorical palette, mapping string values (categories) to colors. An entity whose value is empty is drawn in the
+    color of the empty category, so the palette needs one if a shown entity has the empty value. The legend lists the
+    categories in the order of the palette, except the empty one, which has no entry in it.
     """
 
-    __slots__ = ("_keys", "_colors")
+    __slots__ = ("_categories", "_colors")
 
-    __match_args__ = ("keys", "colors")
+    __match_args__ = ("categories", "colors")
 
     _CHECKS: ClassVar[dict[str, Callable[[Any, str], Any]]] = {}
 
@@ -3421,41 +3435,120 @@ class CategoricalPalette(Palette):
     _IS_ABSTRACT = False
 
     _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
-        ("keys", _write_array(_STRINGS), _read_array(_STRINGS)),
+        ("categories", _write_array(_STRINGS), _read_array(_STRINGS)),
         ("colors", _write_array(_STRINGS), _read_array(_STRINGS)),
     )
 
-    def __init__(self, *, keys: npt.ArrayLike, colors: npt.ArrayLike) -> None:
-        setattr(self, "keys", keys)
+    def __init__(self, *, categories: npt.ArrayLike, colors: npt.ArrayLike) -> None:
+        setattr(self, "categories", categories)
         setattr(self, "colors", colors)
 
     @property
-    def keys(self) -> npt.NDArray[Any]:
+    def categories(self) -> npt.NDArray[Any]:
         """
-        The values, in the order of the legend.
+        The categories, in the order of the legend.
         """
-        return self._keys
+        return self._categories
 
-    @keys.setter
-    def keys(self, value: npt.ArrayLike) -> None:
+    @categories.setter
+    def categories(self, value: npt.ArrayLike) -> None:
         """
-        The values, in the order of the legend.
+        The categories, in the order of the legend.
         """
-        self._keys = _to_array(value, "CategoricalPalette.keys", _STRINGS)
+        self._categories = _to_array(value, "CategoricalPalette.categories", _STRINGS)
 
     @property
     def colors(self) -> npt.NDArray[Any]:
         """
-        The color of each value.
+        The color of each category.
         """
         return self._colors
 
     @colors.setter
     def colors(self, value: npt.ArrayLike) -> None:
         """
-        The color of each value.
+        The color of each category.
         """
         self._colors = _to_array(value, "CategoricalPalette.colors", _STRINGS)
+
+
+class ComputedCategoricalPalette(Palette):
+    """
+    A categorical palette whose colors are taken from a color scale when the graph is drawn. Each of the (unique)
+    non-empty categories, sorted by their UTF-16 code units, gets the color of the ``palette`` at ``index / n``, where
+    ``index`` (from 1) is its place among the ``n`` of them, so the colors of a cyclical scale (such as the default
+    ``HSV``) don't repeat. The empty category takes none of these colors. If it is one of the categories, it gets the
+    ``empty_color``, after the others. The result is drawn as the :py:obj:`CategoricalPalette` of the categories in this
+    order, and their colors.
+    """
+
+    __slots__ = ("empty_color", "_categories", "_palette")
+
+    __match_args__ = ("categories", "palette", "empty_color")
+
+    _CHECKS: ClassVar[dict[str, Callable[[Any, str], Any]]] = {
+        "empty_color": _check_maybe_str,
+    }
+
+    _KIND = "ComputedCategoricalPalette"
+
+    _IS_ABSTRACT = False
+
+    _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
+        ("categories", _write_array(_STRINGS), _read_array(_STRINGS)),
+        ("palette", _write_struct(NumericPalette), _read_union(NumericPalette)),
+        ("empty_color", _write_maybe(_write_str), _read_maybe(_read_str)),
+    )
+
+    empty_color: str | None
+    """
+    The color of the empty category. If it is ``None``, the categories can't include the empty one.
+    """
+
+    def __init__(
+        self,
+        *,
+        categories: npt.ArrayLike,
+        palette: NumericPalette | str | Sequence[tuple[Any, Any]] | EllipsisType = ...,
+        empty_color: str | None = "grey",
+    ) -> None:
+        setattr(self, "categories", categories)
+        setattr(self, "palette", NamedPalette(name="HSV") if isinstance(palette, EllipsisType) else palette)
+        setattr(self, "empty_color", empty_color)
+
+    @property
+    def categories(self) -> npt.NDArray[Any]:
+        """
+        The categories, in any order, possibly repeated.
+        """
+        return self._categories
+
+    @categories.setter
+    def categories(self, value: npt.ArrayLike) -> None:
+        """
+        The categories, in any order, possibly repeated.
+        """
+        self._categories = _to_array(value, "ComputedCategoricalPalette.categories", _STRINGS)
+
+    @property
+    def palette(self) -> NumericPalette:
+        """
+        The color scale the colors are taken from.
+        """
+        return self._palette
+
+    @palette.setter
+    def palette(self, value: NumericPalette | str | Sequence[tuple[Any, Any]]) -> None:
+        """
+        The color scale the colors are taken from.
+        """
+        self._palette = _check_union(
+            NumericPalette,
+            ((_is_str, NamedPalette, "name"),),
+            array_members=(),
+            map_member=None,
+            pairs_member=(ContinuousPalette, "values", "colors"),
+        )(value, "ComputedCategoricalPalette.palette")
 
 
 class LegendConfiguration(SchemaStruct):
@@ -3744,6 +3837,12 @@ class ColorsConfiguration(SchemaStruct):
          - Any
          - Categorical (7)
        * - ``None``
+         - :py:obj:`ComputedCategoricalPalette`
+         - str[]
+         - Restricted(S)
+         - Any
+         - Categorical (7)
+       * - ``None``
          - :py:obj:`AutomaticColors`
          - str[]
          - Restricted(S)
@@ -3779,11 +3878,12 @@ class ColorsConfiguration(SchemaStruct):
     (whose values will also be transformed by the ``scale``). The values must be in non-decreasing order, and the
     overall range of values must not be empty.
 
-    **Categorical (7):** The colors data contains values of the categorical palette. Each value of a shown entity must
-    be a key of the palette. An entity whose value is empty is drawn in the color of the palette's empty key. The legend
-    has no entry for the empty value.
+    **Categorical (7):** The colors data contains categories of the categorical palette (a
+    :py:obj:`ComputedCategoricalPalette` is first turned into its :py:obj:`CategoricalPalette`). Each value of a shown
+    entity must be a category of the palette. An entity whose value is empty is drawn in the color of the palette's
+    empty category. The legend has no entry for the empty value.
 
-    **Automatic (8):** The colors data contains categorical keys, whose colors are picked automatically (see
+    **Automatic (8):** The colors data contains categories, whose colors are picked automatically (see
     :py:obj:`AutomaticColors`). An entity whose value is empty is drawn in the ``empty_color`` of the
     :py:obj:`AutomaticColors`, which is ``grey`` by default. The empty value takes none of the automatic colors. The
     legend has no entry for it. A ``None`` ``empty_color`` rejects an empty value of a shown entity.
@@ -3877,7 +3977,7 @@ class ColorsConfiguration(SchemaStruct):
                 Palette,
                 ((_is_str, NamedPalette, "name"),),
                 array_members=(),
-                map_member=(CategoricalPalette, "keys", "colors"),
+                map_member=(CategoricalPalette, "categories", "colors"),
                 pairs_member=(ContinuousPalette, "values", "colors"),
             )(value, "ColorsConfiguration.palette")
         )
@@ -10936,7 +11036,9 @@ _UNION_MEMBERS[Palette] = {
     "NamedPalette": NamedPalette,
     "ContinuousPalette": ContinuousPalette,
     "CategoricalPalette": CategoricalPalette,
+    "ComputedCategoricalPalette": ComputedCategoricalPalette,
 }
+_UNION_MEMBERS[NumericPalette] = {"NamedPalette": NamedPalette, "ContinuousPalette": ContinuousPalette}
 _UNION_MEMBERS[HoverFormat] = {
     "NumberFormat": NumberFormat,
     "PercentFormat": PercentFormat,
@@ -11948,3 +12050,426 @@ class DistributionPartFields(PartFields[DistributionsGraph, DistributionData]):
         The color of the distribution.
         """
         self.data.color = value
+
+
+NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
+    "Twilight": [
+        (0, "#e2d9e2"),
+        (0.1111111111111111, "#9ebbc9"),
+        (0.2222222222222222, "#6785be"),
+        (0.3333333333333333, "#5e43a5"),
+        (0.4444444444444444, "#421257"),
+        (0.5555555555555556, "#471340"),
+        (0.6666666666666666, "#8e2c50"),
+        (0.7777777777777778, "#ba6657"),
+        (0.8888888888888888, "#ceac94"),
+        (1, "#e2d9e2"),
+    ],
+    "IceFire": [
+        (0, "#000000"),
+        (0.0625, "#001f4d"),
+        (0.125, "#003786"),
+        (0.1875, "#0e58a8"),
+        (0.25, "#217eb8"),
+        (0.3125, "#30a4ca"),
+        (0.375, "#54c8df"),
+        (0.4375, "#9be4ef"),
+        (0.5, "#e1e9d1"),
+        (0.5625, "#f3d573"),
+        (0.625, "#e7b000"),
+        (0.6875, "#da8200"),
+        (0.75, "#c65400"),
+        (0.8125, "#ac2301"),
+        (0.875, "#820000"),
+        (0.9375, "#4c0000"),
+        (1, "#000000"),
+    ],
+    "Edge": [
+        (0, "#313131"),
+        (0.0625, "#3d019d"),
+        (0.125, "#3810dc"),
+        (0.1875, "#2d47f9"),
+        (0.25, "#2593ff"),
+        (0.3125, "#2adef6"),
+        (0.375, "#60fdfa"),
+        (0.4375, "#aefdff"),
+        (0.5, "#f3f3f1"),
+        (0.5625, "#fffda9"),
+        (0.625, "#fafd5b"),
+        (0.6875, "#f7da29"),
+        (0.75, "#ff8e25"),
+        (0.8125, "#f8432d"),
+        (0.875, "#d90d39"),
+        (0.9375, "#97023d"),
+        (1, "#313131"),
+    ],
+    "Phase": [
+        (0, "rgb(167, 119, 12)"),
+        (0.09090909090909091, "rgb(197, 96, 51)"),
+        (0.18181818181818182, "rgb(217, 67, 96)"),
+        (0.2727272727272727, "rgb(221, 38, 163)"),
+        (0.36363636363636365, "rgb(196, 59, 224)"),
+        (0.45454545454545453, "rgb(153, 97, 244)"),
+        (0.5454545454545454, "rgb(95, 127, 228)"),
+        (0.6363636363636364, "rgb(40, 144, 183)"),
+        (0.7272727272727273, "rgb(15, 151, 136)"),
+        (0.8181818181818182, "rgb(39, 153, 79)"),
+        (0.9090909090909091, "rgb(119, 141, 17)"),
+        (1, "rgb(167, 119, 12)"),
+    ],
+    "HSV": [
+        (0, "#ff0000"),
+        (0.1111111111111111, "#ffa700"),
+        (0.2222222222222222, "#afff00"),
+        (0.3333333333333333, "#08ff00"),
+        (0.4444444444444444, "#00ff9f"),
+        (0.5555555555555556, "#00b7ff"),
+        (0.6666666666666666, "#0010ff"),
+        (0.7777777777777778, "#9700ff"),
+        (0.8888888888888888, "#ff00bf"),
+        (1, "#ff0000"),
+    ],
+    "mrybm": [
+        (0, "#f884f7"),
+        (0.0625, "#f968c4"),
+        (0.125, "#ea4388"),
+        (0.1875, "#cf244b"),
+        (0.25, "#b51a15"),
+        (0.3125, "#bd4304"),
+        (0.375, "#cc6904"),
+        (0.4375, "#d58f04"),
+        (0.5, "#cfaa27"),
+        (0.5625, "#a19f62"),
+        (0.625, "#588a93"),
+        (0.6875, "#2269c4"),
+        (0.75, "#3e3ef0"),
+        (0.8125, "#6b4ef9"),
+        (0.875, "#956bfa"),
+        (0.9375, "#cd7dfe"),
+        (1, "#f884f7"),
+    ],
+    "mygbm": [
+        (0, "#ef55f1"),
+        (0.0625, "#fb84ce"),
+        (0.125, "#fbafa1"),
+        (0.1875, "#fcd471"),
+        (0.25, "#f0ed35"),
+        (0.3125, "#c6e516"),
+        (0.375, "#96d310"),
+        (0.4375, "#61c10b"),
+        (0.5, "#31ac28"),
+        (0.5625, "#439064"),
+        (0.625, "#3d719a"),
+        (0.6875, "#284ec8"),
+        (0.75, "#2e21ea"),
+        (0.8125, "#6324f5"),
+        (0.875, "#9139fa"),
+        (0.9375, "#c543fa"),
+        (1, "#ef55f1"),
+    ],
+    "Blackbody": [
+        (0, "rgb(0,0,0)"),
+        (0.2, "rgb(230,0,0)"),
+        (0.4, "rgb(230,210,0)"),
+        (0.7, "rgb(255,255,255)"),
+        (1, "rgb(160,200,255)"),
+    ],
+    "Bluered": [(0, "rgb(0,0,255)"), (1, "rgb(255,0,0)")],
+    "Blues": [
+        (0, "rgb(5,10,172)"),
+        (0.35, "rgb(40,60,190)"),
+        (0.5, "rgb(70,100,245)"),
+        (0.6, "rgb(90,120,245)"),
+        (0.7, "rgb(106,137,247)"),
+        (1, "rgb(220,220,220)"),
+    ],
+    "Cividis": [
+        (0, "rgb(0,32,76)"),
+        (0.058823529411764705, "rgb(0,42,102)"),
+        (0.11764705882352941, "rgb(0,52,110)"),
+        (0.17647058823529413, "rgb(39,63,108)"),
+        (0.23529411764705882, "rgb(60,74,107)"),
+        (0.29411764705882354, "rgb(76,85,107)"),
+        (0.35294117647058826, "rgb(91,95,109)"),
+        (0.4117647058823529, "rgb(104,106,112)"),
+        (0.47058823529411764, "rgb(117,117,117)"),
+        (0.5294117647058824, "rgb(131,129,120)"),
+        (0.5882352941176471, "rgb(146,140,120)"),
+        (0.6470588235294118, "rgb(161,152,118)"),
+        (0.7058823529411765, "rgb(176,165,114)"),
+        (0.7647058823529411, "rgb(192,177,109)"),
+        (0.8235294117647058, "rgb(209,191,102)"),
+        (0.8823529411764706, "rgb(225,204,92)"),
+        (0.9411764705882353, "rgb(243,219,79)"),
+        (1, "rgb(255,233,69)"),
+    ],
+    "Earth": [
+        (0, "rgb(0,0,130)"),
+        (0.1, "rgb(0,180,180)"),
+        (0.2, "rgb(40,210,40)"),
+        (0.4, "rgb(230,230,50)"),
+        (0.6, "rgb(120,70,20)"),
+        (1, "rgb(255,255,255)"),
+    ],
+    "Electric": [
+        (0, "rgb(0,0,0)"),
+        (0.15, "rgb(30,0,100)"),
+        (0.4, "rgb(120,0,100)"),
+        (0.6, "rgb(160,90,0)"),
+        (0.8, "rgb(230,200,0)"),
+        (1, "rgb(255,250,220)"),
+    ],
+    "Greens": [
+        (0, "rgb(0,68,27)"),
+        (0.125, "rgb(0,109,44)"),
+        (0.25, "rgb(35,139,69)"),
+        (0.375, "rgb(65,171,93)"),
+        (0.5, "rgb(116,196,118)"),
+        (0.625, "rgb(161,217,155)"),
+        (0.75, "rgb(199,233,192)"),
+        (0.875, "rgb(229,245,224)"),
+        (1, "rgb(247,252,245)"),
+    ],
+    "Greys": [(0, "rgb(0,0,0)"), (1, "rgb(255,255,255)")],
+    "Hot": [(0, "rgb(0,0,0)"), (0.3, "rgb(230,0,0)"), (0.6, "rgb(255,210,0)"), (1, "rgb(255,255,255)")],
+    "Jet": [
+        (0, "rgb(0,0,131)"),
+        (0.125, "rgb(0,60,170)"),
+        (0.375, "rgb(5,255,255)"),
+        (0.625, "rgb(255,255,0)"),
+        (0.875, "rgb(250,0,0)"),
+        (1, "rgb(128,0,0)"),
+    ],
+    "Picnic": [
+        (0, "rgb(0,0,255)"),
+        (0.1, "rgb(51,153,255)"),
+        (0.2, "rgb(102,204,255)"),
+        (0.3, "rgb(153,204,255)"),
+        (0.4, "rgb(204,204,255)"),
+        (0.5, "rgb(255,255,255)"),
+        (0.6, "rgb(255,204,255)"),
+        (0.7, "rgb(255,153,255)"),
+        (0.8, "rgb(255,102,204)"),
+        (0.9, "rgb(255,102,102)"),
+        (1, "rgb(255,0,0)"),
+    ],
+    "Portland": [
+        (0, "rgb(12,51,131)"),
+        (0.25, "rgb(10,136,186)"),
+        (0.5, "rgb(242,211,56)"),
+        (0.75, "rgb(242,143,56)"),
+        (1, "rgb(217,30,30)"),
+    ],
+    "Rainbow": [
+        (0, "rgb(150,0,90)"),
+        (0.125, "rgb(0,0,200)"),
+        (0.25, "rgb(0,25,255)"),
+        (0.375, "rgb(0,152,255)"),
+        (0.5, "rgb(44,255,150)"),
+        (0.625, "rgb(151,255,0)"),
+        (0.75, "rgb(255,234,0)"),
+        (0.875, "rgb(255,111,0)"),
+        (1, "rgb(255,0,0)"),
+    ],
+    "RdBu": [
+        (0, "rgb(5,10,172)"),
+        (0.35, "rgb(106,137,247)"),
+        (0.5, "rgb(190,190,190)"),
+        (0.6, "rgb(220,170,132)"),
+        (0.7, "rgb(230,145,90)"),
+        (1, "rgb(178,10,28)"),
+    ],
+    "BuWtRd": [(0, "rgb(5,10,172)"), (0.5, "rgb(255,255,255)"), (1, "rgb(178,10,28)")],
+    "WtYlOrRdDm": [(0, "white"), (0.25, "yellow"), (0.5, "orange"), (0.75, "darkred"), (1, "dimgray")],
+    "Reds": [(0, "rgb(220,220,220)"), (0.2, "rgb(245,195,157)"), (0.4, "rgb(245,160,105)"), (1, "rgb(178,10,28)")],
+    "Viridis": [
+        (0, "#440154"),
+        (0.06274509803921569, "#48186a"),
+        (0.12549019607843137, "#472d7b"),
+        (0.18823529411764706, "#424086"),
+        (0.25098039215686274, "#3b528b"),
+        (0.3137254901960784, "#33638d"),
+        (0.3764705882352941, "#2c728e"),
+        (0.4392156862745098, "#26828e"),
+        (0.5019607843137255, "#21918c"),
+        (0.5647058823529412, "#1fa088"),
+        (0.6274509803921569, "#28ae80"),
+        (0.6901960784313725, "#3fbc73"),
+        (0.7529411764705882, "#5ec962"),
+        (0.8156862745098039, "#84d44b"),
+        (0.8784313725490196, "#addc30"),
+        (0.9411764705882353, "#d8e219"),
+        (1, "#fde725"),
+    ],
+    "YlGnBu": [
+        (0, "rgb(8,29,88)"),
+        (0.125, "rgb(37,52,148)"),
+        (0.25, "rgb(34,94,168)"),
+        (0.375, "rgb(29,145,192)"),
+        (0.5, "rgb(65,182,196)"),
+        (0.625, "rgb(127,205,187)"),
+        (0.75, "rgb(199,233,180)"),
+        (0.875, "rgb(237,248,217)"),
+        (1, "rgb(255,255,217)"),
+    ],
+    "YlOrRd": [
+        (0, "rgb(128,0,38)"),
+        (0.125, "rgb(189,0,38)"),
+        (0.25, "rgb(227,26,28)"),
+        (0.375, "rgb(252,78,42)"),
+        (0.5, "rgb(253,141,60)"),
+        (0.625, "rgb(254,178,76)"),
+        (0.75, "rgb(254,217,118)"),
+        (0.875, "rgb(255,237,160)"),
+        (1, "rgb(255,255,204)"),
+    ],
+}
+"""
+The color scales which a :py:obj:`NamedPalette` names. Its name may add suffixes, which change the scale (see
+:py:obj:`NamedPalette`). Each scale is the value of each of its colors, in non-decreasing order, from 0 to 1.
+"""
+
+
+EMPTY_CATEGORY_COLOR: str = "grey"
+"""
+The color of the entities whose categorical value is empty, by default. The ``HSV`` color scale of a computed palette
+holds only fully saturated colors, and this isn't one of them.
+"""
+
+
+DEFAULT_HOVER_FORMAT: NumberFormat = NumberFormat(sigdigits=3)
+"""
+The format of a value of a hover when no ``hover_format`` is given, for a floating point value: 3 significant digits. An
+integer value is shown in full.
+"""
+
+
+_DIGITS_SEPARATOR: str = "\u202f"
+"""
+The separator of the groups of digits of the text of a number: a narrow no-break space, the SI digit group separator.
+"""
+
+
+_DIGITS_PER_GROUP: int = 3
+"""
+The number of digits of each group of the text of a number, on both sides of the decimal point.
+"""
+
+
+_EXPONENT_DIGITS: int = 2
+"""
+The least number of digits of the exponent of a scientific text (e.g. ``1.23e+05``).
+"""
+
+
+_EXPONENT_MARK: str = "e"
+"""
+The mark before the exponent of a scientific text.
+"""
+
+
+_PERCENT_SIGN: str = "%"
+"""
+The sign after the text of a percent.
+"""
+
+
+_NAN_TEXT: str = "NaN"
+"""
+The text of a value which isn't a number.
+"""
+
+
+_INFINITY_TEXT: str = "Inf"
+"""
+The text of the positive infinity.
+"""
+
+
+_NEGATIVE_INFINITY_TEXT: str = "-Inf"
+"""
+The text of the negative infinity.
+"""
+
+
+_DENSITY_STYLES: list[DistributionStyle] = [
+    DistributionStyle.HistogramDistribution,
+    DistributionStyle.CumulativeDistribution,
+]
+"""
+The styles of a distribution which have a density scale.
+"""
+
+
+_AXIS_FIELD_HIDERS: list[
+    tuple[str, list[Literal["no_title", "no_ticks", "not_numeric", "not_positioned", "ticks_hidden", "grid_hidden"]]]
+] = [
+    ("scale.minimum", ["not_numeric"]),
+    ("scale.maximum", ["not_numeric"]),
+    ("scale.include_hidden", ["not_numeric"]),
+    ("scale.log_base", ["not_numeric"]),
+    ("scale.log_regularization", ["not_numeric"]),
+    ("scale.percent", ["not_numeric"]),
+    ("scale.ticks_digits", ["no_ticks", "ticks_hidden", "not_numeric"]),
+    ("position", ["not_positioned"]),
+    ("position_value", ["not_positioned"]),
+    ("show_ticks", ["no_ticks"]),
+    ("ticks_angle", ["no_ticks", "ticks_hidden"]),
+    ("ticks_font.size", ["no_ticks", "ticks_hidden"]),
+    ("ticks_font.is_bold", ["no_ticks", "ticks_hidden"]),
+    ("ticks_font.is_italic", ["no_ticks", "ticks_hidden"]),
+    ("show_grid", ["not_numeric"]),
+    ("grid_color", ["not_numeric", "grid_hidden"]),
+    ("title", ["no_title"]),
+    ("title_font.size", ["no_title"]),
+    ("title_font.is_bold", ["no_title"]),
+    ("title_font.is_italic", ["no_title"]),
+]
+"""
+The leaf fields of an :py:obj:`AxisConfiguration`, in their order in the schema, each with what hides it: ``no_title``,
+``no_ticks``, ``not_numeric`` or ``not_positioned`` (the facts of ``AXIS_FACTS``), ``ticks_hidden``
+(``show_ticks: false``) or ``grid_hidden`` (``show_grid: false``). A graph draws a field unless one of these holds.
+"""
+
+
+_AXIS_FACTS: dict[
+    str,
+    dict[
+        str,
+        dict[
+            Literal["no_title", "no_ticks", "not_numeric", "not_positioned"],
+            Literal["always", "separate", "overlay", "no_density_scale"],
+        ],
+    ],
+] = {
+    "PointsGraphConfiguration": {"x_axis": {}, "y_axis": {}},
+    "LineGraphConfiguration": {"x_axis": {}, "y_axis": {}},
+    "LinesGraphConfiguration": {"x_axis": {}, "y_axis": {}},
+    "BarsGraphConfiguration": {"value_axis": {"not_positioned": "always"}, "bar_axis": {"not_numeric": "always"}},
+    "SeriesBarsGraphConfiguration": {"value_axis": {"not_positioned": "always"}, "bar_axis": {"not_numeric": "always"}},
+    "DistributionGraphConfiguration": {
+        "value_axis": {"not_positioned": "always"},
+        "density_axis": {"no_ticks": "no_density_scale", "not_numeric": "no_density_scale", "not_positioned": "always"},
+    },
+    "DistributionsGraphConfiguration": {
+        "value_axis": {"not_positioned": "always"},
+        "density_axis": {
+            "no_title": "separate",
+            "no_ticks": "no_density_scale",
+            "not_numeric": "no_density_scale",
+            "not_positioned": "always",
+        },
+        "series_axis": {
+            "no_title": "overlay",
+            "no_ticks": "overlay",
+            "not_numeric": "always",
+            "not_positioned": "always",
+        },
+    },
+}
+"""
+The facts of each axis of each kind of graph configuration: whether the axis has ``no_title``, ``no_ticks``, is
+``not_numeric`` (has no scale and no grid) or is ``not_positioned``. A fact holds ``always``, if ``separate``
+(``sub_graphs.separate``), if ``overlay`` (not ``sub_graphs.separate``), or if ``no_density_scale`` (the style of the
+distribution isn't one of ``DENSITY_STYLES``).
+"""
