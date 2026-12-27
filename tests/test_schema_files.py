@@ -64,13 +64,15 @@ def _notebook_displays(monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
 
 def test_saved_file_paths(tmp_path: Path) -> None:
     """
-    A relative base path, and a relative directory, are in the working directory.
+    A relative base path, and a relative directory, are in the working directory. The small page loads plotly.js from
+    jsDelivr, at an exact version (framework-SG-F4 of the mined fixes).
     """
     (tmp_path / "pages").mkdir()
     graph = _points_graph()
     graph.save(format=_HTML, directory="pages")
     graph.save(format=_PDF, base_path="document")
-    assert (tmp_path / "pages" / "points.html").exists()
+    small_page = (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
+    assert 'src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"' in small_page
     assert (tmp_path / "document.pdf").read_bytes()[:5] == b"%PDF-"
 
 

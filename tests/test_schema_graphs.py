@@ -8,6 +8,7 @@ figure (compiled through Julia, by the graph operations which somegraphspy regis
 
 # pylint: disable=missing-function-docstring
 
+import copy
 import json
 from typing import Any
 from typing import Dict
@@ -159,6 +160,29 @@ def test_configuration_is_shared_with_the_graph() -> None:
     graph = _points_graph(configuration=configuration)
     configuration.figure.size.width = 700
     assert graph.configuration.figure.size.width == 700
+
+
+def test_deepcopy_is_independent() -> None:
+    # A struct has no ``copy()``: ``copy.deepcopy`` copies it, its data arrays included (framework-SG-A2 of the mined
+    # fixes, the user, 2026-12-27). ``clone_sharing_data`` is the copy which shares the data.
+    graph = _points_graph()
+    graph.configuration.figure.size.width = 500
+    graph.data.points.entities.names = ["a", "b"]
+    twin = copy.deepcopy(graph)
+    assert twin == graph and twin is not graph
+    twin.configuration.figure.size.width = 600
+    twin.data.points.entities.names = ["c", "d"]
+    vector = twin.data.x.vector
+    assert vector is not None
+    vector[0] = 9.0
+    assert graph.configuration.figure.size.width == 500
+    names = graph.data.points.entities.names
+    assert names is not None and list(names) == ["a", "b"]
+    original_vector = graph.data.x.vector
+    assert original_vector is not None and original_vector[0] == 1.0
+    with pytest.raises(ValueError):
+        twin.configuration.figure.size.width = "wide"  # type: ignore
+    assert not hasattr(graph, "copy")
 
 
 def test_legend_configuration() -> None:
