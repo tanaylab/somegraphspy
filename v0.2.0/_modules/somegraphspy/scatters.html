@@ -1,0 +1,1268 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somegraphspy.scatters &mdash; SomeGraphs 0.2.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SomeGraphs
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SomeGraphs</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">somegraphspy.scatters</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for somegraphspy.scatters</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Scatter graphs: points and lines. See the Julia</span>
+<span class="sd">:jl:`documentation &lt;scatters.html&gt;` for details.</span>
+<span class="sd">"""</span>
+
+<span class="c1"># The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.</span>
+<span class="c1"># pylint: disable=invalid-name</span>
+
+<span class="c1"># This mirrors the Julia ``Scatters`` module, so it is one module.</span>
+<span class="c1"># pylint: disable=too-many-lines</span>
+
+<span class="c1"># The generated module of the schema (``somegraphs_schema``) has types of the same names, with the same fields.</span>
+<span class="c1"># pylint: disable=duplicate-code</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractGraphConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractGraphData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">BandsConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">BandsData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoolsVector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">FigureConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">FontConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegersVector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LegendConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineStyle</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Stacking</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Validated</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorTitledData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultValue</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">JlEnum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">JlObject</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_from_julia</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_given</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_graph_type_name</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_optional_jl_obj</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">jl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_jl_type</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisVectorFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsVectorFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">PartFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesVectorFields</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"BordersData"</span><span class="p">,</span>
+    <span class="s2">"EdgesData"</span><span class="p">,</span>
+    <span class="s2">"LabelDirection"</span><span class="p">,</span>
+    <span class="s2">"LabelsConfiguration"</span><span class="p">,</span>
+    <span class="s2">"LineData"</span><span class="p">,</span>
+    <span class="s2">"LineGraph"</span><span class="p">,</span>
+    <span class="s2">"LineGraphConfiguration"</span><span class="p">,</span>
+    <span class="s2">"LineGraphData"</span><span class="p">,</span>
+    <span class="s2">"LinesGraph"</span><span class="p">,</span>
+    <span class="s2">"LinesGraphConfiguration"</span><span class="p">,</span>
+    <span class="s2">"LinesGraphData"</span><span class="p">,</span>
+    <span class="s2">"PointsData"</span><span class="p">,</span>
+    <span class="s2">"PointsGraph"</span><span class="p">,</span>
+    <span class="s2">"PointsGraphConfiguration"</span><span class="p">,</span>
+    <span class="s2">"PointsGraphData"</span><span class="p">,</span>
+    <span class="s2">"ScattersConfiguration"</span><span class="p">,</span>
+    <span class="s2">"SelectionData"</span><span class="p">,</span>
+    <span class="s2">"line_graph"</span><span class="p">,</span>
+    <span class="s2">"lines_graph"</span><span class="p">,</span>
+    <span class="s2">"points_graph"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1">#: The pairs of point indices to draw edges between. These are 1-based, as in Julia.</span>
+<span class="n">EdgesVector</span> <span class="o">=</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span>
+
+<span class="c1">#: A selected box: the minimal X, maximal X, minimal Y and maximal Y.</span>
+<span class="n">SelectionBox</span> <span class="o">=</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+
+<span class="c1">#: A selected polygon: the X and Y of each of its vertices.</span>
+<span class="n">SelectionPolygon</span> <span class="o">=</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>
+
+
+<div class="viewcode-block" id="ScattersConfiguration">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.ScattersConfiguration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ScattersConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configure points, borders or edges in a scatter graph. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.ScattersConfiguration&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: How to color the entities.</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="n">ColorsConfiguration</span>
+    <span class="c1">#: How to size the entities.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">SizesConfiguration</span>
+    <span class="c1">#: The width (in pixels) of the outline of each entity, 0 for none.</span>
+    <span class="n">outline_width</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: The color of the outline of each entity.</span>
+    <span class="n">outline_color</span><span class="p">:</span> <span class="nb">str</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">colors</span><span class="p">:</span> <span class="n">ColorsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">sizes</span><span class="p">:</span> <span class="n">SizesConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">outline_width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">outline_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">ScattersConfiguration</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">colors</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="n">sizes</span><span class="p">,</span> <span class="n">outline_width</span><span class="o">=</span><span class="n">outline_width</span><span class="p">,</span> <span class="n">outline_color</span><span class="o">=</span><span class="n">outline_color</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"ScattersConfiguration"</span><span class="p">,</span> <span class="n">ScattersConfiguration</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LabelDirection">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LabelDirection">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LabelDirection</span><span class="p">(</span><span class="n">JlEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The general direction of a point's label from the point, on the screen (see :py:obj:`LabelsConfiguration`). See the</span>
+<span class="sd">    Julia :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LabelDirection&gt;`</span>
+<span class="sd">    for details.</span>
+
+<span class="sd">    The up, down, left and right directions are the same for every point. The others depend on where the point is in</span>
+<span class="sd">    the rectangle of the shown values: its center, its rising diagonal (from its bottom left corner to its top right</span>
+<span class="sd">    corner), its falling diagonal (from its top left corner to its bottom right corner), or one of its corners. A point</span>
+<span class="sd">    exactly at the center, on the diagonal, or at the corner, has its label above it.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: Wherever the label fits best, preferring places closer to above the point.</span>
+    <span class="n">AnyDirection</span> <span class="o">=</span> <span class="s2">"AnyDirection"</span>
+    <span class="c1">#: Above the point.</span>
+    <span class="n">UpDirection</span> <span class="o">=</span> <span class="s2">"UpDirection"</span>
+    <span class="c1">#: Above and right of the point.</span>
+    <span class="n">UpRightDirection</span> <span class="o">=</span> <span class="s2">"UpRightDirection"</span>
+    <span class="c1">#: Right of the point.</span>
+    <span class="n">RightDirection</span> <span class="o">=</span> <span class="s2">"RightDirection"</span>
+    <span class="c1">#: Below and right of the point.</span>
+    <span class="n">DownRightDirection</span> <span class="o">=</span> <span class="s2">"DownRightDirection"</span>
+    <span class="c1">#: Below the point.</span>
+    <span class="n">DownDirection</span> <span class="o">=</span> <span class="s2">"DownDirection"</span>
+    <span class="c1">#: Below and left of the point.</span>
+    <span class="n">DownLeftDirection</span> <span class="o">=</span> <span class="s2">"DownLeftDirection"</span>
+    <span class="c1">#: Left of the point.</span>
+    <span class="n">LeftDirection</span> <span class="o">=</span> <span class="s2">"LeftDirection"</span>
+    <span class="c1">#: Above and left of the point.</span>
+    <span class="n">UpLeftDirection</span> <span class="o">=</span> <span class="s2">"UpLeftDirection"</span>
+    <span class="c1">#: Away from the center of the shown values.</span>
+    <span class="n">AwayFromCenterDirection</span> <span class="o">=</span> <span class="s2">"AwayFromCenterDirection"</span>
+    <span class="c1">#: Towards the center of the shown values.</span>
+    <span class="n">TowardsCenterDirection</span> <span class="o">=</span> <span class="s2">"TowardsCenterDirection"</span>
+    <span class="c1">#: Perpendicular to the rising diagonal, away from it.</span>
+    <span class="n">AwayFromRisingDiagonalDirection</span> <span class="o">=</span> <span class="s2">"AwayFromRisingDiagonalDirection"</span>
+    <span class="c1">#: Perpendicular to the rising diagonal, towards it.</span>
+    <span class="n">TowardsRisingDiagonalDirection</span> <span class="o">=</span> <span class="s2">"TowardsRisingDiagonalDirection"</span>
+    <span class="c1">#: Perpendicular to the falling diagonal, away from it.</span>
+    <span class="n">AwayFromFallingDiagonalDirection</span> <span class="o">=</span> <span class="s2">"AwayFromFallingDiagonalDirection"</span>
+    <span class="c1">#: Perpendicular to the falling diagonal, towards it.</span>
+    <span class="n">TowardsFallingDiagonalDirection</span> <span class="o">=</span> <span class="s2">"TowardsFallingDiagonalDirection"</span>
+    <span class="c1">#: Away from the top left corner.</span>
+    <span class="n">AwayFromTopLeftDirection</span> <span class="o">=</span> <span class="s2">"AwayFromTopLeftDirection"</span>
+    <span class="c1">#: Towards the top left corner.</span>
+    <span class="n">TowardsTopLeftDirection</span> <span class="o">=</span> <span class="s2">"TowardsTopLeftDirection"</span>
+    <span class="c1">#: Away from the top right corner.</span>
+    <span class="n">AwayFromTopRightDirection</span> <span class="o">=</span> <span class="s2">"AwayFromTopRightDirection"</span>
+    <span class="c1">#: Towards the top right corner.</span>
+    <span class="n">TowardsTopRightDirection</span> <span class="o">=</span> <span class="s2">"TowardsTopRightDirection"</span>
+    <span class="c1">#: Away from the bottom left corner.</span>
+    <span class="n">AwayFromBottomLeftDirection</span> <span class="o">=</span> <span class="s2">"AwayFromBottomLeftDirection"</span>
+    <span class="c1">#: Towards the bottom left corner.</span>
+    <span class="n">TowardsBottomLeftDirection</span> <span class="o">=</span> <span class="s2">"TowardsBottomLeftDirection"</span>
+    <span class="c1">#: Away from the bottom right corner.</span>
+    <span class="n">AwayFromBottomRightDirection</span> <span class="o">=</span> <span class="s2">"AwayFromBottomRightDirection"</span>
+    <span class="c1">#: Towards the bottom right corner.</span>
+    <span class="n">TowardsBottomRightDirection</span> <span class="o">=</span> <span class="s2">"TowardsBottomRightDirection"</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LabelDirection"</span><span class="p">,</span> <span class="n">LabelDirection</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LabelsConfiguration">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LabelsConfiguration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LabelsConfiguration</span><span class="p">(</span><span class="n">Validated</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configure the labels of the points which have a direction in the ``label_directions`` of their</span>
+<span class="sd">    :py:obj:`PointsData`. Each label is the name of its point, placed near its direction, and connected to it by a</span>
+<span class="sd">    ``line``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LabelsConfiguration&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The font of the text.</span>
+    <span class="n">font</span><span class="p">:</span> <span class="n">FontConfiguration</span>
+    <span class="c1">#: The color of the text; ``None`` is the color of each label's point.</span>
+    <span class="n">color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The color filling the box of each label; ``None`` is no background.</span>
+    <span class="n">background_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The border around the box of each label; a ``style`` of ``None`` is no border.</span>
+    <span class="n">border</span><span class="p">:</span> <span class="n">LineConfiguration</span>
+    <span class="c1">#: The line from each label to its point; a ``color`` of ``None`` is the point's color, and a ``style`` of ``None``</span>
+    <span class="c1">#: is no line.</span>
+    <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">font</span><span class="p">:</span> <span class="n">FontConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">background_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">border</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LabelsConfiguration</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="n">font</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">background_color</span><span class="o">=</span><span class="n">background_color</span><span class="p">,</span> <span class="n">border</span><span class="o">=</span><span class="n">border</span><span class="p">,</span> <span class="n">line</span><span class="o">=</span><span class="n">line</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LabelsConfiguration"</span><span class="p">,</span> <span class="n">LabelsConfiguration</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="PointsGraphConfiguration">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraphConfiguration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PointsGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configure a graph showing a scatter of points and/or edges. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsGraphConfiguration&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: How to size the overall figure.</span>
+    <span class="n">figure</span><span class="p">:</span> <span class="n">FigureConfiguration</span>
+    <span class="c1">#: The horizontal axis.</span>
+    <span class="n">x_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span>
+    <span class="c1">#: The vertical axis.</span>
+    <span class="n">y_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span>
+    <span class="c1">#: Give one unit the same length on both axes.</span>
+    <span class="n">same_scale</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: How to show the points.</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">ScattersConfiguration</span>
+    <span class="c1">#: The title of the names of the points in their hovers, as ``title: name``.</span>
+    <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: How to show the labels of the points.</span>
+    <span class="n">labels</span><span class="p">:</span> <span class="n">LabelsConfiguration</span>
+    <span class="c1">#: How to show the borders drawn under the points.</span>
+    <span class="n">borders</span><span class="p">:</span> <span class="n">ScattersConfiguration</span>
+    <span class="c1">#: How to show the edges between points.</span>
+    <span class="n">edges</span><span class="p">:</span> <span class="n">ScattersConfiguration</span>
+    <span class="c1">#: The style of the edges.</span>
+    <span class="n">edges_style</span><span class="p">:</span> <span class="n">LineStyle</span>
+    <span class="c1">#: Draw the edges above the points.</span>
+    <span class="n">edges_over_points</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: Bands partitioning the graph by the horizontal axis.</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: Bands partitioning the graph by the vertical axis.</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: Bands partitioning the graph parallel to the X = Y line.</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">figure</span><span class="p">:</span> <span class="n">FigureConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">x_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">y_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">same_scale</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points</span><span class="p">:</span> <span class="n">ScattersConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">labels</span><span class="p">:</span> <span class="n">LabelsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">borders</span><span class="p">:</span> <span class="n">ScattersConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">edges</span><span class="p">:</span> <span class="n">ScattersConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">edges_style</span><span class="p">:</span> <span class="n">LineStyle</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">edges_over_points</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">PointsGraphConfiguration</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span>
+                    <span class="n">x_axis</span><span class="o">=</span><span class="n">x_axis</span><span class="p">,</span>
+                    <span class="n">y_axis</span><span class="o">=</span><span class="n">y_axis</span><span class="p">,</span>
+                    <span class="n">same_scale</span><span class="o">=</span><span class="n">same_scale</span><span class="p">,</span>
+                    <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+                    <span class="n">points_title</span><span class="o">=</span><span class="n">points_title</span><span class="p">,</span>
+                    <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
+                    <span class="n">borders</span><span class="o">=</span><span class="n">borders</span><span class="p">,</span>
+                    <span class="n">edges</span><span class="o">=</span><span class="n">edges</span><span class="p">,</span>
+                    <span class="n">edges_style</span><span class="o">=</span><span class="n">edges_style</span><span class="p">,</span>
+                    <span class="n">edges_over_points</span><span class="o">=</span><span class="n">edges_over_points</span><span class="p">,</span>
+                    <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+                    <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+                    <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"PointsGraphConfiguration"</span><span class="p">,</span> <span class="n">PointsGraphConfiguration</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="PointsData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PointsData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The per-point data of a :py:obj:`PointsGraphData`. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The color of each point; their title is the legend title.</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The size of each point; their title is the sizes legend title.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The names, hovers, mask and draw order of the points.</span>
+    <span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span>
+    <span class="c1">#: The direction of the label of each point, or ``None`` for no label; the label is the point's name.</span>
+    <span class="n">label_directions</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LabelDirection</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">colors</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">sizes</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">label_directions</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LabelDirection</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">PointsData</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">colors</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="n">sizes</span><span class="p">,</span> <span class="n">entities</span><span class="o">=</span><span class="n">entities</span><span class="p">,</span> <span class="n">label_directions</span><span class="o">=</span><span class="n">label_directions</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"PointsData"</span><span class="p">,</span> <span class="n">PointsData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="BordersData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.BordersData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">BordersData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The per-point data of the borders of a :py:obj:`PointsGraphData`. The borders share the hovers and order of the</span>
+<span class="sd">    points. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.BordersData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The color of the border of each point; their title is the legend title.</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The size added to each point for its border; their title is the sizes legend title.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: Which borders to show.</span>
+    <span class="n">mask</span><span class="p">:</span> <span class="n">BoolsVector</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">colors</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">sizes</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">mask</span><span class="p">:</span> <span class="n">BoolsVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">BordersData</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">colors</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="n">sizes</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">mask</span><span class="p">)))</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"BordersData"</span><span class="p">,</span> <span class="n">BordersData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="EdgesData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.EdgesData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">EdgesData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The per-edge data of a :py:obj:`PointsGraphData`. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.EdgesData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The pairs of (1-based) point indices to draw edges between.</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">EdgesVector</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The color of each edge; their title is the legend title.</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The width of each edge; their title is the sizes legend title.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The style of each edge.</span>
+    <span class="n">styles</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LineStyle</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The names, mask and draw order of the edges. Their hovers are ignored.</span>
+    <span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">points</span><span class="p">:</span> <span class="n">EdgesVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">colors</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">sizes</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">styles</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LineStyle</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">EdgesData</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">sizes</span><span class="o">=</span><span class="n">sizes</span><span class="p">,</span> <span class="n">styles</span><span class="o">=</span><span class="n">styles</span><span class="p">,</span> <span class="n">entities</span><span class="o">=</span><span class="n">entities</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"EdgesData"</span><span class="p">,</span> <span class="n">EdgesData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="SelectionData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.SelectionData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SelectionData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The selection of a :py:obj:`PointsGraphData`: an area of the graph, which Plotly shows as selected. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.SelectionData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: A selected box, in the units of the ``x`` and ``y`` data.</span>
+    <span class="n">box</span><span class="p">:</span> <span class="n">SelectionBox</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: A selected polygon, in the units of the ``x`` and ``y`` data.</span>
+    <span class="n">polygon</span><span class="p">:</span> <span class="n">SelectionPolygon</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">box</span><span class="p">:</span> <span class="n">SelectionBox</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">polygon</span><span class="p">:</span> <span class="n">SelectionPolygon</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">SelectionData</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">box</span><span class="o">=</span><span class="n">box</span><span class="p">,</span> <span class="n">polygon</span><span class="o">=</span><span class="n">polygon</span><span class="p">)))</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"SelectionData"</span><span class="p">,</span> <span class="n">SelectionData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="PointsGraphData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraphData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PointsGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The data of a scatter graph of points. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsGraphData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The title of the figure.</span>
+    <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The horizontal coordinate of each point; their title is the horizontal axis title.</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The vertical coordinate of each point; their title is the vertical axis title.</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The colors, sizes, hovers, mask and order of the points.</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">PointsData</span>
+    <span class="c1">#: The colors, sizes and mask of the borders of the points.</span>
+    <span class="n">borders</span><span class="p">:</span> <span class="n">BordersData</span>
+    <span class="c1">#: The edges between the points.</span>
+    <span class="n">edges</span><span class="p">:</span> <span class="n">EdgesData</span>
+    <span class="c1">#: Override the offsets of the vertical bands.</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: Override the offsets of the horizontal bands.</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: Override the offsets of the diagonal bands.</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: The selected area, which Plotly shows as selected.</span>
+    <span class="n">selection</span><span class="p">:</span> <span class="n">SelectionData</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points</span><span class="p">:</span> <span class="n">PointsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">borders</span><span class="p">:</span> <span class="n">BordersData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">edges</span><span class="p">:</span> <span class="n">EdgesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">selection</span><span class="p">:</span> <span class="n">SelectionData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">PointsGraphData</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">figure_title</span><span class="o">=</span><span class="n">figure_title</span><span class="p">,</span>
+                    <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+                    <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+                    <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+                    <span class="n">borders</span><span class="o">=</span><span class="n">borders</span><span class="p">,</span>
+                    <span class="n">edges</span><span class="o">=</span><span class="n">edges</span><span class="p">,</span>
+                    <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+                    <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+                    <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+                    <span class="n">selection</span><span class="o">=</span><span class="n">selection</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"PointsGraphData"</span><span class="p">,</span> <span class="n">PointsGraphData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="PointsGraph">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PointsGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A graph visualizing scattered points (possibly with edges between them). See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.PointsGraph&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: What to display.</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">PointsGraphData</span>
+    <span class="c1">#: How to display it.</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">PointsGraphConfiguration</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">PointsGraphData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">configuration</span><span class="p">:</span> <span class="n">PointsGraphConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">PointsGraph</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">)))</span>
+
+<div class="viewcode-block" id="PointsGraph.x_axis_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.x_axis_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">x_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AxisVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the X coordinates of the points, along the ``x_axis``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">x_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.y_axis_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.y_axis_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">y_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AxisVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the Y coordinates of the points, along the ``y_axis``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">y_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.points_colors_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.points_colors_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">points_colors_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ColorsVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the colors of the points.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">points_colors_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.points_sizes_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.points_sizes_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">points_sizes_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SizesVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the sizes of the points.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">points_sizes_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.borders_colors_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.borders_colors_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">borders_colors_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ColorsVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the colors of the borders of the points, which share the entities of the points.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">borders_colors_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.borders_sizes_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.borders_sizes_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">borders_sizes_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SizesVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the sizes of the borders of the points, which share the entities of the points.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">borders_sizes_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.edges_colors_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.edges_colors_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">edges_colors_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ColorsVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the colors of the edges.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">edges_colors_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.edges_sizes_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.edges_sizes_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">edges_sizes_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SizesVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the sizes (widths) of the edges.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">edges_sizes_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.points_entities">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.points_entities">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">points_entities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VectorEntitiesData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The entities of the points, shared by all their roles.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">points_entities</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="PointsGraph.edges_entities">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.PointsGraph.edges_entities">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">edges_entities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VectorEntitiesData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The entities of the edges, shared by all their roles.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">edges_entities</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+</div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="n">_graph_type_name</span><span class="p">(</span><span class="s2">"PointsGraphData"</span><span class="p">),</span> <span class="n">PointsGraph</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="points_graph">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.points_graph">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">points_graph</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">PointsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">borders</span><span class="p">:</span> <span class="n">BordersData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">edges</span><span class="p">:</span> <span class="n">EdgesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">selection</span><span class="p">:</span> <span class="n">SelectionData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">PointsGraphConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PointsGraph</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Create a :py:obj:`PointsGraph` by specifying only the :py:obj:`PointsGraphData` fields (with an optional</span>
+<span class="sd">    :py:obj:`PointsGraphConfiguration`). See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.points_graph&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">PointsGraph</span><span class="p">(</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">PointsGraphData</span><span class="p">(</span>
+            <span class="n">figure_title</span><span class="o">=</span><span class="n">figure_title</span><span class="p">,</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+            <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+            <span class="n">borders</span><span class="o">=</span><span class="n">borders</span><span class="p">,</span>
+            <span class="n">edges</span><span class="o">=</span><span class="n">edges</span><span class="p">,</span>
+            <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+            <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+            <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+            <span class="n">selection</span><span class="o">=</span><span class="n">selection</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="LineGraphConfiguration">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineGraphConfiguration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LineGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configure a graph showing a single line. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineGraphConfiguration&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: How to size the overall figure.</span>
+    <span class="n">figure</span><span class="p">:</span> <span class="n">FigureConfiguration</span>
+    <span class="c1">#: The horizontal axis.</span>
+    <span class="n">x_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span>
+    <span class="c1">#: The vertical axis.</span>
+    <span class="n">y_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span>
+    <span class="c1">#: Give one unit the same length on both axes.</span>
+    <span class="n">same_scale</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: How to show the line.</span>
+    <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span>
+    <span class="c1">#: Show a point at each of the line's coordinates.</span>
+    <span class="n">show_points</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: The diameter of the points, in pixels.</span>
+    <span class="n">points_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The color of the points.</span>
+    <span class="n">points_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The title of the names of the points in their hovers, as ``title: name``.</span>
+    <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: Bands partitioning the graph by the horizontal axis.</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: Bands partitioning the graph by the vertical axis.</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: Bands partitioning the graph parallel to the X = Y line.</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">figure</span><span class="p">:</span> <span class="n">FigureConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">x_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">y_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">same_scale</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">show_points</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LineGraphConfiguration</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span>
+                    <span class="n">x_axis</span><span class="o">=</span><span class="n">x_axis</span><span class="p">,</span>
+                    <span class="n">y_axis</span><span class="o">=</span><span class="n">y_axis</span><span class="p">,</span>
+                    <span class="n">same_scale</span><span class="o">=</span><span class="n">same_scale</span><span class="p">,</span>
+                    <span class="n">line</span><span class="o">=</span><span class="n">line</span><span class="p">,</span>
+                    <span class="n">show_points</span><span class="o">=</span><span class="n">show_points</span><span class="p">,</span>
+                    <span class="n">points_size</span><span class="o">=</span><span class="n">points_size</span><span class="p">,</span>
+                    <span class="n">points_color</span><span class="o">=</span><span class="n">points_color</span><span class="p">,</span>
+                    <span class="n">points_title</span><span class="o">=</span><span class="n">points_title</span><span class="p">,</span>
+                    <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+                    <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+                    <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LineGraphConfiguration"</span><span class="p">,</span> <span class="n">LineGraphConfiguration</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LineGraphData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineGraphData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LineGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The data of a graph showing a single line. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineGraphData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The title of the figure.</span>
+    <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The horizontal coordinate of each point of the line; their title is the horizontal axis title.</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The vertical coordinate of each point of the line; their title is the vertical axis title.</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The names, hovers and mask of the points of the line.</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">VectorEntitiesData</span>
+    <span class="c1">#: Override the offsets of the vertical bands.</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: Override the offsets of the horizontal bands.</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: Override the offsets of the diagonal bands.</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points</span><span class="p">:</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LineGraphData</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">figure_title</span><span class="o">=</span><span class="n">figure_title</span><span class="p">,</span>
+                    <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+                    <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+                    <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+                    <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+                    <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+                    <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LineGraphData"</span><span class="p">,</span> <span class="n">LineGraphData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LineGraph">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineGraph">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LineGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A graph visualizing a single line. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineGraph&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: What to display.</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">LineGraphData</span>
+    <span class="c1">#: How to display it.</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">LineGraphConfiguration</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">LineGraphData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">configuration</span><span class="p">:</span> <span class="n">LineGraphConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LineGraph</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">)))</span>
+
+<div class="viewcode-block" id="LineGraph.x_axis_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineGraph.x_axis_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">x_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AxisVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the X coordinates of the points of the line, along the ``x_axis``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">x_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="LineGraph.y_axis_vector_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineGraph.y_axis_vector_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">y_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AxisVectorFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the Y coordinates of the points of the line, along the ``y_axis``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">y_axis_vector_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="LineGraph.points_entities">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineGraph.points_entities">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">points_entities</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VectorEntitiesData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The entities of the points of the line, shared by all their roles.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">points_entities</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+</div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="n">_graph_type_name</span><span class="p">(</span><span class="s2">"LineGraphData"</span><span class="p">),</span> <span class="n">LineGraph</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="line_graph">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.line_graph">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">line_graph</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">LineGraphConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LineGraph</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Create a :py:obj:`LineGraph` by specifying only the :py:obj:`LineGraphData` fields (with an optional</span>
+<span class="sd">    :py:obj:`LineGraphConfiguration`). See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.line_graph&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">LineGraph</span><span class="p">(</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">LineGraphData</span><span class="p">(</span>
+            <span class="n">figure_title</span><span class="o">=</span><span class="n">figure_title</span><span class="p">,</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+            <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+            <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+            <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+            <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="LinesGraphConfiguration">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LinesGraphConfiguration">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LinesGraphConfiguration</span><span class="p">(</span><span class="n">AbstractGraphConfiguration</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Configure a graph showing multiple lines. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LinesGraphConfiguration&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: How to size the overall figure.</span>
+    <span class="n">figure</span><span class="p">:</span> <span class="n">FigureConfiguration</span>
+    <span class="c1">#: The horizontal axis.</span>
+    <span class="n">x_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span>
+    <span class="c1">#: The vertical axis.</span>
+    <span class="n">y_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span>
+    <span class="c1">#: Give one unit the same length on both axes.</span>
+    <span class="n">same_scale</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: How to show the lines.</span>
+    <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span>
+    <span class="c1">#: Show a point at each of the lines' coordinates.</span>
+    <span class="n">show_points</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: The diameter of the points, in pixels.</span>
+    <span class="n">points_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The color of the points.</span>
+    <span class="n">points_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The title of the names of the points in their hovers, as ``title: name``.</span>
+    <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: Bands partitioning the graph by the horizontal axis.</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: Bands partitioning the graph by the vertical axis.</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: Bands partitioning the graph parallel to the X = Y line.</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span>
+    <span class="c1">#: The legend of the lines.</span>
+    <span class="n">legend</span><span class="p">:</span> <span class="n">LegendConfiguration</span>
+    <span class="c1">#: Stack the lines on top of each other.</span>
+    <span class="n">stacking</span><span class="p">:</span> <span class="n">Stacking</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">figure</span><span class="p">:</span> <span class="n">FigureConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">x_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">y_axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">same_scale</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">line</span><span class="p">:</span> <span class="n">LineConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">show_points</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">legend</span><span class="p">:</span> <span class="n">LegendConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">stacking</span><span class="p">:</span> <span class="n">Stacking</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LinesGraphConfiguration</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">figure</span><span class="o">=</span><span class="n">figure</span><span class="p">,</span>
+                    <span class="n">x_axis</span><span class="o">=</span><span class="n">x_axis</span><span class="p">,</span>
+                    <span class="n">y_axis</span><span class="o">=</span><span class="n">y_axis</span><span class="p">,</span>
+                    <span class="n">same_scale</span><span class="o">=</span><span class="n">same_scale</span><span class="p">,</span>
+                    <span class="n">line</span><span class="o">=</span><span class="n">line</span><span class="p">,</span>
+                    <span class="n">show_points</span><span class="o">=</span><span class="n">show_points</span><span class="p">,</span>
+                    <span class="n">points_size</span><span class="o">=</span><span class="n">points_size</span><span class="p">,</span>
+                    <span class="n">points_color</span><span class="o">=</span><span class="n">points_color</span><span class="p">,</span>
+                    <span class="n">points_title</span><span class="o">=</span><span class="n">points_title</span><span class="p">,</span>
+                    <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+                    <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+                    <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+                    <span class="n">legend</span><span class="o">=</span><span class="n">legend</span><span class="p">,</span>
+                    <span class="n">stacking</span><span class="o">=</span><span class="n">stacking</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LinesGraphConfiguration"</span><span class="p">,</span> <span class="n">LinesGraphConfiguration</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LineData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LineData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LineData</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    One line of a :py:obj:`LinesGraphData`. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LineData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The horizontal coordinate of each point of the line; their title is the horizontal axis title.</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The vertical coordinate of each point of the line; their title is the vertical axis title.</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span>
+    <span class="c1">#: The names, hovers and mask of the points of the line.</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">VectorEntitiesData</span>
+    <span class="c1">#: The name of the line, shown in the legend.</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: Prefixed to the hover of each point of the line.</span>
+    <span class="n">hover</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: Whether to show the line at all.</span>
+    <span class="n">is_shown</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="c1">#: The color of the line.</span>
+    <span class="n">color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The width of the line, in pixels.</span>
+    <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The style of the line.</span>
+    <span class="n">style</span><span class="p">:</span> <span class="n">LineStyle</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The diameter of the points of the line, in pixels.</span>
+    <span class="n">points_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The color of the points of the line.</span>
+    <span class="n">points_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points</span><span class="p">:</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">hover</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">is_shown</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">style</span><span class="p">:</span> <span class="n">LineStyle</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">points_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LineData</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span>
+                    <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+                    <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+                    <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+                    <span class="n">hover</span><span class="o">=</span><span class="n">hover</span><span class="p">,</span>
+                    <span class="n">is_shown</span><span class="o">=</span><span class="n">is_shown</span><span class="p">,</span>
+                    <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span>
+                    <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span>
+                    <span class="n">style</span><span class="o">=</span><span class="n">style</span><span class="p">,</span>
+                    <span class="n">points_size</span><span class="o">=</span><span class="n">points_size</span><span class="p">,</span>
+                    <span class="n">points_color</span><span class="o">=</span><span class="n">points_color</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LineData"</span><span class="p">,</span> <span class="n">LineData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LinesGraphData">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LinesGraphData">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LinesGraphData</span><span class="p">(</span><span class="n">AbstractGraphData</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The data of a graph showing multiple lines. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LinesGraphData&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The title of the figure.</span>
+    <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The lines to show.</span>
+    <span class="n">lines</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LineData</span><span class="p">]</span>
+    <span class="c1">#: The (1-based) order to draw the lines in, controlling which are on top.</span>
+    <span class="n">order</span><span class="p">:</span> <span class="n">IntegersVector</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: Override the offsets of the vertical bands.</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: Override the offsets of the horizontal bands.</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+    <span class="c1">#: Override the offsets of the diagonal bands.</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">lines</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LineData</span><span class="p">]</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">order</span><span class="p">:</span> <span class="n">IntegersVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LinesGraphData</span><span class="p">(</span>
+                <span class="o">**</span><span class="n">_given</span><span class="p">(</span>
+                    <span class="n">figure_title</span><span class="o">=</span><span class="n">figure_title</span><span class="p">,</span>
+                    <span class="n">lines</span><span class="o">=</span><span class="n">lines</span><span class="p">,</span>
+                    <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+                    <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+                    <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+                    <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"LinesGraphData"</span><span class="p">,</span> <span class="n">LinesGraphData</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="LinesGraph">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LinesGraph">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LinesGraph</span><span class="p">(</span><span class="n">Graph</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A graph visualizing multiple lines. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.LinesGraph&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: What to display.</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">LinesGraphData</span>
+    <span class="c1">#: How to display it.</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">LinesGraphConfiguration</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">LinesGraphData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+        <span class="n">configuration</span><span class="p">:</span> <span class="n">LinesGraphConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">LinesGraph</span><span class="p">(</span><span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">)))</span>
+
+<div class="viewcode-block" id="LinesGraph.line_part_fields">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LinesGraph.line_part_fields">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">line_part_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PartFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data source view of the (1-based) ``index`` line. Its ``x`` and ``y`` are along the (shared) ``x_axis`` and</span>
+<span class="sd">        ``y_axis``.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">line_part_fields</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="LinesGraph.add_line">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.LinesGraph.add_line">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_line</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="n">LineData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PartFields</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Append a ``line`` (by default, an empty one) and return its view. Whatever the line leaves at its defaults can</span>
+<span class="sd">        be set later, through the view or directly.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">add_line_b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="o">*</span><span class="n">_optional_jl_obj</span><span class="p">(</span><span class="n">line</span><span class="p">)))</span></div>
+</div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="n">_graph_type_name</span><span class="p">(</span><span class="s2">"LinesGraphData"</span><span class="p">),</span> <span class="n">LinesGraph</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="lines_graph">
+<a class="viewcode-back" href="../../scatters.html#somegraphspy.enums.lines_graph">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">lines_graph</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">figure_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">lines</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LineData</span><span class="p">]</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">order</span><span class="p">:</span> <span class="n">IntegersVector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">vertical_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">horizontal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">diagonal_bands</span><span class="p">:</span> <span class="n">BandsData</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">LinesGraphConfiguration</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LinesGraph</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Create a :py:obj:`LinesGraph` by specifying only the :py:obj:`LinesGraphData` fields (with an optional</span>
+<span class="sd">    :py:obj:`LinesGraphConfiguration`). See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;scatters.html#SomeGraphs.Scatters.lines_graph&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">LinesGraph</span><span class="p">(</span>
+        <span class="n">data</span><span class="o">=</span><span class="n">LinesGraphData</span><span class="p">(</span>
+            <span class="n">figure_title</span><span class="o">=</span><span class="n">figure_title</span><span class="p">,</span>
+            <span class="n">lines</span><span class="o">=</span><span class="n">lines</span><span class="p">,</span>
+            <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span>
+            <span class="n">vertical_bands</span><span class="o">=</span><span class="n">vertical_bands</span><span class="p">,</span>
+            <span class="n">horizontal_bands</span><span class="o">=</span><span class="n">horizontal_bands</span><span class="p">,</span>
+            <span class="n">diagonal_bands</span><span class="o">=</span><span class="n">diagonal_bands</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">configuration</span><span class="o">=</span><span class="n">configuration</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 Weizmann Institute of Science.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

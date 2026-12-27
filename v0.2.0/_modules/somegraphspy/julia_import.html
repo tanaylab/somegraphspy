@@ -1,0 +1,661 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somegraphspy.julia_import &mdash; SomeGraphs 0.2.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SomeGraphs
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SomeGraphs</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">somegraphspy.julia_import</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for somegraphspy.julia_import</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Import the Julia environment.</span>
+
+<span class="sd">This imports the ``juliacall`` module to obtain a Julia run-time (as ``jl``), and uses it to import the</span>
+<span class="sd">``SomeGraphs.jl`` Julia package.</span>
+
+<span class="sd">How Julia is run, and which Julia is run, is left to ``juliacall``, and is configured by its own environment variables,</span>
+<span class="sd">which must be set before importing anything that reaches Julia. This adds one thing to them: ``@default``.</span>
+
+<span class="sd">By default ``juliacall`` has ``juliapkg`` install a Julia of its own, and an environment of its own, and populates that</span>
+<span class="sd">environment with what each installed Python package declares in its ``juliapkg.json``. That is a reasonable default, and</span>
+<span class="sd">it is not always what you want: if you use Julia yourself, it means a second copy of everything, which you cannot see</span>
+<span class="sd">from a Julia prompt, and whose versions you do not choose.</span>
+
+<span class="sd">``juliacall`` can be pointed at a Julia instead, through ``PYTHON_JULIACALL_EXE`` and ``PYTHON_JULIACALL_PROJECT``, but</span>
+<span class="sd">it has no way to say "the Julia I already have": the first must be an executable and the second a directory which</span>
+<span class="sd">exists. Setting either of them to ``@default`` here means exactly that - the ``julia`` in the path, and the environment</span>
+<span class="sd">that Julia would use by itself, which it is asked for rather than being worked out from the depot and the version.</span>
+<span class="sd">They are expanded before ``juliacall`` sees them, and are independent, so one may be ``@default`` while the other is</span>
+<span class="sd">given explicitly.</span>
+
+<span class="sd">Setting them is a deliberate act, so nothing is assumed if you do not. In particular ``PYTHON_JULIACALL_THREADS`` and</span>
+<span class="sd">``PYTHON_JULIACALL_HANDLE_SIGNALS`` are left exactly as you set them: Julia runs on one thread unless you ask for more,</span>
+<span class="sd">and asking for more without also setting the signal handling to ``yes`` is what makes it crash. ``juliacall`` warns</span>
+<span class="sd">about that combination itself; this warns, once, about the single thread, which nothing else would tell you about.</span>
+
+<span class="sd">Three packages provide this expansion: ``dafpy``, ``somegraphspy``, and ``metacellspy`` (transitively, through</span>
+<span class="sd">``dafpy``). Importing any of them expands ``@default``, so the order does not matter. If ``juliacall`` is imported</span>
+<span class="sd">before any of them, it sees ``@default`` itself, and rejects it as a path which does not exist, naming the variable it</span>
+<span class="sd">could not use. That is why this is a value of a variable ``juliacall`` reads, rather than a variable of our own, which</span>
+<span class="sd">it would silently ignore.</span>
+
+<span class="sd">This code is based on the code from the ``pysr`` Python package, adapted to our needs. TODO: Much of this is replicated</span>
+<span class="sd">in all our Python packages that invoke Julia.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">builtins</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">errno</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EllipsisType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">MutableMapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Type</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"jl"</span><span class="p">,</span> <span class="s2">"jl_version"</span><span class="p">,</span> <span class="s2">"DefaultValue"</span><span class="p">,</span> <span class="s2">"DEFAULT"</span><span class="p">,</span> <span class="s2">"JlEnum"</span><span class="p">,</span> <span class="s2">"JlObject"</span><span class="p">]</span>
+
+<span class="c1"># The value of ``PYTHON_JULIACALL_EXE`` or ``PYTHON_JULIACALL_PROJECT`` asking for the Julia you already have, rather</span>
+<span class="c1"># than the one ``juliapkg`` would install for itself. Not exported: it has to be in the environment before anything</span>
+<span class="c1"># which reaches Julia is imported, so by the time it could be read from here it would be too late to use.</span>
+<span class="n">_DEFAULT_JULIA</span> <span class="o">=</span> <span class="s2">"@default"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_default_julia_exe</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the path of the Julia which is in the path (for internal use).</span>
+
+<span class="sd">    This is resolved to the real binary, because ``juliacall`` works out where Julia's system image is from the path of</span>
+<span class="sd">    the executable it is given, and the directory holding ``juliaup``'s shim has no ``lib/julia`` beside it.</span>
+<span class="sd">    """</span>
+    <span class="n">julia_exe</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s2">"julia"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">julia_exe</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PYTHON_JULIACALL_EXE=</span><span class="si">{</span><span class="n">_DEFAULT_JULIA</span><span class="si">}</span><span class="s2">: there is no julia in the path"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">julia_exe</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_default_julia_project</span><span class="p">(</span><span class="n">julia_exe</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the path of the default environment of some Julia (for internal use).</span>
+
+<span class="sd">    Which environment that is depends on the depot, on the version, and on ``JULIA_PROJECT``, which conda sets to an</span>
+<span class="sd">    environment named after the conda environment. It is therefore asked of that Julia rather than worked out here.</span>
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">julia_exe</span><span class="p">,</span> <span class="s2">"-e"</span><span class="p">,</span> <span class="s2">"print(dirname(Base.active_project()))"</span><span class="p">],</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exception</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"PYTHON_JULIACALL_PROJECT=</span><span class="si">{</span><span class="n">_DEFAULT_JULIA</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">julia_exe</span><span class="si">}</span><span class="s2"> did not report its default environment"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exception</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_blocking_standard_descriptors</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return those of the standard descriptors (input, output and error) which are blocking (for internal use).</span>
+
+<span class="sd">    Starting Julia makes them non-blocking, since Julia does its input and output through ``libuv``. A Python write to a</span>
+<span class="sd">    full pipe then fails with ``BlockingIOError`` instead of waiting. So the descriptors returned here are made blocking</span>
+<span class="sd">    again once Julia started (see ``_make_blocking``). This applies only to POSIX systems. A closed descriptor is</span>
+<span class="sd">    skipped.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s2">"posix"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+    <span class="n">descriptors</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">descriptor</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_GETFL</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">os</span><span class="o">.</span><span class="n">O_NONBLOCK</span><span class="p">:</span>
+                <span class="n">descriptors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">descriptor</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">error</span><span class="o">.</span><span class="n">errno</span> <span class="o">!=</span> <span class="n">errno</span><span class="o">.</span><span class="n">EBADF</span><span class="p">:</span>
+                <span class="k">raise</span>
+    <span class="k">return</span> <span class="n">descriptors</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_make_blocking</span><span class="p">(</span><span class="n">descriptors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Make the ``descriptors`` blocking (for internal use).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">descriptors</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+        <span class="k">for</span> <span class="n">descriptor</span> <span class="ow">in</span> <span class="n">descriptors</span><span class="p">:</span>
+            <span class="n">flags</span> <span class="o">=</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_GETFL</span><span class="p">)</span>
+            <span class="n">fcntl</span><span class="o">.</span><span class="n">fcntl</span><span class="p">(</span><span class="n">descriptor</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">F_SETFL</span><span class="p">,</span> <span class="n">flags</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">os</span><span class="o">.</span><span class="n">O_NONBLOCK</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_real_depot_path</span><span class="p">(</span><span class="n">depot_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Return the ``depot_path`` (a value of ``JULIA_DEPOT_PATH``) with each of its directories spelled by its real path,</span>
+<span class="sd">    and listed once (for internal use).</span>
+
+<span class="sd">    Julia lists a depot twice when it reaches it by two spellings. For example, conda's activation names the</span>
+<span class="sd">    environment's depot through a symbolic link, and Julia adds its own bundled depot, the same directory, by its real</span>
+<span class="sd">    path. Julia then reads the header of every cache file twice whenever it loads a package. An empty entry (which asks</span>
+<span class="sd">    for Julia's default depots) is kept, and so is an entry which isn't a directory.</span>
+<span class="sd">    """</span>
+    <span class="n">entries</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">depot_path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">entry</span> <span class="o">!=</span> <span class="s2">""</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">entry</span><span class="p">):</span>
+            <span class="n">entry</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">entry</span> <span class="o">==</span> <span class="s2">""</span> <span class="ow">or</span> <span class="n">entry</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
+            <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">pathsep</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span>
+
+
+<span class="c1"># Spell each depot by its real path (see ``_real_depot_path``). Julia reads the variable once, when it starts, so this</span>
+<span class="c1"># is done only if ``juliacall`` has not been imported yet. It comes first, so the ``julia`` asked below for its default</span>
+<span class="c1"># environment sees the same depots as the Julia ``juliacall`` starts.</span>
+<span class="k">if</span> <span class="s2">"juliacall"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"JULIA_DEPOT_PATH"</span><span class="p">):</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"JULIA_DEPOT_PATH"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_real_depot_path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"JULIA_DEPOT_PATH"</span><span class="p">])</span>
+
+<span class="c1"># Expand the ``@default`` we accept in the two variables ``juliacall`` uses to locate Julia. It has no notion of "the</span>
+<span class="c1"># Julia I already have": ``PYTHON_JULIACALL_EXE`` must be an executable and ``PYTHON_JULIACALL_PROJECT`` a directory</span>
+<span class="c1"># which exists, and if neither is given then ``juliapkg`` installs a Julia and an environment of its own.</span>
+<span class="c1">#</span>
+<span class="c1"># This has to happen before ``juliacall`` is imported, since that is when it reads them. If something else imported it</span>
+<span class="c1"># first, then it has already rejected ``@default`` as a path which does not exist - which is the point of using a value</span>
+<span class="c1"># it cannot accept, rather than a variable of our own which it would silently ignore.</span>
+<span class="n">_IS_DEFAULT_JULIA</span> <span class="o">=</span> <span class="n">_DEFAULT_JULIA</span> <span class="ow">in</span> <span class="p">(</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">),</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_PROJECT"</span><span class="p">),</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">)</span> <span class="o">==</span> <span class="n">_DEFAULT_JULIA</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_default_julia_exe</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_PROJECT"</span><span class="p">)</span> <span class="o">==</span> <span class="n">_DEFAULT_JULIA</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PYTHON_JULIACALL_PROJECT"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_default_julia_project</span><span class="p">(</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTHON_JULIACALL_EXE"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_default_julia_exe</span><span class="p">()</span>
+    <span class="p">)</span>
+
+<span class="c1"># How Julia is run is left as you set it. ``juliacall`` warns by itself when signal handling is unset and Julia has more</span>
+<span class="c1"># than one thread, which is the combination that crashes; there is nobody to warn you that leaving both unset gives you</span>
+<span class="c1"># a single-threaded Julia, so we do.</span>
+<span class="c1">#</span>
+<span class="c1"># Only when ``juliacall`` has not been imported yet, so this is said once even when several of ``dafpy``,</span>
+<span class="c1"># ``somegraphspy`` and ``metacellspy`` are imported: the first of them ends by importing ``juliacall``, so the rest stay</span>
+<span class="c1"># quiet. Recording it in the variable instead would not work - ``juliacall`` reads an empty value as an empty value, and</span>
+<span class="c1"># refuses it.</span>
+<span class="k">if</span> <span class="s2">"juliacall"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span> <span class="ow">and</span> <span class="s2">"PYTHON_JULIACALL_THREADS"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"PYTHON_JULIACALL_THREADS is not set, so Julia will use a single thread. Set it to 'auto' to use the whole "</span>
+        <span class="s2">"machine, and set PYTHON_JULIACALL_HANDLE_SIGNALS to 'yes' along with it, or Julia and Python will fight over "</span>
+        <span class="s2">"signals and the process will die with a segfault."</span>
+    <span class="p">)</span>
+
+<span class="c1"># If ``METACELLS_TRACE_COMPILE`` is set, Julia is started writing its compile trace (see ``compile_tracing``). The</span>
+<span class="c1"># module is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it imported already.</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"METACELLS_TRACE_COMPILE"</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.compile_tracing</span><span class="w"> </span><span class="kn">import</span> <span class="n">configure_julia</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+
+    <span class="n">configure_julia</span><span class="p">()</span>
+
+<span class="c1"># Starting Julia makes the standard descriptors non-blocking (see ``_blocking_standard_descriptors``), so those which</span>
+<span class="c1"># were blocking are made blocking again.</span>
+<span class="n">_BLOCKING_STANDARD_DESCRIPTORS</span> <span class="o">=</span> <span class="n">_blocking_standard_descriptors</span><span class="p">()</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyValue</span>  <span class="c1"># type: ignore # isort: skip</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">JuliaError</span>  <span class="c1"># type: ignore # isort: skip # pylint: disable=unused-import</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">juliacall</span><span class="w"> </span><span class="kn">import</span> <span class="n">Main</span>  <span class="c1"># type: ignore # isort: skip</span>
+
+<span class="n">_make_blocking</span><span class="p">(</span><span class="n">_BLOCKING_STANDARD_DESCRIPTORS</span><span class="p">)</span>
+
+<span class="c1"># Julia locks a compile by a file whose name hashes the path of its binary. In this process that binary is Python's, so</span>
+<span class="c1"># a ``julia`` process would compile the same package at the same time, rather than wait, and make a second build. With</span>
+<span class="c1"># the Julia of ``@default``, this process names its binary as that ``julia`` does, so the two share the lock.</span>
+<span class="k">if</span> <span class="n">_IS_DEFAULT_JULIA</span><span class="p">:</span>
+    <span class="n">Main</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"""</span>
+<span class="s2">        let index = findfirst(==(:julia_bin), fieldnames(Base.JLOptions))</span>
+<span class="s2">            index === nothing &amp;&amp; error("Base.JLOptions has no julia_bin")</span>
+<span class="s2">            path = realpath(joinpath(Sys.BINDIR, Base.julia_exename()))</span>
+<span class="s2">            field = Ptr{Ptr</span><span class="si">{UInt8}</span><span class="s2">}(cglobal(:jl_options) + fieldoffset(Base.JLOptions, index))</span>
+<span class="s2">            unsafe_store!(field, ccall(:strdup, Ptr</span><span class="si">{UInt8}</span><span class="s2">, (Cstring,), path))</span>
+<span class="s2">        end</span>
+<span class="s2">        """</span><span class="p">)</span>
+
+<span class="c1"># Our Julia code is the Julia package ``SomeGraphsPy``, in ``julia/SomeGraphsPy`` beside this file. It also caches the</span>
+<span class="c1"># code our calls compile. Its ``Project.toml`` lists the Julia packages we use.</span>
+<span class="n">_GLUE_PROJECT_PATH</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">),</span> <span class="s2">"julia"</span><span class="p">,</span> <span class="s2">"SomeGraphsPy"</span><span class="p">,</span> <span class="s2">"Project.toml"</span><span class="p">)</span>
+
+<span class="c1"># While ``SomeGraphsPy`` itself is precompiled, Julia may not import anything into ``Main``, so ``SomeGraphsPy`` hands</span>
+<span class="c1"># itself over instead, and it binds the same names.</span>
+<span class="n">_SOMEGRAPHSPY_GLUE</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">builtins</span><span class="p">,</span> <span class="s2">"_somegraphspy_glue"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+
+<span class="c1">#: The interface to the Julia run-time. This is Julia's ``Main``, except while ``SomeGraphsPy`` itself is precompiled.</span>
+<span class="n">jl</span> <span class="o">=</span> <span class="n">Main</span> <span class="k">if</span> <span class="n">_SOMEGRAPHSPY_GLUE</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_SOMEGRAPHSPY_GLUE</span>
+
+<span class="k">if</span> <span class="n">_SOMEGRAPHSPY_GLUE</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">_GLUE_PROJECT_PATH</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">glue_project_file</span><span class="p">:</span>
+        <span class="n">_GLUE_PACKAGES</span> <span class="o">=</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">glue_project_file</span><span class="p">)[</span><span class="s2">"deps"</span><span class="p">]</span>
+    <span class="c1"># Everything is imported rather than ``using``, so no package's exports leak into Julia's ``Main``. This keeps</span>
+    <span class="c1"># ``Main`` clear for other Python packages that wrap Julia packages and are used in the same session. The packages</span>
+    <span class="c1"># ``SomeGraphsPy`` uses are imported through it, since the Julia environment need not list them itself.</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"import SomeGraphsPy"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">package</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">_GLUE_PACKAGES</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">package</span> <span class="o">!=</span> <span class="s2">"PrecompileTools"</span><span class="p">:</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">seval</span><span class="p">(</span><span class="s2">"import SomeGraphsPy."</span> <span class="o">+</span> <span class="n">package</span><span class="p">)</span>
+
+<span class="c1">#: The version of Julia being used.</span>
+<span class="n">jl_version</span> <span class="o">=</span> <span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">VERSION</span><span class="o">.</span><span class="n">major</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">VERSION</span><span class="o">.</span><span class="n">minor</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">VERSION</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="JlEnum">
+<a class="viewcode-back" href="../../julia_import.html#somegraphspy.julia_import.JlEnum">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">JlEnum</span><span class="p">(</span><span class="n">Enum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A Python base class for wrapping a Julia ``@enum`` type.</span>
+
+<span class="sd">    The members are named exactly as the Julia values are, and their value is that name. Grouping them in a class (as</span>
+<span class="sd">    opposed to listing them as separate constants) is what allows auto-completion to list the valid values of a field.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span></div>
+
+
+
+<span class="c1">#: The type of :py:obj:`DEFAULT`, the value of a parameter that was not specified.</span>
+<span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">EllipsisType</span>
+
+<span class="c1">#: A Python value for a parameter that was not specified, so the Julia default should be used instead. We can't use</span>
+<span class="c1">#: ``None`` for this because ``None`` is how one specifies Julia's ``nothing``, and not every parameter defaults to</span>
+<span class="c1">#: ``nothing``. It is Python's ``...`` (``Ellipsis``), so it is the same object in every package.</span>
+<span class="n">DEFAULT</span> <span class="o">=</span> <span class="o">...</span>
+
+<span class="c1">#: The Python class wrapping each of the Julia types, filled in by ``register_jl_type`` as the modules are imported.</span>
+<span class="n">PYTHON_CLASS_OF_JULIA_TYPE</span><span class="p">:</span> <span class="s2">"MutableMapping[str, Type[JlObject] | Type[JlEnum]]"</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_to_julia</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># pylint: disable=too-many-return-statements</span>
+    <span class="c1"># Anything not handled here is left to PythonCall, which converts it as needed for the (typed) Julia field.</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">JlObject</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">jl_obj</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">JlEnum</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="n">value</span> <span class="o">=</span> <span class="n">_typed_array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="c1"># Strings have to go through ``numpy``; a plain Python list of them would arrive as a ``PyList{Any}``, which isn't</span>
+    <span class="c1"># an ``AbstractVector{&lt;:AbstractString}`` so Julia would reject it.</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+
+    <span class="c1"># Ordered, since the order of a palette is the order of its legend.</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">OrderedDict</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">([</span><span class="n">jl</span><span class="o">.</span><span class="n">Pair</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">entry</span><span class="p">))</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()]))</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">_is_pair</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_tuples_vector</span><span class="p">(</span>
+            <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">([</span><span class="n">entry</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">]),</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">([</span><span class="n">entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">])</span>
+        <span class="p">)</span>
+
+    <span class="c1"># A tuple of numbers is a Julia tuple (e.g., the limits of a selected box), while a list of numbers is a vector.</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">Tuple</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c1"># A ``PyList{Any}`` is not an ``AbstractVector`` of anything specific, so Julia rejects it for a typed field.</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_typed_vector</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">([</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">]))</span>
+
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="c1"># Julia cannot type the elements of a ``pandas`` ``Series``, ``Index`` or ``Categorical``, or of a ``numpy`` array of</span>
+<span class="c1"># ``object`` or ``bytes``. Each would arrive as a ``PyIterable{Any}`` or a ``PyArray{Py}``, which a typed field rejects.</span>
+<span class="c1"># So these are converted to a ``numpy`` array of strings or of numbers. An ``object`` array is converted only if all its</span>
+<span class="c1"># elements are strings, or all are numbers. Anything else (e.g., a ``None`` or a ``NaN`` among strings) is an error,</span>
+<span class="c1"># rather than silently becoming the string ``"None"`` or ``"nan"``. This does not depend on ``pandas``: if it was never</span>
+<span class="c1"># imported, then the value can't be one of its types.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_typed_array</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="n">pandas</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pandas"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pandas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="n">pandas</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">pandas</span><span class="o">.</span><span class="n">Index</span><span class="p">,</span> <span class="n">pandas</span><span class="o">.</span><span class="n">Categorical</span><span class="p">)):</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">bytes_</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">char</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"utf-8"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="nb">object</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="n">entries</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+    <span class="n">first_type</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">entries</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">entries</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">first_type</span><span class="p">:</span>  <span class="c1"># pylint: disable=unidiomatic-typecheck</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"can't pass to Julia an array whose entry 0 is a </span><span class="si">{</span><span class="n">first_type</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"and whose entry </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2"> is a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't pass to Julia an array of </span><span class="si">{</span><span class="n">first_type</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="c1"># The Julia copy of each ``numpy`` array passed to Julia, by the ``id`` of the array. An entry is removed when its array</span>
+<span class="c1"># is collected.</span>
+<span class="n">_JULIA_ARRAY_OF_ID</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="c1"># The Julia copy of a ``numpy`` array. The same array always gives the same Julia array, so Julia can tell unchanged</span>
+<span class="c1"># data by identity (``===``). Without the copy, each crossing into Julia makes a new ``PyArray`` wrapper. So a change</span>
+<span class="c1"># made to the array in place after its first crossing isn't seen in Julia.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">id</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="n">julia_array</span> <span class="o">=</span> <span class="n">_JULIA_ARRAY_OF_ID</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">julia_array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">julia_array</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">Matrix</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">_JULIA_ARRAY_OF_ID</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">julia_array</span>
+        <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">_JULIA_ARRAY_OF_ID</span><span class="o">.</span><span class="n">pop</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">julia_array</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_pair</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_julia_type_name</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># The name the type of a Julia value is registered under. Every graph is of the type ``Graph``, so a graph is named</span>
+    <span class="c1"># by the type of its data instead (see ``_graph_type_name``).</span>
+    <span class="n">type_name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">nameof</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">typeof</span><span class="p">(</span><span class="n">value</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="n">type_name</span> <span class="o">==</span> <span class="s2">"Graph"</span><span class="p">:</span>
+        <span class="n">type_name</span> <span class="o">=</span> <span class="n">_graph_type_name</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">nameof</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">typeof</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">data</span><span class="p">))))</span>
+    <span class="k">return</span> <span class="n">type_name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_graph_type_name</span><span class="p">(</span><span class="n">data_type_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="c1"># The name a graph whose data is of the type ``data_type_name`` is registered under (e.g.</span>
+    <span class="c1"># ``Graph{PointsGraphData}``).</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"Graph</span><span class="se">{{</span><span class="si">{</span><span class="n">data_type_name</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_from_julia</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># pylint: disable=too-many-return-statements</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">AnyValue</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="n">python_class</span> <span class="o">=</span> <span class="n">PYTHON_CLASS_OF_JULIA_TYPE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_julia_type_name</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">python_class</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">python_class</span><span class="p">,</span> <span class="n">JlEnum</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">python_class</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">string</span><span class="p">(</span><span class="n">value</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="n">python_class</span><span class="o">.</span><span class="n">wrap_jl_object</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="c1"># A tree is given to Python as the SciPy linkage matrix of it, which is what Python tools make and use.</span>
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">Hclust</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_linkage_from_hclust</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+
+    <span class="n">plain_value</span> <span class="o">=</span> <span class="n">_plain_schema_value</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">plain_value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">plain_value</span>
+
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">AbstractDict</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">):</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">AbstractArray</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">_from_julia_array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Tuple</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_plain_schema_value</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="c1"># The plain Python value of a struct of SomeGraphs.jl's schema which the wrappers give as one: a palette as a dict</span>
+    <span class="c1"># of categories, a list of value and color pairs, or a name, and a box or a point as a tuple. ``None`` for any other</span>
+    <span class="c1"># value.</span>
+    <span class="n">schema</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">SomeGraphsSchema</span>
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">schema</span><span class="o">.</span><span class="n">CategoricalPalette</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">category</span><span class="p">):</span> <span class="nb">str</span><span class="p">(</span><span class="n">color</span><span class="p">)</span> <span class="k">for</span> <span class="n">category</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">categories</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">colors</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">schema</span><span class="o">.</span><span class="n">ContinuousPalette</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="nb">float</span><span class="p">(</span><span class="n">number</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">color</span><span class="p">))</span> <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">colors</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">schema</span><span class="o">.</span><span class="n">NamedPalette</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">schema</span><span class="o">.</span><span class="n">Box</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">x0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">x1</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">y0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">y1</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">isa</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">schema</span><span class="o">.</span><span class="n">Point</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">x</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">y</span><span class="p">))</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_from_julia_array</span><span class="p">(</span><span class="n">julia_array</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="c1"># Only arrays of numbers and of strings become ``numpy`` arrays; anything else (a vector of vectors, of tuples, or</span>
+    <span class="c1"># of wrapped objects) becomes a list, whose entries are converted individually.</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_array_kind</span><span class="p">(</span><span class="n">julia_array</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"numbers"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">julia_array</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"strings"</span><span class="p">:</span>
+        <span class="c1"># Julia iterates a matrix column by column, so the entries are laid back out in that order.</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">julia_array</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">julia_array</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s2">"F"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">julia_array</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tree_to_julia</span><span class="p">(</span><span class="n">tree</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="c1"># A tree is given by Python as a SciPy linkage matrix. A numpy matrix doesn't say it is a tree, so this is called</span>
+    <span class="c1"># where a tree is expected, rather than by ``_to_julia``.</span>
+    <span class="k">if</span> <span class="n">tree</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="p">(</span><span class="n">DefaultValue</span><span class="p">,</span> <span class="n">AnyValue</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">tree</span>
+    <span class="k">return</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_hclust_from_linkage</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_given</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Collect the keyword arguments that were actually specified (for internal use).</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">)}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_optional_jl_obj</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="s2">"JlObject | DefaultValue"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The positional arguments to pass for an optional Julia struct: none when it is ``DEFAULT``, so that Julia uses its</span>
+<span class="sd">    default (for internal use).</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="k">else</span> <span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,)</span>
+
+
+<div class="viewcode-block" id="JlObject">
+<a class="viewcode-back" href="../../julia_import.html#somegraphspy.julia_import.JlObject">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">JlObject</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A Python base class for wrapping a Julia object.</span>
+
+<span class="sd">    Reading a field returns the matching Julia field, wrapping it in the Python class of its type (if there is one) and</span>
+<span class="sd">    converting Julia arrays to ``numpy`` arrays. Writing a field writes through to the Julia object, so Julia validates</span>
+<span class="sd">    the value immediately. Nested objects are shared rather than copied, exactly as they are in Julia; that is, after</span>
+<span class="sd">    ``configuration.figure = other.figure`` both configurations refer to the same figure configuration. Use ``copy`` if</span>
+<span class="sd">    you need an independent one.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">jl_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"jl_obj"</span><span class="p">,</span> <span class="n">jl_obj</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+        <span class="c1"># Only called for names that aren't real Python attributes, that is, for the (annotated) Julia fields. No Julia</span>
+        <span class="c1"># field starts with an underscore, and Python (and IPython, when deciding how to display something) probes for</span>
+        <span class="c1"># such names all the time, expecting an ``AttributeError`` rather than an error from Julia.</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getproperty</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="n">name</span><span class="p">)))</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exception</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-exception-caught</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exception</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"jl_obj"</span><span class="p">:</span>
+            <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># The Julia error is re-raised as a plain Python one holding just its text. Keeping the original would</span>
+            <span class="c1"># keep the Julia exception object (and through it the Python value that caused it) alive in the traceback,</span>
+            <span class="c1"># to be finalized only when the process exits, which crashes it.</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">jl</span><span class="o">.</span><span class="n">setproperty_b</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">jl</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exception</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-exception-caught</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exception</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__dir__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__dir__</span><span class="p">())</span> <span class="o">|</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">field</span><span class="p">)</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">typeof</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))})</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">string</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<div class="viewcode-block" id="JlObject.copy">
+<a class="viewcode-back" href="../../julia_import.html#somegraphspy.julia_import.JlObject.copy">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return an independent copy of the object, which shares nothing with the original.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">wrap_jl_object</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="JlObject.wrap_jl_object">
+<a class="viewcode-back" href="../../julia_import.html#somegraphspy.julia_import.JlObject.wrap_jl_object">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrap_jl_object</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">jl_obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Wrap a Julia object (for internal use).</span>
+<span class="sd">        """</span>
+        <span class="n">instance</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="n">JlObject</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="n">jl_obj</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">instance</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">register_jl_type</span><span class="p">(</span><span class="n">julia_type_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">python_class</span><span class="p">:</span> <span class="n">Type</span><span class="p">[</span><span class="n">JlObject</span><span class="p">]</span> <span class="o">|</span> <span class="n">Type</span><span class="p">[</span><span class="n">JlEnum</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Associate a Julia type with the Python class that wraps it (for internal use).</span>
+
+<span class="sd">    This is what allows reading a field of a wrapped object to return a wrapped object of the right class.</span>
+<span class="sd">    """</span>
+    <span class="n">PYTHON_CLASS_OF_JULIA_TYPE</span><span class="p">[</span><span class="n">julia_type_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">python_class</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 Weizmann Institute of Science.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

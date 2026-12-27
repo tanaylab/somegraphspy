@@ -1,0 +1,264 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somegraphspy.pages &mdash; SomeGraphs 0.2.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SomeGraphs
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SomeGraphs</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">somegraphspy.pages</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for somegraphspy.pages</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Write a graph as an HTML page, by filling a page template of SomeGraphs.js (see "Pages" in its usage page).</span>
+<span class="sd">``somegraphspy`` doesn't re-export these functions.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Set</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.export_driver</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_call</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">FontConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatmapGraph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaStruct</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"graph_placement_message"</span><span class="p">,</span> <span class="s2">"page_html"</span><span class="p">,</span> <span class="s2">"page_message"</span><span class="p">]</span>
+
+<span class="c1"># The escapes of the characters which JavaScript's ``JSON.stringify`` writes by a short escape.</span>
+<span class="n">_JSON_ESCAPES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'"'</span><span class="p">:</span> <span class="s1">'</span><span class="se">\\</span><span class="s1">"'</span><span class="p">,</span>
+    <span class="s2">"</span><span class="se">\\</span><span class="s2">"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\\\\</span><span class="s2">"</span><span class="p">,</span>
+    <span class="s2">"</span><span class="se">\b</span><span class="s2">"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">b"</span><span class="p">,</span>
+    <span class="s2">"</span><span class="se">\f</span><span class="s2">"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">f"</span><span class="p">,</span>
+    <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">n"</span><span class="p">,</span>
+    <span class="s2">"</span><span class="se">\r</span><span class="s2">"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">r"</span><span class="p">,</span>
+    <span class="s2">"</span><span class="se">\t</span><span class="s2">"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">t"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="page_message">
+<a class="viewcode-back" href="../../pages.html#somegraphspy.pages.page_message">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">page_message</span><span class="p">(</span><span class="n">wire</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The text of the page message of a value, from its ``wire`` form (see ``to_wire``): its JSON text, and its binary</span>
+<span class="sd">    buffers in base64. Each ``&lt;`` is written as its JSON escape, so the text can be in a script element.</span>
+<span class="sd">    """</span>
+    <span class="n">message</span><span class="p">,</span> <span class="n">buffers</span> <span class="o">=</span> <span class="n">wire</span>
+    <span class="n">buffers_json</span> <span class="o">=</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'"'</span> <span class="o">+</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'"'</span> <span class="k">for</span> <span class="n">buffer</span> <span class="ow">in</span> <span class="n">buffers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_script_text</span><span class="p">(</span><span class="s1">'{"message":'</span> <span class="o">+</span> <span class="n">message</span> <span class="o">+</span> <span class="s1">',"buffers":['</span> <span class="o">+</span> <span class="n">buffers_json</span> <span class="o">+</span> <span class="s2">"]}"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="graph_placement_message">
+<a class="viewcode-back" href="../../pages.html#somegraphspy.pages.graph_placement_message">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">graph_placement_message</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span><span class="p">,</span> <span class="n">graph_message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The page message of the placement of a heatmap ``graph`` of the schema, or ``None`` for a graph of another kind.</span>
+<span class="sd">    The export page places the graph, by the export driver's ``place_heatmap`` call of its ``graph_message`` (see</span>
+<span class="sd">    :py:func:`page_message`). The first call starts Chrome.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">HeatmapGraph</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">export_call</span><span class="p">(</span><span class="s2">"place_heatmap"</span><span class="p">,</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">graph_message</span><span class="p">)])</span>
+    <span class="k">return</span> <span class="n">reply</span><span class="p">[</span><span class="s2">"placement"</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="page_html">
+<a class="viewcode-back" href="../../pages.html#somegraphspy.pages.page_html">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">page_html</span><span class="p">(</span>
+    <span class="n">template</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span><span class="p">,</span>
+    <span class="n">graph_message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">placement_message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">notebook_part</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">plotly</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">bundle</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">pdf</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">subset</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">fonts_bytes</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The text of a page of a ``graph`` of the schema, which fills the ``template``. Each placeholder is replaced by its</span>
+<span class="sd">    value, as plain text. The page holds the ``graph_message`` (see :py:func:`page_message`), and the</span>
+<span class="sd">    ``placement_message`` of a heatmap graph, if given. A page given the texts of ``plotly``, the ``bundle``, the</span>
+<span class="sd">    ``pdf`` code and the ``subset`` code is standalone. It holds them, and the bytes of the fonts which the graph uses,</span>
+<span class="sd">    from the ``fonts_bytes`` by their URLs. A page given only some of these texts is an error. The page of a notebook</span>
+<span class="sd">    output holds the ``notebook_part`` at the start of its body, and a file holds nothing there.</span>
+<span class="sd">    """</span>
+    <span class="n">replacements</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_TITLE--&gt;"</span><span class="p">,</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">title</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_html_text</span><span class="p">(</span><span class="n">title</span><span class="p">)),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_BASE_PATH--&gt;"</span><span class="p">,</span> <span class="s2">"null"</span> <span class="k">if</span> <span class="n">base_path</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_script_text</span><span class="p">(</span><span class="n">_json_string</span><span class="p">(</span><span class="n">base_path</span><span class="p">))),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_GRAPH--&gt;"</span><span class="p">,</span> <span class="n">graph_message</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_PLACEMENT--&gt;"</span><span class="p">,</span> <span class="s2">"null"</span> <span class="k">if</span> <span class="n">placement_message</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">placement_message</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"&lt;!--SOMEGRAPHS_NOTEBOOK_PART--&gt;"</span><span class="p">,</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">notebook_part</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">notebook_part</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="n">scripts</span> <span class="o">=</span> <span class="p">(</span><span class="n">plotly</span><span class="p">,</span> <span class="n">bundle</span><span class="p">,</span> <span class="n">pdf</span><span class="p">,</span> <span class="n">subset</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">plotly</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">bundle</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">pdf</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">subset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">replacements</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"&lt;!--SOMEGRAPHS_PLOTLY--&gt;"</span><span class="p">,</span> <span class="n">plotly</span><span class="p">))</span>
+        <span class="n">replacements</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"&lt;!--SOMEGRAPHS_BUNDLE--&gt;"</span><span class="p">,</span> <span class="n">bundle</span><span class="p">))</span>
+        <span class="n">replacements</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"&lt;!--SOMEGRAPHS_PDF--&gt;"</span><span class="p">,</span> <span class="n">pdf</span><span class="p">))</span>
+        <span class="n">replacements</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"&lt;!--SOMEGRAPHS_SUBSET--&gt;"</span><span class="p">,</span> <span class="n">subset</span><span class="p">))</span>
+        <span class="n">replacements</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">"&lt;!--SOMEGRAPHS_FONTS--&gt;"</span><span class="p">,</span> <span class="n">_fonts_text</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">fonts_bytes</span> <span class="ow">or</span> <span class="p">{})))</span>
+    <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span><span class="n">script</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">script</span> <span class="ow">in</span> <span class="n">scripts</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a standalone page needs the texts of plotly, the bundle, the pdf code and the subset code"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">placeholder</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">replacements</span><span class="p">:</span>
+        <span class="n">template</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">placeholder</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">template</span></div>
+
+
+
+<span class="c1"># The fonts text of a standalone page: the bytes of each font which the ``graph`` bundles and its texts use, in base64,</span>
+<span class="c1"># by the font's URL. The fonts are in the order the graph bundles them, each URL once. The texts use the regular face</span>
+<span class="c1"># (the hover labels are in it), and the face of each ``FontConfiguration`` of the graph's configuration.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_fonts_text</span><span class="p">(</span><span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span><span class="p">,</span> <span class="n">fonts_bytes</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">faces</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)}</span>
+    <span class="n">_add_used_faces</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="n">graph</span><span class="o">.</span><span class="n">configuration</span><span class="p">)</span>
+    <span class="n">urls</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">entries</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">font</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">fonts</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">is_bold</span><span class="p">,</span> <span class="n">font</span><span class="o">.</span><span class="n">is_italic</span><span class="p">)</span> <span class="ow">in</span> <span class="n">faces</span> <span class="ow">and</span> <span class="n">font</span><span class="o">.</span><span class="n">url</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">urls</span><span class="p">:</span>
+            <span class="n">urls</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">url</span><span class="p">)</span>
+            <span class="n">font_text</span> <span class="o">=</span> <span class="n">_json_string</span><span class="p">(</span><span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">fonts_bytes</span><span class="p">[</span><span class="n">font</span><span class="o">.</span><span class="n">url</span><span class="p">])</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">))</span>
+            <span class="n">entries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_json_string</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">url</span><span class="p">)</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">font_text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_script_text</span><span class="p">(</span><span class="s2">"{"</span> <span class="o">+</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"}"</span><span class="p">)</span>  <span class="c1"># NOT F-STRING</span>
+
+
+<span class="c1"># Add the face (whether it is bold, and whether it is italic) of each ``FontConfiguration`` in a ``value`` of the schema</span>
+<span class="c1"># to the ``faces``.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_used_faces</span><span class="p">(</span><span class="n">faces</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]],</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">FontConfiguration</span><span class="p">):</span>
+        <span class="n">faces</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">value</span><span class="o">.</span><span class="n">is_bold</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">is_italic</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+            <span class="n">_add_used_faces</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="n">element</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">__match_args__</span><span class="p">:</span>
+            <span class="n">_add_used_faces</span><span class="p">(</span><span class="n">faces</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
+
+
+<span class="c1"># The JSON text of a string, as JavaScript's ``JSON.stringify`` writes it: ``"``, ``\`` and the control characters are</span>
+<span class="c1"># escaped, and every other character is as it is.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_json_string</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'"'</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">character</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
+        <span class="n">escape</span> <span class="o">=</span> <span class="n">_JSON_ESCAPES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">character</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">escape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">escape</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">character</span> <span class="o">&lt;</span> <span class="s2">" "</span><span class="p">:</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\\</span><span class="s2">u</span><span class="si">{</span><span class="nb">ord</span><span class="p">(</span><span class="n">character</span><span class="p">)</span><span class="si">:</span><span class="s2">04x</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">character</span><span class="p">)</span>
+    <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'"'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+
+
+<span class="c1"># A JSON text which can be in a script element: each ``&lt;`` is written as its JSON escape.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_script_text</span><span class="p">(</span><span class="n">json_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">json_text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&lt;"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">u003c"</span><span class="p">)</span>
+
+
+<span class="c1"># A text which can be in an HTML element: ``&amp;``, ``&lt;`` and ``&gt;`` are written as their entities.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_html_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&amp;"</span><span class="p">,</span> <span class="s2">"&amp;amp;"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&lt;"</span><span class="p">,</span> <span class="s2">"&amp;lt;"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&gt;"</span><span class="p">,</span> <span class="s2">"&amp;gt;"</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 Weizmann Institute of Science.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

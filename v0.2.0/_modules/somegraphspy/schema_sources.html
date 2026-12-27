@@ -1,0 +1,674 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somegraphspy.schema_sources &mdash; SomeGraphs 0.2.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SomeGraphs
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SomeGraphs</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">somegraphspy.schema_sources</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for somegraphspy.schema_sources</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">The bodies of the kind-neutral puts, gets, copies and visits of the generated module of the schema (see "Sinks and puts"</span>
+<span class="sd">in the usage page of somegraphsts). A put takes data in hand and writes it into its sinks. It never reads a data source.</span>
+
+<span class="sd">The generated module has the functions themselves (e.g. ``put_vector_data``), and their sink types (e.g.</span>
+<span class="sd">``VectorDataSinks``). Each function checks its arguments, and calls its body, which a method of</span>
+<span class="sd">:py:obj:`SchemaSourcesBodies` does. ``somegraphspy`` sets them as part of the code of its graph operations when it is</span>
+<span class="sd">imported (see ``graph_operations``).</span>
+
+<span class="sd">A sink is a view of a graph, which its ``..._fields`` methods (e.g. ``graph.x_axis_vector_fields()``) return, a half of</span>
+<span class="sd">a view, a side of a heatmap, or a leaf. The views hold no data of their own. They reference the graph's own structs, so</span>
+<span class="sd">writing into them changes the graph.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EllipsisType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyContainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnyLeaf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnySink</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrangementData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigurationContainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigurationLeaf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataLeaf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatmapSide</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">HoverFormat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">LegendConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixDataFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixDataLeaf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixDataSinks</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverLine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverTexts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixHoverValues</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixNames</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixTitledData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">PartFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemaStruct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SidePlacement</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sinks</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfigurationFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tree</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorDataFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorDataLeaf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorDataSinks</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorFields</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorHoverLine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorHoverTexts</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorHoverValues</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorOnlyData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorTitledData</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SchemaSourcesBodies"</span><span class="p">]</span>
+
+<span class="c1"># A struct of the schema, whose clone is of its own class.</span>
+<span class="n">_Struct</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_Struct"</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="n">SchemaStruct</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SchemaSourcesBodies</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The bodies of the puts, gets, copies and visits of the generated module of the schema. Each is given the arguments</span>
+<span class="sd">    which the function checked, so it checks only what it can't know before it walks the sinks (e.g. a sink of a matrix</span>
+<span class="sd">    given to a put of a value per entity).</span>
+<span class="sd">    """</span>
+
+<div class="viewcode-block" id="SchemaSourcesBodies.visit_data_sinks">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.visit_data_sinks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_data_sinks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">DataLeaf</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``visit_data_sinks``."""</span>
+        <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">DataLeaf</span><span class="p">):</span>
+                <span class="n">visitor</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.visit_configuration_sinks">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.visit_configuration_sinks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_configuration_sinks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ConfigurationLeaf</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``visit_configuration_sinks``."""</span>
+        <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">ConfigurationLeaf</span><span class="p">):</span>
+                <span class="n">visitor</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.visit_graph_parts">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.visit_graph_parts">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_graph_parts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="n">Sinks</span> <span class="o">|</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The body of ``visit_graph_parts``. The walk doesn't go into a ``LegendConfiguration`` either. For example, this</span>
+<span class="sd">        hides every legend of a graph:</span>
+
+<span class="sd">        .. code-block:: python</span>
+
+<span class="sd">            def hide_legend(part: Any) -&gt; None:</span>
+<span class="sd">                if isinstance(part, ColorsConfiguration | SizesConfiguration | LinesGraphConfiguration):</span>
+<span class="sd">                    part.legend = LegendConfiguration()</span>
+
+<span class="sd">            visit_graph_parts(hide_legend, graph)</span>
+<span class="sd">        """</span>
+        <span class="n">visited</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">_sinks_collection</span><span class="p">(</span><span class="n">target</span><span class="p">):</span>
+            <span class="n">_visit_part</span><span class="p">(</span><span class="n">visitor</span><span class="p">,</span> <span class="n">part</span><span class="p">,</span> <span class="n">visited</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_vector_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_vector_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_data</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span>
+        <span class="n">value_per_entry</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">hover_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EllipsisType</span><span class="p">,</span>
+        <span class="n">hover_format</span><span class="p">:</span> <span class="n">HoverFormat</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">is_hovered</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_vector_data``."""</span>
+        <span class="n">line_title</span> <span class="o">=</span> <span class="n">title</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">hover_title</span><span class="p">,</span> <span class="n">EllipsisType</span><span class="p">)</span> <span class="k">else</span> <span class="n">hover_title</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorTitledData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="n">value_per_entry</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorOnlyData</span><span class="p">):</span>
+                <span class="c1"># The values of a data-only view have no title, so the title only titles the hover line of the entities.</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="n">value_per_entry</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">is_hovered</span><span class="p">:</span>
+                    <span class="n">_add_vector_hover_line</span><span class="p">(</span>
+                        <span class="n">leaf</span><span class="p">,</span> <span class="n">VectorHoverValues</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="n">value_per_entry</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">line_title</span><span class="p">,</span> <span class="n">hover_format</span><span class="o">=</span><span class="n">hover_format</span><span class="p">)</span>
+                    <span class="p">)</span>
+            <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">ArrangementData</span><span class="p">):</span>
+                <span class="c1"># The arrangement of a heatmap side is written through its own views (its groups, its subgroups).</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_vector_names_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_vector_names_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_names_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">name_per_entry</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_vector_names_data``."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+                <span class="n">_put_entities_names</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">name_per_entry</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.get_vector_names_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.get_vector_names_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_vector_names_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``get_vector_names_data``."""</span>
+        <span class="n">names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+                <span class="n">names</span> <span class="o">=</span> <span class="n">_merged_names</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">leaf</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">names</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_vector_mask_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_vector_mask_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_mask_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">is_shown_per_entry</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_vector_mask_data``."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">mask</span> <span class="o">=</span> <span class="n">is_shown_per_entry</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_vector_order_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_vector_order_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_order_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">[</span><span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_vector_order_data``."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">order</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_vector_tree_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_vector_tree_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_vector_tree_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">hclust</span><span class="p">:</span> <span class="n">Tree</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_vector_tree_data``."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">ArrangementData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">hclust</span> <span class="o">=</span> <span class="n">hclust</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_matrix_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_matrix_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_matrix_data</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">,</span>
+        <span class="n">value_per_row_per_column</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">hover_title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EllipsisType</span><span class="p">,</span>
+        <span class="n">hover_format</span><span class="p">:</span> <span class="n">HoverFormat</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_matrix_data``."""</span>
+        <span class="n">line_title</span> <span class="o">=</span> <span class="n">title</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">hover_title</span><span class="p">,</span> <span class="n">EllipsisType</span><span class="p">)</span> <span class="k">else</span> <span class="n">hover_title</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixTitledData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">matrix</span> <span class="o">=</span> <span class="n">value_per_row_per_column</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">title</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixEntitiesData</span><span class="p">):</span>
+                <span class="n">_add_matrix_hover_line</span><span class="p">(</span>
+                    <span class="n">leaf</span><span class="p">,</span>
+                    <span class="n">MatrixHoverValues</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="n">value_per_row_per_column</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">line_title</span><span class="p">,</span> <span class="n">hover_format</span><span class="o">=</span><span class="n">hover_format</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't put a value per matrix entry into a vector sink: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_matrix_names_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_matrix_names_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_matrix_names_data</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name_per_row</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">],</span> <span class="n">name_per_column</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_matrix_names_data``."""</span>
+        <span class="k">for</span> <span class="n">data_fields</span> <span class="ow">in</span> <span class="n">_matrix_data_fields</span><span class="p">(</span><span class="n">sinks</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">):</span>
+            <span class="n">_put_entities_names</span><span class="p">(</span><span class="n">data_fields</span><span class="o">.</span><span class="n">rows_entities</span><span class="p">,</span> <span class="n">name_per_row</span><span class="p">)</span>
+            <span class="n">_put_entities_names</span><span class="p">(</span><span class="n">data_fields</span><span class="o">.</span><span class="n">columns_entities</span><span class="p">,</span> <span class="n">name_per_column</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.get_matrix_names_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.get_matrix_names_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_matrix_names_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MatrixNames</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``get_matrix_names_data``."""</span>
+        <span class="n">name_per_row</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">name_per_column</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">data_fields</span> <span class="ow">in</span> <span class="n">_matrix_data_fields</span><span class="p">(</span><span class="n">sinks</span><span class="p">,</span> <span class="s2">"get the names of"</span><span class="p">):</span>
+            <span class="n">name_per_row</span> <span class="o">=</span> <span class="n">_merged_names</span><span class="p">(</span><span class="n">name_per_row</span><span class="p">,</span> <span class="n">data_fields</span><span class="o">.</span><span class="n">rows_entities</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+            <span class="n">name_per_column</span> <span class="o">=</span> <span class="n">_merged_names</span><span class="p">(</span><span class="n">name_per_column</span><span class="p">,</span> <span class="n">data_fields</span><span class="o">.</span><span class="n">columns_entities</span><span class="o">.</span><span class="n">names</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">MatrixNames</span><span class="p">(</span><span class="n">name_per_row</span><span class="o">=</span><span class="n">name_per_row</span><span class="p">,</span> <span class="n">name_per_column</span><span class="o">=</span><span class="n">name_per_column</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_entities_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_entities_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_entities_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">VectorEntitiesData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_entities_data``."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">VectorEntitiesData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">names</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">names</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">hover_lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">source</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">]</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">mask</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">mask</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">order</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_arrangement_data">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_arrangement_data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_arrangement_data</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">ArrangementData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``put_arrangement_data``."""</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">put_into</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">ArrangementData</span><span class="p">):</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">hclust</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">hclust</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">groups</span><span class="p">)</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">subgroups</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">subgroups</span><span class="p">)</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">order_by</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">order_by</span><span class="p">)</span>
+                <span class="n">leaf</span><span class="o">.</span><span class="n">arrange_by</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">arrange_by</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">leaf</span><span class="p">,</span> <span class="n">MatrixDataLeaf</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">visit_data_sinks</span><span class="p">(</span><span class="n">put_into</span><span class="p">,</span> <span class="n">sinks</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.put_placement">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.put_placement">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">put_placement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">SidePlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The body of ``put_placement``. It clears the inputs of the side which computed its own placement: the</span>
+<span class="sd">        ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration (the sources are inferred</span>
+<span class="sd">        from the given order and tree instead), the ``arrange_by`` matrix of its arrangement (which nothing is clustered</span>
+<span class="sd">        by), the ``order_by`` values of its arrangement (which the order replaces), and its groups if its ``groups_gap``</span>
+<span class="sd">        is 0, and likewise its subgroups if its ``subgroups_gap`` is 0 (groups which are drawn as gaps are kept).</span>
+<span class="sd">        """</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+        <span class="n">data</span><span class="o">.</span><span class="n">entities</span><span class="o">.</span><span class="n">order</span> <span class="o">=</span> <span class="n">placement</span><span class="o">.</span><span class="n">order</span>
+
+        <span class="n">arrangement</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">arrangement</span>
+        <span class="n">arrangement</span><span class="o">.</span><span class="n">hclust</span> <span class="o">=</span> <span class="n">placement</span><span class="o">.</span><span class="n">hclust</span>
+        <span class="n">arrangement</span><span class="o">.</span><span class="n">order_by</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">arrangement</span><span class="o">.</span><span class="n">arrange_by</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">configuration</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">configuration</span><span class="p">()</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">tree_source</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">order_source</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">linkage</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">configuration</span><span class="o">.</span><span class="n">metric</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">configuration</span><span class="o">.</span><span class="n">groups_gap</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">arrangement</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">configuration</span><span class="o">.</span><span class="n">subgroups_gap</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">arrangement</span><span class="o">.</span><span class="n">subgroups</span><span class="o">.</span><span class="n">vector</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.copy_entities">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.copy_entities">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy_entities</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``copy_entities``."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">put_entities_data</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">data</span><span class="p">()</span><span class="o">.</span><span class="n">entities</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.copy_arrangement">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.copy_arrangement">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy_arrangement</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``copy_arrangement``."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">put_arrangement_data</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">.</span><span class="n">data</span><span class="p">()</span><span class="o">.</span><span class="n">arrangement</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.copy_annotations">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.copy_annotations">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy_annotations</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The body of ``copy_annotations``. Each annotation is a new struct, which shares the arrays of the source's.</span>
+<span class="sd">        """</span>
+        <span class="n">destination_data</span> <span class="o">=</span> <span class="n">destination</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+        <span class="n">source_data</span> <span class="o">=</span> <span class="n">source</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+        <span class="n">destination_data</span><span class="o">.</span><span class="n">annotations</span> <span class="o">=</span> <span class="p">[</span><span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">annotation</span><span class="p">)</span> <span class="k">for</span> <span class="n">annotation</span> <span class="ow">in</span> <span class="n">source_data</span><span class="o">.</span><span class="n">annotations</span><span class="p">]</span>
+        <span class="n">destination_data</span><span class="o">.</span><span class="n">annotations_order</span> <span class="o">=</span> <span class="n">source_data</span><span class="o">.</span><span class="n">annotations_order</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.copy_configuration">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.copy_configuration">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy_configuration</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The body of ``copy_configuration``. The side's configuration becomes a clone of the source's."""</span>
+        <span class="n">configuration</span> <span class="o">=</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">configuration</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">destination</span><span class="o">.</span><span class="n">is_rows</span><span class="p">:</span>
+            <span class="n">destination</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="n">configuration</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">destination</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="n">configuration</span></div>
+
+
+<div class="viewcode-block" id="SchemaSourcesBodies.copy_side">
+<a class="viewcode-back" href="../../schema_sources.html#somegraphspy.schema_sources.SchemaSourcesBodies.copy_side">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">copy_side</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">destination</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">placement</span><span class="p">:</span> <span class="n">SidePlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The body of ``copy_side``. The ``placement`` is the source's (its :py:obj:`HeatmapSide.placement`), as it was</span>
+<span class="sd">        before the copy. When both sides are in one graph, the copy changes the source's graph too, so take its</span>
+<span class="sd">        placement first.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">copy_entities</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">copy_arrangement</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">copy_annotations</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">copy_configuration</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">destination</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">put_placement</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">placement</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="c1"># A clone of a value of a struct of the schema, which shares its data. Every struct which it holds is a new value of its</span>
+<span class="c1"># class, and so is every list of structs. Every other array, and every matrix, is the value's own. Each new struct</span>
+<span class="c1"># checks its fields, as its constructor does.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_clone_sharing_data</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">_Struct</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Struct</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)(</span><span class="o">**</span><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_cloned_field</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">__match_args__</span><span class="p">})</span>
+
+
+<span class="c1"># The value of a field of a clone which shares the data (see ``_clone_sharing_data``).</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_cloned_field</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_clone_sharing_data</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">_cloned_field</span><span class="p">(</span><span class="n">element</span><span class="p">)</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">value</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="c1"># Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines</span>
+<span class="c1"># is a new one, since a list in a graph is never changed in place.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_vector_hover_line</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="n">VectorHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">_check_hover_line_size</span><span class="p">(</span><span class="n">_vector_hover_line_size</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">_vector_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+    <span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">,</span> <span class="n">line</span><span class="p">]</span>
+
+
+<span class="c1"># Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_add_matrix_hover_line</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="n">MatrixEntitiesData</span><span class="p">,</span> <span class="n">line</span><span class="p">:</span> <span class="n">MatrixHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">_check_hover_line_size</span><span class="p">(</span><span class="n">_matrix_hover_line_size</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">_matrix_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+    <span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">entities</span><span class="o">.</span><span class="n">hover_lines</span><span class="p">,</span> <span class="n">line</span><span class="p">]</span>
+
+
+<span class="c1"># Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_hover_line_size</span><span class="p">(</span><span class="n">existing_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="n">added_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">added_size</span> <span class="o">!=</span> <span class="n">existing_size</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"invalid size of added hovers: </span><span class="si">{</span><span class="n">added_size</span><span class="si">}</span><span class="se">\n</span><span class="s2">is different from size of existing hovers: </span><span class="si">{</span><span class="n">existing_size</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+
+<span class="c1"># The number of entities of a vector hover line.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_vector_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="n">VectorHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">VectorHoverTexts</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">texts</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">VectorHoverValues</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+
+
+<span class="c1"># The size of a matrix hover line, as ``rows x columns``.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_matrix_hover_line_size</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="n">MatrixHoverLine</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">MatrixHoverTexts</span><span class="p">):</span>
+        <span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">texts</span><span class="o">.</span><span class="n">shape</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">MatrixHoverValues</span><span class="p">)</span>
+        <span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">columns</span><span class="si">}</span><span class="s2">"</span>
+
+
+<span class="c1"># Each leaf which the ``sinks`` reach, once, in the order they are reached.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sinks_leaves</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnyLeaf</span><span class="p">]:</span>
+    <span class="n">leaves</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">AnyLeaf</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">_sinks_collection</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sink_leaves</span><span class="p">(</span><span class="n">sink</span><span class="p">):</span>
+            <span class="n">leaves</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">leaf</span><span class="p">),</span> <span class="n">leaf</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">leaves</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+
+
+<span class="c1"># The leaves of one ``sink``.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sink_leaves</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">AnySink</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnyLeaf</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">AnyLeaf</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">leaf</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">_sink_parts</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">_sink_leaves</span><span class="p">(</span><span class="n">part</span><span class="p">)]</span>
+
+
+<span class="c1"># The sinks which a ``sink`` other than a leaf holds. A view holds its data half and its configuration half. A data half</span>
+<span class="c1"># holds its values and its entities, and a matrix one only those of its entries. A configuration half holds its</span>
+<span class="c1"># configuration, whose scale is the one inside it. A side of a heatmap holds its entities and its arrangement, but not</span>
+<span class="c1"># its annotations, which are roles of their own.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sink_parts</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">AnyContainer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">sink</span><span class="o">.</span><span class="n">data</span><span class="p">()</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">data</span><span class="o">.</span><span class="n">entities</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">arrangement</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">sink</span><span class="o">.</span><span class="n">configuration</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">MatrixDataFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">sink</span><span class="o">.</span><span class="n">entities</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">AxisConfigurationFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">axis</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">ColorsConfigurationFields</span> <span class="o">|</span> <span class="n">MatrixConfigurationFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">colors</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">SizesConfigurationFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">sink</span><span class="o">.</span><span class="n">sizes</span><span class="p">]</span>
+    <span class="k">raise</span> <span class="n">_not_a_sink_error</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span>
+
+
+<span class="c1"># Call the ``visitor`` on a ``part`` of a graph and on the structs it holds (see ``visit_graph_parts``), unless it was</span>
+<span class="c1"># already ``visited``. The ``visited`` parts are kept by their ``id``, which also keeps them alive during the walk.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_visit_part</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">part</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">visited</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">id</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">visited</span><span class="p">:</span>
+        <span class="n">visited</span><span class="p">[</span><span class="nb">id</span><span class="p">(</span><span class="n">part</span><span class="p">)]</span> <span class="o">=</span> <span class="n">part</span>
+        <span class="n">visitor</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">held_part</span> <span class="ow">in</span> <span class="n">_held_parts</span><span class="p">(</span><span class="n">part</span><span class="p">):</span>
+            <span class="n">_visit_part</span><span class="p">(</span><span class="n">visitor</span><span class="p">,</span> <span class="n">held_part</span><span class="p">,</span> <span class="n">visited</span><span class="p">)</span>
+
+
+<span class="c1"># The structs which a ``part`` of a graph holds, which the walk goes into: none for a leaf or a legend, which the</span>
+<span class="c1"># visitor handles whole, the structs which the fields of a struct hold (directly or in a list), or the sinks which a</span>
+<span class="c1"># view holds.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_held_parts</span><span class="p">(</span><span class="n">part</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">AnyLeaf</span> <span class="o">|</span> <span class="n">LegendConfiguration</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">held_part</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">part</span><span class="o">.</span><span class="n">__match_args__</span> <span class="k">for</span> <span class="n">held_part</span> <span class="ow">in</span> <span class="n">_field_structs</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">name</span><span class="p">))]</span>
+    <span class="k">return</span> <span class="n">_sink_parts</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+
+
+<span class="c1"># The structs which the value of a field holds: the value itself if it is a struct, or its structs if it is a list.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_field_structs</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SchemaStruct</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">element</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">SchemaStruct</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="c1"># The data halves of the matrix views among the ``sinks``. The ``what`` names what is done to their rows and columns,</span>
+<span class="c1"># for the error of a vector sink. Configurations and the leaves of a matrix are ignored, since they have no rows or</span>
+<span class="c1"># columns.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_matrix_data_fields</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">MatrixDataFields</span><span class="p">]:</span>
+    <span class="n">data_fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MatrixDataFields</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">sink</span> <span class="ow">in</span> <span class="n">_sinks_collection</span><span class="p">(</span><span class="n">sinks</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">MatrixFields</span><span class="p">):</span>
+            <span class="n">data_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sink</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">MatrixDataFields</span><span class="p">):</span>
+            <span class="n">data_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">HeatmapSide</span> <span class="o">|</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">VectorDataLeaf</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't </span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> the rows and columns of a vector sink: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">ConfigurationContainer</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">_not_a_sink_error</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">data_fields</span>
+
+
+<span class="c1"># The ``sinks`` as a sequence: a single sink (or a graph) on its own.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sinks_collection</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span> <span class="o">|</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sinks</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">sinks</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">sinks</span><span class="p">]</span>
+
+
+<span class="c1"># The error of a ``sink`` which isn't one: a part, or any other value.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_not_a_sink_error</span><span class="p">(</span><span class="n">sink</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sink</span><span class="p">,</span> <span class="n">PartFields</span><span class="p">):</span>
+        <span class="k">return</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a part isn't a sink, so give one of its roles or its entities: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"not a sink: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">sink</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="c1"># The names of entities reached by several sinks, which must agree. Entities with no names don't count.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_merged_names</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">other_names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">names</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">other_names</span>
+    <span class="k">if</span> <span class="n">other_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">other_names</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the sinks have entities with different names"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">names</span>
+
+
+<span class="c1"># The error of a matrix ``leaf`` given to a put of a value per entity.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_matrix_sink_error</span><span class="p">(</span><span class="n">leaf</span><span class="p">:</span> <span class="n">DataLeaf</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">return</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"can't put a value per entity into a matrix sink: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">leaf</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="c1"># Name the ``entities``, unless they already have other names.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_put_entities_names</span><span class="p">(</span><span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span><span class="p">,</span> <span class="n">name_per_entry</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">entities</span><span class="o">.</span><span class="n">names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">name_per_entry</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"the names: </span><span class="si">{</span><span class="n">_names_text</span><span class="p">(</span><span class="n">name_per_entry</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"differ from the names the entities already have: </span><span class="si">{</span><span class="n">_names_text</span><span class="p">(</span><span class="n">entities</span><span class="o">.</span><span class="n">names</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">entities</span><span class="o">.</span><span class="n">names</span> <span class="o">=</span> <span class="n">name_per_entry</span>
+
+
+<span class="c1"># Some names as a JSON array, for errors.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_names_text</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">names</span><span class="p">)])</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 Weizmann Institute of Science.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

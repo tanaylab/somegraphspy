@@ -1,0 +1,816 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>somegraphspy.sources &mdash; SomeGraphs 0.2.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SomeGraphs
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../readme.html">README</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../API.html">API</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SomeGraphs</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">somegraphspy.sources</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for somegraphspy.sources</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+<span class="sd">Data source views into the graphs. See the Julia</span>
+<span class="sd">:jl:`documentation &lt;sources.html&gt;` for details.</span>
+
+<span class="sd">A view bundles the parts of a graph that one source of data fills: the values of one role, the entities they belong to,</span>
+<span class="sd">and the configuration they are shown by. The views are obtained from a graph by its ``..._fields`` methods (e.g.,</span>
+<span class="sd">``graph.x_axis_vector_fields()``), which mirror the Julia accessor functions. A source is any Python function writing</span>
+<span class="sd">into a view. It works on any graph and any role that offers the same kind of view. The views hold no data of their own.</span>
+<span class="sd">They reference the graph's own objects, so writing into them changes the graph.</span>
+<span class="sd">"""</span>
+
+<span class="c1"># pylint: disable=duplicate-code</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.heatmaps</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatmapSideConfiguration</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.heatmaps</span><span class="w"> </span><span class="kn">import</span> <span class="n">HeatmapSideData</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ArrangementData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">AxisConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoolsVector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColorsConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">Graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">HoverFormat</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntegersVector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinkageMatrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatrixTitledData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">NumbersMatrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">NumbersVector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScaleConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">SidePlacement</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizesConfiguration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">StringsVector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorEntitiesData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorOnlyData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">VectorTitledData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultValue</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">JlObject</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_from_julia</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_given</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_to_julia</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_tree_to_julia</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">jl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_jl_type</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"AnyContainer"</span><span class="p">,</span>
+    <span class="s2">"AnyLeaf"</span><span class="p">,</span>
+    <span class="s2">"AnySink"</span><span class="p">,</span>
+    <span class="s2">"AxisConfigurationFields"</span><span class="p">,</span>
+    <span class="s2">"AxisVectorFields"</span><span class="p">,</span>
+    <span class="s2">"ColorsConfigurationFields"</span><span class="p">,</span>
+    <span class="s2">"ColorsVectorFields"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationContainer"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationLeaf"</span><span class="p">,</span>
+    <span class="s2">"ConfigurationSink"</span><span class="p">,</span>
+    <span class="s2">"DataContainer"</span><span class="p">,</span>
+    <span class="s2">"DataLeaf"</span><span class="p">,</span>
+    <span class="s2">"DataSink"</span><span class="p">,</span>
+    <span class="s2">"HeatmapSide"</span><span class="p">,</span>
+    <span class="s2">"MatrixConfigurationFields"</span><span class="p">,</span>
+    <span class="s2">"MatrixDataFields"</span><span class="p">,</span>
+    <span class="s2">"MatrixDataLeaf"</span><span class="p">,</span>
+    <span class="s2">"MatrixDataSinks"</span><span class="p">,</span>
+    <span class="s2">"MatrixFields"</span><span class="p">,</span>
+    <span class="s2">"PartFields"</span><span class="p">,</span>
+    <span class="s2">"Sinks"</span><span class="p">,</span>
+    <span class="s2">"SizesConfigurationFields"</span><span class="p">,</span>
+    <span class="s2">"SizesVectorFields"</span><span class="p">,</span>
+    <span class="s2">"VectorDataFields"</span><span class="p">,</span>
+    <span class="s2">"VectorDataLeaf"</span><span class="p">,</span>
+    <span class="s2">"VectorDataSinks"</span><span class="p">,</span>
+    <span class="s2">"VectorFields"</span><span class="p">,</span>
+    <span class="s2">"fill_annotations"</span><span class="p">,</span>
+    <span class="s2">"fill_arrangement"</span><span class="p">,</span>
+    <span class="s2">"fill_configuration"</span><span class="p">,</span>
+    <span class="s2">"fill_entities"</span><span class="p">,</span>
+    <span class="s2">"fill_placement"</span><span class="p">,</span>
+    <span class="s2">"fill_side"</span><span class="p">,</span>
+    <span class="s2">"get_matrix_names_data"</span><span class="p">,</span>
+    <span class="s2">"get_vector_names_data"</span><span class="p">,</span>
+    <span class="s2">"put_matrix_data"</span><span class="p">,</span>
+    <span class="s2">"put_matrix_names_data"</span><span class="p">,</span>
+    <span class="s2">"put_vector_data"</span><span class="p">,</span>
+    <span class="s2">"put_vector_mask_data"</span><span class="p">,</span>
+    <span class="s2">"put_vector_names_data"</span><span class="p">,</span>
+    <span class="s2">"put_vector_order_data"</span><span class="p">,</span>
+    <span class="s2">"put_vector_tree_data"</span><span class="p">,</span>
+    <span class="s2">"visit_configuration_sinks"</span><span class="p">,</span>
+    <span class="s2">"visit_data_sinks"</span><span class="p">,</span>
+    <span class="s2">"visit_graph_parts"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="VectorDataFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.VectorDataFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VectorDataFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The data half of a data source view: the values of one role of a graph and the entities these values belong to. See</span>
+<span class="sd">    the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorDataFields&gt;`</span>
+<span class="sd">    for details.</span>
+
+<span class="sd">    A source which only writes values, a title and hovers takes one of these. The ``data`` of every</span>
+<span class="sd">    :py:obj:`VectorFields` is one, and so is a view of a role that has no configuration (the groups of the rows of a</span>
+<span class="sd">    heatmap), so such a source applies to all of them alike.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The values of the role. The values of a view of a heatmap side's groups, subgroups or order have no title.</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">VectorOnlyData</span>
+    <span class="c1">#: The entities the values belong to (shared with the other roles of the same entities).</span>
+    <span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"VectorDataFields"</span><span class="p">,</span> <span class="n">VectorDataFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="MatrixDataFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.MatrixDataFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MatrixDataFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The data half of a :py:obj:`MatrixFields` data source view: the entries of a heatmap, its cells, and the entities of</span>
+<span class="sd">    each of its two axes. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixDataFields&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The values of the entries.</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n">MatrixTitledData</span>
+    <span class="c1">#: The cells the values belong to.</span>
+    <span class="n">entities</span><span class="p">:</span> <span class="n">MatrixEntitiesData</span>
+    <span class="c1">#: The rows the values are indexed by (shared with the other roles of the rows).</span>
+    <span class="n">rows_entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span>
+    <span class="c1">#: The columns the values are indexed by (shared with the other roles of the columns).</span>
+    <span class="n">columns_entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"MatrixDataFields"</span><span class="p">,</span> <span class="n">MatrixDataFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="AxisConfigurationFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.AxisConfigurationFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AxisConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The configuration half of an :py:obj:`AxisVectorFields` data source view. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AxisConfigurationFields&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The axis the values are shown along.</span>
+    <span class="n">axis</span><span class="p">:</span> <span class="n">AxisConfiguration</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"AxisConfigurationFields"</span><span class="p">,</span> <span class="n">AxisConfigurationFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="ColorsConfigurationFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.ColorsConfigurationFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ColorsConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The configuration half of a :py:obj:`ColorsVectorFields` data source view. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ColorsConfigurationFields&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The scale of the colors configuration, which scales the values.</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">ScaleConfiguration</span>
+    <span class="c1">#: How the values are colored.</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="n">ColorsConfiguration</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"ColorsConfigurationFields"</span><span class="p">,</span> <span class="n">ColorsConfigurationFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="SizesConfigurationFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.SizesConfigurationFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SizesConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The configuration half of a :py:obj:`SizesVectorFields` data source view. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.SizesConfigurationFields&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The scale of the sizes configuration, which scales the values.</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">ScaleConfiguration</span>
+    <span class="c1">#: How the values are sized.</span>
+    <span class="n">sizes</span><span class="p">:</span> <span class="n">SizesConfiguration</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"SizesConfigurationFields"</span><span class="p">,</span> <span class="n">SizesConfigurationFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="MatrixConfigurationFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.MatrixConfigurationFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MatrixConfigurationFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The configuration half of a :py:obj:`MatrixFields` data source view. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixConfigurationFields&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The scale of the colors configuration, which scales the entries.</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">ScaleConfiguration</span>
+    <span class="c1">#: How the entries are colored.</span>
+    <span class="n">colors</span><span class="p">:</span> <span class="n">ColorsConfiguration</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"MatrixConfigurationFields"</span><span class="p">,</span> <span class="n">MatrixConfigurationFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="VectorFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.VectorFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VectorFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A data source view of one role of a graph whose entities are a vector: the ``data`` and the ``configuration``. See</span>
+<span class="sd">    the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorFields&gt;`</span>
+<span class="sd">    for details.</span>
+
+<span class="sd">    A function writing into such a view fills the role from some source of data, and works the same on the X</span>
+<span class="sd">    coordinates of points, the values of bars, the colors of either, and so on. The ``configuration`` says what kind of</span>
+<span class="sd">    view this is: an :py:obj:`AxisConfigurationFields` for values shown along an axis (:py:obj:`AxisVectorFields`), a</span>
+<span class="sd">    :py:obj:`ColorsConfigurationFields` for values shown as colors (:py:obj:`ColorsVectorFields`), or a</span>
+<span class="sd">    :py:obj:`SizesConfigurationFields` for values shown as sizes (:py:obj:`SizesVectorFields`).</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The values of the role and the entities they belong to.</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">VectorDataFields</span>
+    <span class="c1">#: How the values are shown.</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">AxisConfigurationFields</span> <span class="o">|</span> <span class="n">ColorsConfigurationFields</span> <span class="o">|</span> <span class="n">SizesConfigurationFields</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"VectorFields"</span><span class="p">,</span> <span class="n">VectorFields</span><span class="p">)</span>
+
+<span class="c1">#: A :py:obj:`VectorFields` view of values shown along an axis; its ``configuration`` is an</span>
+<span class="c1">#: :py:obj:`AxisConfigurationFields`.</span>
+<span class="n">AxisVectorFields</span> <span class="o">=</span> <span class="n">VectorFields</span>
+
+<span class="c1">#: A :py:obj:`VectorFields` view of values shown as colors; its ``configuration`` is a</span>
+<span class="c1">#: :py:obj:`ColorsConfigurationFields`.</span>
+<span class="n">ColorsVectorFields</span> <span class="o">=</span> <span class="n">VectorFields</span>
+
+<span class="c1">#: A :py:obj:`VectorFields` view of values shown as sizes; its ``configuration`` is a</span>
+<span class="c1">#: :py:obj:`SizesConfigurationFields`.</span>
+<span class="n">SizesVectorFields</span> <span class="o">=</span> <span class="n">VectorFields</span>
+
+
+<div class="viewcode-block" id="PartFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.PartFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PartFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A data source view of one part of a graph built from several such parts (a series of bars, a line, a distribution),</span>
+<span class="sd">    identified by its (1-based) ``index`` in the ``graph``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.PartFields&gt;`</span>
+<span class="sd">    for details.</span>
+
+<span class="sd">    The fields of the part's ``data`` (its ``name``, ``hover``, ``color``, ...) are also fields of the view, and so is</span>
+<span class="sd">    its ``entities``, whatever the part calls them (the ``bars`` of a series, the ``points`` of a line). The roles of</span>
+<span class="sd">    the part are :py:obj:`AxisVectorFields` views along the matching axis of the graph: the ``values`` of a series of</span>
+<span class="sd">    bars or a distribution, the ``x`` and ``y`` of a line.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The graph the part belongs to.</span>
+    <span class="n">graph</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="c1">#: The (1-based) index of the part in the graph.</span>
+    <span class="n">index</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="c1">#: The part itself (a ``SeriesData``, a ``LineData``, a ``DistributionData``).</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="c1">#: The entities of the part, shared by all its roles.</span>
+    <span class="n">entities</span><span class="p">:</span> <span class="n">VectorEntitiesData</span>
+    <span class="c1">#: The view of the values of the part (of a series of bars or a distribution).</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n">AxisVectorFields</span>
+    <span class="c1">#: The view of the X coordinates of the part (of a line).</span>
+    <span class="n">x</span><span class="p">:</span> <span class="n">AxisVectorFields</span>
+    <span class="c1">#: The view of the Y coordinates of the part (of a line).</span>
+    <span class="n">y</span><span class="p">:</span> <span class="n">AxisVectorFields</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"PartFields"</span><span class="p">,</span> <span class="n">PartFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="MatrixFields">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.MatrixFields">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MatrixFields</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    A data source view of the entries of a graph whose entities are arranged in rows and columns (a heatmap), shown as</span>
+<span class="sd">    colors. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixFields&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The values of the entries and the cells they belong to.</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">MatrixDataFields</span>
+    <span class="c1">#: How the entries are colored.</span>
+    <span class="n">configuration</span><span class="p">:</span> <span class="n">MatrixConfigurationFields</span></div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"MatrixFields"</span><span class="p">,</span> <span class="n">MatrixFields</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="HeatmapSide">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.HeatmapSide">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">HeatmapSide</span><span class="p">(</span><span class="n">JlObject</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    One side (the rows or the columns) of a heatmap graph, as returned by its ``rows_side`` and ``columns_side``. It</span>
+<span class="sd">    stands for the side's data, configuration and computed placement. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.HeatmapSide&gt;`</span>
+<span class="sd">    for details.</span>
+
+<span class="sd">    As a sink, it reaches the entities and the arrangement of the side.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">#: The heatmap graph the side belongs to.</span>
+    <span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span>
+    <span class="c1">#: Whether this is the rows side (rather than the columns side).</span>
+    <span class="n">is_rows</span><span class="p">:</span> <span class="nb">bool</span>
+
+<div class="viewcode-block" id="HeatmapSide.data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.HeatmapSide.data">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"HeatmapSideData"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The data of the side: the entities, the arrangement and the annotations of its entries.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">side_data</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="HeatmapSide.configuration">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.HeatmapSide.configuration">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">configuration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"HeatmapSideConfiguration"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The configuration of the side.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">side_configuration</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="HeatmapSide.placement">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.HeatmapSide.placement">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">placement</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SidePlacement</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The computed placement of the side: the final order of its entries, and the tree they were placed by, if one</span>
+<span class="sd">        was needed.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">side_placement</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">))</span></div>
+</div>
+
+
+
+<span class="n">register_jl_type</span><span class="p">(</span><span class="s2">"HeatmapSide"</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">)</span>
+
+<span class="c1">#: A struct holding graph data with a value per entity. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorDataLeaf&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">VectorDataLeaf</span> <span class="o">=</span> <span class="n">VectorTitledData</span> <span class="o">|</span> <span class="n">VectorOnlyData</span> <span class="o">|</span> <span class="n">VectorEntitiesData</span> <span class="o">|</span> <span class="n">ArrangementData</span>
+
+<span class="c1">#: A struct holding graph data with a value per row per column. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixDataLeaf&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">MatrixDataLeaf</span> <span class="o">=</span> <span class="n">MatrixTitledData</span> <span class="o">|</span> <span class="n">MatrixEntitiesData</span>
+
+<span class="c1">#: A struct holding graph data. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.DataLeaf&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">DataLeaf</span> <span class="o">=</span> <span class="n">VectorDataLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span>
+
+<span class="c1">#: A struct holding graph configuration. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ConfigurationLeaf&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">ConfigurationLeaf</span> <span class="o">=</span> <span class="n">AxisConfiguration</span> <span class="o">|</span> <span class="n">ScaleConfiguration</span> <span class="o">|</span> <span class="n">ColorsConfiguration</span> <span class="o">|</span> <span class="n">SizesConfiguration</span>
+
+<span class="c1">#: A :py:obj:`DataLeaf` or a :py:obj:`ConfigurationLeaf`. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AnyLeaf&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">AnyLeaf</span> <span class="o">=</span> <span class="n">DataLeaf</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span>
+
+<span class="c1">#: Anything that may contain graph data: a view, the data half of one, or a side of a heatmap. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.DataContainer&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">DataContainer</span> <span class="o">=</span> <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span> <span class="o">|</span> <span class="n">VectorDataFields</span> <span class="o">|</span> <span class="n">MatrixDataFields</span> <span class="o">|</span> <span class="n">HeatmapSide</span>
+
+<span class="c1">#: Anything that may contain graph configuration: a view, or the configuration half of one. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ConfigurationContainer&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">ConfigurationContainer</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">VectorFields</span> <span class="o">|</span> <span class="n">MatrixFields</span> <span class="o">|</span> <span class="n">AxisConfigurationFields</span> <span class="o">|</span> <span class="n">ColorsConfigurationFields</span> <span class="o">|</span> <span class="n">SizesConfigurationFields</span>
+<span class="p">)</span>
+
+<span class="c1">#: A :py:obj:`DataContainer` or a :py:obj:`ConfigurationContainer`. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AnyContainer&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">AnyContainer</span> <span class="o">=</span> <span class="n">DataContainer</span> <span class="o">|</span> <span class="n">ConfigurationContainer</span>
+
+<span class="c1">#: One struct a data source writes data into. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.DataSink&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">DataSink</span> <span class="o">=</span> <span class="n">DataContainer</span> <span class="o">|</span> <span class="n">DataLeaf</span>
+
+<span class="c1">#: One struct a data source writes configuration into. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.ConfigurationSink&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">ConfigurationSink</span> <span class="o">=</span> <span class="n">ConfigurationContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span>
+
+<span class="c1">#: Any one struct a data source writes into. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.AnySink&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">AnySink</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">AnyLeaf</span>
+
+<span class="c1">#: What a data source accepts: one :py:obj:`AnySink`, or a sequence of them. See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.Sinks&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">Sinks</span> <span class="o">=</span> <span class="n">AnySink</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
+
+<span class="c1">#: What a data source writing a value per entity accepts: every :py:obj:`Sinks` but a :py:obj:`MatrixDataLeaf`. See the</span>
+<span class="c1">#: Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.VectorDataSinks&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">VectorDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">VectorDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
+
+<span class="c1">#: What a data source writing a value per row per column accepts: every :py:obj:`Sinks` but a :py:obj:`VectorDataLeaf`.</span>
+<span class="c1">#: See the Julia</span>
+<span class="c1">#: :jl:`documentation &lt;sources.html#SomeGraphs.Sources.MatrixDataSinks&gt;`</span>
+<span class="c1">#: for details.</span>
+<span class="n">MatrixDataSinks</span> <span class="o">=</span> <span class="n">AnyContainer</span> <span class="o">|</span> <span class="n">ConfigurationLeaf</span> <span class="o">|</span> <span class="n">MatrixDataLeaf</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AnySink</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="visit_graph_parts">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.visit_graph_parts">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_graph_parts</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">target</span><span class="p">:</span> <span class="n">Sinks</span> <span class="o">|</span> <span class="n">Graph</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call the ``visitor`` on every struct the ``target`` reaches: a whole graph, or some sinks, once each. The walk</span>
+<span class="sd">    doesn't go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles</span>
+<span class="sd">    whole. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Common.visit_graph_parts&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_visit_graph_parts</span><span class="p">(</span><span class="k">lambda</span> <span class="n">part</span><span class="p">:</span> <span class="n">visitor</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">part</span><span class="p">)),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">target</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="visit_data_sinks">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.visit_data_sinks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_data_sinks</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call the ``visitor`` on each data struct among the ``sinks`` (and inside the views among them), once each. See the</span>
+<span class="sd">    Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.visit_data_sinks&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_visit_data_sinks</span><span class="p">(</span><span class="k">lambda</span> <span class="n">sink</span><span class="p">:</span> <span class="n">visitor</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">sink</span><span class="p">)),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="visit_configuration_sinks">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.visit_configuration_sinks">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">visit_configuration_sinks</span><span class="p">(</span><span class="n">visitor</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span> <span class="n">sinks</span><span class="p">:</span> <span class="n">Sinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Call the ``visitor`` on each configuration struct among the ``sinks`` (and inside the views among them), once each.</span>
+<span class="sd">    See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.visit_configuration_sinks&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphsPy</span><span class="o">.</span><span class="n">_visit_configuration_sinks</span><span class="p">(</span><span class="k">lambda</span> <span class="n">sink</span><span class="p">:</span> <span class="n">visitor</span><span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">sink</span><span class="p">)),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="put_vector_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_vector_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_vector_data</span><span class="p">(</span>
+    <span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span>
+    <span class="n">value_per_entry</span><span class="p">:</span> <span class="n">NumbersVector</span> <span class="o">|</span> <span class="n">StringsVector</span> <span class="o">|</span> <span class="n">BoolsVector</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">hover_format</span><span class="p">:</span> <span class="n">HoverFormat</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">is_hovered</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Put a ``value_per_entry`` into the ``sinks``: as the values of a role, and as a hover line on the entities, shown by</span>
+<span class="sd">    the ``hover_format`` (if any), unless it isn't ``is_hovered``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_data_b</span><span class="p">(</span>
+        <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span>
+        <span class="n">_to_julia</span><span class="p">(</span><span class="n">value_per_entry</span><span class="p">),</span>
+        <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">hover_format</span><span class="o">=</span><span class="n">hover_format</span><span class="p">,</span> <span class="n">is_hovered</span><span class="o">=</span><span class="n">is_hovered</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="put_vector_names_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_vector_names_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_vector_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">name_per_entry</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Name the entities of the ``sinks`` after the ``name_per_entry``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_names_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_names_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_entry</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="get_vector_names_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.get_vector_names_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_vector_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The names of the entities of the ``sinks``, or ``None`` if they have none. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.get_vector_names_data&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">get_vector_names_data</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">)))</span></div>
+
+
+
+<div class="viewcode-block" id="put_vector_mask_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_vector_mask_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_vector_mask_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">is_shown_per_entry</span><span class="p">:</span> <span class="n">BoolsVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Hide the entities of the ``sinks`` which are not shown by the ``is_shown_per_entry`` mask. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_mask_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_mask_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">is_shown_per_entry</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="put_vector_order_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_vector_order_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_vector_order_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n">IntegersVector</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Give the entities of the ``sinks`` the ``order`` (a permutation of their 1-based indices). See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_order_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_order_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">order</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="put_matrix_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_matrix_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_matrix_data</span><span class="p">(</span>
+    <span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">,</span>
+    <span class="n">value_per_row_per_column</span><span class="p">:</span> <span class="n">NumbersMatrix</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+    <span class="n">hover_format</span><span class="p">:</span> <span class="n">HoverFormat</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Put a ``value_per_row_per_column`` into the ``sinks``: as the values of the entries, and as a hover line on each</span>
+<span class="sd">    entry, shown by the ``hover_format`` (if any). See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_matrix_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_matrix_data_b</span><span class="p">(</span>
+        <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">value_per_row_per_column</span><span class="p">),</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">hover_format</span><span class="o">=</span><span class="n">hover_format</span><span class="p">)</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="put_matrix_names_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_matrix_names_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_matrix_names_data</span><span class="p">(</span>
+    <span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name_per_row</span><span class="p">:</span> <span class="n">StringsVector</span><span class="p">,</span> <span class="n">name_per_column</span><span class="p">:</span> <span class="n">StringsVector</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Name the rows and the columns of the ``sinks`` after the ``name_per_row`` and the ``name_per_column``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_matrix_names_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_matrix_names_data_b</span><span class="p">(</span>
+        <span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">name_per_row</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_row</span><span class="p">),</span> <span class="n">name_per_column</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">name_per_column</span><span class="p">)</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_matrix_names_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.get_matrix_names_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_matrix_names_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">MatrixDataSinks</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    The names of the rows and of the columns of the ``sinks``, each ``None`` if they have none. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.get_matrix_names_data&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">get_matrix_names_data</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">_from_julia</span><span class="p">(</span><span class="n">names</span><span class="o">.</span><span class="n">name_per_row</span><span class="p">),</span> <span class="n">_from_julia</span><span class="p">(</span><span class="n">names</span><span class="o">.</span><span class="n">name_per_column</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="put_vector_tree_data">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.put_vector_tree_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">put_vector_tree_data</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">hclust</span><span class="p">:</span> <span class="n">LinkageMatrix</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Give the arrangement of the ``sinks`` (that is, of the heatmap sides among them) the ``hclust`` tree of its</span>
+<span class="sd">    entries. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.put_vector_tree_data!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_vector_tree_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_tree_to_julia</span><span class="p">(</span><span class="n">hclust</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="fill_entities">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_entities">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fill_entities</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span> <span class="o">|</span> <span class="n">VectorEntitiesData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fill the entities of the ``sinks`` with a copy of the names, hovers, mask and order of the entities of the</span>
+<span class="sd">    ``source``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_entities!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
+        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">copy_entities_b</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_entities_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">source</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="fill_arrangement">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_arrangement">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fill_arrangement</span><span class="p">(</span><span class="n">sinks</span><span class="p">:</span> <span class="n">VectorDataSinks</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span> <span class="o">|</span> <span class="n">ArrangementData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups, ``order_by`` values and</span>
+<span class="sd">    ``arrange_by`` matrix of the arrangement of the ``source``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_arrangement!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">):</span>
+        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">copy_arrangement_b</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_arrangement_data_b</span><span class="p">(</span><span class="n">_to_julia</span><span class="p">(</span><span class="n">sinks</span><span class="p">),</span> <span class="n">_to_julia</span><span class="p">(</span><span class="n">source</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="fill_annotations">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_annotations">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fill_annotations</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fill the annotations of the ``target`` side with a copy of the annotations of the ``source`` side. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_annotations!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">copy_annotations_b</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="fill_configuration">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_configuration">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fill_configuration</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fill the configuration of the ``target`` side with a copy of the configuration of the ``source`` side. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_configuration!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">copy_configuration_b</span><span class="p">(</span><span class="n">destination</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="fill_placement">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_placement">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fill_placement</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span> <span class="o">|</span> <span class="n">SidePlacement</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fill the ``target`` side with the computed placement of the ``source``: its final order and its tree (if any). The</span>
+<span class="sd">    ``target`` is then placed exactly as the ``source`` was. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_placement!&gt;`</span>
+<span class="sd">    for details.</span>
+
+<span class="sd">    Unlike the other fills, this does not copy an input of the graph. It turns what the inputs of the ``source``</span>
+<span class="sd">    computed into inputs of the ``target``, so it also clears the inputs of the ``target`` which then have no effect:</span>
+<span class="sd">    the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``order_by`` and</span>
+<span class="sd">    ``arrange_by`` of its arrangement, and its groups and subgroups which are not drawn as gaps.</span>
+<span class="sd">    """</span>
+    <span class="n">placement</span> <span class="o">=</span> <span class="n">_computed_side_placement</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="k">else</span> <span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">put_placement_b</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">placement</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="fill_side">
+<a class="viewcode-back" href="../../sources.html#somegraphspy.sources.fill_side">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fill_side</span><span class="p">(</span><span class="n">target</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">HeatmapSide</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Fill the ``target`` side with a copy of everything about the ``source`` side: its entities, arrangement,</span>
+<span class="sd">    annotations and configuration, then its computed placement (see :py:obj:`fill_placement`, which is not a plain</span>
+<span class="sd">    copy). This lays out the ``target`` exactly as the ``source``. See the Julia</span>
+<span class="sd">    :jl:`documentation &lt;sources.html#SomeGraphs.Sources.fill_side!&gt;`</span>
+<span class="sd">    for details.</span>
+<span class="sd">    """</span>
+    <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">copy_side_b</span><span class="p">(</span>
+        <span class="n">destination</span><span class="o">=</span><span class="n">target</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">,</span> <span class="n">placement</span><span class="o">=</span><span class="n">_computed_side_placement</span><span class="p">(</span><span class="n">source</span><span class="o">.</span><span class="n">jl_obj</span><span class="p">)</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="c1"># The computed placement of a Julia heatmap ``side``, by SomeGraphs.jl's ``graph_placement`` of its graph, which the</span>
+<span class="c1"># copies of SomeGraphs.jl take since SG47 (the generated builders replace the hand-written ones).</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_computed_side_placement</span><span class="p">(</span><span class="n">side</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="n">placement</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">graph_placement</span><span class="p">(</span><span class="n">side</span><span class="o">.</span><span class="n">graph</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">placement</span><span class="o">.</span><span class="n">rows</span> <span class="k">if</span> <span class="n">side</span><span class="o">.</span><span class="n">is_rows</span> <span class="k">else</span> <span class="n">placement</span><span class="o">.</span><span class="n">columns</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025 Weizmann Institute of Science.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
