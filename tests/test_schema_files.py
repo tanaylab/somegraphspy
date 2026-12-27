@@ -293,20 +293,19 @@ def test_drawings_show_as_one_output(monkeypatch: pytest.MonkeyPatch) -> None:
     assert output.endswith(html_output)
 
 
-def test_shows_only_if_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_shows_as_plain_text_unless_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     """
-    An HTML or a PDF drawing which wasn't rendered in a notebook has no PNG, so it can't display in one, alone or in
-    some drawings.
+    An HTML or a PDF drawing which wasn't rendered in a notebook has no PNG, so it has no notebook output. A notebook
+    shows it, alone or in some drawings, only as its plain text, with no error.
     """
     graph = _points_graph()
     html_drawing = graph.render(format=_HTML)
     pdf_drawing = graph.render(format=_PDF)
     displayed = _notebook_displays(monkeypatch)
     png_drawing = graph.render(format=_PNG)
-    for kind, drawing in (("an HTML", html_drawing), ("a PDF", pdf_drawing)):
-        message = f"{kind} drawing shows in a notebook only if it was rendered in the notebook"
-        with pytest.raises(ValueError, match=message):
-            drawing._ipython_display_()
-        with pytest.raises(ValueError, match=message):
-            sg.Drawings([png_drawing, drawing])._ipython_display_()
-    assert not displayed
+    for drawing in (html_drawing, pdf_drawing):
+        drawing._ipython_display_()
+        drawings = sg.Drawings([png_drawing, drawing])
+        drawings._ipython_display_()
+        assert displayed[-2:] == [{"text/plain": repr(drawing)}, {"text/plain": repr(drawings)}]
+    assert len(displayed) == 4

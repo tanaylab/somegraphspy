@@ -1656,21 +1656,25 @@ class Drawing:
             content = self.content
             value = base64.b64encode(content).decode("ascii") if isinstance(content, bytes) else content
             display({mime_type: value, "text/plain": ""}, raw=True)
+            return
+        output = _notebook_output(self)
+        if output is None:
+            display({"text/plain": repr(self)}, raw=True)
         else:
-            display({"text/html": _notebook_output(self), "text/plain": ""}, raw=True)
+            display({"text/html": output, "text/plain": ""}, raw=True)
 
 
-def _notebook_output(drawing: Drawing) -> str:
+def _notebook_output(drawing: Drawing) -> str | None:
     # The notebook output of a ``drawing`` (see "The notebook templates" in the usage page of SomeGraphs.js). A PNG or
     # an SVG drawing is an image. A PDF drawing is its PNG, and the PDF in an iframe. An HTML drawing is its PNG, and
     # its page in an iframe, which keeps the page's styles out of the notebook. A notebook without scripts (e.g. an
-    # untrusted one) removes the iframe, and shows the PNG.
+    # untrusted one) removes the iframe, and shows the PNG. An HTML or a PDF drawing which wasn't rendered in a notebook
+    # has no PNG, and so no output (``None``): a value which holds one shows only as its plain text.
     if drawing.format in _IMAGE_MIME_TYPES:
         return _notebook_image_output(drawing)
     static_image = drawing._static_image  # pylint: disable=protected-access
-    kind = "a PDF" if drawing.format == "pdf" else "an HTML"
     if static_image is None:
-        raise ValueError(f"{kind} drawing shows in a notebook only if it was rendered in the notebook")
+        return None
     if drawing.format == "pdf":
         return _notebook_pdf_output(drawing, static_image)
     notebook_page = drawing._notebook_page  # pylint: disable=protected-access
@@ -1766,8 +1770,9 @@ class Drawings:
     """
     Some :py:obj:`Drawing` objects, in order. It is made from any list or tuple of drawings, and its :py:attr:`vector`
     holds a copy of them. A notebook displays the drawings one after another, in one output, when this is the value of
-    a cell. This needs each HTML or PDF drawing to be rendered in the notebook (see :py:meth:`Drawing.show`). It prints
-    as its drawings, e.g. ``Drawings([Drawing(png, PointsGraph, 51234 bytes)])``.
+    a cell. If an HTML or a PDF drawing among them wasn't rendered in the notebook (see :py:meth:`Drawing.show`), it
+    has no PNG, so the notebook shows only their plain text. It prints as its drawings, e.g.
+    ``Drawings([Drawing(png, PointsGraph, 51234 bytes)])``.
     """
 
     #: The drawings, in order.
@@ -1785,8 +1790,11 @@ class Drawings:
         # Display the drawings in the running notebook, in one output, when this is the value of a cell.
         from IPython.display import display  # pylint: disable=import-outside-toplevel
 
-        output = "".join(_notebook_output(drawing) for drawing in self.vector)
-        display({"text/html": output, "text/plain": ""}, raw=True)
+        outputs = [_notebook_output(drawing) for drawing in self.vector]
+        if None in outputs:
+            display({"text/plain": repr(self)}, raw=True)
+        else:
+            display({"text/html": "".join(cast(List[str], outputs)), "text/plain": ""}, raw=True)
 
 
 @dataclass(frozen=True, kw_only=True)
