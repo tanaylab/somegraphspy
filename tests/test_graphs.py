@@ -22,6 +22,7 @@ import scipy.cluster.hierarchy as sch  # type: ignore
 from plotly.io import from_json  # type: ignore
 
 import somegraphspy as sg
+from somegraphspy import somegraphs_schema as schema
 from somegraphspy.julia_import import jl
 
 #: A Julia module for evaluating the Julia code with the ``SomeGraphs`` names in scope, without leaking them into
@@ -775,16 +776,10 @@ def test_automatic_colors_empty_color() -> None:
 
 
 def test_categorical_palette() -> None:
-    assert list(sg.categorical_palette(["c", "", "a"]).items()) == [
-        ("a", "#00DFD6"),
-        ("c", "#FF0000"),
-        ("", sg.EMPTY_CATEGORY_COLOR),
-    ]
-    assert sg.categorical_palette(["c", "", "a"], empty_color="black")[""] == "black"
-    with pytest.raises(Exception, match="empty value for categorical_palette without an empty_color"):
-        sg.categorical_palette(["c", "", "a"], empty_color=None)
-    assert list(sg.categorical_palette(["c", "a"], palette="Viridis")) == ["a", "c"]
-    assert sg.categorical_palette(["c", "a"], palette="Viridis")["c"] != "#FF0000"
+    # The helpers' fixture checks the palette itself. This checks the wrapper gives the generated palette.
+    palette = sg.categorical_palette(["c", "", "a"], palette="Viridis", empty_color="black")
+    assert isinstance(palette, schema.ComputedCategoricalPalette)
+    assert palette.empty_color == "black"
 
 
 def test_bare_graph_shows_its_type() -> None:

@@ -121,8 +121,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">_tree_to_julia</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">jl</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.julia_import</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_jl_type</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.schema_common</span><span class="w"> </span><span class="kn">import</span> <span class="n">categorical_palette</span> <span class="k">as</span> <span class="n">_schema_categorical_palette</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_BASE_PATHS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">FILE_SUFFIXES</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.somegraphs_schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComputedCategoricalPalette</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"AbstractGraphConfiguration"</span><span class="p">,</span>
@@ -2181,16 +2183,20 @@
     <span class="o">*</span><span class="p">,</span>
     <span class="n">palette</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
     <span class="n">empty_color</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">DefaultValue</span> <span class="o">=</span> <span class="n">DEFAULT</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CategoricalColors</span><span class="p">:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputedCategoricalPalette</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Create a categorical colors palette assigning a distinct color to each of the non-empty ``values``. An empty value</span>
 <span class="sd">    gets the ``empty_color``, after the others. If it is ``None``, the ``values`` can't be empty. See the Julia</span>
 <span class="sd">    :jl:`documentation &lt;common.html#SomeGraphs.Common.categorical_palette&gt;`</span>
 <span class="sd">    for details.</span>
 <span class="sd">    """</span>
-    <span class="n">jl_values</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">Vector</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
-    <span class="n">jl_palette</span> <span class="o">=</span> <span class="n">jl</span><span class="o">.</span><span class="n">SomeGraphs</span><span class="o">.</span><span class="n">categorical_palette</span><span class="p">(</span><span class="n">jl_values</span><span class="p">,</span> <span class="o">**</span><span class="n">_given</span><span class="p">(</span><span class="n">palette</span><span class="o">=</span><span class="n">palette</span><span class="p">,</span> <span class="n">empty_color</span><span class="o">=</span><span class="n">empty_color</span><span class="p">))</span>
-    <span class="k">return</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">key</span><span class="p">):</span> <span class="nb">str</span><span class="p">(</span><span class="n">jl</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">jl_palette</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">jl</span><span class="o">.</span><span class="n">keys</span><span class="p">(</span><span class="n">jl_palette</span><span class="p">)}</span></div>
+    <span class="c1"># SomeGraphs.jl's ``categorical_palette`` gives the generated ``ComputedCategoricalPalette``, which TS expands when</span>
+    <span class="c1"># it draws. This gives the same, by the port of the same function.</span>
+    <span class="k">return</span> <span class="n">_schema_categorical_palette</span><span class="p">(</span>
+        <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">],</span>
+        <span class="n">palette</span><span class="o">=...</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">palette</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="k">else</span> <span class="n">palette</span><span class="p">,</span>
+        <span class="n">empty_color</span><span class="o">=...</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">empty_color</span><span class="p">,</span> <span class="n">DefaultValue</span><span class="p">)</span> <span class="k">else</span> <span class="n">empty_color</span><span class="p">,</span>
+    <span class="p">)</span></div>
 
 
 

@@ -48,8 +48,10 @@ from .julia_import import _to_julia
 from .julia_import import _tree_to_julia
 from .julia_import import jl
 from .julia_import import register_jl_type
+from .schema_common import categorical_palette as _schema_categorical_palette
 from .somegraphs_schema import DEFAULT_BASE_PATHS
 from .somegraphs_schema import FILE_SUFFIXES
+from .somegraphs_schema import ComputedCategoricalPalette
 
 __all__ = [
     "AbstractGraphConfiguration",
@@ -1923,16 +1925,20 @@ def categorical_palette(
     *,
     palette: str | DefaultValue = DEFAULT,
     empty_color: str | None | DefaultValue = DEFAULT,
-) -> CategoricalColors:
+) -> ComputedCategoricalPalette:
     """
     Create a categorical colors palette assigning a distinct color to each of the non-empty ``values``. An empty value
     gets the ``empty_color``, after the others. If it is ``None``, the ``values`` can't be empty. See the Julia
     :jl:`documentation <common.html#SomeGraphs.Common.categorical_palette>`
     for details.
     """
-    jl_values = jl.Vector(np.array([str(value) for value in values], dtype=str))
-    jl_palette = jl.SomeGraphs.categorical_palette(jl_values, **_given(palette=palette, empty_color=empty_color))
-    return {str(key): str(jl.getindex(jl_palette, key)) for key in jl.keys(jl_palette)}
+    # SomeGraphs.jl's ``categorical_palette`` gives the generated ``ComputedCategoricalPalette``, which TS expands when
+    # it draws. This gives the same, by the port of the same function.
+    return _schema_categorical_palette(
+        [str(value) for value in values],
+        palette=... if isinstance(palette, DefaultValue) else palette,
+        empty_color=... if isinstance(empty_color, DefaultValue) else empty_color,
+    )
 
 
 def is_specified_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
