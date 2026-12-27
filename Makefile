@@ -218,6 +218,9 @@ VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js someg
     somegraphs.notebook_pdf.html
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 SCHEMA_FILE = somegraphs_schema.py
+# The generated enums module, vendored as $(NAME)/$(ENUMS_FILE).
+ENUMS_SOURCE_FILE = somegraphs_enums.py
+ENUMS_FILE = enums.py
 VIEWS_FILE = somegraphs.views.json
 FIXTURE_SETS = flips helpers pages puts_and_copies template_filler wrapper_shape
 FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS))) tests/fixtures/$(VIEWS_FILE)
@@ -232,6 +235,7 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/$$FILE" > tests/export/$$FILE; \
 	done; \
 	git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/python/$(SCHEMA_FILE)" > $(NAME)/$(SCHEMA_FILE); \
+	git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/python/$(ENUMS_SOURCE_FILE)" > $(NAME)/$(ENUMS_FILE); \
 	for SET in $(FIXTURE_SETS); \
 	do rm -rf tests/fixtures/$$SET; \
 	    mkdir -p tests/fixtures/$$SET; \
@@ -251,12 +255,13 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	    false; \
 	fi; \
 	(echo "somegraphsts $$COMMIT"; sha256sum $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
-	    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(FIXTURE_FILES)) > $(NAME)/vendored/SOURCE
+	    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(NAME)/$(ENUMS_FILE) \
+	    $(FIXTURE_FILES)) > $(NAME)/vendored/SOURCE
 
 vendored: .make.vendored  ## check the vendored files are the ones recorded in $(NAME)/vendored/SOURCE
 
 .make.vendored: $(NAME)/vendored/SOURCE $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
-    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(FIXTURE_FILES)
+    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(NAME)/$(ENUMS_FILE) $(FIXTURE_FILES)
 	@echo "vendored"
 	@if ! tail -n +2 $(NAME)/vendored/SOURCE | sha256sum --check --quiet; \
 	then \

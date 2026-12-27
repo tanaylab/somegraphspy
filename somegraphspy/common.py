@@ -1,16 +1,12 @@
 """
-Common data types for specifying graphs. See the Julia
-:jl:`documentation <common.html>` for details.
+The common names of somegraphspy which aren't in the generated module: the aliases of argument arrays, the helpers of
+the hover formats, the categorical palette of some values, and whether a field of a configuration is specified or
+drawn, and the drawings of a graph.
+
+The helpers are the port of the helpers of ``ts/src/render/number_texts.ts``, ``ts/src/render/common.ts`` and
+``ts/src/render/graphs.ts`` of somegraphsts. The helpers' fixture checks they do the same. A palette is never looked
+into here: SomeGraphs.js expands a ``ComputedCategoricalPalette`` when it draws the graph.
 """
-
-# The enum values are named exactly as they are in Julia, so they are not UPPER_CASE.
-# pylint: disable=invalid-name
-
-# This mirrors the Julia ``Common`` module, so it is one module.
-# pylint: disable=too-many-lines
-
-# The generated module of the schema (``somegraphs_schema``) has types of the same names, with the same fields.
-# pylint: disable=duplicate-code
 
 import base64
 import hashlib
@@ -23,102 +19,49 @@ import sys
 from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
+from types import EllipsisType
 from typing import Any
 from typing import Dict
 from typing import List
 from typing import Mapping
-from typing import NewType
 from typing import Sequence
 from typing import Tuple
 from typing import cast
 
 import numpy as np
+import numpy.typing as npt
 import plotly  # type: ignore
 from plotly.graph_objects import Figure  # type: ignore
-from plotly.io import from_json  # type: ignore
 from plotly.offline import get_plotlyjs_version  # type: ignore
 
+from . import somegraphs_schema as schema
 from .export_driver import _set_draw_seconds_per_entry
 from .export_driver import default_draw_seconds_per_entry
+from .julia_bridge import _python_struct
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
-from .julia_import import JlEnum
-from .julia_import import JlObject
-from .julia_import import _from_julia
-from .julia_import import _given
-from .julia_import import _to_julia
-from .julia_import import _tree_to_julia
-from .julia_import import jl
-from .julia_import import register_jl_type
-from .schema_common import categorical_palette as _schema_categorical_palette
+from .number_texts import _checked_at_least
+from .number_texts import _checked_number_digits
 from .somegraphs_schema import DEFAULT_BASE_PATHS
 from .somegraphs_schema import FILE_SUFFIXES
-from .somegraphs_schema import ComputedCategoricalPalette
 from .somegraphs_schema import DrawingFormat
+from .somegraphs_schema import GraphSizes
 from .somegraphs_schema import _check_instance
 from .somegraphs_schema import _type_error
 
 __all__ = [
-    "AbstractGraphConfiguration",
-    "AbstractGraphData",
-    "AnnotationData",
-    "AnnotationSize",
-    "ArrangementData",
-    "AutomaticColors",
-    "AxisConfiguration",
-    "AxisPosition",
-    "BandConfiguration",
-    "BandsConfiguration",
-    "BandsData",
     "BoolsVector",
     "CategoricalColors",
-    "ColorsConfiguration",
     "ContinuousColors",
-    "DEFAULT_HOVER_FORMAT",
     "Drawing",
-    "DrawingFormat",
     "Drawings",
-    "EMPTY_CATEGORY_COLOR",
-    "FigureConfiguration",
-    "FontConfiguration",
-    "GenericSize",
-    "Graph",
     "GraphFigure",
-    "GraphSizes",
-    "HoverFormat",
     "IntegersVector",
-    "LegendConfiguration",
-    "LineConfiguration",
-    "LineStyle",
     "LinkageMatrix",
-    "LogBase",
-    "MarginsConfiguration",
-    "MatrixEntitiesData",
-    "MatrixHoverLine",
-    "MatrixHoverValues",
-    "MatrixTitledData",
-    "MaybeFloatSize",
-    "MaybePixelSize",
-    "NAMED_COLOR_SCALES",
     "NumbersMatrix",
     "NumbersVector",
-    "Palette",
-    "PixelRectangle",
-    "PixelSize",
-    "ScaleConfiguration",
-    "SidePlacement",
-    "SizesConfiguration",
-    "Stacking",
     "StringsMatrix",
     "StringsVector",
-    "SubGraphsConfiguration",
-    "Validated",
-    "ValuesOrientation",
-    "VectorEntitiesData",
-    "VectorHoverLine",
-    "VectorHoverValues",
-    "VectorOnlyData",
-    "VectorTitledData",
     "categorical_palette",
     "default_draw_seconds_per_entry",
     "default_figure_directory",
@@ -169,11 +112,6 @@ ContinuousColors = Sequence[Tuple[float, str]]
 #: for details.
 CategoricalColors = Mapping[str, str]
 
-#: The names of the standard Plotly color scales that can be used as a ``palette``. See the Julia
-#: :jl:`documentation <common.html#SomeGraphs.Common.NAMED_COLOR_SCALES>`
-#: for details.
-NAMED_COLOR_SCALES = sorted(str(name) for name in jl.keys(jl.SomeGraphs.NAMED_COLOR_SCALES))
-
 # The oldest plotly.js which shows SomeGraphs' figures correctly. A notebook shows a figure with the plotly.js which
 # plotly.py bundles.
 _MIN_PLOTLY_JS_VERSION = (3, 1, 0)
@@ -191,1194 +129,182 @@ def _check_plotly_js_version(plotly_js_version: str) -> None:
 
 _check_plotly_js_version(get_plotlyjs_version())
 
+# The facts of an axis which may hide its fields (see ``_AXIS_FACTS`` of the generated module).
+_AXIS_FACT_NAMES = ("no_title", "no_ticks", "not_numeric", "not_positioned")
 
-class Validated(JlObject):
-    """
-    A common type for objects that support validation. See the Julia
-    :jl:`documentation <validations.html#SomeGraphs.Validations.Validated>`
-    for details.
-    """
-
-    def validate(self, *, name: str = "value") -> None:
-        """
-        Validate the object, raising an exception describing the problem if it isn't valid.
-
-        The ``name`` is used as the prefix of the path reported in the error message.
-        """
-        jl.SomeGraphs.Validations.validate(jl.SomeGraphs.Validations.ValidationContext(jl.Vector([name])), self.jl_obj)
-
-
-class ValuesOrientation(JlEnum):
-    """
-    The orientation of the values axis. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.ValuesOrientation>`
-    for details.
-    """
-
-    #: Show the values in the horizontal (X) axis.
-    HorizontalValues = "HorizontalValues"
-    #: Show the values in the vertical (Y) axis.
-    VerticalValues = "VerticalValues"
-
-
-register_jl_type("ValuesOrientation", ValuesOrientation)
-
-
-class LogBase(JlEnum):
-    """
-    The base of the logarithm used to scale values. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.LogBase>`
-    for details.
-    """
-
-    #: Scale the values using a base 10 logarithm.
-    Log10Base = "Log10Base"
-    #: Scale the values using a base 2 logarithm.
-    Log2Base = "Log2Base"
-
-
-register_jl_type("LogBase", LogBase)
-
-
-class LineStyle(JlEnum):
-    """
-    The style of a line. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.LineStyle>`
-    for details.
-    """
-
-    #: Draw a solid line.
-    SolidLine = "SolidLine"
-    #: Draw a dashed line.
-    DashLine = "DashLine"
-    #: Draw a dotted line.
-    DotLine = "DotLine"
-    #: Draw a dash-dotted line.
-    DashDotLine = "DashDotLine"
-
-
-register_jl_type("LineStyle", LineStyle)
-
-
-class Stacking(JlEnum):
-    """
-    How to stack multiple series on top of each other. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.Stacking>`
-    for details.
-    """
-
-    #: Stack the actual values.
-    StackValues = "StackValues"
-    #: Stack the fractions of the values out of the total.
-    StackFractions = "StackFractions"
-
-
-register_jl_type("Stacking", Stacking)
-
-
-class AxisPosition(JlEnum):
-    """
-    Where the line of an axis is drawn, with its ticks and their labels, across the other axis. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AxisPosition>`
-    for details.
-    """
-
-    #: No line. The ticks and labels are at the edge of the plot.
-    EdgePosition = "EdgePosition"
-    #: At the minimum of the other axis' values.
-    MinimumPosition = "MinimumPosition"
-    #: At the other axis' 0, which is forced into its range (if it can't be shown, at the minimum).
-    ZeroPosition = "ZeroPosition"
-    #: At the ``position_value`` of the other axis, which must be in its range.
-    ValuePosition = "ValuePosition"
-
-
-register_jl_type("AxisPosition", AxisPosition)
-
-
-#: The color of the entities whose categorical value is empty, by default (see :py:obj:`AutomaticColors` and
-#: :py:func:`categorical_palette`). See the Julia
-#: :jl:`documentation <common.html#SomeGraphs.Common.EMPTY_CATEGORY_COLOR>`
-#: for details.
-EMPTY_CATEGORY_COLOR = str(jl.SomeGraphs.EMPTY_CATEGORY_COLOR)
-
-
-class AutomaticColors(JlObject):
-    """
-    A marker for the ``palette`` of a :py:obj:`ColorsConfiguration`, specifying that string color values are
-    categorical keys whose colors are picked automatically. The entities whose value is empty are drawn in the
-    ``empty_color`` instead. If it is ``None``, the value of a shown entity can't be empty. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AutomaticColors>`
-    for details.
-    """
-
-    #: The color of the entities whose value is empty, or ``None``.
-    empty_color: str | None
-
-    def __init__(self, *, empty_color: str | None | DefaultValue = DEFAULT) -> None:
-        super().__init__(jl.SomeGraphs.AutomaticColors(**_given(empty_color=empty_color)))
-
-
-register_jl_type("AutomaticColors", AutomaticColors)
-
-#: The ways to specify how to color data: a named Plotly color scale, an explicit continuous or categorical palette, or
-#: :py:obj:`AutomaticColors`.
-Palette = str | ContinuousColors | CategoricalColors | AutomaticColors
-
-
-class MarginsConfiguration(Validated):
-    """
-    Configure the margins of the graph, in pixels. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.MarginsConfiguration>`
-    for details.
-    """
-
-    #: The left margin.
-    left: int
-    #: The bottom margin.
-    bottom: int
-    #: The right margin.
-    right: int
-    #: The top margin.
-    top: int
-
-    def __init__(
-        self,
-        *,
-        left: int | DefaultValue = DEFAULT,
-        bottom: int | DefaultValue = DEFAULT,
-        right: int | DefaultValue = DEFAULT,
-        top: int | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.MarginsConfiguration(**_given(left=left, bottom=bottom, right=right, top=top)))
-
-
-register_jl_type("MarginsConfiguration", MarginsConfiguration)
-
-
-class FontConfiguration(Validated):
-    """
-    Configure the font of some text of the graph. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.FontConfiguration>`
-    for details.
-    """
-
-    #: The size of the text, in pixels.
-    size: int
-    #: Whether the text is bold.
-    is_bold: bool
-    #: Whether the text is italic.
-    is_italic: bool
-
-    def __init__(
-        self,
-        *,
-        size: int | DefaultValue = DEFAULT,
-        is_bold: bool | DefaultValue = DEFAULT,
-        is_italic: bool | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.FontConfiguration(**_given(size=size, is_bold=is_bold, is_italic=is_italic)))
-
-
-register_jl_type("FontConfiguration", FontConfiguration)
-
-
-class GenericSize(JlObject):
-    """
-    A width and a height. Every size read from a graph is one of these. Make one by :py:obj:`PixelSize`,
-    :py:obj:`MaybePixelSize` or :py:obj:`MaybeFloatSize`. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.GenericSize>`
-    for details.
-    """
-
-    #: The width.
-    width: Any
-    #: The height.
-    height: Any
-
-
-register_jl_type("GenericSize", GenericSize)
-
-
-class PixelSize(GenericSize):
-    """
-    A :py:obj:`GenericSize` in whole pixels, which are 1/96 of an inch. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.PixelSize>`
-    for details.
-    """
-
-    #: The width in pixels.
-    width: int
-    #: The height in pixels.
-    height: int
-
-    def __init__(self, width: int, height: int) -> None:
-        super().__init__(jl.SomeGraphs.PixelSize(width, height))
-
-
-class MaybePixelSize(GenericSize):
-    """
-    A :py:obj:`GenericSize` in whole pixels, which may give either or both of the ``width`` and ``height``. A dimension
-    which is ``None`` isn't given. By default, neither is given. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.MaybePixelSize>`
-    for details.
-    """
-
-    #: The width in pixels, if given.
-    width: int | None
-    #: The height in pixels, if given.
-    height: int | None
-
-    def __init__(self, *, width: int | None = None, height: int | None = None) -> None:
-        super().__init__(jl.SomeGraphs.MaybePixelSize(width=width, height=height))
-
-
-class MaybeFloatSize(GenericSize):
-    """
-    A :py:obj:`GenericSize` in pixels, which may be fractions of a pixel. It may give either or both of the ``width``
-    and ``height``. A dimension which is ``None`` isn't given. By default, neither is given. In Julia, this is a
-    ``MaybeFloatSize``. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.GenericSize>`
-    for details.
-    """
-
-    #: The width in pixels, if given.
-    width: float | None
-    #: The height in pixels, if given.
-    height: float | None
-
-    def __init__(self, *, width: float | None = None, height: float | None = None) -> None:
-        super().__init__(jl.SomeGraphs.MaybeFloatSize(width=width, height=height))
-
-
-# SomeGraphs.jl's sizes are the generated types, so each is read as the class of the same name. A ``FloatSize`` (the
-# size of the cells of a heatmap) is read as a ``MaybeFloatSize``.
-register_jl_type("PixelSize", PixelSize)
-register_jl_type("MaybePixelSize", MaybePixelSize)
-register_jl_type("MaybeFloatSize", MaybeFloatSize)
-register_jl_type("FloatSize", MaybeFloatSize)
-
-
-class PixelRectangle(JlObject):
-    """
-    A rectangle in a figure, in whole pixels. Its ``left`` and ``top`` are measured from the figure's top-left corner.
-    See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.PixelRectangle>`
-    for details.
-    """
-
-    #: The left edge, from the figure's left edge.
-    left: int
-    #: The top edge, from the figure's top edge.
-    top: int
-    #: The width.
-    width: int
-    #: The height.
-    height: int
-
-    def __init__(self, *, left: int, top: int, width: int, height: int) -> None:
-        super().__init__(jl.SomeGraphs.PixelRectangle(left=left, top=top, width=width, height=height))
-
-
-register_jl_type("PixelRectangle", PixelRectangle)
-
-
-class GraphSizes(JlObject):
-    """
-    The sizes of the figure of a graph, in pixels, as a compile or a render laid it out (the ``sizes`` of a
-    :py:obj:`GraphFigure` or of a :py:obj:`Drawing`). Along each axis the figure holds the margins, the plot's area they
-    leave, and within it the data area, beside the annotations and the dendogram (if any). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.GraphSizes>`
-    for details.
-    """
-
-    #: The size of the whole figure.
-    figure: GenericSize
-    #: The plot's area, which the margins leave in the figure. Its ``left`` and ``top`` are the left and top margins.
-    plot: PixelRectangle
-    #: The data area: the plot's area less the annotations and dendograms beside it. It includes the gaps between groups
-    #: of entries or between sub-graphs. A configured ``data_size`` is the size of this area.
-    data: PixelRectangle
-    #: The part of the data area which the data is drawn in. Usually this is all of it. With the ``same_scale``,
-    #: explicit ranges on both axes and a known figure size, it is the part which keeps a unit the same length on both
-    #: axes. SVG and PNG images and HTML pages hold it.
-    used_data: PixelRectangle
-    #: The size of the net data area: the data area less these gaps.
-    net_data: GenericSize
-    #: The size of the smallest figure whose net data area is large enough.
-    minimal: GenericSize
-
-
-register_jl_type("GraphSizes", GraphSizes)
-
-
-class FigureConfiguration(Validated):
-    """
-    Configure the overall figure. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.FigureConfiguration>`
-    for details.
-
-    A size too small for the graph's content is an error. Instead of the figure's ``size``, the ``data_size`` may be
-    given, and the figure's size is then whatever holds it.
-    """
-
-    #: The margins around the graph.
-    margins: MarginsConfiguration
-    #: The size of the figure in pixels (either dimension may be ``None``).
-    size: GenericSize
-    #: The size of the data area in pixels, from which the figure's size is derived (either dimension may be ``None``).
-    data_size: GenericSize
-    #: The least size of the net data area in pixels.
-    minimal_net_data_size: GenericSize
-    #: The color of the area behind the graph itself.
-    background_color: str
-    #: The color of the area around the graph.
-    paper_color: str
-    #: The font of the figure's title.
-    title_font: FontConfiguration
-    #: The gap in pixels between the graph and the side panel of legends, between its columns, and between the legends
-    #: of a column.
-    legends_gap: int
-
-    def __init__(
-        self,
-        *,
-        margins: MarginsConfiguration | DefaultValue = DEFAULT,
-        size: MaybePixelSize | DefaultValue = DEFAULT,
-        data_size: MaybePixelSize | DefaultValue = DEFAULT,
-        minimal_net_data_size: PixelSize | DefaultValue = DEFAULT,
-        background_color: str | DefaultValue = DEFAULT,
-        paper_color: str | DefaultValue = DEFAULT,
-        title_font: FontConfiguration | DefaultValue = DEFAULT,
-        legends_gap: int | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.FigureConfiguration(
-                **_given(
-                    margins=margins,
-                    size=size,
-                    data_size=data_size,
-                    minimal_net_data_size=minimal_net_data_size,
-                    background_color=background_color,
-                    paper_color=paper_color,
-                    title_font=title_font,
-                    legends_gap=legends_gap,
-                )
-            )
-        )
-
-
-register_jl_type("FigureConfiguration", FigureConfiguration)
-
-
-class ScaleConfiguration(Validated):
-    """
-    Configure how to scale data values (of an axis, of colors, of sizes). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.ScaleConfiguration>`
-    for details.
-    """
-
-    #: The minimal value shown.
-    minimum: float | None
-    #: The maximal value shown.
-    maximum: float | None
-    #: Whether entities hidden by a mask still take part in the automatic range.
-    include_hidden: bool
-    #: Scale the values by a logarithm of this base.
-    log_base: LogBase | None
-    #: Added to the values before taking their logarithm.
-    log_regularization: float
-    #: Show the values as percents.
-    percent: bool
-    #: The digits after the decimal point of the tick labels (on a log10 scale, only of its powers of 10; on a log2
-    #: scale, of the exponents).
-    ticks_digits: int | None
-
-    def __init__(
-        self,
-        *,
-        minimum: float | None | DefaultValue = DEFAULT,
-        maximum: float | None | DefaultValue = DEFAULT,
-        include_hidden: bool | DefaultValue = DEFAULT,
-        log_base: LogBase | None | DefaultValue = DEFAULT,
-        log_regularization: float | DefaultValue = DEFAULT,
-        percent: bool | DefaultValue = DEFAULT,
-        ticks_digits: int | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.ScaleConfiguration(
-                **_given(
-                    minimum=minimum,
-                    maximum=maximum,
-                    include_hidden=include_hidden,
-                    log_base=log_base,
-                    log_regularization=log_regularization,
-                    percent=percent,
-                    ticks_digits=ticks_digits,
-                )
-            )
-        )
-
-
-register_jl_type("ScaleConfiguration", ScaleConfiguration)
-
-
-class LegendConfiguration(Validated):
-    """
-    Configure the legend (or color scale) of something shown in a graph, and its place in the side panel. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.LegendConfiguration>`
-    for details.
-    """
-
-    #: Show the legend.
-    show: bool
-    #: The width of the legend in pixels (computed from its content by default).
-    width: int | None
-    #: The height of the legend as a fraction of the plot's height.
-    height: float | None
-    #: The (1-based) column of the side panel the legend is in.
-    column: int | None
-    #: The order of the legend in its column.
-    order: float | None
-    #: The font of the entries (or of a color scale's tick labels).
-    font: FontConfiguration
-    #: The font of the title.
-    title_font: FontConfiguration
-
-    def __init__(
-        self,
-        *,
-        show: bool | DefaultValue = DEFAULT,
-        width: int | None | DefaultValue = DEFAULT,
-        height: float | None | DefaultValue = DEFAULT,
-        column: int | None | DefaultValue = DEFAULT,
-        order: float | None | DefaultValue = DEFAULT,
-        font: FontConfiguration | DefaultValue = DEFAULT,
-        title_font: FontConfiguration | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.LegendConfiguration(
-                **_given(
-                    show=show,
-                    width=width,
-                    height=height,
-                    column=column,
-                    order=order,
-                    font=font,
-                    title_font=title_font,
-                )
-            )
-        )
-
-
-register_jl_type("LegendConfiguration", LegendConfiguration)
-
-
-class SizesConfiguration(Validated):
-    """
-    Configure how to scale data values into sizes (in pixels). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.SizesConfiguration>`
-    for details.
-    """
 
-    #: Use this fixed size for everything, instead of scaling the data.
-    fixed: float | None
-    #: How to scale the data values.
-    scale: ScaleConfiguration
-    #: The size of the smallest data value.
-    smallest: float
-    #: Added to the ``smallest`` size for the largest data value.
-    span: float
-    #: The legend of the sizes.
-    legend: LegendConfiguration
-    #: The title to use when showing the legend.
-    title: str | None
-
-    def __init__(
-        self,
-        *,
-        fixed: float | None | DefaultValue = DEFAULT,
-        scale: ScaleConfiguration | DefaultValue = DEFAULT,
-        smallest: float | DefaultValue = DEFAULT,
-        span: float | DefaultValue = DEFAULT,
-        legend: LegendConfiguration | DefaultValue = DEFAULT,
-        title: str | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.SizesConfiguration(
-                **_given(fixed=fixed, scale=scale, smallest=smallest, span=span, legend=legend, title=title)
-            )
-        )
-
-
-register_jl_type("SizesConfiguration", SizesConfiguration)
-
-
-class AxisConfiguration(Validated):
+def number_format(
+    *, digits: int | None = None, sigdigits: int | None = None, separated: bool = True
+) -> schema.NumberFormat:
     """
-    Configure an axis of a graph. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AxisConfiguration>`
-    for details.
-    """
-
-    #: How to scale the values shown in the axis.
-    scale: ScaleConfiguration
-    #: Where the line of the axis is drawn, with its ticks and their labels, across the other axis.
-    position: AxisPosition
-    #: The value of the other axis the line is drawn at, given only with ``ValuePosition``.
-    position_value: float | None
-    #: Show the tick labels.
-    show_ticks: bool
-    #: Rotate the tick labels by this angle, in degrees.
-    ticks_angle: float | None
-    #: The font of the tick labels.
-    ticks_font: FontConfiguration
-    #: Show the grid lines (across the plot at the ticks).
-    show_grid: bool
-    #: The color of the grid lines.
-    grid_color: str
-    #: The title of the axis.
-    title: str | None
-    #: The font of the title.
-    title_font: FontConfiguration
-
-    def __init__(
-        self,
-        *,
-        scale: ScaleConfiguration | DefaultValue = DEFAULT,
-        position: AxisPosition | DefaultValue = DEFAULT,
-        position_value: float | None | DefaultValue = DEFAULT,
-        show_ticks: bool | DefaultValue = DEFAULT,
-        ticks_angle: float | None | DefaultValue = DEFAULT,
-        ticks_font: FontConfiguration | DefaultValue = DEFAULT,
-        show_grid: bool | DefaultValue = DEFAULT,
-        grid_color: str | DefaultValue = DEFAULT,
-        title: str | None | DefaultValue = DEFAULT,
-        title_font: FontConfiguration | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.AxisConfiguration(
-                **_given(
-                    scale=scale,
-                    position=position,
-                    position_value=position_value,
-                    show_ticks=show_ticks,
-                    ticks_angle=ticks_angle,
-                    ticks_font=ticks_font,
-                    show_grid=show_grid,
-                    grid_color=grid_color,
-                    title=title,
-                    title_font=title_font,
-                )
-            )
-        )
-
-
-register_jl_type("AxisConfiguration", AxisConfiguration)
-
-
-class LineConfiguration(Validated):
-    """
-    Configure a line in a graph. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.LineConfiguration>`
-    for details.
-    """
-
-    #: The width of the line in pixels.
-    width: float | None
-    #: The style of the line, or ``None`` not to show it at all.
-    style: LineStyle | None
-    #: Fill the area below (or to the left of) the line.
-    is_filled: bool
-    #: The color of the line.
-    color: str | None
-
-    def __init__(
-        self,
-        *,
-        width: float | None | DefaultValue = DEFAULT,
-        style: LineStyle | None | DefaultValue = DEFAULT,
-        is_filled: bool | DefaultValue = DEFAULT,
-        color: str | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.LineConfiguration(**_given(width=width, style=style, is_filled=is_filled, color=color))
-        )
-
-
-register_jl_type("LineConfiguration", LineConfiguration)
-
-
-class BandConfiguration(Validated):
-    """
-    Configure a single band in a graph. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.BandConfiguration>`
-    for details.
-    """
-
-    #: The offset of the band, or ``None`` not to show it at all.
-    offset: float | None
-    #: How to draw the boundary line of the band.
-    line: LineConfiguration
-
-    def __init__(
-        self,
-        *,
-        offset: float | None | DefaultValue = DEFAULT,
-        line: LineConfiguration | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.BandConfiguration(**_given(offset=offset, line=line)))
-
-
-register_jl_type("BandConfiguration", BandConfiguration)
-
-
-class BandsConfiguration(Validated):
-    """
-    Configure the partition of a graph into low, middle and high regions. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.BandsConfiguration>`
-    for details.
-    """
-
-    #: The band separating the low region.
-    low: BandConfiguration
-    #: The band in the middle region.
-    middle: BandConfiguration
-    #: The band separating the high region.
-    high: BandConfiguration
-
-    def __init__(
-        self,
-        *,
-        low: BandConfiguration | DefaultValue = DEFAULT,
-        middle: BandConfiguration | DefaultValue = DEFAULT,
-        high: BandConfiguration | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.BandsConfiguration(**_given(low=low, middle=middle, high=high)))
-
-
-register_jl_type("BandsConfiguration", BandsConfiguration)
-
-
-class BandsData(JlObject):
-    """
-    Override the band offsets specified in the configuration, when they depend on the data. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.BandsData>`
-    for details.
-    """
-
-    #: The offset of the band separating the low region.
-    low_offset: float | None
-    #: The offset of the band in the middle region.
-    middle_offset: float | None
-    #: The offset of the band separating the high region.
-    high_offset: float | None
-
-    def __init__(
-        self,
-        *,
-        low_offset: float | None | DefaultValue = DEFAULT,
-        middle_offset: float | None | DefaultValue = DEFAULT,
-        high_offset: float | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.BandsData(
-                **_given(low_offset=low_offset, middle_offset=middle_offset, high_offset=high_offset)
-            )
-        )
-
-
-register_jl_type("BandsData", BandsData)
-
-
-class ColorsConfiguration(Validated):
-    """
-    Configure how to color some data. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.ColorsConfiguration>`
-    for the (many) supported combinations of configuration and data.
-    """
-
-    #: How to map the colors data to actual colors.
-    palette: Palette | None
-    #: Give all the entities this same color.
-    fixed: str | None
-    #: How to scale the (numeric) colors data.
-    scale: ScaleConfiguration
-    #: The legend (or color scale) of the colors.
-    legend: LegendConfiguration
-    #: The title to use when showing the legend.
-    title: str | None
-
-    def __init__(
-        self,
-        *,
-        palette: Palette | None | DefaultValue = DEFAULT,
-        fixed: str | None | DefaultValue = DEFAULT,
-        scale: ScaleConfiguration | DefaultValue = DEFAULT,
-        legend: LegendConfiguration | DefaultValue = DEFAULT,
-        title: str | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.ColorsConfiguration(
-                **_given(palette=palette, fixed=fixed, scale=scale, legend=legend, title=title)
-            )
-        )
-
-
-register_jl_type("ColorsConfiguration", ColorsConfiguration)
-
-
-class AnnotationSize(Validated):
-    """
-    Configure the size of the annotations shown next to a graph. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AnnotationSize>`
-    for details.
-    """
-
-    #: The size of each annotation, in pixels.
-    size: int
-    #: The gap between annotations, in pixels.
-    gap: int
-
-    def __init__(
-        self,
-        *,
-        size: int | DefaultValue = DEFAULT,
-        gap: int | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.AnnotationSize(**_given(size=size, gap=gap)))
-
-
-register_jl_type("AnnotationSize", AnnotationSize)
-
-
-class SubGraphsConfiguration(Validated):
-    """
-    Configure whether the parts of a graph (e.g., its series or distributions) are shown in separate sub-graphs, the gap
-    between them, and the minimal size of each. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.SubGraphsConfiguration>`
-    for details.
-    """
-
-    #: Whether each part is shown in its own sub-graph.
-    separate: bool
-    #: The gap between the sub-graphs, in pixels.
-    gap: int
-    #: The least size of each sub-graph, in pixels, along the axis the sub-graphs are placed along.
-    minimal_size: int
-
-    def __init__(
-        self,
-        *,
-        separate: bool | DefaultValue = DEFAULT,
-        gap: int | DefaultValue = DEFAULT,
-        minimal_size: int | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.SubGraphsConfiguration(**_given(separate=separate, gap=gap, minimal_size=minimal_size))
-        )
-
-
-register_jl_type("SubGraphsConfiguration", SubGraphsConfiguration)
-
-
-class VectorTitledData(JlObject):
-    """
-    A value per entity for one role of a graph (the X coordinates of points, the heights of bars, ...), and the title of
-    these values (which becomes the axis title, the colors title, ...). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.VectorTitledData>`
-    for details.
-    """
-
-    #: The values, one per entity; either numbers or strings, depending on the role.
-    vector: NumbersVector | StringsVector | None
-    #: The title of the values.
-    title: str | None
-
-    def __init__(
-        self,
-        *,
-        vector: NumbersVector | StringsVector | None | DefaultValue = DEFAULT,
-        title: str | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.VectorTitledData(**_given(vector=vector, title=title)))
-
-
-register_jl_type("VectorTitledData", VectorTitledData)
-
-
-class VectorOnlyData(JlObject):
-    """
-    A value per entity for the groups, subgroups or order of a heatmap's side, with no title of its own. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.VectorOnlyData>`
-    for details.
-    """
-
-    #: The values, one per entity; either numbers or strings, depending on the role.
-    vector: NumbersVector | StringsVector | None
-
-    def __init__(
-        self,
-        *,
-        vector: NumbersVector | StringsVector | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.VectorOnlyData(**_given(vector=vector)))
-
+    A hover format showing each value as its ``number_text`` with these keywords. A fixed number of ``digits`` suits a
+    linear scale, and ``sigdigits`` suits a log scale.
 
-register_jl_type("VectorOnlyData", VectorOnlyData)
-
-
-#: How a put shows each value in a hover line. This is a Julia object, opaque to Python. Make one by
-#: :py:func:`number_format`, :py:func:`percent_format` or :py:func:`scientific_format`, and add a log exponent by
-#: :py:func:`log_hover_format`. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Common.HoverFormat>`
-#: for details.
-HoverFormat = NewType("HoverFormat", object)
-
-
-def number_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value as a number, with either a fixed number of ``digits`` after the decimal point,
-    or ``sigdigits`` significant digits (keeping trailing zeros, and never in scientific notation). Exactly one of them
-    must be given. If ``separated``, the digits are grouped by 3 with a narrow no-break space. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Common.number_format>`
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.number_format(digits=digits, sigdigits=sigdigits, separated=separated))
-
-
-def percent_format(*, digits: int | None = None, sigdigits: int | None = None, separated: bool = True) -> HoverFormat:
+    Raises a ``ValueError`` if not exactly one of ``digits`` and ``sigdigits`` is given, or if it is too low.
     """
-    A ``hover_format`` showing each value (a fraction) as a percent, by :py:func:`number_format` of the percent with
-    the same keywords. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Common.percent_format>`
-    for details.
-    """
-    return HoverFormat(jl.SomeGraphs.percent_format(digits=digits, sigdigits=sigdigits, separated=separated))
+    digits, sigdigits = _checked_number_digits("number_format", digits, sigdigits)
+    return schema.NumberFormat(digits=digits, sigdigits=sigdigits, separated=separated)
 
 
-def log_hover_format(hover_format: HoverFormat, *, log_base: LogBase | None, percent: bool = False) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked
-    as the ticks of a log2 axis are. If ``percent``, the exponent is of the percent. A value which isn't positive has no
-    exponent, and with no ``log_base`` this is the ``hover_format`` itself. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Common.log_hover_format>`
-    for details.
+def percent_format(
+    *, digits: int | None = None, sigdigits: int | None = None, separated: bool = True
+) -> schema.PercentFormat:
     """
-    return HoverFormat(jl.SomeGraphs.log_hover_format(hover_format, log_base=_to_julia(log_base), percent=percent))
+    A hover format showing each value (a fraction) as its ``percent_text`` with these keywords. This matches an axis
+    whose ``scale.percent`` is set.
 
-
-def scientific_format(*, digits: int, separated: bool = True) -> HoverFormat:
-    """
-    A ``hover_format`` showing each value in scientific notation, with ``digits`` digits after the decimal point. The
-    ``separated`` is as in :py:func:`number_format`. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Common.scientific_format>`
-    for details.
+    Raises a ``ValueError`` if not exactly one of ``digits`` and ``sigdigits`` is given, or if it is too low.
     """
-    return HoverFormat(jl.SomeGraphs.scientific_format(digits=digits, separated=separated))
-
-
-#: The ``hover_format`` of a value when none is given: a float has 3 significant digits, and anything else is as Julia
-#: prints it. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Common.DEFAULT_HOVER_FORMAT>`
-#: for details.
-DEFAULT_HOVER_FORMAT = HoverFormat(jl.SomeGraphs.DEFAULT_HOVER_FORMAT)
+    digits, sigdigits = _checked_number_digits("percent_format", digits, sigdigits)
+    return schema.PercentFormat(digits=digits, sigdigits=sigdigits, separated=separated)
 
 
-class VectorHoverValues(JlObject):
+def scientific_format(*, digits: int, separated: bool = True) -> schema.ScientificFormat:
     """
-    A line of the hover of each of some :py:obj:`VectorEntitiesData`: its entry of the ``values`` as text, by the
-    ``hover_format`` (if any), prefixed by the ``title`` (if any). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.VectorHoverValues>`
-    for details.
-    """
-
-    #: The value of each entity.
-    values: NumbersVector | StringsVector
-    #: The title of the line.
-    title: str | None
-    #: How to show each value.
-    hover_format: HoverFormat | None
-
-    def __init__(
-        self,
-        values: NumbersVector | StringsVector,
-        *,
-        title: str | None | DefaultValue = DEFAULT,
-        hover_format: HoverFormat | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.VectorHoverValues(**_given(values=values, title=title, hover_format=hover_format))
-        )
-
-
-register_jl_type("VectorHoverValues", VectorHoverValues)
-
-#: A line of the hover of each of some :py:obj:`VectorEntitiesData`: either the text of each entity, or
-#: :py:obj:`VectorHoverValues` to show as text.
-VectorHoverLine = StringsVector | VectorHoverValues
-
+    A hover format showing each value as its ``scientific_text`` with these keywords.
 
-class MatrixHoverValues(JlObject):
+    Raises a ``ValueError`` if the ``digits`` isn't an integer of at least 0.
     """
-    The :py:obj:`VectorHoverValues` of a matrix, a line of the hover of each of the cells of
-    :py:obj:`MatrixEntitiesData`. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.MatrixHoverValues>`
-    for details.
-    """
-
-    #: The value of each cell.
-    values: NumbersMatrix | StringsMatrix
-    #: The title of the line.
-    title: str | None
-    #: How to show each value.
-    hover_format: HoverFormat | None
-
-    def __init__(
-        self,
-        values: NumbersMatrix | StringsMatrix,
-        *,
-        title: str | None | DefaultValue = DEFAULT,
-        hover_format: HoverFormat | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.MatrixHoverValues(**_given(values=values, title=title, hover_format=hover_format))
-        )
-
-
-register_jl_type("MatrixHoverValues", MatrixHoverValues)
-
-#: A line of the hover of each of the cells of :py:obj:`MatrixEntitiesData`: either the text of each cell, or
-#: :py:obj:`MatrixHoverValues` to show as text.
-MatrixHoverLine = StringsMatrix | MatrixHoverValues
-
+    return schema.ScientificFormat(digits=_checked_at_least("scientific_format.digits", digits, 0), separated=separated)
 
-class VectorEntitiesData(JlObject):
-    """
-    The names, hovers and mask of one set of entities of a graph (the points, the bars, ...), shared by all the roles of
-    these entities. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.VectorEntitiesData>`
-    for details.
-    """
 
-    #: The name of each entity.
-    names: StringsVector | None
-    #: The lines of the hover of each entity, joined when the figure is built.
-    hover_lines: list[VectorHoverLine]
-    #: Which entities to show.
-    mask: BoolsVector | None
-    #: The (1-based) order of the entities. What it means depends on the graph: the draw order of points and edges,
-    #: the order of bars along the bar axis, the layout of a heatmap axis. It is rejected where it has no meaning.
-    order: IntegersVector | None
-
-    def __init__(
-        self,
-        *,
-        names: StringsVector | None | DefaultValue = DEFAULT,
-        hover_lines: Sequence[VectorHoverLine] | DefaultValue = DEFAULT,
-        mask: BoolsVector | None | DefaultValue = DEFAULT,
-        order: IntegersVector | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.VectorEntitiesData(**_given(names=names, hover_lines=hover_lines, mask=mask, order=order))
-        )
-
-    def add_hovers(self, hovers: StringsVector, *, title: str | None | DefaultValue = DEFAULT) -> None:
-        """
-        Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as
-        ``title: hover``. See the Julia
-        :jl:`documentation <sources.html#SomeGraphs.Sources.add_hovers!>`
-        for details.
-        """
-        _add_hovers(self, hovers, title)
-
-
-register_jl_type("VectorEntitiesData", VectorEntitiesData)
-
-
-class ArrangementData(JlObject):
-    """
-    The inputs to arranging the entries of one side of a heatmap, other than the ``order`` of its entities. See the
-    Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.ArrangementData>`
-    for details.
+def log_hover_format(
+    hover_format: schema.HoverFormat, *, log_base: schema.LogBase | None, percent: bool = False
+) -> schema.HoverFormat:
     """
+    A hover format showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked as
+    the ticks of a ``Log2Base`` axis are. This matches an axis or a color scale with this ``log_base``. If ``percent``,
+    the exponent is of the percent, as for an axis whose ``scale.percent`` is set. The exponent has 2 digits after the
+    decimal point. A value which isn't positive has no exponent. Without a ``log_base``, this is just the
+    ``hover_format``, so it may wrap any hover format.
 
-    #: A clustering tree of the entries (for example, from the ``SidePlacement`` of a previously generated graph, or
-    #: made by SciPy).
-    hclust: LinkageMatrix | None
-    #: The group of each entry, either numbers or names. The groups have no title.
-    groups: VectorOnlyData
-    #: The subgroup of each entry, nested in its group. A subgroup of one group is unrelated to the same subgroup of
-    #: another group, so the subgroups need not be unique. The subgroups have no title.
-    subgroups: VectorOnlyData
-    #: The numbers to order the entries by, in ascending order, instead of the ``order`` of the entities. Entries with
-    #: the same number keep their order. The values have no title.
-    order_by: VectorOnlyData
-    #: The features to cluster the entries by, instead of the entries values.
-    arrange_by: NumbersMatrix | None
-
-    def __init__(
-        self,
-        *,
-        hclust: LinkageMatrix | None | DefaultValue = DEFAULT,
-        groups: VectorOnlyData | DefaultValue = DEFAULT,
-        subgroups: VectorOnlyData | DefaultValue = DEFAULT,
-        order_by: VectorOnlyData | DefaultValue = DEFAULT,
-        arrange_by: NumbersMatrix | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(
-            jl.SomeGraphs.ArrangementData(
-                **_given(
-                    hclust=_tree_to_julia(hclust),
-                    groups=groups,
-                    subgroups=subgroups,
-                    order_by=order_by,
-                    arrange_by=arrange_by,
-                )
-            )
-        )
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        # The tree is the one field whose Python value (a linkage matrix) doesn't say what it is.
-        if name == "hclust":
-            value = _tree_to_julia(value)
-        super().__setattr__(name, value)
-
-
-register_jl_type("ArrangementData", ArrangementData)
-
-
-class SidePlacement(JlObject):
+    Raises a ``ValueError`` if the ``hover_format`` has an exponent already, and there is a ``log_base``.
     """
-    Where the entries of one side of a heatmap were put: their final order, and the tree they were put by, if one was
-    needed. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.SidePlacement>`
-    for details.
-
-    The order is always a permutation of all the entries (hidden ones included). The ``hclust`` is a
-    :py:obj:`LinkageMatrix`, so it can also be used by SciPy (e.g., cut into clusters by
-    ``scipy.cluster.hierarchy.fcluster``). Either can be given to another graph, to show it in the same order (see
-    ``fill_placement``).
-
-    These describe the order of the data, not the order it is displayed in; applying the ``origin`` and skipping the
-    hidden entries is up to whoever shows the graph.
-    """
-
-    #: The final (1-based) order of the entries; the identity if they weren't reordered at all.
-    order: IntegersVector
-    #: The tree of the entries, if one was needed.
-    hclust: LinkageMatrix | None
-
-
-register_jl_type("SidePlacement", SidePlacement)
+    if log_base is None:
+        return hover_format
+    if not isinstance(hover_format, schema.BaseHoverFormat):
+        raise ValueError("log_hover_format.hover_format: has an exponent already")
+    return schema.LogFormat(format=hover_format, log_base=log_base, percent=percent)
 
 
-class MatrixTitledData(JlObject):
+def categorical_palette(
+    values: npt.ArrayLike,
+    *,
+    palette: schema.NumericPalette | str | Sequence[tuple[Any, Any]] | EllipsisType = ...,
+    empty_color: str | None | EllipsisType = ...,
+) -> schema.ComputedCategoricalPalette:
     """
-    A value per row per column of a graph (the entries of a heatmap), and the title of these values. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.MatrixTitledData>`
-    for details.
+    A categorical palette of some ``values`` (in any order, possibly repeated), whose colors are taken from the
+    ``palette`` (by default, the named palette ``HSV``) when the graph is drawn. The empty value gets the
+    ``empty_color`` (by default, ``EMPTY_CATEGORY_COLOR``). It is only checked then.
     """
+    return schema.ComputedCategoricalPalette(
+        categories=values,
+        palette=palette,
+        empty_color=schema.EMPTY_CATEGORY_COLOR if isinstance(empty_color, EllipsisType) else empty_color,
+    )
 
-    #: The values, a row per row and a column per column.
-    matrix: NumbersMatrix | None
-    #: The title of the values.
-    title: str | None
 
-    def __init__(
-        self,
-        *,
-        matrix: NumbersMatrix | None | DefaultValue = DEFAULT,
-        title: str | None | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.MatrixTitledData(**_given(matrix=matrix, title=title)))
-
-
-register_jl_type("MatrixTitledData", MatrixTitledData)
-
-
-class MatrixEntitiesData(JlObject):
-    """
-    The hovers of the entities of a graph which are arranged in rows and columns (the cells of a heatmap). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.MatrixEntitiesData>`
-    for details.
+def is_specified_field(configuration: schema.AbstractGraphConfiguration, *, path: str) -> bool:
     """
-
-    #: The lines of the hover of each entity, joined when the figure is built.
-    hover_lines: list[MatrixHoverLine]
-
-    def __init__(self, *, hover_lines: Sequence[MatrixHoverLine] | DefaultValue = DEFAULT) -> None:
-        super().__init__(jl.SomeGraphs.MatrixEntitiesData(**_given(hover_lines=hover_lines)))
+    Whether the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of the ``configuration`` of a graph is
+    specified. That is, whether it differs from the same field of the default configuration of the same kind of graph.
 
-    def add_hovers(self, hovers: StringsMatrix, *, title: str | None | DefaultValue = DEFAULT) -> None:
-        """
-        Add a line to the hover of each entity: its entry of ``hovers``, prefixed by the ``title`` (if any) as
-        ``title: hover``. See the Julia
-        :jl:`documentation <sources.html#SomeGraphs.Sources.add_hovers!>`
-        for details.
-        """
-        _add_hovers(self, hovers, title)
-
-
-register_jl_type("MatrixEntitiesData", MatrixEntitiesData)
-
-
-def _add_hovers(entities: JlObject, hovers: Any, title: str | None | DefaultValue) -> None:
-    # The Julia error is re-raised as a plain Python one, for the same reason as in ``JlObject.__setattr__``.
-    try:
-        jl.SomeGraphs.add_hovers_b(entities.jl_obj, _to_julia(hovers), **_given(title=title))
-    except Exception as exception:  # pylint: disable=broad-exception-caught
-        raise RuntimeError(str(exception)) from None
-
-
-class AnnotationData(Validated):
-    """
-    The data of a single annotation shown next to a graph. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AnnotationData>`
-    for details.
+    Raises a ``ValueError`` if the configuration has no field at the ``path``.
     """
+    return not _is_same(_field_value(configuration, path), _field_value(type(configuration)(), path))
 
-    #: A value per annotated entity, either numbers or category names; their title is the title of the annotation.
-    values: VectorTitledData
-    #: How to color the annotation values.
-    colors: ColorsConfiguration
-    #: Whether to show the annotation.
-    is_shown: bool
 
-    def __init__(
-        self,
-        *,
-        values: VectorTitledData | DefaultValue = DEFAULT,
-        colors: ColorsConfiguration | DefaultValue = DEFAULT,
-        is_shown: bool | DefaultValue = DEFAULT,
-    ) -> None:
-        super().__init__(jl.SomeGraphs.AnnotationData(**_given(values=values, colors=colors, is_shown=is_shown)))
-
-
-register_jl_type("AnnotationData", AnnotationData)
-
-
-class AbstractGraphConfiguration(Validated):
+def is_relevant_field(configuration: schema.AbstractGraphConfiguration, *, path: str) -> bool:
     """
-    Specify how to display a graph, as much as possible independently of the data itself. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AbstractGraphConfiguration>`
-    for details.
-    """
-
-    #: The configuration of the whole figure, which every graph has.
-    figure: FigureConfiguration
+    Whether a graph draws the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of its
+    ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are
+    checked; any other field is relevant.
 
+    Each kind of graph says, for each of its axes, whether it has a title, whether it has ticks, whether it is numeric,
+    and whether it is positioned. The ``scale`` fields are relevant for a numeric axis. So are its ``show_grid``, and
+    its ``grid_color`` if the ``show_grid`` is set. The ``show_ticks`` is relevant for an axis with ticks. If it is set,
+    so are the ``ticks_angle`` and the ``ticks_font``, and the ``scale.ticks_digits`` of a numeric axis. The
+    ``position`` and ``position_value`` are relevant for a positioned axis. The ``title`` and ``title_font`` are
+    relevant for an axis with a title.
 
-class AbstractGraphData(Validated):
+    Raises a ``ValueError`` if the ``path`` is in an axis, but isn't a leaf field of the axis.
     """
-    Specify what to display in a graph, as much as possible independently of how to display it. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.AbstractGraphData>`
-    for details.
-    """
-
-    #: The title of the whole figure, which every graph has.
-    figure_title: str | None
+    axis_field, *axis_path_fields = path.split(".")
+    axis = getattr(configuration, axis_field) if axis_field in type(configuration).__match_args__ else None
+    if len(axis_path_fields) == 0 or not isinstance(axis, schema.AxisConfiguration):
+        return True
+    axis_path = ".".join(axis_path_fields)
+    hiders = dict(schema._AXIS_FIELD_HIDERS).get(axis_path)
+    if hiders is None:
+        raise ValueError(f"not a leaf field of an axis: {path}")
+    facts = _axis_facts(configuration, axis_field)
+    for hider in hiders:
+        if hider in _AXIS_FACT_NAMES:
+            if hider in facts:
+                return False
+        elif hider == "ticks_hidden":
+            if not axis.show_ticks:
+                return False
+        else:
+            assert hider == "grid_hidden", f"unknown hider of an axis field: {hider}"
+            if not axis.show_grid:
+                return False
+    return True
+
+
+def _axis_facts(configuration: schema.AbstractGraphConfiguration, axis_field: str) -> set[str]:
+    # The facts which hold of an axis of a graph (see ``_AXIS_FACTS`` of the generated module).
+    conditions = schema._AXIS_FACTS[type(configuration).__name__][axis_field]
+    return {fact for fact, condition in conditions.items() if _is_axis_fact_condition(configuration, condition)}
+
+
+def _is_axis_fact_condition(configuration: schema.AbstractGraphConfiguration, condition: str) -> bool:
+    # Whether the condition of a fact of an axis holds for the configuration of a graph.
+    if condition == "always":
+        return True
+    if condition == "separate":
+        return _is_separate_distributions(configuration)
+    if condition == "overlay":
+        return not _is_separate_distributions(configuration)
+    assert condition == "no_density_scale", f"unknown condition of an axis fact: {condition}"
+    assert isinstance(
+        configuration, (schema.DistributionGraphConfiguration, schema.DistributionsGraphConfiguration)
+    ), f"no distribution style in {type(configuration).__name__}"
+    return configuration.distribution.style not in schema._DENSITY_STYLES
+
+
+def _is_separate_distributions(configuration: schema.AbstractGraphConfiguration) -> bool:
+    # Whether the configuration is of distributions which are drawn separately.
+    return isinstance(configuration, schema.DistributionsGraphConfiguration) and configuration.sub_graphs.separate
+
+
+def _field_value(value: Any, path: str) -> Any:
+    # The value of the field at the dotted ``path`` in a ``value``.
+    for field_name in path.split("."):
+        if not isinstance(value, schema.SchemaStruct) or field_name not in type(value).__match_args__:
+            raise ValueError(f"not a field of the configuration: {path}")
+        value = getattr(value, field_name)
+    return value
+
+
+def _is_same(left: Any, right: Any) -> bool:
+    # Whether two values of a field are the same value, as JavaScript's ``Object.is`` says: a struct or an array is only
+    # the same as itself, a ``NaN`` is the same as a ``NaN``, and ``0.0`` isn't the same as ``-0.0``.
+    if _is_number(left) and _is_number(right):
+        left_number = float(left)
+        right_number = float(right)
+        if math.isnan(left_number) or math.isnan(right_number):
+            return math.isnan(left_number) and math.isnan(right_number)
+        return left_number == right_number and math.copysign(1.0, left_number) == math.copysign(1.0, right_number)
+    if isinstance(left, (bool, str)) or left is None:
+        return type(left) is type(right) and left == right
+    return left is right
+
+
+def _is_number(value: Any) -> bool:
+    # Whether a value of a field is a number (JavaScript has one kind of number, so an int is a float).
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 # The suffix of the file of each format of a drawing, from the generated ``FILE_SUFFIXES``. metacellswidgets' forms name
@@ -1805,7 +731,7 @@ def _drawing_from_julia(drawing: Any, drawing_format: DrawingFormat, graph_kind:
     return Drawing(
         format=drawing_format,
         content=content,
-        sizes=None if drawing.sizes is None else _from_julia(drawing.sizes),
+        sizes=None if drawing.sizes is None else _python_struct(drawing.sizes, GraphSizes),
         graph_kind=graph_kind,
         _static_image=static_image,
         _notebook_page=notebook_page,
@@ -1865,178 +791,3 @@ class GraphFigure:
         The figure as the JSON text which ``plotly`` reads.
         """
         return self.figure.to_json()
-
-
-class Graph(JlObject):
-    """
-    A combination of some :py:obj:`AbstractGraphData` and some :py:obj:`AbstractGraphConfiguration`. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.Graph>`
-    for details.
-    """
-
-    #: What to display.
-    data: AbstractGraphData
-    #: How to display it.
-    configuration: AbstractGraphConfiguration
-
-    def __str__(self) -> str:
-        return f"{jl.string(jl.typeof(self.jl_obj))} (use .show() to show the graph)"
-
-    def compile(self) -> GraphFigure:
-        """
-        Compile the graph to a ``plotly`` figure, with its sizes. See the Julia
-        :jl:`documentation <common.html#SomeGraphs.Common.compile_graph>`
-        for details.
-        """
-        compiled = jl.SomeGraphs.compile_graph(self.jl_obj)
-        figure = from_json(str(jl.SomeGraphs.figure_to_json(compiled)))
-        figure.layout.template = "none"
-        return GraphFigure(figure=figure, sizes=_from_julia(compiled.sizes), graph_kind=type(self).__name__)
-
-    def render(self, *, format: DrawingFormat) -> Drawing:  # pylint: disable=redefined-builtin
-        """
-        Render the graph as a drawing in the ``format``, a member of :py:obj:`DrawingFormat`. Anything else, a string
-        included, is a ``ValueError``.
-
-        A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds
-        where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the
-        first time. An HTML page shows the interactive figure. See the Julia
-        :jl:`documentation <common.html#SomeGraphs.Common.render_graph>`
-        for details. In a notebook, rendering an HTML page or a PDF also renders the graph's PNG, which the notebook
-        shows where the page or the PDF doesn't show (see :py:meth:`Drawing.show`).
-        """
-        return self._render(_checked_format(format), is_shown=_is_in_notebook())
-
-    def _render(self, drawing_format: DrawingFormat, *, is_shown: bool) -> Drawing:
-        # Render the graph in the ``drawing_format`` (see ``render``). If the drawing ``is_shown`` in a notebook, an
-        # HTML or a PDF drawing also holds the graph's PNG, and an HTML one its page for the notebook. Julia's
-        # ``rendered_drawing`` renders as ``render_graph`` does, and is told whether the drawing is shown.
-        drawing = jl.SomeGraphs.Common.rendered_drawing(
-            self.jl_obj,
-            getattr(jl.SomeGraphs, drawing_format.value),
-            jl.SomeGraphs.MaybePixelSize(),
-            None,
-            is_shown,
-        )
-        return _drawing_from_julia(drawing, drawing_format, type(self).__name__)
-
-    def _compile_scripted(self) -> Tuple[str, GraphSizes]:
-        # The JSON of the graph's scripted figure, and its sizes. The figure is for a front end which runs
-        # SomeGraphs.jl's ``SOME_GRAPHS_SCRIPT`` where it draws it. It leaves out what the script builds in the browser
-        # (the hover of each cell of a heatmap), so it may be much smaller.
-        figure_json = str(jl.SomeGraphs.graph_to_json(self.jl_obj, kind=jl.SomeGraphs.ScriptedFigure))
-        return figure_json, _from_julia(jl.getproperty(self.jl_obj, jl.Symbol("sizes")))
-
-    def show(
-        self,
-        *,
-        format: DrawingFormat | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
-        directory: str | Path | None | DefaultValue = DEFAULT,
-        base_path: str | Path | DefaultValue = DEFAULT,
-    ) -> None:
-        """
-        Render the graph in the ``format`` (see :py:meth:`render`), then show the drawing in a notebook, and save it to
-        a file in the ``directory`` if it isn't ``None`` (see :py:meth:`Drawing.show`). The default ``format`` and
-        ``directory`` are set by :py:func:`set_figure_defaults`. Outside a notebook (e.g. in a script), nothing is
-        shown, so by default the graph is saved as a PNG in the working directory.
-        """
-        drawing_format = _picked_format(format)
-        picked_directory = _picked_directory(directory)
-        if picked_directory is not None or _is_in_notebook():
-            drawing = self.render(format=drawing_format).show(directory=picked_directory, base_path=base_path)
-            if _is_in_notebook():
-                drawing._ipython_display_()
-
-    def save(
-        self,
-        *,
-        format: DrawingFormat | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
-        directory: str | Path | None | DefaultValue = DEFAULT,
-        base_path: str | Path | DefaultValue = DEFAULT,
-    ) -> None:
-        """
-        Render the graph in the ``format`` (see :py:meth:`render`), then save the drawing to a file, and show nothing
-        (see :py:meth:`Drawing.save`). The default ``format`` and ``directory`` are set by
-        :py:func:`set_figure_defaults`. By default, the base path is the graph's kind in snake case, without ``Graph``
-        (e.g. ``heatmap``).
-        """
-        self._render(_picked_format(format), is_shown=False).save(directory=directory, base_path=base_path)
-
-    def flip_axes(self) -> "Graph":
-        """
-        Return a new graph with the axes flipped. See the Julia
-        :jl:`documentation <common.html#SomeGraphs.Common.flip_graph_axes>`
-        for details.
-
-        The returned graph shares storage with the original where possible.
-        """
-        return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_graph_axes(self.jl_obj))
-
-    def flip_axes_in_place(self) -> "Graph":
-        """
-        Flip the axes of the graph in-place and return it. See the Julia
-        :jl:`documentation <common.html#SomeGraphs.Common.flip_graph_axes!>`
-        for details.
-        """
-        return self.__class__.wrap_jl_object(jl.SomeGraphs.flip_graph_axes_b(self.jl_obj))
-
-    def clone_sharing_data(self) -> "Graph":
-        """
-        Return a copy of the graph which shares its data values (its vectors, matrices, trees, ...) and nothing else.
-        Any field of the copy can be set without changing this graph, but changing a data value in place changes both.
-        See the Julia
-        :jl:`documentation <common.html#SomeGraphs.Common.clone_graph_sharing_data>`
-        for details.
-        """
-        return self.__class__.wrap_jl_object(jl.SomeGraphs.clone_graph_sharing_data(self.jl_obj))
-
-    def validate(self) -> None:
-        """
-        Validate the graph, raising an exception describing the problem if it isn't valid. The path reported in the
-        error message starts with ``graph``.
-        """
-        context = jl.SomeGraphs.Validations.ValidationContext(jl.Vector(["graph"]))
-        jl.SomeGraphs.Validations.validate(context, self.jl_obj)
-
-
-def categorical_palette(
-    values: StringsVector | Any,
-    *,
-    palette: str | DefaultValue = DEFAULT,
-    empty_color: str | None | DefaultValue = DEFAULT,
-) -> ComputedCategoricalPalette:
-    """
-    Create a categorical colors palette assigning a distinct color to each of the non-empty ``values``. An empty value
-    gets the ``empty_color``, after the others. If it is ``None``, the ``values`` can't be empty. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.categorical_palette>`
-    for details.
-    """
-    # SomeGraphs.jl's ``categorical_palette`` gives the generated ``ComputedCategoricalPalette``, which TS expands when
-    # it draws. This gives the same, by the port of the same function.
-    return _schema_categorical_palette(
-        [str(value) for value in values],
-        palette=... if isinstance(palette, DefaultValue) else palette,
-        empty_color=... if isinstance(empty_color, DefaultValue) else empty_color,
-    )
-
-
-def is_specified_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
-    """
-    Whether the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of a graph's ``configuration`` is
-    specified, that is, differs from the same field of the default configuration of the same kind of graph. See the
-    Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.is_specified_field>`
-    for details.
-    """
-    return bool(jl.SomeGraphs.is_specified_field(configuration.jl_obj, path=path))
-
-
-def is_relevant_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
-    """
-    Whether the graph draws the field at the ``path`` (e.g., ``"density_axis.ticks_font.size"``) of its
-    ``configuration``. Specifying a field which isn't relevant is an error. Only the leaf fields of the axes are
-    checked. Any other field is relevant. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.is_relevant_field>`
-    for details.
-    """
-    return bool(jl.SomeGraphs.is_relevant_field(configuration.jl_obj, path=path))

@@ -29,6 +29,7 @@ from .common import _is_in_notebook
 from .common import _picked_directory
 from .common import _picked_format
 from .julia_bridge import _julia_graph
+from .julia_bridge import _python_struct
 from .julia_import import _from_julia
 from .julia_import import jl
 from .somegraphs_schema import DrawingFormat
@@ -41,7 +42,8 @@ def _compile(graph: schema.Graph, *, size: Any) -> GraphFigure:
     compiled = _sized_call(jl.SomeGraphs.compile_graph, _julia_graph(graph), size=_julia_size(size))
     figure = from_json(str(jl.SomeGraphs.figure_to_json(compiled)))
     figure.layout.template = "none"
-    return GraphFigure(figure=figure, sizes=_from_julia(compiled.sizes), graph_kind=type(graph).__name__)
+    sizes = _python_struct(compiled.sizes, schema.GraphSizes)
+    return GraphFigure(figure=figure, sizes=sizes, graph_kind=type(graph).__name__)
 
 
 def _render(graph: schema.Graph, *, format: Any, size: Any) -> Drawing:  # pylint: disable=redefined-builtin

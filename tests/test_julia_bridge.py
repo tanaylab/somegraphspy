@@ -19,6 +19,11 @@ jl.seval("""
         SomeGraphs.put_vector_names_data!(sinks, ["A", "B", "C"])
         return nothing
     end
+
+    function _test_bridge_set_figure_title(graph::Any)::Nothing
+        graph.data.figure_title = "Title"
+        return nothing
+    end
     """)
 
 
@@ -80,9 +85,17 @@ def test_returns_other_results_as_is() -> None:
     assert _julia_call(jl.length, [1.0, 2.0, 3.0]) == 3
 
 
-def test_refuses_a_graph() -> None:
+def test_changes_a_graph() -> None:
+    graph = schema.PointsGraph()
+    data = graph.data
+    assert _julia_call(jl._test_bridge_set_figure_title, graph) is None
+    assert graph.data is data
+    assert data.figure_title == "Title"
+
+
+def test_refuses_a_graph_among_sinks() -> None:
     with pytest.raises(TypeError, match="a PointsGraph goes to Julia only by its sinks"):
-        _julia_call(jl.SomeGraphs.put_vector_data_b, schema.PointsGraph(), [1.0, 2.0])
+        _julia_call(jl.SomeGraphs.put_vector_data_b, [schema.PointsGraph()], [1.0, 2.0])
 
 
 def test_refuses_a_view_holding_its_graph() -> None:

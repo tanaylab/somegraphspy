@@ -13,9 +13,8 @@ from typing import Mapping
 
 import pytest
 
+import somegraphspy as sg
 import somegraphspy.somegraphs_schema as schema
-from somegraphspy import schema_common
-from somegraphspy import schema_number_texts
 from somegraphspy.somegraphs_schema import SchemaStruct
 
 from .utilities import ERROR_OF_KIND
@@ -64,16 +63,16 @@ def _helper_result(inputs: Mapping[str, Any]) -> Any:
     arguments = inputs["arguments"]
     object_: Any = inputs.get("object")
     helpers: dict[str, Callable[[], Any]] = {
-        "number_text": lambda: schema_number_texts.number_text(_number(object_), **arguments),
-        "percent_text": lambda: schema_number_texts.percent_text(_number(object_), **arguments),
-        "scientific_text": lambda: schema_number_texts.scientific_text(_number(object_), **arguments),
-        "number_format": lambda: schema_common.number_format(**arguments),
-        "percent_format": lambda: schema_common.percent_format(**arguments),
-        "scientific_format": lambda: schema_common.scientific_format(**arguments),
-        "log_hover_format": lambda: schema_common.log_hover_format(_struct(object_), **_log_arguments(arguments)),
-        "categorical_palette": lambda: schema_common.categorical_palette(object_, **_palette_arguments(arguments)),
-        "is_specified_field": lambda: schema_common.is_specified_field(_struct(object_), **arguments),
-        "is_relevant_field": lambda: schema_common.is_relevant_field(_struct(object_), **arguments),
+        "number_text": lambda: sg.number_text(_number(object_), **arguments),
+        "percent_text": lambda: sg.percent_text(_number(object_), **arguments),
+        "scientific_text": lambda: sg.scientific_text(_number(object_), **arguments),
+        "number_format": lambda: sg.number_format(**arguments),
+        "percent_format": lambda: sg.percent_format(**arguments),
+        "scientific_format": lambda: sg.scientific_format(**arguments),
+        "log_hover_format": lambda: sg.log_hover_format(_struct(object_), **_log_arguments(arguments)),
+        "categorical_palette": lambda: sg.categorical_palette(object_, **_palette_arguments(arguments)),
+        "is_specified_field": lambda: sg.is_specified_field(_struct(object_), **arguments),
+        "is_relevant_field": lambda: sg.is_relevant_field(_struct(object_), **arguments),
         "data_size": lambda: _heatmap_graph(object_).data_size(
             cell_size=_struct(arguments["cell_size"], "MaybeFloatSize")
         ),

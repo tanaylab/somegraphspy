@@ -209,6 +209,8 @@ from juliacall import AnyValue  # type: ignore # isort: skip
 from juliacall import JuliaError  # type: ignore # isort: skip # pylint: disable=unused-import
 from juliacall import Main  # type: ignore # isort: skip
 
+from .somegraphs_schema import SchemaEnum  # isort: skip
+
 _make_blocking(_BLOCKING_STANDARD_DESCRIPTORS)
 
 # Julia locks a compile by a file whose name hashes the path of its binary. In this process that binary is Python's, so
@@ -279,7 +281,8 @@ def _to_julia(value: Any) -> Any:  # pylint: disable=too-many-return-statements
     if isinstance(value, JlObject):
         return value.jl_obj
 
-    if isinstance(value, JlEnum):
+    # An enum of the generated module has the same name in SomeGraphs.jl.
+    if isinstance(value, (JlEnum, SchemaEnum)):
         return jl.getproperty(jl.SomeGraphs, jl.Symbol(value.value))
 
     value = _typed_array(value)

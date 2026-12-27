@@ -13,8 +13,8 @@ from textwrap import dedent
 from somegraphspy.compile_tracing import SWITCH
 from somegraphspy.compile_tracing import report
 
-# A graph of ``int8`` values, which no workload makes, so Julia compiles for it, both to build it and to compile it. The
-# second, same graph compiles nothing.
+# A graph of ``int8`` values, which no workload makes, so Julia compiles to compile it. Building it is plain Python, so
+# it calls nothing which is traced. The second, same graph compiles nothing.
 SESSION = dedent("""
     import numpy as np
     import somegraphspy as sg
@@ -41,7 +41,7 @@ def test_compile_tracing(tmp_path) -> None:
         entries = [json.loads(line) for line in file]
     assert entries
     assert all(entry["callable"].startswith("somegraphspy.") for entry in entries)
-    assert any(entry["call_site"] == "<string>:6" and entry["compiled"] for entry in entries)
+    assert not any(entry["call_site"] == "<string>:6" for entry in entries)
     assert any(
         entry["call_site"] == "<string>:7" and entry["callable"].endswith("Graph.compile") and entry["compiled"]
         for entry in entries

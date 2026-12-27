@@ -1,6 +1,7 @@
 """
-Test showing and saving graphs and drawings: the files' paths, the defaults, writing a file once, and what a notebook
-shows.
+Test showing and saving the generated graphs, where neither the wrapper shape's fixture nor ``test_wrapper_shape``
+holds the behavior (framework-S-PY-7d): the files' paths, the defaults, writing a file once, and what a notebook shows.
+It also tests the drawings alone, which have no graph, and the figure defaults.
 """
 
 # pylint: disable=missing-function-docstring,protected-access
@@ -21,13 +22,23 @@ import pytest
 import somegraphspy as sg
 from somegraphspy import common
 from somegraphspy import export_driver
+from somegraphspy import graph_drawings
+from somegraphspy import somegraphs_schema as schema
 
-# The notebook check itself, which the tests replace by a constant one unless they check it.
+# Whether this runs in a notebook, before ``fresh_files`` says it doesn't.
 _checked_is_in_notebook = common._is_in_notebook
 
+_PNG = schema.DrawingFormat.PngFormat
+_SVG = schema.DrawingFormat.SvgFormat
+_PDF = schema.DrawingFormat.PdfFormat
+_HTML = schema.DrawingFormat.HtmlFormat
+_STANDALONE_HTML = schema.DrawingFormat.StandaloneHtmlFormat
 
-def _points_graph() -> sg.PointsGraph:
-    return sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
+
+def _points_graph() -> schema.PointsGraph:
+    return schema.points_graph(
+        x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[1.0, 2.0])
+    )
 
 
 @pytest.fixture(name="fresh_files", autouse=True)
@@ -44,46 +55,37 @@ def fresh_files_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
     monkeypatch.setattr(export_driver, "_DRAW_SECONDS_PER_ENTRY", export_driver.DRAW_SECONDS_PER_ENTRY)
     monkeypatch.setattr(common, "_IS_NOTEBOOK_KERNEL", False)
     monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
+    monkeypatch.setattr(graph_drawings, "_is_in_notebook", lambda: False)
 
 
 def _notebook_displays(monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
     # Run as if in a notebook, and collect what it displays.
     displayed: List[Dict[str, Any]] = []
     monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
+    monkeypatch.setattr(graph_drawings, "_is_in_notebook", lambda: True)
     monkeypatch.setattr(IPython.display, "display", lambda data, **_options: displayed.append(data))
     return displayed
 
 
 def test_saved_file_paths(tmp_path: Path) -> None:
     """
-    A saved file's path is its base path (by default, the graph's kind), plus the suffix of its format. A relative base
-    path is in the directory (by default, the working directory). A base path which ends with the suffix of a format is
-    an error.
+    A relative base path, and a relative directory, are in the working directory. The small page loads plotly.js from
+    jsDelivr, at an exact version (framework-SG-F4 of the mined fixes).
     """
     (tmp_path / "pages").mkdir()
     graph = _points_graph()
-    graph.save()
-    graph.save(format=sg.DrawingFormat.HtmlFormat, directory="pages")
-    graph.save(format=sg.DrawingFormat.StandaloneHtmlFormat, directory="pages", base_path=tmp_path / "standalone")
-    graph.save(format=sg.DrawingFormat.PdfFormat, base_path="document")
-    assert (tmp_path / "points.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    graph.save(format=_HTML, directory="pages")
+    graph.save(format=_PDF, base_path="document")
     small_page = (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
     assert 'src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"' in small_page
-    assert "plotly.js v4.3.1" in (tmp_path / "standalone.standalone.html").read_text(encoding="utf8")
     assert (tmp_path / "document.pdf").read_bytes()[:5] == b"%PDF-"
-    for base_path in ("graph.png", "graph.svg", "graph.pdf", "graph.html", "graph.standalone.html"):
-        with pytest.raises(ValueError, match="the base path ends with the suffix of a format"):
-            graph.save(base_path=base_path)
-    for wrong_format in ("png", "jpeg"):
-        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
-            graph.save(format=wrong_format)  # type: ignore
 
 
 def test_saved_drawing_paths(tmp_path: Path) -> None:
     """
     A drawing is saved as its graph is: by default, its base path is its graph's kind.
     """
-    drawing = _points_graph().render(format=sg.DrawingFormat.SvgFormat)
+    drawing = _points_graph().render(format=_SVG)
     assert drawing.graph_kind == "PointsGraph"
     drawing.save()
     drawing.save(base_path="other")
@@ -93,14 +95,15 @@ def test_saved_drawing_paths(tmp_path: Path) -> None:
 
 def test_file_is_saved_once(tmp_path: Path) -> None:
     """
-    Outside IPython, saving a file which was already saved is an error, which says to pass another base path.
+    Outside IPython, saving a file which was already saved, by the graph or by its drawing, is an error, which says to
+    pass another base path.
     """
     graph = _points_graph()
     graph.save()
     with pytest.raises(ValueError, match="already saved by another call.*pass another base_path"):
         graph.save()
     with pytest.raises(ValueError, match="already saved by another call"):
-        graph.render(format=sg.DrawingFormat.PngFormat).save()
+        graph.render(format=_PNG).save()
     graph.save(base_path="second")
     assert sorted(path.name for path in tmp_path.iterdir()) == ["points.png", "second.png"]
 
@@ -132,33 +135,185 @@ def test_file_is_saved_once_per_cell_run(monkeypatch: pytest.MonkeyPatch) -> Non
         graph.save(base_path="cell")
 
 
-def test_figure_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_figure_defaults(tmp_path: Path) -> None:
     """
-    The default format and directory are those set by ``set_figure_defaults``, and a ``DEFAULT`` argument keeps its
-    default. Until set, they are ``HtmlFormat`` and ``None`` in a notebook, and ``PngFormat`` and ``"."`` elsewhere.
-    With a build of somegraphsts between releases, the default format in a notebook is ``StandaloneHtmlFormat``. A
-    format which isn't a member of ``DrawingFormat``, a string included, is an error, and keeps the default.
+    A graph is saved in the default format and directory set by ``set_figure_defaults``, and a ``DEFAULT`` argument
+    keeps its default.
     """
-    formats = sg.DrawingFormat
-    assert common._picked_format(sg.DEFAULT) == formats.PngFormat and common._picked_directory(sg.DEFAULT) == "."
-    monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
-    assert common._picked_format(sg.DEFAULT) == formats.HtmlFormat and common._picked_directory(sg.DEFAULT) is None
-    monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", True)
-    assert common._picked_format(sg.DEFAULT) == formats.StandaloneHtmlFormat
-    monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
-    assert common._picked_format(sg.DEFAULT) == formats.PngFormat
-    monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", False)
     (tmp_path / "figures").mkdir()
-    sg.set_figure_defaults(format=sg.DrawingFormat.SvgFormat, directory="figures")
+    sg.set_figure_defaults(format=_SVG, directory="figures")
     _points_graph().save()
     assert (tmp_path / "figures" / "points.svg").exists()
     sg.set_figure_defaults(directory=sg.DEFAULT)
     _points_graph().save(base_path="here")
     assert (tmp_path / "figures" / "here.svg").exists()
-    for wrong_format in ("svg", "jpeg"):
-        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
-            sg.set_figure_defaults(format=wrong_format)  # type: ignore
-    assert common._picked_format(sg.DEFAULT) == formats.SvgFormat
+
+
+def test_show_outside_a_notebook(tmp_path: Path) -> None:
+    """
+    Outside a notebook (e.g. in a script), showing a graph shows nothing. It saves the graph as a PNG in the working
+    directory, unless the directory is ``None``.
+    """
+    graph = _points_graph()
+    graph.show()
+    assert [path.name for path in tmp_path.iterdir()] == ["points.png"]
+    graph.show(format=_SVG, directory=None)
+    assert len(list(tmp_path.iterdir())) == 1
+
+
+def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    In a notebook, showing a graph returns its drawing, which the notebook displays, and saves no file by default. A
+    PNG goes in as base64 text, an SVG as its text, and a PDF as HTML (see ``test_show_pdf_in_a_notebook``).
+    """
+    displayed = _notebook_displays(monkeypatch)
+    graph = _points_graph()
+    graph.show(format=_PNG)._ipython_display_()
+    graph.show(format=_SVG)._ipython_display_()
+    graph.show(format=_PDF)._ipython_display_()
+    assert not list(tmp_path.iterdir())
+    assert displayed[0]["image/png"].startswith("iVBORw0KGgo")
+    assert displayed[1]["image/svg+xml"].startswith("<svg")
+    assert "JVBERi0" in displayed[2]["text/html"]
+
+
+def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    In a notebook, showing a graph in a directory both saves it and returns its drawing, which displays only when the
+    notebook displays it.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    drawing = _points_graph().show(format=_SVG, directory=".")
+    assert not displayed
+    drawing._ipython_display_()
+    assert len(displayed) == 1
+    assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
+
+
+def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """
+    Rendering an HTML drawing in a notebook also renders the graph's PNG, and its page for the notebook, which the
+    drawing holds. Only that page holds the notebook part. Elsewhere, and when saving a graph, the drawing holds
+    neither.
+    """
+    graph = _points_graph()
+    drawing = graph.render(format=_HTML)
+    assert drawing._static_image is None and drawing._notebook_page is None
+    _notebook_displays(monkeypatch)
+    for drawing_format in (_HTML, _STANDALONE_HTML):
+        drawing = graph.render(format=drawing_format)
+        assert drawing._static_image is not None and drawing._static_image.format == _PNG
+        assert drawing._notebook_page is not None and 'class="somegraphs-notebook-image"' in drawing._notebook_page
+        assert isinstance(drawing.content, str) and "somegraphs-notebook-image" not in drawing.content
+    rendered: List[bool] = []
+    original_rendered = graph_drawings._rendered
+
+    def spied_rendered(*arguments: Any, is_shown: bool, **keywords: Any) -> sg.Drawing:
+        rendered.append(is_shown)
+        return original_rendered(*arguments, is_shown=is_shown, **keywords)
+
+    monkeypatch.setattr(graph_drawings, "_rendered", spied_rendered)
+    graph.save(format=_HTML)
+    assert rendered == [False]
+    assert (tmp_path / "points.html").exists()
+
+
+def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    In a notebook, an HTML drawing shows as one output, which fills the template of the notebook page: the graph's PNG,
+    and its page for the notebook in an iframe, as big as the PNG. The output's id is the first 32 hex digits of the
+    SHA-256 of the PNG followed by the page, so the same drawing always shows the same output.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    _points_graph().show(format=_HTML)._ipython_display_()
+    assert len(displayed) == 1
+    drawing = _points_graph().render(format=_HTML)
+    drawing._ipython_display_()
+    drawing._ipython_display_()
+    assert len(displayed) == 3 and displayed[1] == displayed[2]
+    output = displayed[1]["text/html"]
+    assert "<!--SOMEGRAPHS_" not in output
+    assert drawing._static_image is not None and drawing._notebook_page is not None
+    png_bytes = drawing._static_image.content
+    assert isinstance(png_bytes, bytes)
+    output_id = hashlib.sha256(png_bytes + drawing._notebook_page.encode("utf-8")).hexdigest()[:32]
+    assert output.count(f'"{output_id}"') == 4  # NOT F-STRING
+    image = base64.b64encode(png_bytes).decode("ascii")
+    assert f'<img src="data:image/png;base64,{image}" width="700" height="450" />' in output  # NOT F-STRING
+    assert f'srcdoc="{html.escape(drawing._notebook_page, quote=True)}"' in output  # NOT F-STRING
+    assert output.count('width="700"') == 2 and output.count('height="450"') == 2
+
+
+def test_show_pdf_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    In a notebook, a PDF drawing shows as one output, which fills the template of the notebook PDF: the graph's PNG,
+    and the PDF in an iframe. The PNG is as big as the PDF's figure. Elsewhere, the drawing holds no PNG.
+    """
+    graph = _points_graph()
+    assert graph.render(format=_PDF)._static_image is None
+    displayed = _notebook_displays(monkeypatch)
+    drawing = graph.render(format=_PDF)
+    drawing._ipython_display_()
+    assert len(displayed) == 1 and list(displayed[0]) == ["text/html", "text/plain"]
+    output = displayed[0]["text/html"]
+    assert "<!--SOMEGRAPHS_" not in output
+    static_image = drawing._static_image
+    assert static_image is not None and static_image.format == _PNG
+    assert static_image.sizes is not None and drawing.sizes is not None
+    assert static_image.sizes.figure.width == drawing.sizes.figure.width
+    assert static_image.sizes.figure.height == drawing.sizes.figure.height
+    assert isinstance(static_image.content, bytes) and isinstance(drawing.content, bytes)
+    image = base64.b64encode(static_image.content).decode("ascii")
+    assert f'<img src="data:image/png;base64,{image}" width="700" height="450" />' in output  # NOT F-STRING
+    pdf_text = base64.b64encode(drawing.content).decode("ascii")
+    assert f'atob("{pdf_text}")' in output  # NOT F-STRING
+    assert "width: calc(700px + 100px)" in output and "height: calc(450px + 150px)" in output
+
+
+def test_drawings_show_as_one_output(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Some drawings show as one output: the output of each drawing, in order. A PNG or an SVG drawing is an image of a
+    data URI, as big as its figure. A PDF or an HTML drawing is its own output.
+    """
+    displayed = _notebook_displays(monkeypatch)
+    graph = _points_graph()
+    png_drawing = graph.render(format=_PNG)
+    svg_drawing = graph.render(format=_SVG)
+    pdf_drawing = graph.render(format=_PDF)
+    html_drawing = graph.render(format=_HTML)
+    pdf_drawing._ipython_display_()
+    html_drawing._ipython_display_()
+    sg.Drawings([png_drawing, svg_drawing, pdf_drawing, html_drawing])._ipython_display_()
+    assert len(displayed) == 3 and list(displayed[2]) == ["text/html", "text/plain"]
+    output = displayed[2]["text/html"]
+    assert "<!--SOMEGRAPHS_" not in output
+    assert isinstance(png_drawing.content, bytes) and isinstance(svg_drawing.content, str)
+    png_image = base64.b64encode(png_drawing.content).decode("ascii")
+    png_output = f'<img src="data:image/png;base64,{png_image}" width="700" height="450" />'  # NOT F-STRING
+    svg_image = base64.b64encode(svg_drawing.content.encode("utf-8")).decode("ascii")
+    svg_output = f'<img src="data:image/svg+xml;base64,{svg_image}" width="700" height="450" />'  # NOT F-STRING
+    pdf_output = displayed[0]["text/html"]
+    html_output = displayed[1]["text/html"]
+    assert output.index(png_output) < output.index(svg_output) < output.index(pdf_output) < output.index(html_output)
+    assert output.endswith(html_output)
+
+
+def test_shows_as_plain_text_unless_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    An HTML or a PDF drawing which wasn't rendered in a notebook has no PNG, so it has no notebook output. A notebook
+    shows it, alone or in some drawings, only as its plain text, with no error.
+    """
+    graph = _points_graph()
+    html_drawing = graph.render(format=_HTML)
+    pdf_drawing = graph.render(format=_PDF)
+    displayed = _notebook_displays(monkeypatch)
+    png_drawing = graph.render(format=_PNG)
+    for drawing in (html_drawing, pdf_drawing):
+        drawing._ipython_display_()
+        drawings = sg.Drawings([png_drawing, drawing])
+        drawings._ipython_display_()
+        assert displayed[-2:] == [{"text/plain": repr(drawing)}, {"text/plain": repr(drawings)}]
+    assert len(displayed) == 4
 
 
 def test_figure_defaults_getters(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -238,44 +393,6 @@ def test_draw_beat_allows_the_draw_rate() -> None:
     assert chrome.silence_seconds == 3.0
 
 
-def test_show_outside_a_notebook(tmp_path: Path) -> None:
-    """
-    Outside a notebook (e.g. in a script), showing a graph shows nothing. It saves the graph as a PNG in the working
-    directory, unless the directory is ``None``.
-    """
-    graph = _points_graph()
-    graph.show()
-    assert [path.name for path in tmp_path.iterdir()] == ["points.png"]
-    graph.show(format=sg.DrawingFormat.SvgFormat, directory=None)
-    assert len(list(tmp_path.iterdir())) == 1
-
-
-def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """
-    In a notebook, showing a graph displays its drawing, and saves no file by default. A PNG goes in as base64 text,
-    an SVG as its text, and a PDF as HTML (see ``test_show_pdf_in_a_notebook``).
-    """
-    displayed = _notebook_displays(monkeypatch)
-    graph = _points_graph()
-    graph.show(format=sg.DrawingFormat.PngFormat)
-    graph.show(format=sg.DrawingFormat.SvgFormat)
-    graph.show(format=sg.DrawingFormat.PdfFormat)
-    assert not list(tmp_path.iterdir())
-    assert displayed[0]["image/png"].startswith("iVBORw0KGgo")
-    assert displayed[1]["image/svg+xml"].startswith("<svg")
-    assert "JVBERi0" in displayed[2]["text/html"]
-
-
-def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """
-    In a notebook, showing a graph in a directory both displays it and saves it.
-    """
-    displayed = _notebook_displays(monkeypatch)
-    _points_graph().show(format=sg.DrawingFormat.SvgFormat, directory=".")
-    assert len(displayed) == 1
-    assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
-
-
 def test_drawings_print_short() -> None:
     """
     A drawing prints as its format, its graph kind, and the size of its content in bytes. A text content counts its
@@ -330,116 +447,6 @@ def test_notebook_is_known_by_its_requests(monkeypatch: pytest.MonkeyPatch, note
     assert _checked_is_in_notebook()
 
 
-def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """
-    Rendering an HTML drawing in a notebook also renders the graph's PNG, and its page for the notebook, which the
-    drawing holds. Only that page holds the notebook part. Elsewhere, and when saving a graph, the drawing holds
-    neither.
-    """
-    graph = _points_graph()
-    drawing = graph.render(format=sg.DrawingFormat.HtmlFormat)
-    assert drawing._static_image is None and drawing._notebook_page is None
-    _notebook_displays(monkeypatch)
-    for drawing_format in (sg.DrawingFormat.HtmlFormat, sg.DrawingFormat.StandaloneHtmlFormat):
-        drawing = graph.render(format=drawing_format)
-        assert drawing._static_image is not None and drawing._static_image.format == sg.DrawingFormat.PngFormat
-        assert drawing._notebook_page is not None and 'class="somegraphs-notebook-image"' in drawing._notebook_page
-        assert isinstance(drawing.content, str) and "somegraphs-notebook-image" not in drawing.content
-    rendered: List[bool] = []
-    original_render = common.Graph._render
-
-    def spied_render(self: common.Graph, drawing_format: sg.DrawingFormat, *, is_shown: bool) -> sg.Drawing:
-        rendered.append(is_shown)
-        return original_render(self, drawing_format, is_shown=is_shown)
-
-    monkeypatch.setattr(common.Graph, "_render", spied_render)
-    graph.save(format=sg.DrawingFormat.HtmlFormat)
-    assert rendered == [False]
-    assert (tmp_path / "points.html").exists()
-
-
-def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
-    """
-    In a notebook, an HTML drawing shows as one output, which fills the template of the notebook page: the graph's PNG,
-    and its page for the notebook in an iframe, as big as the PNG. The output's id is the first 32 hex digits of the
-    SHA-256 of the PNG followed by the page, so the same drawing always shows the same output.
-    """
-    displayed = _notebook_displays(monkeypatch)
-    _points_graph().show(format=sg.DrawingFormat.HtmlFormat)
-    assert len(displayed) == 1
-    drawing = _points_graph().render(format=sg.DrawingFormat.HtmlFormat)
-    drawing._ipython_display_()
-    drawing._ipython_display_()
-    assert len(displayed) == 3 and displayed[1] == displayed[2]
-    output = displayed[1]["text/html"]
-    assert "<!--SOMEGRAPHS_" not in output
-    assert drawing._static_image is not None and drawing._notebook_page is not None
-    png_bytes = drawing._static_image.content
-    assert isinstance(png_bytes, bytes)
-    output_id = hashlib.sha256(png_bytes + drawing._notebook_page.encode("utf-8")).hexdigest()[:32]
-    assert output.count(f'"{output_id}"') == 4  # NOT F-STRING
-    image = base64.b64encode(png_bytes).decode("ascii")
-    assert f'<img src="data:image/png;base64,{image}" width="700" height="450" />' in output  # NOT F-STRING
-    assert f'srcdoc="{html.escape(drawing._notebook_page, quote=True)}"' in output  # NOT F-STRING
-    assert output.count('width="700"') == 2 and output.count('height="450"') == 2
-
-
-def test_show_pdf_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
-    """
-    In a notebook, a PDF drawing shows as one output, which fills the template of the notebook PDF: the graph's PNG,
-    and the PDF in an iframe. The PNG is as big as the PDF's figure. Elsewhere, the drawing holds no PNG.
-    """
-    graph = _points_graph()
-    assert graph.render(format=sg.DrawingFormat.PdfFormat)._static_image is None
-    displayed = _notebook_displays(monkeypatch)
-    drawing = graph.render(format=sg.DrawingFormat.PdfFormat)
-    drawing._ipython_display_()
-    assert len(displayed) == 1 and list(displayed[0]) == ["text/html", "text/plain"]
-    output = displayed[0]["text/html"]
-    assert "<!--SOMEGRAPHS_" not in output
-    static_image = drawing._static_image
-    assert static_image is not None and static_image.format == sg.DrawingFormat.PngFormat
-    assert static_image.sizes is not None and drawing.sizes is not None
-    assert static_image.sizes.figure.width == drawing.sizes.figure.width
-    assert static_image.sizes.figure.height == drawing.sizes.figure.height
-    assert isinstance(static_image.content, bytes) and isinstance(drawing.content, bytes)
-    image = base64.b64encode(static_image.content).decode("ascii")
-    assert f'<img src="data:image/png;base64,{image}" width="700" height="450" />' in output  # NOT F-STRING
-    pdf_text = base64.b64encode(drawing.content).decode("ascii")
-    assert f'atob("{pdf_text}")' in output  # NOT F-STRING
-    assert "width: calc(700px + 100px)" in output and "height: calc(450px + 150px)" in output
-
-
-def test_drawings_show_as_one_output(monkeypatch: pytest.MonkeyPatch) -> None:
-    """
-    Some drawings show as one output: the output of each drawing, in order. A PNG or an SVG drawing is an image of a
-    data URI, as big as its figure. A PDF or an HTML drawing is its own output.
-    """
-    displayed = _notebook_displays(monkeypatch)
-    graph = _points_graph()
-    png_drawing = graph.render(format=sg.DrawingFormat.PngFormat)
-    svg_drawing = graph.render(format=sg.DrawingFormat.SvgFormat)
-    pdf_drawing = graph.render(format=sg.DrawingFormat.PdfFormat)
-    html_drawing = graph.render(format=sg.DrawingFormat.HtmlFormat)
-    pdf_drawing._ipython_display_()
-    html_drawing._ipython_display_()
-    sg.Drawings([png_drawing, svg_drawing, pdf_drawing, html_drawing])._ipython_display_()
-    assert len(displayed) == 3 and list(displayed[2]) == ["text/html", "text/plain"]
-    output = displayed[2]["text/html"]
-    assert "<!--SOMEGRAPHS_" not in output
-    assert isinstance(png_drawing.content, bytes) and isinstance(svg_drawing.content, str)
-    png_image = base64.b64encode(png_drawing.content).decode("ascii")
-    png_output = f'<img src="data:image/png;base64,{png_image}" width="700" height="450" />'  # NOT F-STRING
-    svg_image = base64.b64encode(svg_drawing.content.encode("utf-8")).decode("ascii")
-    svg_output = f'<img src="data:image/svg+xml;base64,{svg_image}" width="700" height="450" />'  # NOT F-STRING
-    pdf_output = displayed[0]["text/html"]
-    html_output = displayed[1]["text/html"]
-    assert output.index(png_output) < output.index(svg_output) < output.index(pdf_output) < output.index(html_output)
-    assert output.endswith(html_output)
-    sg.Drawings(())._ipython_display_()
-    assert displayed[3] == {"text/html": "", "text/plain": ""}
-
-
 def test_drawings_hold_a_vector() -> None:
     """
     A ``Drawings`` is made from a list or a tuple of drawings, and its ``vector`` holds a copy of them. It isn't a list,
@@ -456,21 +463,3 @@ def test_drawings_hold_a_vector() -> None:
     for wrong in (png_drawing, iter(drawings_list), [png_drawing, "png"]):
         with pytest.raises(ValueError, match="Drawings must be made from a list or a tuple of Drawing objects"):
             sg.Drawings(wrong)  # type: ignore
-
-
-def test_shows_as_plain_text_unless_rendered_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
-    """
-    An HTML or a PDF drawing which wasn't rendered in a notebook has no PNG, so it has no notebook output. A notebook
-    shows it, alone or in some drawings, only as its plain text, with no error.
-    """
-    graph = _points_graph()
-    html_drawing = graph.render(format=sg.DrawingFormat.HtmlFormat)
-    pdf_drawing = graph.render(format=sg.DrawingFormat.PdfFormat)
-    displayed = _notebook_displays(monkeypatch)
-    png_drawing = graph.render(format=sg.DrawingFormat.PngFormat)
-    for drawing in (html_drawing, pdf_drawing):
-        drawing._ipython_display_()
-        drawings = sg.Drawings([png_drawing, drawing])
-        drawings._ipython_display_()
-        assert displayed[-2:] == [{"text/plain": repr(drawing)}, {"text/plain": repr(drawings)}]
-    assert len(displayed) == 4

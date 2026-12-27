@@ -1,620 +1,508 @@
 """
-Data source views into the graphs. See the Julia
-:jl:`documentation <sources.html>` for details.
+The bodies of the kind-neutral puts, gets, copies and visits of the generated module of the schema (see "Sinks and puts"
+in the usage page of somegraphsts). A put takes data in hand and writes it into its sinks. It never reads a data source.
 
-A view bundles the parts of a graph that one source of data fills: the values of one role, the entities they belong to,
-and the configuration they are shown by. The views are obtained from a graph by its ``..._fields`` methods (e.g.,
-``graph.x_axis_vector_fields()``), which mirror the Julia accessor functions. A source is any Python function writing
-into a view. It works on any graph and any role that offers the same kind of view. The views hold no data of their own.
-They reference the graph's own objects, so writing into them changes the graph.
+The generated module has the functions themselves (e.g. ``put_vector_data``), and their sink types (e.g.
+``VectorDataSinks``). Each function checks its arguments, and calls its body, which a method of
+:py:obj:`SchemaSourcesBodies` does. ``somegraphspy`` sets them as part of the code of its graph operations when it is
+imported (see ``graph_operations``).
+
+A sink is a view of a graph, which its ``..._fields`` methods (e.g. ``graph.x_axis_vector_fields()``) return, a half of
+a view, a side of a heatmap, or a leaf. The views hold no data of their own. They reference the graph's own structs, so
+writing into them changes the graph.
 """
 
-# pylint: disable=duplicate-code
-
-from typing import TYPE_CHECKING
+import json
+from types import EllipsisType
 from typing import Any
 from typing import Callable
 from typing import Sequence
-from typing import Tuple
+from typing import TypeVar
 
 import numpy as np
+import numpy.typing as npt
 
-if TYPE_CHECKING:
-    from .heatmaps import HeatmapSideConfiguration
-    from .heatmaps import HeatmapSideData
+from .somegraphs_schema import AnyContainer
+from .somegraphs_schema import AnyLeaf
+from .somegraphs_schema import AnySink
+from .somegraphs_schema import ArrangementData
+from .somegraphs_schema import AxisConfigurationFields
+from .somegraphs_schema import ColorsConfigurationFields
+from .somegraphs_schema import ConfigurationContainer
+from .somegraphs_schema import ConfigurationLeaf
+from .somegraphs_schema import DataLeaf
+from .somegraphs_schema import Graph
+from .somegraphs_schema import HeatmapSide
+from .somegraphs_schema import HoverFormat
+from .somegraphs_schema import LegendConfiguration
+from .somegraphs_schema import MatrixConfigurationFields
+from .somegraphs_schema import MatrixDataFields
+from .somegraphs_schema import MatrixDataLeaf
+from .somegraphs_schema import MatrixDataSinks
+from .somegraphs_schema import MatrixEntitiesData
+from .somegraphs_schema import MatrixFields
+from .somegraphs_schema import MatrixHoverLine
+from .somegraphs_schema import MatrixHoverTexts
+from .somegraphs_schema import MatrixHoverValues
+from .somegraphs_schema import MatrixNames
+from .somegraphs_schema import MatrixTitledData
+from .somegraphs_schema import PartFields
+from .somegraphs_schema import SchemaStruct
+from .somegraphs_schema import SidePlacement
+from .somegraphs_schema import Sinks
+from .somegraphs_schema import SizesConfigurationFields
+from .somegraphs_schema import Tree
+from .somegraphs_schema import VectorDataFields
+from .somegraphs_schema import VectorDataLeaf
+from .somegraphs_schema import VectorDataSinks
+from .somegraphs_schema import VectorEntitiesData
+from .somegraphs_schema import VectorFields
+from .somegraphs_schema import VectorHoverLine
+from .somegraphs_schema import VectorHoverTexts
+from .somegraphs_schema import VectorHoverValues
+from .somegraphs_schema import VectorOnlyData
+from .somegraphs_schema import VectorTitledData
 
-from .common import ArrangementData
-from .common import AxisConfiguration
-from .common import BoolsVector
-from .common import ColorsConfiguration
-from .common import Graph
-from .common import HoverFormat
-from .common import IntegersVector
-from .common import LinkageMatrix
-from .common import MatrixEntitiesData
-from .common import MatrixTitledData
-from .common import NumbersMatrix
-from .common import NumbersVector
-from .common import ScaleConfiguration
-from .common import SidePlacement
-from .common import SizesConfiguration
-from .common import StringsVector
-from .common import VectorEntitiesData
-from .common import VectorOnlyData
-from .common import VectorTitledData
-from .julia_import import DEFAULT
-from .julia_import import DefaultValue
-from .julia_import import JlObject
-from .julia_import import _from_julia
-from .julia_import import _given
-from .julia_import import _to_julia
-from .julia_import import _tree_to_julia
-from .julia_import import jl
-from .julia_import import register_jl_type
+__all__ = ["SchemaSourcesBodies"]
 
-__all__ = [
-    "AnyContainer",
-    "AnyLeaf",
-    "AnySink",
-    "AxisConfigurationFields",
-    "AxisVectorFields",
-    "ColorsConfigurationFields",
-    "ColorsVectorFields",
-    "ConfigurationContainer",
-    "ConfigurationLeaf",
-    "ConfigurationSink",
-    "DataContainer",
-    "DataLeaf",
-    "DataSink",
-    "HeatmapSide",
-    "MatrixConfigurationFields",
-    "MatrixDataFields",
-    "MatrixDataLeaf",
-    "MatrixDataSinks",
-    "MatrixFields",
-    "PartFields",
-    "Sinks",
-    "SizesConfigurationFields",
-    "SizesVectorFields",
-    "VectorDataFields",
-    "VectorDataLeaf",
-    "VectorDataSinks",
-    "VectorFields",
-    "fill_annotations",
-    "fill_arrangement",
-    "fill_configuration",
-    "fill_entities",
-    "fill_placement",
-    "fill_side",
-    "get_matrix_names_data",
-    "get_vector_names_data",
-    "put_matrix_data",
-    "put_matrix_names_data",
-    "put_vector_data",
-    "put_vector_mask_data",
-    "put_vector_names_data",
-    "put_vector_order_data",
-    "put_vector_tree_data",
-    "visit_configuration_sinks",
-    "visit_data_sinks",
-    "visit_graph_parts",
-]
+# A struct of the schema, whose clone is of its own class.
+_Struct = TypeVar("_Struct", bound=SchemaStruct)
 
 
-class VectorDataFields(JlObject):
+class SchemaSourcesBodies:
     """
-    The data half of a data source view: the values of one role of a graph and the entities these values belong to. See
-    the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataFields>`
-    for details.
-
-    A source which only writes values, a title and hovers takes one of these. The ``data`` of every
-    :py:obj:`VectorFields` is one, and so is a view of a role that has no configuration (the groups of the rows of a
-    heatmap), so such a source applies to all of them alike.
+    The bodies of the puts, gets, copies and visits of the generated module of the schema. Each is given the arguments
+    which the function checked, so it checks only what it can't know before it walks the sinks (e.g. a sink of a matrix
+    given to a put of a value per entity).
     """
 
-    #: The values of the role. The values of a view of a heatmap side's groups, subgroups or order have no title.
-    values: VectorTitledData | VectorOnlyData
-    #: The entities the values belong to (shared with the other roles of the same entities).
-    entities: VectorEntitiesData
+    def visit_data_sinks(self, visitor: Callable[[DataLeaf], None], sinks: Sinks) -> None:
+        """The body of ``visit_data_sinks``."""
+        for leaf in _sinks_leaves(sinks):
+            if isinstance(leaf, DataLeaf):
+                visitor(leaf)
 
+    def visit_configuration_sinks(self, visitor: Callable[[ConfigurationLeaf], None], sinks: Sinks) -> None:
+        """The body of ``visit_configuration_sinks``."""
+        for leaf in _sinks_leaves(sinks):
+            if isinstance(leaf, ConfigurationLeaf):
+                visitor(leaf)
 
-register_jl_type("VectorDataFields", VectorDataFields)
-
-
-class MatrixDataFields(JlObject):
-    """
-    The data half of a :py:obj:`MatrixFields` data source view: the entries of a heatmap, its cells, and the entities of
-    each of its two axes. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataFields>`
-    for details.
-    """
-
-    #: The values of the entries.
-    values: MatrixTitledData
-    #: The cells the values belong to.
-    entities: MatrixEntitiesData
-    #: The rows the values are indexed by (shared with the other roles of the rows).
-    rows_entities: VectorEntitiesData
-    #: The columns the values are indexed by (shared with the other roles of the columns).
-    columns_entities: VectorEntitiesData
-
-
-register_jl_type("MatrixDataFields", MatrixDataFields)
-
-
-class AxisConfigurationFields(JlObject):
-    """
-    The configuration half of an :py:obj:`AxisVectorFields` data source view. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.AxisConfigurationFields>`
-    for details.
-    """
-
-    #: The axis the values are shown along.
-    axis: AxisConfiguration
-
-
-register_jl_type("AxisConfigurationFields", AxisConfigurationFields)
-
-
-class ColorsConfigurationFields(JlObject):
-    """
-    The configuration half of a :py:obj:`ColorsVectorFields` data source view. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.ColorsConfigurationFields>`
-    for details.
-    """
-
-    #: The scale of the colors configuration, which scales the values.
-    scale: ScaleConfiguration
-    #: How the values are colored.
-    colors: ColorsConfiguration
-
-
-register_jl_type("ColorsConfigurationFields", ColorsConfigurationFields)
-
-
-class SizesConfigurationFields(JlObject):
-    """
-    The configuration half of a :py:obj:`SizesVectorFields` data source view. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.SizesConfigurationFields>`
-    for details.
-    """
-
-    #: The scale of the sizes configuration, which scales the values.
-    scale: ScaleConfiguration
-    #: How the values are sized.
-    sizes: SizesConfiguration
-
-
-register_jl_type("SizesConfigurationFields", SizesConfigurationFields)
-
-
-class MatrixConfigurationFields(JlObject):
-    """
-    The configuration half of a :py:obj:`MatrixFields` data source view. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixConfigurationFields>`
-    for details.
-    """
-
-    #: The scale of the colors configuration, which scales the entries.
-    scale: ScaleConfiguration
-    #: How the entries are colored.
-    colors: ColorsConfiguration
-
-
-register_jl_type("MatrixConfigurationFields", MatrixConfigurationFields)
-
-
-class VectorFields(JlObject):
-    """
-    A data source view of one role of a graph whose entities are a vector: the ``data`` and the ``configuration``. See
-    the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.VectorFields>`
-    for details.
-
-    A function writing into such a view fills the role from some source of data, and works the same on the X
-    coordinates of points, the values of bars, the colors of either, and so on. The ``configuration`` says what kind of
-    view this is: an :py:obj:`AxisConfigurationFields` for values shown along an axis (:py:obj:`AxisVectorFields`), a
-    :py:obj:`ColorsConfigurationFields` for values shown as colors (:py:obj:`ColorsVectorFields`), or a
-    :py:obj:`SizesConfigurationFields` for values shown as sizes (:py:obj:`SizesVectorFields`).
-    """
-
-    #: The values of the role and the entities they belong to.
-    data: VectorDataFields
-    #: How the values are shown.
-    configuration: AxisConfigurationFields | ColorsConfigurationFields | SizesConfigurationFields
-
-
-register_jl_type("VectorFields", VectorFields)
-
-#: A :py:obj:`VectorFields` view of values shown along an axis; its ``configuration`` is an
-#: :py:obj:`AxisConfigurationFields`.
-AxisVectorFields = VectorFields
-
-#: A :py:obj:`VectorFields` view of values shown as colors; its ``configuration`` is a
-#: :py:obj:`ColorsConfigurationFields`.
-ColorsVectorFields = VectorFields
-
-#: A :py:obj:`VectorFields` view of values shown as sizes; its ``configuration`` is a
-#: :py:obj:`SizesConfigurationFields`.
-SizesVectorFields = VectorFields
-
-
-class PartFields(JlObject):
-    """
-    A data source view of one part of a graph built from several such parts (a series of bars, a line, a distribution),
-    identified by its (1-based) ``index`` in the ``graph``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.PartFields>`
-    for details.
-
-    The fields of the part's ``data`` (its ``name``, ``hover``, ``color``, ...) are also fields of the view, and so is
-    its ``entities``, whatever the part calls them (the ``bars`` of a series, the ``points`` of a line). The roles of
-    the part are :py:obj:`AxisVectorFields` views along the matching axis of the graph: the ``values`` of a series of
-    bars or a distribution, the ``x`` and ``y`` of a line.
-    """
-
-    #: The graph the part belongs to.
-    graph: Any
-    #: The (1-based) index of the part in the graph.
-    index: int
-    #: The part itself (a ``SeriesData``, a ``LineData``, a ``DistributionData``).
-    data: Any
-    #: The entities of the part, shared by all its roles.
-    entities: VectorEntitiesData
-    #: The view of the values of the part (of a series of bars or a distribution).
-    values: AxisVectorFields
-    #: The view of the X coordinates of the part (of a line).
-    x: AxisVectorFields
-    #: The view of the Y coordinates of the part (of a line).
-    y: AxisVectorFields
-
-
-register_jl_type("PartFields", PartFields)
-
-
-class MatrixFields(JlObject):
-    """
-    A data source view of the entries of a graph whose entities are arranged in rows and columns (a heatmap), shown as
-    colors. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixFields>`
-    for details.
-    """
-
-    #: The values of the entries and the cells they belong to.
-    data: MatrixDataFields
-    #: How the entries are colored.
-    configuration: MatrixConfigurationFields
-
-
-register_jl_type("MatrixFields", MatrixFields)
-
-
-class HeatmapSide(JlObject):
-    """
-    One side (the rows or the columns) of a heatmap graph, as returned by its ``rows_side`` and ``columns_side``. It
-    stands for the side's data, configuration and computed placement. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.HeatmapSide>`
-    for details.
-
-    As a sink, it reaches the entities and the arrangement of the side.
-    """
-
-    #: The heatmap graph the side belongs to.
-    graph: Graph
-    #: Whether this is the rows side (rather than the columns side).
-    is_rows: bool
-
-    def data(self) -> "HeatmapSideData":
+    def visit_graph_parts(self, visitor: Callable[[Any], None], target: Sinks | Graph) -> None:
         """
-        The data of the side: the entities, the arrangement and the annotations of its entries.
+        The body of ``visit_graph_parts``. The walk doesn't go into a ``LegendConfiguration`` either. For example, this
+        hides every legend of a graph:
+
+        .. code-block:: python
+
+            def hide_legend(part: Any) -> None:
+                if isinstance(part, ColorsConfiguration | SizesConfiguration | LinesGraphConfiguration):
+                    part.legend = LegendConfiguration()
+
+            visit_graph_parts(hide_legend, graph)
         """
-        return _from_julia(jl.SomeGraphs.side_data(self.jl_obj))
+        visited: dict[int, Any] = {}
+        for part in _sinks_collection(target):
+            _visit_part(visitor, part, visited)
 
-    def configuration(self) -> "HeatmapSideConfiguration":
+    def put_vector_data(
+        self,
+        sinks: VectorDataSinks,
+        value_per_entry: npt.NDArray[Any],
+        *,
+        title: str | None,
+        hover_title: str | None | EllipsisType,
+        hover_format: HoverFormat | None,
+        is_hovered: bool,
+    ) -> None:
+        """The body of ``put_vector_data``."""
+        line_title = title if isinstance(hover_title, EllipsisType) else hover_title
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, VectorTitledData):
+                leaf.vector = value_per_entry
+                leaf.title = title
+            elif isinstance(leaf, VectorOnlyData):
+                # The values of a data-only view have no title, so the title only titles the hover line of the entities.
+                leaf.vector = value_per_entry
+            elif isinstance(leaf, VectorEntitiesData):
+                if is_hovered:
+                    _add_vector_hover_line(
+                        leaf, VectorHoverValues(values=value_per_entry, title=line_title, hover_format=hover_format)
+                    )
+            elif not isinstance(leaf, ArrangementData):
+                # The arrangement of a heatmap side is written through its own views (its groups, its subgroups).
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_vector_names_data(self, sinks: VectorDataSinks, name_per_entry: npt.NDArray[Any]) -> None:
+        """The body of ``put_vector_names_data``."""
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, VectorEntitiesData):
+                _put_entities_names(leaf, name_per_entry)
+            elif isinstance(leaf, MatrixDataLeaf):
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def get_vector_names_data(self, sinks: VectorDataSinks) -> npt.NDArray[Any] | None:
+        """The body of ``get_vector_names_data``."""
+        names: npt.NDArray[Any] | None = None
+        for leaf in _sinks_leaves(sinks):
+            if isinstance(leaf, VectorEntitiesData):
+                names = _merged_names(names, leaf.names)
+        return names
+
+    def put_vector_mask_data(self, sinks: VectorDataSinks, is_shown_per_entry: npt.NDArray[np.bool_]) -> None:
+        """The body of ``put_vector_mask_data``."""
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, VectorEntitiesData):
+                leaf.mask = is_shown_per_entry
+            elif isinstance(leaf, MatrixDataLeaf):
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_vector_order_data(self, sinks: VectorDataSinks, order: npt.NDArray[np.integer[Any]]) -> None:
+        """The body of ``put_vector_order_data``."""
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, VectorEntitiesData):
+                leaf.order = order
+            elif isinstance(leaf, MatrixDataLeaf):
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_vector_tree_data(self, sinks: VectorDataSinks, hclust: Tree | None) -> None:
+        """The body of ``put_vector_tree_data``."""
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, ArrangementData):
+                leaf.hclust = hclust
+            elif isinstance(leaf, MatrixDataLeaf):
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_matrix_data(
+        self,
+        sinks: MatrixDataSinks,
+        value_per_row_per_column: npt.NDArray[np.number[Any]],
+        *,
+        title: str | None,
+        hover_title: str | None | EllipsisType,
+        hover_format: HoverFormat | None,
+    ) -> None:
+        """The body of ``put_matrix_data``."""
+        line_title = title if isinstance(hover_title, EllipsisType) else hover_title
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, MatrixTitledData):
+                leaf.matrix = value_per_row_per_column
+                leaf.title = title
+            elif isinstance(leaf, MatrixEntitiesData):
+                _add_matrix_hover_line(
+                    leaf,
+                    MatrixHoverValues(values=value_per_row_per_column, title=line_title, hover_format=hover_format),
+                )
+            else:
+                raise ValueError(f"can't put a value per matrix entry into a vector sink: {type(leaf).__name__}")
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_matrix_names_data(
+        self, sinks: MatrixDataSinks, *, name_per_row: npt.NDArray[Any], name_per_column: npt.NDArray[Any]
+    ) -> None:
+        """The body of ``put_matrix_names_data``."""
+        for data_fields in _matrix_data_fields(sinks, "name"):
+            _put_entities_names(data_fields.rows_entities, name_per_row)
+            _put_entities_names(data_fields.columns_entities, name_per_column)
+
+    def get_matrix_names_data(self, sinks: MatrixDataSinks) -> MatrixNames:
+        """The body of ``get_matrix_names_data``."""
+        name_per_row: npt.NDArray[Any] | None = None
+        name_per_column: npt.NDArray[Any] | None = None
+        for data_fields in _matrix_data_fields(sinks, "get the names of"):
+            name_per_row = _merged_names(name_per_row, data_fields.rows_entities.names)
+            name_per_column = _merged_names(name_per_column, data_fields.columns_entities.names)
+        return MatrixNames(name_per_row=name_per_row, name_per_column=name_per_column)
+
+    def put_entities_data(self, sinks: VectorDataSinks, source: VectorEntitiesData) -> None:
+        """The body of ``put_entities_data``."""
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, VectorEntitiesData):
+                leaf.names = source.names
+                leaf.hover_lines = [_clone_sharing_data(line) for line in source.hover_lines]
+                leaf.mask = source.mask
+                leaf.order = source.order
+            elif isinstance(leaf, MatrixDataLeaf):
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_arrangement_data(self, sinks: VectorDataSinks, source: ArrangementData) -> None:
+        """The body of ``put_arrangement_data``."""
+
+        def put_into(leaf: DataLeaf) -> None:
+            if isinstance(leaf, ArrangementData):
+                leaf.hclust = source.hclust
+                leaf.groups = _clone_sharing_data(source.groups)
+                leaf.subgroups = _clone_sharing_data(source.subgroups)
+                leaf.order_by = _clone_sharing_data(source.order_by)
+                leaf.arrange_by = source.arrange_by
+            elif isinstance(leaf, MatrixDataLeaf):
+                raise _matrix_sink_error(leaf)
+
+        self.visit_data_sinks(put_into, sinks)
+
+    def put_placement(self, target: HeatmapSide, placement: SidePlacement) -> None:
         """
-        The configuration of the side.
+        The body of ``put_placement``. It clears the inputs of the side which computed its own placement: the
+        ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration (the sources are inferred
+        from the given order and tree instead), the ``arrange_by`` matrix of its arrangement (which nothing is clustered
+        by), the ``order_by`` values of its arrangement (which the order replaces), and its groups if its ``groups_gap``
+        is 0, and likewise its subgroups if its ``subgroups_gap`` is 0 (groups which are drawn as gaps are kept).
         """
-        return _from_julia(jl.SomeGraphs.side_configuration(self.jl_obj))
+        data = target.data()
+        data.entities.order = placement.order
 
-    def placement(self) -> SidePlacement:
+        arrangement = data.arrangement
+        arrangement.hclust = placement.hclust
+        arrangement.order_by.vector = None
+        arrangement.arrange_by = None
+
+        configuration = target.configuration()
+        configuration.tree_source = None
+        configuration.order_source = None
+        configuration.linkage = None
+        configuration.metric = None
+        if configuration.groups_gap == 0:
+            arrangement.groups.vector = None
+        if configuration.subgroups_gap == 0:
+            arrangement.subgroups.vector = None
+
+    def copy_entities(self, *, destination: VectorDataSinks, source: HeatmapSide) -> None:
+        """The body of ``copy_entities``."""
+        self.put_entities_data(destination, source.data().entities)
+
+    def copy_arrangement(self, *, destination: VectorDataSinks, source: HeatmapSide) -> None:
+        """The body of ``copy_arrangement``."""
+        self.put_arrangement_data(destination, source.data().arrangement)
+
+    def copy_annotations(self, *, destination: HeatmapSide, source: HeatmapSide) -> None:
         """
-        The computed placement of the side: the final order of its entries, and the tree they were placed by, if one
-        was needed.
+        The body of ``copy_annotations``. Each annotation is a new struct, which shares the arrays of the source's.
         """
-        return _from_julia(jl.SomeGraphs.side_placement(self.jl_obj))
+        destination_data = destination.data()
+        source_data = source.data()
+        destination_data.annotations = [_clone_sharing_data(annotation) for annotation in source_data.annotations]
+        destination_data.annotations_order = source_data.annotations_order
+
+    def copy_configuration(self, *, destination: HeatmapSide, source: HeatmapSide) -> None:
+        """The body of ``copy_configuration``. The side's configuration becomes a clone of the source's."""
+        configuration = _clone_sharing_data(source.configuration())
+        if destination.is_rows:
+            destination.graph.configuration.rows = configuration
+        else:
+            destination.graph.configuration.columns = configuration
+
+    def copy_side(self, *, destination: HeatmapSide, source: HeatmapSide, placement: SidePlacement) -> None:
+        """
+        The body of ``copy_side``. The ``placement`` is the source's (its :py:obj:`HeatmapSide.placement`), as it was
+        before the copy. When both sides are in one graph, the copy changes the source's graph too, so take its
+        placement first.
+        """
+        self.copy_entities(destination=destination, source=source)
+        self.copy_arrangement(destination=destination, source=source)
+        self.copy_annotations(destination=destination, source=source)
+        self.copy_configuration(destination=destination, source=source)
+        self.put_placement(destination, placement)
 
 
-register_jl_type("HeatmapSide", HeatmapSide)
-
-#: A struct holding graph data with a value per entity. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataLeaf>`
-#: for details.
-VectorDataLeaf = VectorTitledData | VectorOnlyData | VectorEntitiesData | ArrangementData
-
-#: A struct holding graph data with a value per row per column. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataLeaf>`
-#: for details.
-MatrixDataLeaf = MatrixTitledData | MatrixEntitiesData
-
-#: A struct holding graph data. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.DataLeaf>`
-#: for details.
-DataLeaf = VectorDataLeaf | MatrixDataLeaf
-
-#: A struct holding graph configuration. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.ConfigurationLeaf>`
-#: for details.
-ConfigurationLeaf = AxisConfiguration | ScaleConfiguration | ColorsConfiguration | SizesConfiguration
-
-#: A :py:obj:`DataLeaf` or a :py:obj:`ConfigurationLeaf`. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.AnyLeaf>`
-#: for details.
-AnyLeaf = DataLeaf | ConfigurationLeaf
-
-#: Anything that may contain graph data: a view, the data half of one, or a side of a heatmap. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.DataContainer>`
-#: for details.
-DataContainer = VectorFields | MatrixFields | VectorDataFields | MatrixDataFields | HeatmapSide
-
-#: Anything that may contain graph configuration: a view, or the configuration half of one. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.ConfigurationContainer>`
-#: for details.
-ConfigurationContainer = (
-    VectorFields | MatrixFields | AxisConfigurationFields | ColorsConfigurationFields | SizesConfigurationFields
-)
-
-#: A :py:obj:`DataContainer` or a :py:obj:`ConfigurationContainer`. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.AnyContainer>`
-#: for details.
-AnyContainer = DataContainer | ConfigurationContainer
-
-#: One struct a data source writes data into. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.DataSink>`
-#: for details.
-DataSink = DataContainer | DataLeaf
-
-#: One struct a data source writes configuration into. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.ConfigurationSink>`
-#: for details.
-ConfigurationSink = ConfigurationContainer | ConfigurationLeaf
-
-#: Any one struct a data source writes into. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.AnySink>`
-#: for details.
-AnySink = AnyContainer | AnyLeaf
-
-#: What a data source accepts: one :py:obj:`AnySink`, or a sequence of them. See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.Sinks>`
-#: for details.
-Sinks = AnySink | Sequence[AnySink]
-
-#: What a data source writing a value per entity accepts: every :py:obj:`Sinks` but a :py:obj:`MatrixDataLeaf`. See the
-#: Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataSinks>`
-#: for details.
-VectorDataSinks = AnyContainer | ConfigurationLeaf | VectorDataLeaf | Sequence[AnySink]
-
-#: What a data source writing a value per row per column accepts: every :py:obj:`Sinks` but a :py:obj:`VectorDataLeaf`.
-#: See the Julia
-#: :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataSinks>`
-#: for details.
-MatrixDataSinks = AnyContainer | ConfigurationLeaf | MatrixDataLeaf | Sequence[AnySink]
+# A clone of a value of a struct of the schema, which shares its data. Every struct which it holds is a new value of its
+# class, and so is every list of structs. Every other array, and every matrix, is the value's own. Each new struct
+# checks its fields, as its constructor does.
+def _clone_sharing_data(value: _Struct) -> _Struct:
+    return type(value)(**{name: _cloned_field(getattr(value, name)) for name in value.__match_args__})
 
 
-def visit_graph_parts(visitor: Callable[[Any], None], target: Sinks | Graph) -> None:
-    """
-    Call the ``visitor`` on every struct the ``target`` reaches: a whole graph, or some sinks, once each. The walk
-    doesn't go into a leaf, the struct of a role (such as an ``AxisConfiguration``), which the ``visitor`` handles
-    whole. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Common.visit_graph_parts>`
-    for details.
-    """
-    jl.SomeGraphsPy._visit_graph_parts(lambda part: visitor(_from_julia(part)), _to_julia(target))
+# The value of a field of a clone which shares the data (see ``_clone_sharing_data``).
+def _cloned_field(value: Any) -> Any:
+    if isinstance(value, SchemaStruct):
+        return _clone_sharing_data(value)
+    if isinstance(value, list):
+        return [_cloned_field(element) for element in value]
+    return value
 
 
-def visit_data_sinks(visitor: Callable[[Any], None], sinks: Sinks) -> None:
-    """
-    Call the ``visitor`` on each data struct among the ``sinks`` (and inside the views among them), once each. See the
-    Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.visit_data_sinks>`
-    for details.
-    """
-    jl.SomeGraphsPy._visit_data_sinks(lambda sink: visitor(_from_julia(sink)), _to_julia(sinks))
+# Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines
+# is a new one, since a list in a graph is never changed in place.
+def _add_vector_hover_line(entities: VectorEntitiesData, line: VectorHoverLine) -> None:
+    if len(entities.hover_lines) > 0:
+        _check_hover_line_size(_vector_hover_line_size(entities.hover_lines[0]), _vector_hover_line_size(line))
+    entities.hover_lines = [*entities.hover_lines, line]
 
 
-def visit_configuration_sinks(visitor: Callable[[Any], None], sinks: Sinks) -> None:
-    """
-    Call the ``visitor`` on each configuration struct among the ``sinks`` (and inside the views among them), once each.
-    See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.visit_configuration_sinks>`
-    for details.
-    """
-    jl.SomeGraphsPy._visit_configuration_sinks(lambda sink: visitor(_from_julia(sink)), _to_julia(sinks))
+# Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.
+def _add_matrix_hover_line(entities: MatrixEntitiesData, line: MatrixHoverLine) -> None:
+    if len(entities.hover_lines) > 0:
+        _check_hover_line_size(_matrix_hover_line_size(entities.hover_lines[0]), _matrix_hover_line_size(line))
+    entities.hover_lines = [*entities.hover_lines, line]
 
 
-def put_vector_data(
-    sinks: VectorDataSinks,
-    value_per_entry: NumbersVector | StringsVector | BoolsVector,
-    *,
-    title: str | None | DefaultValue = DEFAULT,
-    hover_format: HoverFormat | None | DefaultValue = DEFAULT,
-    is_hovered: bool | DefaultValue = DEFAULT,
-) -> None:
-    """
-    Put a ``value_per_entry`` into the ``sinks``: as the values of a role, and as a hover line on the entities, shown by
-    the ``hover_format`` (if any), unless it isn't ``is_hovered``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_vector_data_b(
-        _to_julia(sinks),
-        _to_julia(value_per_entry),
-        **_given(title=title, hover_format=hover_format, is_hovered=is_hovered),
-    )
+# Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.
+def _check_hover_line_size(existing_size: int | str, added_size: int | str) -> None:
+    if added_size != existing_size:
+        raise ValueError(
+            f"invalid size of added hovers: {added_size}\nis different from size of existing hovers: {existing_size}"
+        )
 
 
-def put_vector_names_data(sinks: VectorDataSinks, name_per_entry: StringsVector) -> None:
-    """
-    Name the entities of the ``sinks`` after the ``name_per_entry``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_names_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_vector_names_data_b(_to_julia(sinks), _to_julia(name_per_entry))
+# The number of entities of a vector hover line.
+def _vector_hover_line_size(line: VectorHoverLine) -> int:
+    if isinstance(line, VectorHoverTexts):
+        return len(line.texts)
+    assert isinstance(line, VectorHoverValues)
+    return len(line.values)
 
 
-def get_vector_names_data(sinks: VectorDataSinks) -> np.ndarray | None:
-    """
-    The names of the entities of the ``sinks``, or ``None`` if they have none. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.get_vector_names_data>`
-    for details.
-    """
-    return _from_julia(jl.SomeGraphs.get_vector_names_data(_to_julia(sinks)))
-
-
-def put_vector_mask_data(sinks: VectorDataSinks, is_shown_per_entry: BoolsVector) -> None:
-    """
-    Hide the entities of the ``sinks`` which are not shown by the ``is_shown_per_entry`` mask. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_mask_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_vector_mask_data_b(_to_julia(sinks), _to_julia(is_shown_per_entry))
-
-
-def put_vector_order_data(sinks: VectorDataSinks, order: IntegersVector) -> None:
-    """
-    Give the entities of the ``sinks`` the ``order`` (a permutation of their 1-based indices). See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_order_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_vector_order_data_b(_to_julia(sinks), _to_julia(order))
-
-
-def put_matrix_data(
-    sinks: MatrixDataSinks,
-    value_per_row_per_column: NumbersMatrix,
-    *,
-    title: str | None | DefaultValue = DEFAULT,
-    hover_format: HoverFormat | None | DefaultValue = DEFAULT,
-) -> None:
-    """
-    Put a ``value_per_row_per_column`` into the ``sinks``: as the values of the entries, and as a hover line on each
-    entry, shown by the ``hover_format`` (if any). See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_matrix_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_matrix_data_b(
-        _to_julia(sinks), _to_julia(value_per_row_per_column), **_given(title=title, hover_format=hover_format)
-    )
-
-
-def put_matrix_names_data(
-    sinks: MatrixDataSinks, *, name_per_row: StringsVector, name_per_column: StringsVector
-) -> None:
-    """
-    Name the rows and the columns of the ``sinks`` after the ``name_per_row`` and the ``name_per_column``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_matrix_names_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_matrix_names_data_b(
-        _to_julia(sinks), name_per_row=_to_julia(name_per_row), name_per_column=_to_julia(name_per_column)
-    )
-
-
-def get_matrix_names_data(sinks: MatrixDataSinks) -> Tuple[np.ndarray | None, np.ndarray | None]:
-    """
-    The names of the rows and of the columns of the ``sinks``, each ``None`` if they have none. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.get_matrix_names_data>`
-    for details.
-    """
-    names = jl.SomeGraphs.get_matrix_names_data(_to_julia(sinks))
-    return (_from_julia(names.name_per_row), _from_julia(names.name_per_column))
-
-
-def put_vector_tree_data(sinks: VectorDataSinks, hclust: LinkageMatrix | None) -> None:
-    """
-    Give the arrangement of the ``sinks`` (that is, of the heatmap sides among them) the ``hclust`` tree of its
-    entries. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.put_vector_tree_data!>`
-    for details.
-    """
-    jl.SomeGraphs.put_vector_tree_data_b(_to_julia(sinks), _tree_to_julia(hclust))
-
-
-def fill_entities(sinks: VectorDataSinks, source: HeatmapSide | VectorEntitiesData) -> None:
-    """
-    Fill the entities of the ``sinks`` with a copy of the names, hovers, mask and order of the entities of the
-    ``source``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_entities!>`
-    for details.
-    """
-    if isinstance(source, HeatmapSide):
-        jl.SomeGraphs.copy_entities_b(destination=_to_julia(sinks), source=source.jl_obj)
+# The size of a matrix hover line, as ``rows x columns``.
+def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
+    if isinstance(line, MatrixHoverTexts):
+        rows, columns = line.texts.shape
     else:
-        jl.SomeGraphs.put_entities_data_b(_to_julia(sinks), _to_julia(source))
+        assert isinstance(line, MatrixHoverValues)
+        rows, columns = line.values.shape
+    return f"{rows} x {columns}"
 
 
-def fill_arrangement(sinks: VectorDataSinks, source: HeatmapSide | ArrangementData) -> None:
-    """
-    Fill the arrangement of the ``sinks`` with a copy of the tree, groups, subgroups, ``order_by`` values and
-    ``arrange_by`` matrix of the arrangement of the ``source``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_arrangement!>`
-    for details.
-    """
-    if isinstance(source, HeatmapSide):
-        jl.SomeGraphs.copy_arrangement_b(destination=_to_julia(sinks), source=source.jl_obj)
-    else:
-        jl.SomeGraphs.put_arrangement_data_b(_to_julia(sinks), _to_julia(source))
+# Each leaf which the ``sinks`` reach, once, in the order they are reached.
+def _sinks_leaves(sinks: Sinks) -> list[AnyLeaf]:
+    leaves: dict[int, AnyLeaf] = {}
+    for sink in _sinks_collection(sinks):
+        for leaf in _sink_leaves(sink):
+            leaves.setdefault(id(leaf), leaf)
+    return list(leaves.values())
 
 
-def fill_annotations(target: HeatmapSide, source: HeatmapSide) -> None:
-    """
-    Fill the annotations of the ``target`` side with a copy of the annotations of the ``source`` side. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_annotations!>`
-    for details.
-    """
-    jl.SomeGraphs.copy_annotations_b(destination=target.jl_obj, source=source.jl_obj)
+# The leaves of one ``sink``.
+def _sink_leaves(sink: AnySink) -> list[AnyLeaf]:
+    if isinstance(sink, AnyLeaf):
+        return [sink]
+    return [leaf for part in _sink_parts(sink) for leaf in _sink_leaves(part)]
 
 
-def fill_configuration(target: HeatmapSide, source: HeatmapSide) -> None:
-    """
-    Fill the configuration of the ``target`` side with a copy of the configuration of the ``source`` side. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_configuration!>`
-    for details.
-    """
-    jl.SomeGraphs.copy_configuration_b(destination=target.jl_obj, source=source.jl_obj)
+# The sinks which a ``sink`` other than a leaf holds. A view holds its data half and its configuration half. A data half
+# holds its values and its entities, and a matrix one only those of its entries. A configuration half holds its
+# configuration, whose scale is the one inside it. A side of a heatmap holds its entities and its arrangement, but not
+# its annotations, which are roles of their own.
+def _sink_parts(sink: AnyContainer) -> list[AnySink]:
+    if isinstance(sink, HeatmapSide):
+        data = sink.data()
+        return [data.entities, data.arrangement]
+    if isinstance(sink, VectorFields | MatrixFields):
+        return [sink.data, sink.configuration]
+    if isinstance(sink, VectorDataFields | MatrixDataFields):
+        return [sink.values, sink.entities]
+    if isinstance(sink, AxisConfigurationFields):
+        return [sink.axis]
+    if isinstance(sink, ColorsConfigurationFields | MatrixConfigurationFields):
+        return [sink.colors]
+    if isinstance(sink, SizesConfigurationFields):
+        return [sink.sizes]
+    raise _not_a_sink_error(sink)
 
 
-def fill_placement(target: HeatmapSide, source: HeatmapSide | SidePlacement) -> None:
-    """
-    Fill the ``target`` side with the computed placement of the ``source``: its final order and its tree (if any). The
-    ``target`` is then placed exactly as the ``source`` was. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_placement!>`
-    for details.
-
-    Unlike the other fills, this does not copy an input of the graph. It turns what the inputs of the ``source``
-    computed into inputs of the ``target``, so it also clears the inputs of the ``target`` which then have no effect:
-    the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``order_by`` and
-    ``arrange_by`` of its arrangement, and its groups and subgroups which are not drawn as gaps.
-    """
-    placement = _computed_side_placement(source.jl_obj) if isinstance(source, HeatmapSide) else source.jl_obj
-    jl.SomeGraphs.put_placement_b(target.jl_obj, placement)
+# Call the ``visitor`` on a ``part`` of a graph and on the structs it holds (see ``visit_graph_parts``), unless it was
+# already ``visited``. The ``visited`` parts are kept by their ``id``, which also keeps them alive during the walk.
+def _visit_part(visitor: Callable[[Any], None], part: Any, visited: dict[int, Any]) -> None:
+    if id(part) not in visited:
+        visited[id(part)] = part
+        visitor(part)
+        for held_part in _held_parts(part):
+            _visit_part(visitor, held_part, visited)
 
 
-def fill_side(target: HeatmapSide, source: HeatmapSide) -> None:
-    """
-    Fill the ``target`` side with a copy of everything about the ``source`` side: its entities, arrangement,
-    annotations and configuration, then its computed placement (see :py:obj:`fill_placement`, which is not a plain
-    copy). This lays out the ``target`` exactly as the ``source``. See the Julia
-    :jl:`documentation <sources.html#SomeGraphs.Sources.fill_side!>`
-    for details.
-    """
-    jl.SomeGraphs.copy_side_b(
-        destination=target.jl_obj, source=source.jl_obj, placement=_computed_side_placement(source.jl_obj)
-    )
+# The structs which a ``part`` of a graph holds, which the walk goes into: none for a leaf or a legend, which the
+# visitor handles whole, the structs which the fields of a struct hold (directly or in a list), or the sinks which a
+# view holds.
+def _held_parts(part: Any) -> list[Any]:
+    if isinstance(part, AnyLeaf | LegendConfiguration):
+        return []
+    if isinstance(part, SchemaStruct):
+        return [held_part for name in part.__match_args__ for held_part in _field_structs(getattr(part, name))]
+    return _sink_parts(part)
 
 
-# The computed placement of a Julia heatmap ``side``, by SomeGraphs.jl's ``graph_placement`` of its graph, which the
-# copies of SomeGraphs.jl take since SG47 (the generated builders replace the hand-written ones).
-def _computed_side_placement(side: Any) -> Any:
-    placement = jl.SomeGraphs.graph_placement(side.graph)
-    return placement.rows if side.is_rows else placement.columns
+# The structs which the value of a field holds: the value itself if it is a struct, or its structs if it is a list.
+def _field_structs(value: Any) -> list[SchemaStruct]:
+    if isinstance(value, SchemaStruct):
+        return [value]
+    if isinstance(value, list):
+        return [element for element in value if isinstance(element, SchemaStruct)]
+    return []
+
+
+# The data halves of the matrix views among the ``sinks``. The ``what`` names what is done to their rows and columns,
+# for the error of a vector sink. Configurations and the leaves of a matrix are ignored, since they have no rows or
+# columns.
+def _matrix_data_fields(sinks: Sinks, what: str) -> list[MatrixDataFields]:
+    data_fields: list[MatrixDataFields] = []
+    for sink in _sinks_collection(sinks):
+        if isinstance(sink, MatrixFields):
+            data_fields.append(sink.data)
+        elif isinstance(sink, MatrixDataFields):
+            data_fields.append(sink)
+        elif isinstance(sink, HeatmapSide | VectorFields | VectorDataFields | VectorDataLeaf):
+            raise ValueError(f"can't {what} the rows and columns of a vector sink: {type(sink).__name__}")
+        elif not isinstance(sink, ConfigurationContainer | MatrixDataLeaf | ConfigurationLeaf):
+            raise _not_a_sink_error(sink)
+    return data_fields
+
+
+# The ``sinks`` as a sequence: a single sink (or a graph) on its own.
+def _sinks_collection(sinks: Sinks | Graph) -> Sequence[Any]:
+    if isinstance(sinks, Sequence):
+        return sinks
+    return [sinks]
+
+
+# The error of a ``sink`` which isn't one: a part, or any other value.
+def _not_a_sink_error(sink: Any) -> ValueError:
+    if isinstance(sink, PartFields):
+        return ValueError(f"a part isn't a sink, so give one of its roles or its entities: {type(sink).__name__}")
+    return ValueError(f"not a sink: {type(sink).__name__}")
+
+
+# The names of entities reached by several sinks, which must agree. Entities with no names don't count.
+def _merged_names(names: npt.NDArray[Any] | None, other_names: npt.NDArray[Any] | None) -> npt.NDArray[Any] | None:
+    if names is None:
+        return other_names
+    if other_names is not None and not np.array_equal(names, other_names):
+        raise ValueError("the sinks have entities with different names")
+    return names
+
+
+# The error of a matrix ``leaf`` given to a put of a value per entity.
+def _matrix_sink_error(leaf: DataLeaf) -> ValueError:
+    return ValueError(f"can't put a value per entity into a matrix sink: {type(leaf).__name__}")
+
+
+# Name the ``entities``, unless they already have other names.
+def _put_entities_names(entities: VectorEntitiesData, name_per_entry: npt.NDArray[Any]) -> None:
+    if entities.names is not None and not np.array_equal(entities.names, name_per_entry):
+        raise ValueError(
+            f"the names: {_names_text(name_per_entry)}\n"
+            f"differ from the names the entities already have: {_names_text(entities.names)}"
+        )
+    entities.names = name_per_entry
+
+
+# Some names as a JSON array, for errors.
+def _names_text(names: npt.ArrayLike) -> str:
+    return json.dumps([str(name) for name in np.asarray(names)])

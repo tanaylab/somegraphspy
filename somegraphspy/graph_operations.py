@@ -21,10 +21,6 @@ from .graph_drawings import _render
 from .graph_drawings import _save
 from .graph_drawings import _show
 from .pages import page_message
-from .schema_sources import SchemaSourcesBodies
-from .schema_sources import _add_matrix_hover_line
-from .schema_sources import _add_vector_hover_line
-from .schema_sources import _clone_sharing_data
 from .somegraphs_schema import BandsConfiguration
 from .somegraphs_schema import BandsData
 from .somegraphs_schema import DrawingFormat
@@ -45,6 +41,10 @@ from .somegraphs_schema import SelectionData
 from .somegraphs_schema import VectorEntitiesData
 from .somegraphs_schema import VectorHoverTexts
 from .somegraphs_schema import to_wire
+from .sources import SchemaSourcesBodies
+from .sources import _add_matrix_hover_line
+from .sources import _add_vector_hover_line
+from .sources import _clone_sharing_data
 
 if TYPE_CHECKING:
     from .common import Drawing
