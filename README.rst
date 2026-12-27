@@ -51,7 +51,7 @@ The Python package provides the same API as the Julia package, with the followin
   ``graph.x_axis_vector_fields()``), and Julia's ``add_hovers!(entities, hovers; title)`` is Python's
   ``entities.add_hovers(hovers, title=...)``.
 
-See the `Python v0.2.0 documentation <https://tanaylab.github.io/somegraphspy/v0.2.0/html/index.html>`_ and the
+See the `Python v0.2.0 documentation <https://tanaylab.github.io/somegraphspy/v0.2.0/index.html>`_ and the
 `Julia v0.2.0 documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/index.html>`_ for details.
 
 Reporting slow first runs
