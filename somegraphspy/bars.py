@@ -26,7 +26,7 @@ from .common import SubGraphsConfiguration
 from .common import Validated
 from .common import ValuesOrientation
 from .common import VectorEntitiesData
-from .common import VectorValuesData
+from .common import VectorTitledData
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .julia_import import JlObject
@@ -140,11 +140,11 @@ class BarsGraphData(AbstractGraphData):
     #: The title of the figure.
     figure_title: str | None
     #: The value of each bar; their title is the value axis title.
-    values: VectorValuesData
+    values: VectorTitledData
     #: The names, hovers and mask of the bars.
     bars: VectorEntitiesData
     #: The color of each bar; their title is the color scale title.
-    colors: VectorValuesData
+    colors: VectorTitledData
     #: Annotations shown next to the bars.
     annotations: Sequence[AnnotationData]
     #: The (1-based) order to show the annotations in.
@@ -156,9 +156,9 @@ class BarsGraphData(AbstractGraphData):
         self,
         *,
         figure_title: str | None | DefaultValue = DEFAULT,
-        values: VectorValuesData | DefaultValue = DEFAULT,
+        values: VectorTitledData | DefaultValue = DEFAULT,
         bars: VectorEntitiesData | DefaultValue = DEFAULT,
-        colors: VectorValuesData | DefaultValue = DEFAULT,
+        colors: VectorTitledData | DefaultValue = DEFAULT,
         annotations: Sequence[AnnotationData] | DefaultValue = DEFAULT,
         annotations_order: IntegersVector | None | DefaultValue = DEFAULT,
         value_bands: BandsData | DefaultValue = DEFAULT,
@@ -239,9 +239,9 @@ register_jl_type(_graph_type_name("BarsGraphData"), BarsGraph)
 def bars_graph(
     *,
     figure_title: str | None | DefaultValue = DEFAULT,
-    values: VectorValuesData | DefaultValue = DEFAULT,
+    values: VectorTitledData | DefaultValue = DEFAULT,
     bars: VectorEntitiesData | DefaultValue = DEFAULT,
-    colors: VectorValuesData | DefaultValue = DEFAULT,
+    colors: VectorTitledData | DefaultValue = DEFAULT,
     annotations: Sequence[AnnotationData] | DefaultValue = DEFAULT,
     annotations_order: IntegersVector | None | DefaultValue = DEFAULT,
     value_bands: BandsData | DefaultValue = DEFAULT,
@@ -338,7 +338,7 @@ class SeriesData(JlObject):
     """
 
     #: The value of each bar of the series; their title is the value axis title shared by all the series.
-    values: VectorValuesData
+    values: VectorTitledData
     #: The names, hovers and mask of the bars of this series alone.
     bars: VectorEntitiesData
     #: The name of the series.
@@ -353,7 +353,7 @@ class SeriesData(JlObject):
     def __init__(
         self,
         *,
-        values: VectorValuesData | DefaultValue = DEFAULT,
+        values: VectorTitledData | DefaultValue = DEFAULT,
         bars: VectorEntitiesData | DefaultValue = DEFAULT,
         name: str | None | DefaultValue = DEFAULT,
         hover: str | None | DefaultValue = DEFAULT,

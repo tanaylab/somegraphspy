@@ -22,7 +22,7 @@ from .common import SubGraphsConfiguration
 from .common import Validated
 from .common import ValuesOrientation
 from .common import VectorEntitiesData
-from .common import VectorValuesData
+from .common import VectorTitledData
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .julia_import import JlEnum
@@ -181,7 +181,7 @@ class DistributionData(JlObject):
     """
 
     #: The values whose distribution is shown; their title is the value axis title.
-    values: VectorValuesData
+    values: VectorTitledData
     #: The names, hovers and mask of the values.
     points: VectorEntitiesData
     #: The name of the distribution.
@@ -196,7 +196,7 @@ class DistributionData(JlObject):
     def __init__(
         self,
         *,
-        values: VectorValuesData | DefaultValue = DEFAULT,
+        values: VectorTitledData | DefaultValue = DEFAULT,
         points: VectorEntitiesData | DefaultValue = DEFAULT,
         name: str | None | DefaultValue = DEFAULT,
         hover: str | None | DefaultValue = DEFAULT,

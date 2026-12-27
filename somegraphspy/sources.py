@@ -9,6 +9,8 @@ into a view. It works on any graph and any role that offers the same kind of vie
 They reference the graph's own objects, so writing into them changes the graph.
 """
 
+# pylint: disable=duplicate-code
+
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
@@ -30,7 +32,7 @@ from .common import HoverFormat
 from .common import IntegersVector
 from .common import LinkageMatrix
 from .common import MatrixEntitiesData
-from .common import MatrixValuesData
+from .common import MatrixTitledData
 from .common import NumbersMatrix
 from .common import NumbersVector
 from .common import ScaleConfiguration
@@ -38,7 +40,8 @@ from .common import SidePlacement
 from .common import SizesConfiguration
 from .common import StringsVector
 from .common import VectorEntitiesData
-from .common import VectorValuesData
+from .common import VectorOnlyData
+from .common import VectorTitledData
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .julia_import import JlObject
@@ -110,8 +113,8 @@ class VectorDataFields(JlObject):
     heatmap), so such a source applies to all of them alike.
     """
 
-    #: The values of the role.
-    values: VectorValuesData
+    #: The values of the role. The values of a view of a heatmap side's groups, subgroups or order have no title.
+    values: VectorTitledData | VectorOnlyData
     #: The entities the values belong to (shared with the other roles of the same entities).
     entities: VectorEntitiesData
 
@@ -128,7 +131,7 @@ class MatrixDataFields(JlObject):
     """
 
     #: The values of the entries.
-    values: MatrixValuesData
+    values: MatrixTitledData
     #: The cells the values belong to.
     entities: MatrixEntitiesData
     #: The rows the values are indexed by (shared with the other roles of the rows).
@@ -326,12 +329,12 @@ register_jl_type("HeatmapSide", HeatmapSide)
 #: A struct holding graph data with a value per entity. See the Julia
 #: :jl:`documentation <sources.html#SomeGraphs.Sources.VectorDataLeaf>`
 #: for details.
-VectorDataLeaf = VectorValuesData | VectorEntitiesData | ArrangementData
+VectorDataLeaf = VectorTitledData | VectorOnlyData | VectorEntitiesData | ArrangementData
 
 #: A struct holding graph data with a value per row per column. See the Julia
 #: :jl:`documentation <sources.html#SomeGraphs.Sources.MatrixDataLeaf>`
 #: for details.
-MatrixDataLeaf = MatrixValuesData | MatrixEntitiesData
+MatrixDataLeaf = MatrixTitledData | MatrixEntitiesData
 
 #: A struct holding graph data. See the Julia
 #: :jl:`documentation <sources.html#SomeGraphs.Sources.DataLeaf>`
@@ -544,7 +547,10 @@ def fill_entities(sinks: VectorDataSinks, source: HeatmapSide | VectorEntitiesDa
     :jl:`documentation <sources.html#SomeGraphs.Sources.fill_entities!>`
     for details.
     """
-    jl.SomeGraphs.fill_entities_b(_to_julia(sinks), _to_julia(source))
+    if isinstance(source, HeatmapSide):
+        jl.SomeGraphs.copy_entities_b(destination=_to_julia(sinks), source=source.jl_obj)
+    else:
+        jl.SomeGraphs.put_entities_data_b(_to_julia(sinks), _to_julia(source))
 
 
 def fill_arrangement(sinks: VectorDataSinks, source: HeatmapSide | ArrangementData) -> None:
@@ -554,7 +560,10 @@ def fill_arrangement(sinks: VectorDataSinks, source: HeatmapSide | ArrangementDa
     :jl:`documentation <sources.html#SomeGraphs.Sources.fill_arrangement!>`
     for details.
     """
-    jl.SomeGraphs.fill_arrangement_b(_to_julia(sinks), _to_julia(source))
+    if isinstance(source, HeatmapSide):
+        jl.SomeGraphs.copy_arrangement_b(destination=_to_julia(sinks), source=source.jl_obj)
+    else:
+        jl.SomeGraphs.put_arrangement_data_b(_to_julia(sinks), _to_julia(source))
 
 
 def fill_annotations(target: HeatmapSide, source: HeatmapSide) -> None:
@@ -563,7 +572,7 @@ def fill_annotations(target: HeatmapSide, source: HeatmapSide) -> None:
     :jl:`documentation <sources.html#SomeGraphs.Sources.fill_annotations!>`
     for details.
     """
-    jl.SomeGraphs.fill_annotations_b(target.jl_obj, source.jl_obj)
+    jl.SomeGraphs.copy_annotations_b(destination=target.jl_obj, source=source.jl_obj)
 
 
 def fill_configuration(target: HeatmapSide, source: HeatmapSide) -> None:
@@ -572,7 +581,7 @@ def fill_configuration(target: HeatmapSide, source: HeatmapSide) -> None:
     :jl:`documentation <sources.html#SomeGraphs.Sources.fill_configuration!>`
     for details.
     """
-    jl.SomeGraphs.fill_configuration_b(target.jl_obj, source.jl_obj)
+    jl.SomeGraphs.copy_configuration_b(destination=target.jl_obj, source=source.jl_obj)
 
 
 def fill_placement(target: HeatmapSide, source: HeatmapSide | SidePlacement) -> None:
@@ -587,7 +596,8 @@ def fill_placement(target: HeatmapSide, source: HeatmapSide | SidePlacement) -> 
     the ``tree_source``, ``order_source``, ``linkage`` and ``metric`` of its configuration, the ``order_by`` and
     ``arrange_by`` of its arrangement, and its groups and subgroups which are not drawn as gaps.
     """
-    jl.SomeGraphs.fill_placement_b(target.jl_obj, source.jl_obj)
+    placement = _computed_side_placement(source.jl_obj) if isinstance(source, HeatmapSide) else source.jl_obj
+    jl.SomeGraphs.put_placement_b(target.jl_obj, placement)
 
 
 def fill_side(target: HeatmapSide, source: HeatmapSide) -> None:
@@ -598,4 +608,13 @@ def fill_side(target: HeatmapSide, source: HeatmapSide) -> None:
     :jl:`documentation <sources.html#SomeGraphs.Sources.fill_side!>`
     for details.
     """
-    jl.SomeGraphs.fill_side_b(target.jl_obj, source.jl_obj)
+    jl.SomeGraphs.copy_side_b(
+        destination=target.jl_obj, source=source.jl_obj, placement=_computed_side_placement(source.jl_obj)
+    )
+
+
+# The computed placement of a Julia heatmap ``side``, by SomeGraphs.jl's ``graph_placement`` of its graph, which the
+# copies of SomeGraphs.jl take since SG47 (the generated builders replace the hand-written ones).
+def _computed_side_placement(side: Any) -> Any:
+    placement = jl.SomeGraphs.graph_placement(side.graph)
+    return placement.rows if side.is_rows else placement.columns

@@ -25,7 +25,7 @@ from .common import Graph
 from .common import IntegersVector
 from .common import LineConfiguration
 from .common import MatrixEntitiesData
-from .common import MatrixValuesData
+from .common import MatrixTitledData
 from .common import SidePlacement
 from .common import Validated
 from .common import VectorEntitiesData
@@ -403,7 +403,7 @@ class HeatmapGraphData(AbstractGraphData):
     #: The title of the figure.
     figure_title: str | None
     #: The value of each entry, a row per row and a column per column; their title is the colors legend title.
-    entries: MatrixValuesData
+    entries: MatrixTitledData
     #: The hovers of the entries.
     cells: MatrixEntitiesData
     #: The data of the rows.
@@ -415,7 +415,7 @@ class HeatmapGraphData(AbstractGraphData):
         self,
         *,
         figure_title: str | None | DefaultValue = DEFAULT,
-        entries: MatrixValuesData | DefaultValue = DEFAULT,
+        entries: MatrixTitledData | DefaultValue = DEFAULT,
         cells: MatrixEntitiesData | DefaultValue = DEFAULT,
         rows: HeatmapSideData | DefaultValue = DEFAULT,
         columns: HeatmapSideData | DefaultValue = DEFAULT,
@@ -632,7 +632,7 @@ register_jl_type(_graph_type_name("HeatmapGraphData"), HeatmapGraph)
 def heatmap_graph(
     *,
     figure_title: str | None | DefaultValue = DEFAULT,
-    entries: MatrixValuesData | DefaultValue = DEFAULT,
+    entries: MatrixTitledData | DefaultValue = DEFAULT,
     cells: MatrixEntitiesData | DefaultValue = DEFAULT,
     rows: HeatmapSideData | DefaultValue = DEFAULT,
     columns: HeatmapSideData | DefaultValue = DEFAULT,

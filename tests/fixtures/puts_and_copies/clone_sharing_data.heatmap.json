@@ -34,16 +34,13 @@
                             "linkage": "ward"
                         },
                         "groups": {
-                            "vector": ["g", "g", "h"],
-                            "title": "G"
+                            "vector": ["g", "g", "h"]
                         },
                         "subgroups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "order_by": {
-                            "vector": [1.5, 2, -0.25],
-                            "title": "O"
+                            "vector": [1.5, 2, -0.25]
                         },
                         "arrange_by": null
                     },
@@ -144,16 +141,13 @@
                     "arrangement": {
                         "hclust": null,
                         "groups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "subgroups": {
-                            "vector": ["s", "t"],
-                            "title": "S"
+                            "vector": ["s", "t"]
                         },
                         "order_by": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "arrange_by": null
                     },
@@ -400,16 +394,13 @@
                         "linkage": "ward"
                     },
                     "groups": {
-                        "vector": ["g", "g", "h"],
-                        "title": "G"
+                        "vector": ["g", "g", "h"]
                     },
                     "subgroups": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "order_by": {
-                        "vector": [1.5, 7, -0.25],
-                        "title": "O"
+                        "vector": [1.5, 7, -0.25]
                     },
                     "arrange_by": null
                 },
@@ -510,16 +501,13 @@
                 "arrangement": {
                     "hclust": null,
                     "groups": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "subgroups": {
-                        "vector": ["s", "t"],
-                        "title": "S"
+                        "vector": ["s", "t"]
                     },
                     "order_by": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "arrange_by": null
                 },
@@ -750,16 +738,13 @@
                             "linkage": "ward"
                         },
                         "groups": {
-                            "vector": ["g", "g", "h"],
-                            "title": "G"
+                            "vector": ["g", "g", "h"]
                         },
                         "subgroups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "order_by": {
-                            "vector": [1.5, 7, -0.25],
-                            "title": "O"
+                            "vector": [1.5, 7, -0.25]
                         },
                         "arrange_by": null
                     },
@@ -860,16 +845,13 @@
                     "arrangement": {
                         "hclust": null,
                         "groups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "subgroups": {
-                            "vector": ["s", "t"],
-                            "title": "S"
+                            "vector": ["s", "t"]
                         },
                         "order_by": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "arrange_by": null
                     },

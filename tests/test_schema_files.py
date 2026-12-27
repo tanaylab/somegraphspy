@@ -33,7 +33,7 @@ _STANDALONE_HTML = schema.DrawingFormat.StandaloneHtmlFormat
 
 def _points_graph() -> schema.PointsGraph:
     return schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[1.0, 2.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[1.0, 2.0])
     )
 
 

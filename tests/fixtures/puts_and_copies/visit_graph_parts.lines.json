@@ -95,8 +95,8 @@
             "MaybePixelSize",
             "PixelSize",
             "VectorEntitiesData",
-            "VectorValuesData",
-            "VectorValuesData"
+            "VectorTitledData",
+            "VectorTitledData"
         ]
     }
 }

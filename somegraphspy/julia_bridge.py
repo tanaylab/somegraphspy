@@ -2,7 +2,7 @@
 The bridge through which a Julia call fills the sinks of generated Python graphs (for internal use).
 
 A Julia put (e.g. one of ``MetacellsGraphs``) fills its sinks in place. A sink of a generated Python graph is a view of
-it (e.g. a ``VectorFields``), a leaf struct of it (e.g. a ``VectorValuesData``), or a tuple or list of these. So
+it (e.g. a ``VectorFields``), a leaf struct of it (e.g. a ``VectorTitledData``), or a tuple or list of these. So
 ``_julia_call`` sends each leaf struct to Julia once, by its wire message, and builds each view there as the
 SomeGraphs.jl struct of the same name. After the call, it writes each leaf back into the same Python leaf, so every
 view of the graph sees what the call put. A SomeGraphs.jl graph which the call returns comes back whole, as a generated

@@ -22,75 +22,75 @@ from plotly.io import from_json  # type: ignore
 
 import somegraphspy.somegraphs_schema as schema
 from somegraphspy.julia_bridge import _julia_graph
-from somegraphspy.schema_sources import put_vector_tree_data
+from somegraphspy.somegraphs_schema import put_vector_tree_data
 
 from .test_graphs import GRAPHS
 
 #: The generated twin of each graph of ``test_graphs.GRAPHS``.
 TWINS = {
     "points": schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         figure_title="t",
     ),
     "points_box": schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         selection=schema.SelectionData(box=(1.5, 3.0, 2.0, 9.0)),
     ),
     "points_polygon": schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         selection=schema.SelectionData(polygon=[(1.0, 0.0), (3.0, 5.0), (2.0, 10.0)]),
     ),
     "line": schema.line_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]), y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0])
     ),
     "lines": schema.lines_graph(
         lines=[
-            schema.LineData(x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[1.0, 2.0])),
-            schema.LineData(x=schema.VectorValuesData(vector=[1.0, 3.0]), y=schema.VectorValuesData(vector=[2.0, 4.0])),
+            schema.LineData(x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[1.0, 2.0])),
+            schema.LineData(x=schema.VectorTitledData(vector=[1.0, 3.0]), y=schema.VectorTitledData(vector=[2.0, 4.0])),
         ]
     ),
     "bars": schema.bars_graph(
-        values=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]), bars=schema.VectorEntitiesData(names=["a", "b", "c"])
+        values=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]), bars=schema.VectorEntitiesData(names=["a", "b", "c"])
     ),
     "series_bars": schema.series_bars_graph(
         series=[
-            schema.SeriesData(values=schema.VectorValuesData(vector=[1.0, 2.0])),
-            schema.SeriesData(values=schema.VectorValuesData(vector=[3.0, 4.0])),
+            schema.SeriesData(values=schema.VectorTitledData(vector=[1.0, 2.0])),
+            schema.SeriesData(values=schema.VectorTitledData(vector=[3.0, 4.0])),
         ],
         bars=schema.VectorEntitiesData(names=["a", "b"]),
     ),
     "series_bars_hovers": schema.series_bars_graph(
         series=[
             schema.SeriesData(
-                values=schema.VectorValuesData(vector=[1.0, 2.0]),
+                values=schema.VectorTitledData(vector=[1.0, 2.0]),
                 bars=schema.VectorEntitiesData(hover_lines=[["a1", "b1"]]),
             ),
             schema.SeriesData(
-                values=schema.VectorValuesData(vector=[3.0, 4.0]),
+                values=schema.VectorTitledData(vector=[3.0, 4.0]),
                 bars=schema.VectorEntitiesData(hover_lines=[["a2", "b2"]]),
             ),
         ],
         bars=schema.VectorEntitiesData(names=["a", "b"]),
     ),
     "distribution": schema.distribution_graph(
-        distribution=schema.DistributionData(values=schema.VectorValuesData(vector=[0.0, 0.0, 1.0, 1.0, 1.0, 3.0]))
+        distribution=schema.DistributionData(values=schema.VectorTitledData(vector=[0.0, 0.0, 1.0, 1.0, 1.0, 3.0]))
     ),
     "distributions": schema.distributions_graph(
         distributions=[
-            schema.DistributionData(values=schema.VectorValuesData(vector=[0.0, 1.0, 1.0, 2.0])),
-            schema.DistributionData(values=schema.VectorValuesData(vector=[1.0, 2.0, 2.0, 3.0])),
+            schema.DistributionData(values=schema.VectorTitledData(vector=[0.0, 1.0, 1.0, 2.0])),
+            schema.DistributionData(values=schema.VectorTitledData(vector=[1.0, 2.0, 2.0, 3.0])),
         ]
     ),
     "heatmap": schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]))
+        entries=schema.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]))
     ),
     "heatmap_groups_ticks": schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])),
+        entries=schema.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])),
         columns=schema.HeatmapSideData(
-            arrangement=schema.ArrangementData(groups=schema.VectorValuesData(vector=[1, 1, 2, 2]))
+            arrangement=schema.ArrangementData(groups=schema.VectorOnlyData(vector=[1, 1, 2, 2]))
         ),
         configuration=schema.HeatmapGraphConfiguration(
             columns=schema.HeatmapSideConfiguration(ticks_source=schema.TicksSource.GroupsTicks)
@@ -129,8 +129,8 @@ _CLUSTERED_VALUES = np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]])
 
 def _points_graph(**kwargs: Any) -> schema.PointsGraph:
     # A points graph of two points, with the other fields of the ``kwargs``.
-    kwargs.setdefault("x", schema.VectorValuesData(vector=[1.0, 2.0]))
-    kwargs.setdefault("y", schema.VectorValuesData(vector=[1.0, 4.0]))
+    kwargs.setdefault("x", schema.VectorTitledData(vector=[1.0, 2.0]))
+    kwargs.setdefault("y", schema.VectorTitledData(vector=[1.0, 4.0]))
     return schema.points_graph(**kwargs)
 
 
@@ -142,7 +142,7 @@ def _columns_order(graph: schema.HeatmapGraph) -> List[int]:
 def test_heatmap_matrix_is_not_transposed() -> None:
     values = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
     graph = schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=values),
+        entries=schema.MatrixTitledData(matrix=values),
         rows=schema.HeatmapSideData(entities=schema.VectorEntitiesData(names=["r1", "r2"])),
         columns=schema.HeatmapSideData(entities=schema.VectorEntitiesData(names=["c1", "c2", "c3"])),
     )
@@ -240,8 +240,8 @@ def test_axis_position() -> None:
     assert schema.AxisConfiguration().position == schema.AxisPosition.EdgePosition
     assert schema.PointsGraphConfiguration().x_axis.position == schema.AxisPosition.MinimumPosition
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         configuration=schema.PointsGraphConfiguration(
             y_axis=schema.AxisConfiguration(position=schema.AxisPosition.ValuePosition, position_value=2.0)
         ),
@@ -296,7 +296,7 @@ def test_fonts() -> None:
 def test_alternate_names() -> None:
     assert not schema.HeatmapSideConfiguration().alternate_names
     graph = schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])),
+        entries=schema.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])),
         rows=schema.HeatmapSideData(entities=schema.VectorEntitiesData(names=["R1", "R2"])),
         columns=schema.HeatmapSideData(entities=schema.VectorEntitiesData(names=["C1", "C2", "C3"])),
         configuration=schema.HeatmapGraphConfiguration(columns=schema.HeatmapSideConfiguration(alternate_names=True)),
@@ -316,8 +316,8 @@ def test_point_labels() -> None:
     assert (labels.font.size, labels.color, labels.background_color) == (12, "black", None)
     directions = [schema.LabelDirection.UpDirection, None, schema.LabelDirection.AnyDirection]
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         points=schema.PointsData(
             entities=schema.VectorEntitiesData(names=["A", "B", "C"]), label_directions=directions
         ),
@@ -335,11 +335,11 @@ def test_point_labels() -> None:
 
 def test_annotations() -> None:
     graph = schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])),
+        entries=schema.MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])),
         rows=schema.HeatmapSideData(
             annotations=[
                 schema.AnnotationData(
-                    values=schema.VectorValuesData(vector=["x", "y"], title="kind"),
+                    values=schema.VectorTitledData(vector=["x", "y"], title="kind"),
                     colors=schema.ColorsConfiguration(palette={"x": "red", "y": "green"}),
                 )
             ]
@@ -354,7 +354,7 @@ def test_annotations() -> None:
 
 
 def test_heatmap_layout() -> None:
-    graph = schema.heatmap_graph(entries=schema.MatrixValuesData(matrix=_CLUSTERED_VALUES))
+    graph = schema.heatmap_graph(entries=schema.MatrixTitledData(matrix=_CLUSTERED_VALUES))
     assert graph.configuration.columns.tree_source is None
     assert graph.configuration.columns.order_source is None
 
@@ -367,7 +367,7 @@ def test_heatmap_layout() -> None:
 
     # The order and the tree of one graph lay out another.
     other_graph = schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=_CLUSTERED_VALUES),
+        entries=schema.MatrixTitledData(matrix=_CLUSTERED_VALUES),
         columns=schema.HeatmapSideData(
             entities=schema.VectorEntitiesData(order=clustered_order), arrangement=schema.ArrangementData(hclust=tree)
         ),
@@ -385,16 +385,16 @@ def test_heatmap_layout() -> None:
 
     # Values order the columns by ascending value, and entries with the same value keep their order.
     ordered_graph = schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=_CLUSTERED_VALUES),
+        entries=schema.MatrixTitledData(matrix=_CLUSTERED_VALUES),
         columns=schema.HeatmapSideData(
-            arrangement=schema.ArrangementData(order_by=schema.VectorValuesData(vector=[3, 1, 2, 1]))
+            arrangement=schema.ArrangementData(order_by=schema.VectorOnlyData(vector=[3, 1, 2, 1]))
         ),
     )
     assert _columns_order(ordered_graph) == [1, 3, 2, 0]
 
 
 def test_heatmap_banded_anti_robinson_order() -> None:
-    graph = schema.heatmap_graph(entries=schema.MatrixValuesData(matrix=_CLUSTERED_VALUES))
+    graph = schema.heatmap_graph(entries=schema.MatrixTitledData(matrix=_CLUSTERED_VALUES))
     graph.configuration.columns.order_source = schema.OrderSource.BandedAntiRobinsonTreeReorder
     assert graph.configuration.columns.order_source == schema.OrderSource.BandedAntiRobinsonTreeReorder
     assert _columns_order(graph) in ([0, 2, 1, 3], [3, 1, 2, 0])
@@ -405,7 +405,7 @@ def test_linkage_matrix() -> None:
     values = np.array([[0.0, 5.0, 1.0, 6.0, 2.0], [0.0, 5.0, 1.0, 6.0, 3.0]])
 
     # A tree computed by the page is a valid SciPy tree, whose leaves are the order the graph is shown in.
-    graph = schema.heatmap_graph(entries=schema.MatrixValuesData(matrix=values))
+    graph = schema.heatmap_graph(entries=schema.MatrixTitledData(matrix=values))
     graph.configuration.columns.order_source = schema.OrderSource.GruvaeusWainerTreeReorder
     page_tree = graph.columns_side().placement().hclust
     assert isinstance(page_tree, schema.Tree)
@@ -418,18 +418,18 @@ def test_linkage_matrix() -> None:
     expected_order = list(sch.leaves_list(linkage_matrix))
     scipy_tree = schema.Tree(linkage_matrix=linkage_matrix, order=expected_order, linkage="average")
 
-    other = schema.heatmap_graph(entries=schema.MatrixValuesData(matrix=values))
+    other = schema.heatmap_graph(entries=schema.MatrixTitledData(matrix=values))
     other.data.columns.arrangement.hclust = scipy_tree
     assert _columns_order(other) == expected_order
     assert other.data.columns.arrangement.hclust is scipy_tree
 
     arranged = schema.heatmap_graph(
-        entries=schema.MatrixValuesData(matrix=values),
+        entries=schema.MatrixTitledData(matrix=values),
         columns=schema.HeatmapSideData(arrangement=schema.ArrangementData(hclust=scipy_tree)),
     )
     assert _columns_order(arranged) == expected_order
 
-    put = schema.heatmap_graph(entries=schema.MatrixValuesData(matrix=values))
+    put = schema.heatmap_graph(entries=schema.MatrixTitledData(matrix=values))
     put_vector_tree_data(put.columns_side(), scipy_tree)
     assert _columns_order(put) == expected_order
 
@@ -463,7 +463,7 @@ def test_selection_round_trip() -> None:
 
 
 def test_invalid_graph_is_rejected() -> None:
-    graph = _points_graph(y=schema.VectorValuesData(vector=[1.0]))
+    graph = _points_graph(y=schema.VectorTitledData(vector=[1.0]))
     with pytest.raises(ValueError, match="graph.data.y.vector"):
         graph.compile()
 
@@ -554,8 +554,8 @@ def test_drawings() -> None:
 
 def test_figure_is_a_plotly_figure() -> None:
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         figure_title="t",
         configuration=schema.PointsGraphConfiguration(
             figure=schema.FigureConfiguration(size=schema.MaybePixelSize(width=800))
@@ -577,9 +577,9 @@ def test_palette_order_is_legend_order() -> None:
     configuration.points.colors.palette = {"c": "red", "a": "green", "b": "blue"}
     configuration.points.colors.legend.show = True
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
-        points=schema.PointsData(colors=schema.VectorValuesData(vector=["a", "b", "c"])),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
+        points=schema.PointsData(colors=schema.VectorTitledData(vector=["a", "b", "c"])),
         configuration=configuration,
     )
     assert [trace.name for trace in graph.compile().figure.data if trace.name in ("a", "b", "c")] == ["c", "a", "b"]
@@ -592,9 +592,9 @@ def test_automatic_colors_empty_color() -> None:
     configuration = schema.PointsGraphConfiguration()
     configuration.points.colors.palette = schema.AutomaticColors(empty_color="black")
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0]),
-        points=schema.PointsData(colors=schema.VectorValuesData(vector=["a", "", "b"])),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0]),
+        points=schema.PointsData(colors=schema.VectorTitledData(vector=["a", "", "b"])),
         configuration=configuration,
     )
     # The empty value's trace takes no default color, so the trace after it gets Plotly's second default color.

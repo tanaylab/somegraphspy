@@ -13,12 +13,13 @@ from .bars import bars_graph
 from .bars import series_bars_graph
 from .common import ArrangementData
 from .common import AxisConfiguration
-from .common import MatrixValuesData
+from .common import MatrixTitledData
 from .common import MaybeFloatSize
 from .common import PixelSize
 from .common import SizesConfiguration
 from .common import VectorEntitiesData
-from .common import VectorValuesData
+from .common import VectorOnlyData
+from .common import VectorTitledData
 from .common import is_relevant_field
 from .distributions import DistributionData
 from .distributions import distribution_graph
@@ -46,34 +47,34 @@ def run_workload() -> None:
     """
     values = np.array([1.0, 2.0, 3.0], dtype="float32")
     graphs = [
-        points_graph(x=VectorValuesData(vector=values), y=VectorValuesData(vector=[1.0, 4.0, 9.0])),
-        line_graph(x=VectorValuesData(vector=[1.0, 2.0, 3.0]), y=VectorValuesData(vector=values)),
+        points_graph(x=VectorTitledData(vector=values), y=VectorTitledData(vector=[1.0, 4.0, 9.0])),
+        line_graph(x=VectorTitledData(vector=[1.0, 2.0, 3.0]), y=VectorTitledData(vector=values)),
         lines_graph(
             lines=[
-                LineData(x=VectorValuesData(vector=[1.0, 2.0]), y=VectorValuesData(vector=[1.0, 2.0])),
-                LineData(x=VectorValuesData(vector=[1.0, 3.0]), y=VectorValuesData(vector=[2.0, 4.0])),
+                LineData(x=VectorTitledData(vector=[1.0, 2.0]), y=VectorTitledData(vector=[1.0, 2.0])),
+                LineData(x=VectorTitledData(vector=[1.0, 3.0]), y=VectorTitledData(vector=[2.0, 4.0])),
             ]
         ),
-        bars_graph(values=VectorValuesData(vector=values), bars=VectorEntitiesData(names=["a", "b", "c"])),
+        bars_graph(values=VectorTitledData(vector=values), bars=VectorEntitiesData(names=["a", "b", "c"])),
         series_bars_graph(
             series=[
-                SeriesData(values=VectorValuesData(vector=[1.0, 2.0])),
-                SeriesData(values=VectorValuesData(vector=[3.0, 4.0])),
+                SeriesData(values=VectorTitledData(vector=[1.0, 2.0])),
+                SeriesData(values=VectorTitledData(vector=[3.0, 4.0])),
             ],
             bars=VectorEntitiesData(names=["a", "b"]),
         ),
-        distribution_graph(distribution=DistributionData(values=VectorValuesData(vector=values))),
+        distribution_graph(distribution=DistributionData(values=VectorTitledData(vector=values))),
         distributions_graph(
             distributions=[
-                DistributionData(values=VectorValuesData(vector=[0.0, 1.0, 1.0, 2.0])),
-                DistributionData(values=VectorValuesData(vector=[1.0, 2.0, 2.0, 3.0])),
+                DistributionData(values=VectorTitledData(vector=[0.0, 1.0, 1.0, 2.0])),
+                DistributionData(values=VectorTitledData(vector=[1.0, 2.0, 2.0, 3.0])),
             ]
         ),
-        heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32"))),
+        heatmap_graph(entries=MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32"))),
         # The tick labels are the groups of the columns, given as Python strings.
         heatmap_graph(
-            entries=MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32")),
-            columns=HeatmapSideData(arrangement=ArrangementData(groups=VectorValuesData(vector=["a", "a", "b"]))),
+            entries=MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype="float32")),
+            columns=HeatmapSideData(arrangement=ArrangementData(groups=VectorOnlyData(vector=["a", "a", "b"]))),
             configuration=HeatmapGraphConfiguration(
                 columns=HeatmapSideConfiguration(ticks_source=TicksSource.GroupsTicks)
             ),
@@ -107,7 +108,7 @@ def run_workload() -> None:
     _ = is_relevant_field(graphs[-1].configuration, path="columns.ticks_angle")
 
     # An editor converts between the sizes of a heatmap's data area and of its cells.
-    heatmap = heatmap_graph(entries=MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
+    heatmap = heatmap_graph(entries=MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32")))
     copied_heatmap = heatmap.clone_sharing_data()
     data_size = heatmap.compile().sizes.data
     cell_size = heatmap.cell_size(data_size=PixelSize(data_size.width, data_size.height))
@@ -133,7 +134,7 @@ def run_workload() -> None:
 
     # A generated graph compiles and renders by the graph operations which somegraphspy registers.
     generated_graph = PointsGraph(
-        data=schema.PointsGraphData(x=schema.VectorValuesData(vector=values), y=schema.VectorValuesData(vector=values))
+        data=schema.PointsGraphData(x=schema.VectorTitledData(vector=values), y=schema.VectorTitledData(vector=values))
     )
     _ = generated_graph.compile(size=schema.MaybePixelSize(width=800))
     for generated_format in (schema.DrawingFormat.HtmlFormat, schema.DrawingFormat.StandaloneHtmlFormat):
@@ -142,7 +143,7 @@ def run_workload() -> None:
     # A generated heatmap converts between the sizes of its data area and of its cells, by the graph operations.
     generated_heatmap = schema.HeatmapGraph(
         data=schema.HeatmapGraphData(
-            entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32"))
+            entries=schema.MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]], dtype="float32"))
         )
     )
     generated_cell_size = generated_heatmap.cell_size(data_size=(100, 50))

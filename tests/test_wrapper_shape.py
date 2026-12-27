@@ -105,7 +105,7 @@ def test_wrapper_shape_fixture(path: Path, tmp_path: Path, monkeypatch: pytest.M
 
 def test_show_returns_the_drawing_and_saves_nothing_without_a_directory(tmp_path: Path) -> None:
     drawing = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[3.0, 4.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[3.0, 4.0])
     ).show(format=schema.DrawingFormat.SvgFormat, directory=None, base_path=str(tmp_path / "points"))
     assert isinstance(drawing, common.Drawing)
     assert drawing.format == "svg"
@@ -114,7 +114,7 @@ def test_show_returns_the_drawing_and_saves_nothing_without_a_directory(tmp_path
 
 def test_show_saves_into_the_directory(tmp_path: Path) -> None:
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[3.0, 4.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[3.0, 4.0])
     )
     drawing = graph.show(format=schema.DrawingFormat.SvgFormat, directory=tmp_path, base_path="umap")
     assert (tmp_path / "umap.svg").read_text(encoding="utf-8") == drawing.content
@@ -122,7 +122,7 @@ def test_show_saves_into_the_directory(tmp_path: Path) -> None:
 
 def test_save_writes_its_base_path_into_the_page(tmp_path: Path) -> None:
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[3.0, 4.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[3.0, 4.0])
     )
     graph.save(format=schema.DrawingFormat.HtmlFormat, directory=tmp_path, base_path="umap_of_cells")
     assert "umap_of_cells" in (tmp_path / "umap_of_cells.html").read_text(encoding="utf-8")
@@ -136,7 +136,7 @@ def test_render_refuses_an_unknown_format() -> None:
 
 def test_a_size_may_be_a_tuple_of_its_fields() -> None:
     graph = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[3.0, 4.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[3.0, 4.0])
     )
     assert _figure_size(graph.compile(size=(400, None)).sizes)["width"] == 400
 

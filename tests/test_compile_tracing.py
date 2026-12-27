@@ -20,9 +20,9 @@ SESSION = dedent("""
     import somegraphspy as sg
 
     values = np.array([1, 2, 3], dtype="int8")
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=values), y=sg.VectorValuesData(vector=values))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=values), y=sg.VectorTitledData(vector=values))
     graph.compile()
-    sg.points_graph(x=sg.VectorValuesData(vector=values), y=sg.VectorValuesData(vector=values)).compile()
+    sg.points_graph(x=sg.VectorTitledData(vector=values), y=sg.VectorTitledData(vector=values)).compile()
     """)
 
 

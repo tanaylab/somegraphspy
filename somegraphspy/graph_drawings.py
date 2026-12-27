@@ -2,7 +2,8 @@
 The graph operations which draw a generated graph: ``compile``, ``render``, ``show`` and ``save``, and a heatmap
 graph's ``data_size`` and ``cell_size``, which place it (for internal use).
 
-The generated ``Graph`` calls them by their names (see ``graph_operations``). Each sends the graph to Julia by its wire
+The generated ``Graph`` calls them through ``GraphOperationsCode`` (see ``graph_operations``). Each sends the graph to
+Julia by its wire
 message (see ``julia_bridge``), and calls SomeGraphs.jl's ``compile_graph``, ``rendered_drawing``,
 ``heatmap_data_size`` or ``heatmap_cell_size``. A keyword which the
 caller leaves out arrives as ``...``, and gets its default here: ``set_figure_defaults`` gives the format and the

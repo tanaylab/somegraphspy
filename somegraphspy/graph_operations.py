@@ -1,72 +1,149 @@
 """
-Do the graph operations which the methods of the generated module of the schema call (see its
-``set_graph_operations``). ``somegraphspy`` sets ``graph_operation`` as their code when it is imported, and doesn't
-re-export it.
+Do the graph operations which the generated module of the schema writes by hand, and the bodies of its functions (see
+its ``set_graph_operations`` and ``GraphOperations``). ``somegraphspy`` sets a :py:obj:`GraphOperationsCode` as their
+code when it is imported, and doesn't re-export it.
 """
 
+import json
+from os import PathLike
+from types import EllipsisType
+from typing import TYPE_CHECKING
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import TypeVar
 
 import numpy as np
 import numpy.typing as npt
 
+from .export_driver import export_call
 from .graph_drawings import _cell_size
 from .graph_drawings import _compile
 from .graph_drawings import _data_size
 from .graph_drawings import _render
 from .graph_drawings import _save
 from .graph_drawings import _show
+from .pages import page_message
+from .schema_sources import SchemaSourcesBodies
+from .schema_sources import _add_matrix_hover_line
+from .schema_sources import _add_vector_hover_line
+from .schema_sources import _clone_sharing_data
 from .somegraphs_schema import BandsConfiguration
 from .somegraphs_schema import BandsData
+from .somegraphs_schema import DrawingFormat
+from .somegraphs_schema import FloatSize
+from .somegraphs_schema import Graph
 from .somegraphs_schema import HeatmapGraph
 from .somegraphs_schema import LabelDirection
 from .somegraphs_schema import LineGraph
 from .somegraphs_schema import LinesGraph
 from .somegraphs_schema import MatrixEntitiesData
-from .somegraphs_schema import MatrixHoverLine
 from .somegraphs_schema import MatrixHoverTexts
 from .somegraphs_schema import MatrixHoverValues
+from .somegraphs_schema import MaybeFloatSize
+from .somegraphs_schema import MaybePixelSize
+from .somegraphs_schema import PixelSize
 from .somegraphs_schema import PointsGraph
-from .somegraphs_schema import SchemaStruct
 from .somegraphs_schema import SelectionData
 from .somegraphs_schema import VectorEntitiesData
-from .somegraphs_schema import VectorHoverLine
 from .somegraphs_schema import VectorHoverTexts
-from .somegraphs_schema import VectorHoverValues
+from .somegraphs_schema import to_wire
 
-__all__ = ["graph_operation"]
+if TYPE_CHECKING:
+    from .common import Drawing
+    from .common import GraphFigure
 
-# A struct of the schema, whose clone is of its own class.
-_Struct = TypeVar("_Struct", bound=SchemaStruct)
+__all__ = ["GraphOperationsCode"]
 
 
-def graph_operation(operation_name: str, value: SchemaStruct, arguments: Mapping[str, Any]) -> Any:
+class GraphOperationsCode(SchemaSourcesBodies):
     """
-    Do the graph operation of the method ``operation_name`` on the ``value``, with the method's keyword ``arguments``,
-    and return its result. Raises a ``ValueError`` for an operation it doesn't do.
+    The code of the graph operations which the generated module of the schema writes by hand, and of the bodies of its
+    functions (see its ``GraphOperations``). The bodies of the puts, gets, copies and visits are those of
+    :py:obj:`SchemaSourcesBodies`. A computed default which the caller leaves out arrives as ``...``, and gets its
+    default here.
     """
-    operation = _OPERATIONS.get(operation_name)
-    if operation is None:
-        raise ValueError(f"no graph operation {operation_name}")
-    return operation(value, **arguments)
 
+    def flip_axes(self, graph: Graph) -> Graph:
+        """The body of ``Graph.flip_axes``: a new graph with the axes flipped, which shares the graph's data."""
+        return _flip_axes_in_place(_clone_sharing_data(graph))
 
-# A clone of a value of a struct of the schema, which shares its data. Every struct which it holds is a new value of its
-# class, and so is every list of structs. Every other array, and every matrix, is the value's own. Each new struct
-# checks its fields, as its constructor does.
-def _clone_sharing_data(value: _Struct) -> _Struct:
-    return type(value)(**{name: _cloned_field(getattr(value, name)) for name in value.__match_args__})
+    def flip_axes_in_place(self, graph: Graph) -> Graph:
+        """The body of ``Graph.flip_axes_in_place``."""
+        return _flip_axes_in_place(graph)
 
+    def clone_sharing_data(self, graph: Graph) -> Graph:
+        """The body of ``Graph.clone_sharing_data``."""
+        return _clone_sharing_data(graph)
 
-# The value of a field of a clone which shares the data (see ``_clone_sharing_data``).
-def _cloned_field(value: Any) -> Any:
-    if isinstance(value, SchemaStruct):
-        return _clone_sharing_data(value)
-    if isinstance(value, list):
-        return [_cloned_field(element) for element in value]
-    return value
+    def validate(self, graph: Graph) -> None:
+        """
+        The body of ``Graph.validate``, by the ``validate`` call of the SomeGraphs page (through the export driver). An
+        invalid graph raises a ``ValueError``.
+        """
+        export_call("validate", [json.loads(page_message(to_wire(graph, name="graph")))])
+
+    def compile(self, graph: Graph, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType) -> "GraphFigure":
+        """The body of ``Graph.compile``."""
+        return _compile(graph, size=size)
+
+    def render(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat,  # pylint: disable=redefined-builtin
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+    ) -> "Drawing":
+        """The body of ``Graph.render``."""
+        return _render(graph, format=format, size=size)
+
+    def show(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat | EllipsisType,  # pylint: disable=redefined-builtin
+        directory: str | PathLike[str] | None | EllipsisType,
+        base_path: str | PathLike[str] | EllipsisType,
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+    ) -> "Drawing":
+        """The body of ``Graph.show``."""
+        return _show(graph, format=format, directory=directory, base_path=base_path, size=size)
+
+    def save(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat | EllipsisType,  # pylint: disable=redefined-builtin
+        directory: str | PathLike[str] | None | EllipsisType,
+        base_path: str | PathLike[str] | EllipsisType,
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+    ) -> None:
+        """The body of ``Graph.save``."""
+        _save(graph, format=format, directory=directory, base_path=base_path, size=size)
+
+    def data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
+        """The body of ``HeatmapGraph.data_size``."""
+        return _data_size(graph, cell_size=cell_size)
+
+    def cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
+        """The body of ``HeatmapGraph.cell_size``."""
+        return _cell_size(graph, data_size=data_size)
+
+    def add_hovers(
+        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.ArrayLike, *, title: str | None
+    ) -> None:
+        """
+        The body of ``VectorEntitiesData.add_hovers`` and ``MatrixEntitiesData.add_hovers``: a line of the text of each
+        entity, prefixed by the ``title`` (if any) as ``title: text``. The struct of the line converts and checks the
+        texts: an array for the entities of a vector, and a matrix (or a sequence of rows) for the cells of a matrix.
+        """
+        if isinstance(entities, VectorEntitiesData):
+            vector_line = VectorHoverTexts(texts=hovers)
+            vector_line.texts = _titled_hovers(vector_line.texts, title)
+            _add_vector_hover_line(entities, vector_line)
+        elif isinstance(entities, MatrixEntitiesData):
+            matrix_line = MatrixHoverTexts(texts=hovers)
+            matrix_line.texts = _titled_hovers(matrix_line.texts, title)
+            _add_matrix_hover_line(entities, matrix_line)
+        else:
+            raise ValueError(f"can't add hovers to a {type(entities).__name__}, which isn't entities")
 
 
 # Each label direction mirrored across the rising diagonal, which is what swapping X and Y does to it. The directions
@@ -85,15 +162,10 @@ _FLIPPED_LABEL_DIRECTIONS = {
 }
 
 
-# A new graph with the axes of a graph flipped, which shares the graph's data. The graph stays as it was.
-def _flip_axes(graph: SchemaStruct) -> SchemaStruct:
-    return _flip_axes_in_place(_clone_sharing_data(graph))
-
-
 # Flip the axes of a graph in place: X and Y of a points, line or lines graph, or the rows and the columns of a heatmap
 # graph. A flip changes the graph's own structs. It never changes an array in place, so a clone which shares the data
 # may be flipped.
-def _flip_axes_in_place(graph: SchemaStruct) -> SchemaStruct:
+def _flip_axes_in_place(graph: Graph) -> Graph:
     if isinstance(graph, PointsGraph):
         _flip_points_graph(graph)
     elif isinstance(graph, LineGraph):
@@ -207,80 +279,8 @@ def _flip_selection(selection: SelectionData) -> None:
             point.x, point.y = point.y, point.x
 
 
-# Add a line to the hover of each of some ``entities``: the text of each, prefixed by the ``title`` (if any) as
-# ``title: text``. The struct of the line converts and checks the texts: an array for the entities of a vector, and a
-# matrix (or a sequence of rows) for the cells of a matrix.
-def _add_hovers(entities: SchemaStruct, *, hovers: npt.ArrayLike, title: str | None) -> None:
-    if isinstance(entities, VectorEntitiesData):
-        vector_line = VectorHoverTexts(texts=hovers)
-        vector_line.texts = _titled_hovers(vector_line.texts, title)
-        _add_vector_hover_line(entities, vector_line)
-    elif isinstance(entities, MatrixEntitiesData):
-        matrix_line = MatrixHoverTexts(texts=hovers)
-        matrix_line.texts = _titled_hovers(matrix_line.texts, title)
-        _add_matrix_hover_line(entities, matrix_line)
-    else:
-        raise ValueError(f"can't add hovers to a {type(entities).__name__}, which isn't entities")
-
-
 # The ``texts`` of a hover line, each prefixed by the ``title`` (if any) as ``title: text``.
 def _titled_hovers(texts: npt.NDArray[Any], title: str | None) -> npt.NDArray[Any]:
     if title is None:
         return texts
     return np.strings.add(f"{title}: ", texts)
-
-
-# Add a hover ``line`` to vector ``entities``, after checking it has the size of their existing lines. The list of lines
-# is a new one, since a list in a graph is never changed in place.
-def _add_vector_hover_line(entities: VectorEntitiesData, line: VectorHoverLine) -> None:
-    if len(entities.hover_lines) > 0:
-        _check_hover_line_size(_vector_hover_line_size(entities.hover_lines[0]), _vector_hover_line_size(line))
-    entities.hover_lines = [*entities.hover_lines, line]
-
-
-# Add a hover ``line`` to the cells of a matrix, after checking it has the size of their existing lines.
-def _add_matrix_hover_line(entities: MatrixEntitiesData, line: MatrixHoverLine) -> None:
-    if len(entities.hover_lines) > 0:
-        _check_hover_line_size(_matrix_hover_line_size(entities.hover_lines[0]), _matrix_hover_line_size(line))
-    entities.hover_lines = [*entities.hover_lines, line]
-
-
-# Fail unless the ``added_size`` of a hover line is the ``existing_size`` of the lines the entities already have.
-def _check_hover_line_size(existing_size: int | str, added_size: int | str) -> None:
-    if added_size != existing_size:
-        raise ValueError(
-            f"invalid size of added hovers: {added_size}\nis different from size of existing hovers: {existing_size}"
-        )
-
-
-# The number of entities of a vector hover line.
-def _vector_hover_line_size(line: VectorHoverLine) -> int:
-    if isinstance(line, VectorHoverTexts):
-        return len(line.texts)
-    assert isinstance(line, VectorHoverValues)
-    return len(line.values)
-
-
-# The size of a matrix hover line, as ``rows x columns``.
-def _matrix_hover_line_size(line: MatrixHoverLine) -> str:
-    if isinstance(line, MatrixHoverTexts):
-        rows, columns = line.texts.shape
-    else:
-        assert isinstance(line, MatrixHoverValues)
-        rows, columns = line.values.shape
-    return f"{rows} x {columns}"
-
-
-# The code of each graph operation, by the name of its method.
-_OPERATIONS: dict[str, Callable[..., Any]] = {
-    "add_hovers": _add_hovers,
-    "cell_size": _cell_size,
-    "clone_sharing_data": _clone_sharing_data,
-    "compile": _compile,
-    "data_size": _data_size,
-    "flip_axes": _flip_axes,
-    "flip_axes_in_place": _flip_axes_in_place,
-    "render": _render,
-    "save": _save,
-    "show": _show,
-}

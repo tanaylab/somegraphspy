@@ -33,7 +33,7 @@ from .common import SizesConfiguration
 from .common import Stacking
 from .common import Validated
 from .common import VectorEntitiesData
-from .common import VectorValuesData
+from .common import VectorTitledData
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .julia_import import JlEnum
@@ -306,9 +306,9 @@ class PointsData(JlObject):
     """
 
     #: The color of each point; their title is the legend title.
-    colors: VectorValuesData
+    colors: VectorTitledData
     #: The size of each point; their title is the sizes legend title.
-    sizes: VectorValuesData
+    sizes: VectorTitledData
     #: The names, hovers, mask and draw order of the points.
     entities: VectorEntitiesData
     #: The direction of the label of each point, or ``None`` for no label; the label is the point's name.
@@ -317,8 +317,8 @@ class PointsData(JlObject):
     def __init__(
         self,
         *,
-        colors: VectorValuesData | DefaultValue = DEFAULT,
-        sizes: VectorValuesData | DefaultValue = DEFAULT,
+        colors: VectorTitledData | DefaultValue = DEFAULT,
+        sizes: VectorTitledData | DefaultValue = DEFAULT,
         entities: VectorEntitiesData | DefaultValue = DEFAULT,
         label_directions: Sequence[LabelDirection | None] | None | DefaultValue = DEFAULT,
     ) -> None:
@@ -341,17 +341,17 @@ class BordersData(JlObject):
     """
 
     #: The color of the border of each point; their title is the legend title.
-    colors: VectorValuesData
+    colors: VectorTitledData
     #: The size added to each point for its border; their title is the sizes legend title.
-    sizes: VectorValuesData
+    sizes: VectorTitledData
     #: Which borders to show.
     mask: BoolsVector | None
 
     def __init__(
         self,
         *,
-        colors: VectorValuesData | DefaultValue = DEFAULT,
-        sizes: VectorValuesData | DefaultValue = DEFAULT,
+        colors: VectorTitledData | DefaultValue = DEFAULT,
+        sizes: VectorTitledData | DefaultValue = DEFAULT,
         mask: BoolsVector | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(jl.SomeGraphs.BordersData(**_given(colors=colors, sizes=sizes, mask=mask)))
@@ -370,9 +370,9 @@ class EdgesData(JlObject):
     #: The pairs of (1-based) point indices to draw edges between.
     points: EdgesVector | None
     #: The color of each edge; their title is the legend title.
-    colors: VectorValuesData
+    colors: VectorTitledData
     #: The width of each edge; their title is the sizes legend title.
-    sizes: VectorValuesData
+    sizes: VectorTitledData
     #: The style of each edge.
     styles: Sequence[LineStyle] | None
     #: The names, mask and draw order of the edges. Their hovers are ignored.
@@ -382,8 +382,8 @@ class EdgesData(JlObject):
         self,
         *,
         points: EdgesVector | None | DefaultValue = DEFAULT,
-        colors: VectorValuesData | DefaultValue = DEFAULT,
-        sizes: VectorValuesData | DefaultValue = DEFAULT,
+        colors: VectorTitledData | DefaultValue = DEFAULT,
+        sizes: VectorTitledData | DefaultValue = DEFAULT,
         styles: Sequence[LineStyle] | None | DefaultValue = DEFAULT,
         entities: VectorEntitiesData | DefaultValue = DEFAULT,
     ) -> None:
@@ -431,9 +431,9 @@ class PointsGraphData(AbstractGraphData):
     #: The title of the figure.
     figure_title: str | None
     #: The horizontal coordinate of each point; their title is the horizontal axis title.
-    x: VectorValuesData
+    x: VectorTitledData
     #: The vertical coordinate of each point; their title is the vertical axis title.
-    y: VectorValuesData
+    y: VectorTitledData
     #: The colors, sizes, hovers, mask and order of the points.
     points: PointsData
     #: The colors, sizes and mask of the borders of the points.
@@ -453,8 +453,8 @@ class PointsGraphData(AbstractGraphData):
         self,
         *,
         figure_title: str | None | DefaultValue = DEFAULT,
-        x: VectorValuesData | DefaultValue = DEFAULT,
-        y: VectorValuesData | DefaultValue = DEFAULT,
+        x: VectorTitledData | DefaultValue = DEFAULT,
+        y: VectorTitledData | DefaultValue = DEFAULT,
         points: PointsData | DefaultValue = DEFAULT,
         borders: BordersData | DefaultValue = DEFAULT,
         edges: EdgesData | DefaultValue = DEFAULT,
@@ -571,8 +571,8 @@ register_jl_type(_graph_type_name("PointsGraphData"), PointsGraph)
 def points_graph(
     *,
     figure_title: str | None | DefaultValue = DEFAULT,
-    x: VectorValuesData | DefaultValue = DEFAULT,
-    y: VectorValuesData | DefaultValue = DEFAULT,
+    x: VectorTitledData | DefaultValue = DEFAULT,
+    y: VectorTitledData | DefaultValue = DEFAULT,
     points: PointsData | DefaultValue = DEFAULT,
     borders: BordersData | DefaultValue = DEFAULT,
     edges: EdgesData | DefaultValue = DEFAULT,
@@ -686,9 +686,9 @@ class LineGraphData(AbstractGraphData):
     #: The title of the figure.
     figure_title: str | None
     #: The horizontal coordinate of each point of the line; their title is the horizontal axis title.
-    x: VectorValuesData
+    x: VectorTitledData
     #: The vertical coordinate of each point of the line; their title is the vertical axis title.
-    y: VectorValuesData
+    y: VectorTitledData
     #: The names, hovers and mask of the points of the line.
     points: VectorEntitiesData
     #: Override the offsets of the vertical bands.
@@ -702,8 +702,8 @@ class LineGraphData(AbstractGraphData):
         self,
         *,
         figure_title: str | None | DefaultValue = DEFAULT,
-        x: VectorValuesData | DefaultValue = DEFAULT,
-        y: VectorValuesData | DefaultValue = DEFAULT,
+        x: VectorTitledData | DefaultValue = DEFAULT,
+        y: VectorTitledData | DefaultValue = DEFAULT,
         points: VectorEntitiesData | DefaultValue = DEFAULT,
         vertical_bands: BandsData | DefaultValue = DEFAULT,
         horizontal_bands: BandsData | DefaultValue = DEFAULT,
@@ -772,8 +772,8 @@ register_jl_type(_graph_type_name("LineGraphData"), LineGraph)
 def line_graph(
     *,
     figure_title: str | None | DefaultValue = DEFAULT,
-    x: VectorValuesData | DefaultValue = DEFAULT,
-    y: VectorValuesData | DefaultValue = DEFAULT,
+    x: VectorTitledData | DefaultValue = DEFAULT,
+    y: VectorTitledData | DefaultValue = DEFAULT,
     points: VectorEntitiesData | DefaultValue = DEFAULT,
     vertical_bands: BandsData | DefaultValue = DEFAULT,
     horizontal_bands: BandsData | DefaultValue = DEFAULT,
@@ -887,9 +887,9 @@ class LineData(JlObject):
     """
 
     #: The horizontal coordinate of each point of the line; their title is the horizontal axis title.
-    x: VectorValuesData
+    x: VectorTitledData
     #: The vertical coordinate of each point of the line; their title is the vertical axis title.
-    y: VectorValuesData
+    y: VectorTitledData
     #: The names, hovers and mask of the points of the line.
     points: VectorEntitiesData
     #: The name of the line, shown in the legend.
@@ -912,8 +912,8 @@ class LineData(JlObject):
     def __init__(
         self,
         *,
-        x: VectorValuesData | DefaultValue = DEFAULT,
-        y: VectorValuesData | DefaultValue = DEFAULT,
+        x: VectorTitledData | DefaultValue = DEFAULT,
+        y: VectorTitledData | DefaultValue = DEFAULT,
         points: VectorEntitiesData | DefaultValue = DEFAULT,
         name: str | None | DefaultValue = DEFAULT,
         hover: str | None | DefaultValue = DEFAULT,

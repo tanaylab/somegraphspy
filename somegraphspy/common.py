@@ -91,7 +91,7 @@ __all__ = [
     "MatrixEntitiesData",
     "MatrixHoverLine",
     "MatrixHoverValues",
-    "MatrixValuesData",
+    "MatrixTitledData",
     "MaybeFloatSize",
     "MaybePixelSize",
     "NAMED_COLOR_SCALES",
@@ -112,7 +112,8 @@ __all__ = [
     "VectorEntitiesData",
     "VectorHoverLine",
     "VectorHoverValues",
-    "VectorValuesData",
+    "VectorOnlyData",
+    "VectorTitledData",
     "categorical_palette",
     "is_relevant_field",
     "is_specified_field",
@@ -973,11 +974,11 @@ class SubGraphsConfiguration(Validated):
 register_jl_type("SubGraphsConfiguration", SubGraphsConfiguration)
 
 
-class VectorValuesData(JlObject):
+class VectorTitledData(JlObject):
     """
     A value per entity for one role of a graph (the X coordinates of points, the heights of bars, ...), and the title of
     these values (which becomes the axis title, the colors title, ...). See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.VectorValuesData>`
+    :jl:`documentation <common.html#SomeGraphs.Common.VectorTitledData>`
     for details.
     """
 
@@ -992,10 +993,31 @@ class VectorValuesData(JlObject):
         vector: NumbersVector | StringsVector | None | DefaultValue = DEFAULT,
         title: str | None | DefaultValue = DEFAULT,
     ) -> None:
-        super().__init__(jl.SomeGraphs.VectorValuesData(**_given(vector=vector, title=title)))
+        super().__init__(jl.SomeGraphs.VectorTitledData(**_given(vector=vector, title=title)))
 
 
-register_jl_type("VectorValuesData", VectorValuesData)
+register_jl_type("VectorTitledData", VectorTitledData)
+
+
+class VectorOnlyData(JlObject):
+    """
+    A value per entity for the groups, subgroups or order of a heatmap's side, with no title of its own. See the Julia
+    :jl:`documentation <common.html#SomeGraphs.Common.VectorOnlyData>`
+    for details.
+    """
+
+    #: The values, one per entity; either numbers or strings, depending on the role.
+    vector: NumbersVector | StringsVector | None
+
+    def __init__(
+        self,
+        *,
+        vector: NumbersVector | StringsVector | None | DefaultValue = DEFAULT,
+    ) -> None:
+        super().__init__(jl.SomeGraphs.VectorOnlyData(**_given(vector=vector)))
+
+
+register_jl_type("VectorOnlyData", VectorOnlyData)
 
 
 #: How a put shows each value in a hover line. This is a Julia object, opaque to Python. Make one by
@@ -1178,13 +1200,13 @@ class ArrangementData(JlObject):
     #: made by SciPy).
     hclust: LinkageMatrix | None
     #: The group of each entry, either numbers or names. The groups have no title.
-    groups: VectorValuesData
+    groups: VectorOnlyData
     #: The subgroup of each entry, nested in its group. A subgroup of one group is unrelated to the same subgroup of
     #: another group, so the subgroups need not be unique. The subgroups have no title.
-    subgroups: VectorValuesData
+    subgroups: VectorOnlyData
     #: The numbers to order the entries by, in ascending order, instead of the ``order`` of the entities. Entries with
     #: the same number keep their order. The values have no title.
-    order_by: VectorValuesData
+    order_by: VectorOnlyData
     #: The features to cluster the entries by, instead of the entries values.
     arrange_by: NumbersMatrix | None
 
@@ -1192,9 +1214,9 @@ class ArrangementData(JlObject):
         self,
         *,
         hclust: LinkageMatrix | None | DefaultValue = DEFAULT,
-        groups: VectorValuesData | DefaultValue = DEFAULT,
-        subgroups: VectorValuesData | DefaultValue = DEFAULT,
-        order_by: VectorValuesData | DefaultValue = DEFAULT,
+        groups: VectorOnlyData | DefaultValue = DEFAULT,
+        subgroups: VectorOnlyData | DefaultValue = DEFAULT,
+        order_by: VectorOnlyData | DefaultValue = DEFAULT,
         arrange_by: NumbersMatrix | None | DefaultValue = DEFAULT,
     ) -> None:
         super().__init__(
@@ -1244,10 +1266,10 @@ class SidePlacement(JlObject):
 register_jl_type("SidePlacement", SidePlacement)
 
 
-class MatrixValuesData(JlObject):
+class MatrixTitledData(JlObject):
     """
     A value per row per column of a graph (the entries of a heatmap), and the title of these values. See the Julia
-    :jl:`documentation <common.html#SomeGraphs.Common.MatrixValuesData>`
+    :jl:`documentation <common.html#SomeGraphs.Common.MatrixTitledData>`
     for details.
     """
 
@@ -1262,10 +1284,10 @@ class MatrixValuesData(JlObject):
         matrix: NumbersMatrix | None | DefaultValue = DEFAULT,
         title: str | None | DefaultValue = DEFAULT,
     ) -> None:
-        super().__init__(jl.SomeGraphs.MatrixValuesData(**_given(matrix=matrix, title=title)))
+        super().__init__(jl.SomeGraphs.MatrixTitledData(**_given(matrix=matrix, title=title)))
 
 
-register_jl_type("MatrixValuesData", MatrixValuesData)
+register_jl_type("MatrixTitledData", MatrixTitledData)
 
 
 class MatrixEntitiesData(JlObject):
@@ -1310,7 +1332,7 @@ class AnnotationData(Validated):
     """
 
     #: A value per annotated entity, either numbers or category names; their title is the title of the annotation.
-    values: VectorValuesData
+    values: VectorTitledData
     #: How to color the annotation values.
     colors: ColorsConfiguration
     #: Whether to show the annotation.
@@ -1319,7 +1341,7 @@ class AnnotationData(Validated):
     def __init__(
         self,
         *,
-        values: VectorValuesData | DefaultValue = DEFAULT,
+        values: VectorTitledData | DefaultValue = DEFAULT,
         colors: ColorsConfiguration | DefaultValue = DEFAULT,
         is_shown: bool | DefaultValue = DEFAULT,
     ) -> None:

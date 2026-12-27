@@ -20,8 +20,8 @@ import sys
 import somegraphspy as sg
 
 graph = sg.points_graph(
-    x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-    y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+    x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+    y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
     figure_title="from a script",
 )
 graph.validate()

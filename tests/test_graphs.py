@@ -33,123 +33,123 @@ _JULIA_TESTS = jl.seval("module SomeGraphsPyTests; using SomeGraphs; end")
 GRAPHS = {
     "points": (
         sg.points_graph(
-            x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-            y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+            x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+            y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
             figure_title="t",
         ),
-        "points_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
-        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]), "
+        "points_graph(; x = VectorTitledData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorTitledData(; vector = [1.0, 4.0, 9.0]), "
         'figure_title = "t")',
     ),
     "points_box": (
         sg.points_graph(
-            x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-            y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+            x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+            y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
             selection=sg.SelectionData(box=(1.5, 3.0, 2.0, 9.0)),
         ),
-        "points_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
-        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]), "
+        "points_graph(; x = VectorTitledData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorTitledData(; vector = [1.0, 4.0, 9.0]), "
         "selection = SelectionData(; box = (1.5, 3.0, 2.0, 9.0)))",
     ),
     "points_polygon": (
         sg.points_graph(
-            x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-            y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+            x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+            y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
             selection=sg.SelectionData(polygon=[(1.0, 0.0), (3.0, 5.0), (2.0, 10.0)]),
         ),
-        "points_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
-        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]), "
+        "points_graph(; x = VectorTitledData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorTitledData(; vector = [1.0, 4.0, 9.0]), "
         "selection = SelectionData(; polygon = [(1.0, 0.0), (3.0, 5.0), (2.0, 10.0)]))",
     ),
     "line": (
-        sg.line_graph(x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0])),
-        "line_graph(; x = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
-        "y = VectorValuesData(; vector = [1.0, 4.0, 9.0]))",
+        sg.line_graph(x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]), y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0])),
+        "line_graph(; x = VectorTitledData(; vector = [1.0, 2.0, 3.0]), "
+        "y = VectorTitledData(; vector = [1.0, 4.0, 9.0]))",
     ),
     "lines": (
         sg.lines_graph(
             lines=[
-                sg.LineData(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0])),
-                sg.LineData(x=sg.VectorValuesData(vector=[1.0, 3.0]), y=sg.VectorValuesData(vector=[2.0, 4.0])),
+                sg.LineData(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0])),
+                sg.LineData(x=sg.VectorTitledData(vector=[1.0, 3.0]), y=sg.VectorTitledData(vector=[2.0, 4.0])),
             ]
         ),
-        "lines_graph(; lines = [LineData(; x = VectorValuesData(; vector = [1.0, 2.0]), "
-        "y = VectorValuesData(; vector = [1.0, 2.0])), "
-        "LineData(; x = VectorValuesData(; vector = [1.0, 3.0]), y = VectorValuesData(; vector = [2.0, 4.0]))])",
+        "lines_graph(; lines = [LineData(; x = VectorTitledData(; vector = [1.0, 2.0]), "
+        "y = VectorTitledData(; vector = [1.0, 2.0])), "
+        "LineData(; x = VectorTitledData(; vector = [1.0, 3.0]), y = VectorTitledData(; vector = [2.0, 4.0]))])",
     ),
     "bars": (
         sg.bars_graph(
-            values=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), bars=sg.VectorEntitiesData(names=["a", "b", "c"])
+            values=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]), bars=sg.VectorEntitiesData(names=["a", "b", "c"])
         ),
-        "bars_graph(; values = VectorValuesData(; vector = [1.0, 2.0, 3.0]), "
+        "bars_graph(; values = VectorTitledData(; vector = [1.0, 2.0, 3.0]), "
         'bars = VectorEntitiesData(; names = ["a", "b", "c"]))',
     ),
     "series_bars": (
         sg.series_bars_graph(
             series=[
-                sg.SeriesData(values=sg.VectorValuesData(vector=[1.0, 2.0])),
-                sg.SeriesData(values=sg.VectorValuesData(vector=[3.0, 4.0])),
+                sg.SeriesData(values=sg.VectorTitledData(vector=[1.0, 2.0])),
+                sg.SeriesData(values=sg.VectorTitledData(vector=[3.0, 4.0])),
             ],
             bars=sg.VectorEntitiesData(names=["a", "b"]),
         ),
-        "series_bars_graph(; series = [SeriesData(; values = VectorValuesData(; vector = [1.0, 2.0])), "
-        "SeriesData(; values = VectorValuesData(; vector = [3.0, 4.0]))], "
+        "series_bars_graph(; series = [SeriesData(; values = VectorTitledData(; vector = [1.0, 2.0])), "
+        "SeriesData(; values = VectorTitledData(; vector = [3.0, 4.0]))], "
         'bars = VectorEntitiesData(; names = ["a", "b"]))',
     ),
     "series_bars_hovers": (
         sg.series_bars_graph(
             series=[
                 sg.SeriesData(
-                    values=sg.VectorValuesData(vector=[1.0, 2.0]),
+                    values=sg.VectorTitledData(vector=[1.0, 2.0]),
                     bars=sg.VectorEntitiesData(hover_lines=[["a1", "b1"]]),
                 ),
                 sg.SeriesData(
-                    values=sg.VectorValuesData(vector=[3.0, 4.0]),
+                    values=sg.VectorTitledData(vector=[3.0, 4.0]),
                     bars=sg.VectorEntitiesData(hover_lines=[["a2", "b2"]]),
                 ),
             ],
             bars=sg.VectorEntitiesData(names=["a", "b"]),
         ),
         "series_bars_graph(; series = ["
-        "SeriesData(; values = VectorValuesData(; vector = [1.0, 2.0]), "
+        "SeriesData(; values = VectorTitledData(; vector = [1.0, 2.0]), "
         'bars = VectorEntitiesData(; hover_lines = [["a1", "b1"]])), '
-        "SeriesData(; values = VectorValuesData(; vector = [3.0, 4.0]), "
+        "SeriesData(; values = VectorTitledData(; vector = [3.0, 4.0]), "
         'bars = VectorEntitiesData(; hover_lines = [["a2", "b2"]]))], '
         'bars = VectorEntitiesData(; names = ["a", "b"]))',
     ),
     "distribution": (
         sg.distribution_graph(
-            distribution=sg.DistributionData(values=sg.VectorValuesData(vector=[0.0, 0.0, 1.0, 1.0, 1.0, 3.0]))
+            distribution=sg.DistributionData(values=sg.VectorTitledData(vector=[0.0, 0.0, 1.0, 1.0, 1.0, 3.0]))
         ),
         "distribution_graph(; "
-        "distribution = DistributionData(; values = VectorValuesData(; vector = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0])))",
+        "distribution = DistributionData(; values = VectorTitledData(; vector = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0])))",
     ),
     "distributions": (
         sg.distributions_graph(
             distributions=[
-                sg.DistributionData(values=sg.VectorValuesData(vector=[0.0, 1.0, 1.0, 2.0])),
-                sg.DistributionData(values=sg.VectorValuesData(vector=[1.0, 2.0, 2.0, 3.0])),
+                sg.DistributionData(values=sg.VectorTitledData(vector=[0.0, 1.0, 1.0, 2.0])),
+                sg.DistributionData(values=sg.VectorTitledData(vector=[1.0, 2.0, 2.0, 3.0])),
             ]
         ),
         "distributions_graph(; distributions = ["
-        "DistributionData(; values = VectorValuesData(; vector = [0.0, 1.0, 1.0, 2.0])), "
-        "DistributionData(; values = VectorValuesData(; vector = [1.0, 2.0, 2.0, 3.0]))])",
+        "DistributionData(; values = VectorTitledData(; vector = [0.0, 1.0, 1.0, 2.0])), "
+        "DistributionData(; values = VectorTitledData(; vector = [1.0, 2.0, 2.0, 3.0]))])",
     ),
     "heatmap": (
-        sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]))),
-        "heatmap_graph(; entries = MatrixValuesData(; matrix = [1.0 2.0 3.0; 4.0 5.0 6.0]))",
+        sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]))),
+        "heatmap_graph(; entries = MatrixTitledData(; matrix = [1.0 2.0 3.0; 4.0 5.0 6.0]))",
     ),
     "heatmap_groups_ticks": (
         sg.heatmap_graph(
-            entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])),
-            columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(groups=sg.VectorValuesData(vector=[1, 1, 2, 2]))),
+            entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])),
+            columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(groups=sg.VectorOnlyData(vector=[1, 1, 2, 2]))),
             configuration=sg.HeatmapGraphConfiguration(
                 columns=sg.HeatmapSideConfiguration(ticks_source=sg.TicksSource.GroupsTicks)
             ),
         ),
-        "heatmap_graph(; entries = MatrixValuesData(; matrix = [1.0 2.0 3.0 4.0; 5.0 6.0 7.0 8.0]), "
+        "heatmap_graph(; entries = MatrixTitledData(; matrix = [1.0 2.0 3.0 4.0; 5.0 6.0 7.0 8.0]), "
         "columns = HeatmapSideData(; arrangement = ArrangementData(; "
-        "groups = VectorValuesData(; vector = [1, 1, 2, 2]))), "
+        "groups = VectorOnlyData(; vector = [1, 1, 2, 2]))), "
         "configuration = HeatmapGraphConfiguration(; "
         "columns = HeatmapSideConfiguration(; ticks_source = GroupsTicks)))",
     ),
@@ -163,7 +163,7 @@ def _julia_figure_json(julia_code: str) -> str:
     return figure.to_json()
 
 
-def _values(values_data: sg.VectorValuesData) -> List[Any]:
+def _values(values_data: sg.VectorTitledData) -> List[Any]:
     values = values_data.vector
     assert values is not None
     return list(values)
@@ -179,7 +179,7 @@ def test_graph_matches_julia(name: str) -> None:
 def test_heatmap_matrix_is_not_transposed() -> None:
     values = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
     graph = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=values),
+        entries=sg.MatrixTitledData(matrix=values),
         rows=sg.HeatmapSideData(entities=sg.VectorEntitiesData(names=["r1", "r2"])),
         columns=sg.HeatmapSideData(entities=sg.VectorEntitiesData(names=["c1", "c2", "c3"])),
     )
@@ -194,7 +194,7 @@ def test_heatmap_matrix_is_not_transposed() -> None:
 def test_configuration_is_shared_with_the_graph() -> None:
     configuration = sg.PointsGraphConfiguration()
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]), configuration=configuration
+        x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]), configuration=configuration
     )
 
     configuration.figure.size.width = 700
@@ -215,8 +215,8 @@ def test_same_scale() -> None:
     assert sg.LineGraphConfiguration(same_scale=True).same_scale
     assert sg.LinesGraphConfiguration(same_scale=True).same_scale
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0]),
         configuration=sg.PointsGraphConfiguration(same_scale=True),
     )
     assert graph.compile().figure.layout.yaxis.scaleanchor == "x"
@@ -225,8 +225,8 @@ def test_same_scale() -> None:
 def test_ticks_digits() -> None:
     assert sg.ScaleConfiguration().ticks_digits is None
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0]),
         configuration=sg.PointsGraphConfiguration(
             x_axis=sg.AxisConfiguration(scale=sg.ScaleConfiguration(ticks_digits=2))
         ),
@@ -239,8 +239,8 @@ def test_outline() -> None:
     assert sg.ScattersConfiguration().outline_width == 1
     assert sg.ScattersConfiguration().outline_color == "white"
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0]),
         configuration=sg.PointsGraphConfiguration(
             points=sg.ScattersConfiguration(outline_width=2, outline_color="black")
         ),
@@ -251,7 +251,7 @@ def test_outline() -> None:
 
 def test_flip_axes() -> None:
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[4.0, 5.0, 6.0])
+        x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]), y=sg.VectorTitledData(vector=[4.0, 5.0, 6.0])
     )
 
     flipped = graph.flip_axes()
@@ -298,8 +298,8 @@ def test_axis_position() -> None:
     assert sg.PointsGraphConfiguration().x_axis.position == sg.AxisPosition.MinimumPosition
     assert sg.enums.AxisPosition.ValuePosition == sg.AxisPosition.ValuePosition
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         configuration=sg.PointsGraphConfiguration(
             y_axis=sg.AxisConfiguration(position=sg.AxisPosition.ValuePosition, position_value=2.0)
         ),
@@ -347,8 +347,8 @@ def test_fonts() -> None:
         True,
     )
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0]),
         configuration=sg.PointsGraphConfiguration(
             x_axis=sg.AxisConfiguration(ticks_font=sg.FontConfiguration(size=20, is_italic=True))
         ),
@@ -369,7 +369,7 @@ def test_relevant_fields() -> None:
 def test_alternate_names() -> None:
     assert not sg.HeatmapSideConfiguration().alternate_names
     graph = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])),
+        entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])),
         rows=sg.HeatmapSideData(entities=sg.VectorEntitiesData(names=["R1", "R2"])),
         columns=sg.HeatmapSideData(entities=sg.VectorEntitiesData(names=["C1", "C2", "C3"])),
         configuration=sg.HeatmapGraphConfiguration(columns=sg.HeatmapSideConfiguration(alternate_names=True)),
@@ -388,8 +388,8 @@ def test_point_labels() -> None:
     labels = sg.PointsGraphConfiguration().labels
     assert (labels.font.size, labels.color, labels.background_color) == (12, "black", None)
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         points=sg.PointsData(
             entities=sg.VectorEntitiesData(names=["A", "B", "C"]),
             label_directions=[sg.LabelDirection.UpDirection, None, sg.LabelDirection.AnyDirection],
@@ -410,11 +410,11 @@ def test_point_labels() -> None:
 
 def test_annotations() -> None:
     graph = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])),
+        entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])),
         rows=sg.HeatmapSideData(
             annotations=[
                 sg.AnnotationData(
-                    values=sg.VectorValuesData(vector=["x", "y"], title="kind"),
+                    values=sg.VectorTitledData(vector=["x", "y"], title="kind"),
                     colors=sg.ColorsConfiguration(palette={"x": "red", "y": "green"}),
                 )
             ]
@@ -429,7 +429,7 @@ def test_annotations() -> None:
 def test_heatmap_layout() -> None:
     # Columns 1 and 3 are close, as are 2 and 4, so a clustering pairs them and puts the close 2 and 3 side by side.
     values = np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]])
-    graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    graph = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     assert graph.configuration.columns.tree_source is None
     assert graph.configuration.columns.order_source is None
 
@@ -442,7 +442,7 @@ def test_heatmap_layout() -> None:
 
     # The order and the tree of one graph lay out another.
     other_graph = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=values),
+        entries=sg.MatrixTitledData(matrix=values),
         columns=sg.HeatmapSideData(
             entities=sg.VectorEntitiesData(order=clustered_order), arrangement=sg.ArrangementData(hclust=tree)
         ),
@@ -464,8 +464,8 @@ def test_heatmap_layout() -> None:
 
     # Values order the columns by ascending value, and entries with the same value keep their order.
     ordered_graph = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=values),
-        columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(order_by=sg.VectorValuesData(vector=[3, 1, 2, 1]))),
+        entries=sg.MatrixTitledData(matrix=values),
+        columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(order_by=sg.VectorOnlyData(vector=[3, 1, 2, 1]))),
     )
     assert list(ordered_graph.placement().columns.order) == [2, 4, 3, 1]
 
@@ -473,7 +473,7 @@ def test_heatmap_layout() -> None:
 def test_heatmap_banded_anti_robinson_order() -> None:
     # Columns 1 and 3 are close, as are 2 and 4, so the reordered tree puts the close 2 and 3 side by side.
     values = np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]])
-    graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    graph = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     graph.configuration.columns.order_source = sg.OrderSource.BandedAntiRobinsonTreeReorder
     assert graph.configuration.columns.order_source == sg.OrderSource.BandedAntiRobinsonTreeReorder
     assert list(graph.placement().columns.order) in ([1, 3, 2, 4], [4, 2, 3, 1])
@@ -481,7 +481,7 @@ def test_heatmap_banded_anti_robinson_order() -> None:
 
 
 def test_reuse_placement() -> None:
-    entries = sg.MatrixValuesData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]]))
+    entries = sg.MatrixTitledData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]]))
     graph = sg.heatmap_graph(entries=entries)
     graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
@@ -496,7 +496,7 @@ def test_reuse_placement() -> None:
     assert list(new_graph.placement().columns.order) == clustered_order
 
     # Other data, even with equal values, is placed again when needed. Both sides are clustered by it.
-    other_graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array(entries.matrix)))
+    other_graph = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array(entries.matrix)))
     other_graph.configuration.rows.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     other_graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     other_graph.reuse_placement(graph)
@@ -504,7 +504,7 @@ def test_reuse_placement() -> None:
 
 
 def test_clone_sharing_data() -> None:
-    graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [1.0, 6.0, 0.0, 5.0]])))
+    graph = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array([[0.0, 5.0, 1.0, 6.0], [1.0, 6.0, 0.0, 5.0]])))
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     copied_graph = graph.clone_sharing_data()
     assert isinstance(copied_graph, sg.HeatmapGraph)
@@ -520,8 +520,8 @@ def test_clone_sharing_data() -> None:
 def test_heatmap_cell_size() -> None:
     # The two groups of columns are separated by a gap of 5 pixels.
     graph = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=np.zeros((3, 4))),
-        columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(groups=sg.VectorValuesData(vector=[1, 1, 2, 2]))),
+        entries=sg.MatrixTitledData(matrix=np.zeros((3, 4))),
+        columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(groups=sg.VectorOnlyData(vector=[1, 1, 2, 2]))),
     )
 
     data_size = graph.data_size(cell_size=sg.MaybeFloatSize(width=2.5, height=3.3))
@@ -544,7 +544,7 @@ def test_linkage_matrix() -> None:
     values = np.array([[0.0, 5.0, 1.0, 6.0, 2.0], [0.0, 5.0, 1.0, 6.0, 3.0]])
 
     # A tree computed by Julia is a valid SciPy tree, whose leaves are the order the graph is shown in.
-    graph = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    graph = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     graph.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     julia_tree = graph.placement().columns.hclust
     assert isinstance(julia_tree, np.ndarray)
@@ -556,18 +556,18 @@ def test_linkage_matrix() -> None:
     scipy_tree = sch.linkage(values.T, method="average")
     expected_order = list(sch.leaves_list(scipy_tree) + 1)
 
-    other = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    other = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     other.data.columns.arrangement.hclust = scipy_tree
     assert list(other.placement().columns.order) == expected_order
     assert np.array_equal(other.data.columns.arrangement.hclust, scipy_tree)
 
     arranged = sg.heatmap_graph(
-        entries=sg.MatrixValuesData(matrix=values),
+        entries=sg.MatrixTitledData(matrix=values),
         columns=sg.HeatmapSideData(arrangement=sg.ArrangementData(hclust=scipy_tree)),
     )
     assert list(arranged.placement().columns.order) == expected_order
 
-    put = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    put = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     sg.put_vector_tree_data(put.columns_side(), scipy_tree)
     assert list(put.placement().columns.order) == expected_order
 
@@ -581,8 +581,8 @@ def test_linkage_matrix() -> None:
 
 def test_points_order() -> None:
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]),
-        y=sg.VectorValuesData(vector=[1.0, 2.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0]),
+        y=sg.VectorTitledData(vector=[1.0, 2.0]),
         points=sg.PointsData(entities=sg.VectorEntitiesData(order=[2, 1])),
     )
     graph.validate()
@@ -592,7 +592,7 @@ def test_points_order() -> None:
 
 
 def test_selection_round_trip() -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     graph.data.selection.box = (0.5, 1.5, 0.5, 1.5)
     graph.validate()
     assert graph.data.selection.box == (0.5, 1.5, 0.5, 1.5)
@@ -603,7 +603,7 @@ def test_selection_round_trip() -> None:
 
 
 def test_invalid_graph_is_rejected() -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0]))
     try:
         graph.validate()
         raise AssertionError("an invalid graph was accepted")
@@ -615,7 +615,7 @@ def test_sizes() -> None:
     """
     The sizes of a compiled figure and of a drawing, and a figure too small for the graph is an error.
     """
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     sizes = graph.compile().sizes
     assert isinstance(sizes, sg.GraphSizes)
     assert (sizes.figure.width, sizes.figure.height) == (700, 450)
@@ -650,7 +650,7 @@ def test_sizes() -> None:
 
 
 def test_standalone_html() -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     drawing = graph.render(format="standalone_html")
     assert drawing.format == "standalone_html"
     html = drawing.content
@@ -660,7 +660,7 @@ def test_standalone_html() -> None:
 
 
 def test_fig_has_no_template() -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     template = graph.compile().figure.layout.template
     assert not template.data.bar
     assert not template.layout.plot_bgcolor
@@ -692,7 +692,7 @@ def test_images() -> None:
         figure=sg.FigureConfiguration(size=sg.MaybePixelSize(width=300, height=200))
     )
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]), configuration=configuration
+        x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]), configuration=configuration
     )
     svg = graph.render(format="svg").content
     assert isinstance(svg, str)
@@ -705,7 +705,7 @@ def test_images() -> None:
 
 def test_drawings() -> None:
     # Each format's content is what a file of the format holds.
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     starts = {
         "png": b"\x89PNG",
         "svg": "<svg",
@@ -728,8 +728,8 @@ def test_drawings() -> None:
 def test_figure_is_a_plotly_figure() -> None:
     configuration = sg.PointsGraphConfiguration(figure=sg.FigureConfiguration(size=sg.MaybePixelSize(width=800)))
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
+        x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
         figure_title="t",
         configuration=configuration,
     )
@@ -751,9 +751,9 @@ def test_palette_order_is_legend_order() -> None:
     configuration.points.colors.palette = {"c": "red", "a": "green", "b": "blue"}
     configuration.points.colors.legend.show = True
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
-        points=sg.PointsData(colors=sg.VectorValuesData(vector=["a", "b", "c"])),
+        x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
+        points=sg.PointsData(colors=sg.VectorTitledData(vector=["a", "b", "c"])),
         configuration=configuration,
     )
     assert [trace.name for trace in graph.compile().figure.data if trace.name in ("a", "b", "c")] == ["c", "a", "b"]
@@ -766,9 +766,9 @@ def test_automatic_colors_empty_color() -> None:
     configuration = sg.PointsGraphConfiguration()
     configuration.points.colors.palette = sg.AutomaticColors(empty_color="black")
     graph = sg.points_graph(
-        x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]),
-        y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]),
-        points=sg.PointsData(colors=sg.VectorValuesData(vector=["a", "", "b"])),
+        x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]),
+        y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]),
+        points=sg.PointsData(colors=sg.VectorTitledData(vector=["a", "", "b"])),
         configuration=configuration,
     )
     # The empty value's trace takes no default color, so the trace after it gets Plotly's second default color.
@@ -783,13 +783,13 @@ def test_categorical_palette() -> None:
 
 
 def test_bare_graph_shows_its_type() -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     assert repr(graph).endswith("PointsGraph (use .show() to show the graph)")
     assert not hasattr(graph, "_repr_mimebundle_")
 
 
 def test_missing_attributes_raise_attribute_error() -> None:
-    graph = sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     # IPython probes for such names to decide how to display a value, and expects an ``AttributeError``.
     for name in ("_ipython_canary_method_should_not_exist_", "_repr_html_", "no_such_field"):
         try:

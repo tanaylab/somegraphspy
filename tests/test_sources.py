@@ -11,6 +11,7 @@ from typing import List
 from typing import Sequence
 
 import numpy as np
+import pytest
 from plotly.io import from_json  # type: ignore
 
 import somegraphspy as sg
@@ -39,14 +40,14 @@ def _hovers(entities: sg.VectorEntitiesData) -> List[str]:
     return list(_hover_texts(entities))
 
 
-def _values(values_data: sg.VectorValuesData) -> List[Any]:
+def _values(values_data: sg.VectorTitledData) -> List[Any]:
     values = values_data.vector
     assert values is not None
     return list(values)
 
 
 def _points_graph() -> sg.PointsGraph:
-    return sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=sg.VectorValuesData(vector=[1.0, 4.0, 9.0]))
+    return sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0, 3.0]), y=sg.VectorTitledData(vector=[1.0, 4.0, 9.0]))
 
 
 def test_views_reference_the_graph() -> None:
@@ -75,8 +76,8 @@ def test_views_reference_the_graph() -> None:
 def test_part_and_data_only_views() -> None:
     graph = sg.lines_graph(
         lines=[
-            sg.LineData(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0])),
-            sg.LineData(x=sg.VectorValuesData(vector=[1.0, 3.0]), y=sg.VectorValuesData(vector=[2.0, 4.0])),
+            sg.LineData(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0])),
+            sg.LineData(x=sg.VectorTitledData(vector=[1.0, 3.0]), y=sg.VectorTitledData(vector=[2.0, 4.0])),
         ]
     )
     part = graph.line_part_fields(index=2)
@@ -88,7 +89,7 @@ def test_part_and_data_only_views() -> None:
     assert _is_same(part.entities, graph.data.lines[1].points)
     assert _is_same(part.x.configuration.axis, graph.configuration.x_axis)
 
-    heatmap = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
+    heatmap = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
     entries = heatmap.entries_matrix_fields()
     assert isinstance(entries, sg.MatrixFields)
     assert _is_same(entries.data.values, heatmap.data.entries)
@@ -128,7 +129,7 @@ def test_part_and_data_only_views() -> None:
 def test_add_parts() -> None:
     bars = sg.series_bars_graph(bars=sg.VectorEntitiesData(names=["a", "b"]))
 
-    series = sg.SeriesData(name="first", values=sg.VectorValuesData(vector=[1.0, 2.0]))
+    series = sg.SeriesData(name="first", values=sg.VectorTitledData(vector=[1.0, 2.0]))
     part = bars.add_series(series)
     assert isinstance(part, sg.PartFields)
     assert part.index == 1
@@ -147,7 +148,7 @@ def test_add_parts() -> None:
 
     assert bars.add_annotation() == 1
     bars.annotations_colors_vector_fields(index=1).data.values.vector = [1.0, 0.0]
-    assert bars.add_annotation(sg.AnnotationData(values=sg.VectorValuesData(vector=[0.0, 1.0]))) == 2
+    assert bars.add_annotation(sg.AnnotationData(values=sg.VectorTitledData(vector=[0.0, 1.0]))) == 2
     assert len(bars.data.annotations) == 2
     assert _is_same(bars.bars_entities(), bars.data.bars)
     bars.validate()
@@ -166,9 +167,9 @@ def test_add_parts() -> None:
     assert distributions.data.distributions[1].name == "second"
     assert _is_same(part.values.data.values, distributions.data.distributions[1].values)
 
-    heatmap = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
+    heatmap = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
     assert heatmap.add_rows_annotation() == 1
-    assert heatmap.add_columns_annotation(sg.AnnotationData(values=sg.VectorValuesData(vector=[1.0, 0.0]))) == 1
+    assert heatmap.add_columns_annotation(sg.AnnotationData(values=sg.VectorTitledData(vector=[1.0, 0.0]))) == 1
     heatmap.rows_annotations_colors_vector_fields(index=1).data.values.vector = [0.0, 1.0]
     assert len(heatmap.data.rows.annotations) == 1
     assert len(heatmap.data.columns.annotations) == 1
@@ -198,7 +199,7 @@ def test_add_hovers() -> None:
 
 
 def test_add_matrix_hovers() -> None:
-    heatmap = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])))
+    heatmap = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])))
     heatmap.data.cells.add_hovers(np.array([["a", "b", "c"], ["d", "e", "f"]]), title="L")
     hovers = _hover_texts(heatmap.data.cells)
     assert hovers.shape == (2, 3)
@@ -222,10 +223,10 @@ def test_python_source_function() -> None:
 
     julia_json = jl.seval(
         "SomeGraphs.graph_to_json(SomeGraphs.points_graph(; "
-        'x = SomeGraphs.VectorValuesData(; vector = [1.0, 2.0, 3.0], title = "X"), '
-        'y = SomeGraphs.VectorValuesData(; vector = [1.0, 4.0, 9.0], title = "Y"), '
+        'x = SomeGraphs.VectorTitledData(; vector = [1.0, 2.0, 3.0], title = "X"), '
+        'y = SomeGraphs.VectorTitledData(; vector = [1.0, 4.0, 9.0], title = "Y"), '
         "points = SomeGraphs.PointsData(; "
-        'colors = SomeGraphs.VectorValuesData(; vector = [0.0, 1.0, 2.0], title = "C"), '
+        'colors = SomeGraphs.VectorTitledData(; vector = [0.0, 1.0, 2.0], title = "C"), '
         'entities = SomeGraphs.VectorEntitiesData(; hover_lines = [["X: 1.0", "X: 2.0", "X: 3.0"], '
         '["Y: 1.0", "Y: 4.0", "Y: 9.0"], ["C: 0.0", "C: 1.0", "C: 2.0"]]))))'
     )
@@ -239,7 +240,7 @@ def test_visit_sinks() -> None:
 
     visited: List[Any] = []
     sg.visit_data_sinks(visited.append, [graph.x_axis_vector_fields(), graph.data.points.colors])
-    assert [type(sink) for sink in visited] == [sg.VectorValuesData, sg.VectorEntitiesData, sg.VectorValuesData]
+    assert [type(sink) for sink in visited] == [sg.VectorTitledData, sg.VectorEntitiesData, sg.VectorTitledData]
     assert _is_same(visited[0], graph.data.x)
     assert _is_same(visited[1], graph.data.points.entities)
     assert _is_same(visited[2], graph.data.points.colors)
@@ -303,8 +304,12 @@ def test_puts() -> None:
     assert _given_list(heatmap.data.rows.entities.names) == ["r1", "r2"]
     assert _given_list(heatmap.data.columns.entities.names) == ["c1", "c2"]
 
-    sg.put_vector_names_data(heatmap.rows_side(), ["s1", "s2"])
-    assert _given_list(heatmap.data.rows.entities.names) == ["s1", "s2"]
+    # Entities which already have names keep them: the same names are a no-op, and other names are an error.
+    sg.put_vector_names_data(heatmap.rows_side(), ["r1", "r2"])
+    assert _given_list(heatmap.data.rows.entities.names) == ["r1", "r2"]
+    with pytest.raises(Exception, match="the entities already have other names"):
+        sg.put_vector_names_data(heatmap.rows_side(), ["s1", "s2"])
+    assert _given_list(heatmap.data.rows.entities.names) == ["r1", "r2"]
 
 
 def test_hover_formats() -> None:
@@ -351,14 +356,14 @@ def test_gets() -> None:
 
 def test_fill_side() -> None:
     values = np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]])
-    base = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    base = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     base.data.columns.entities.names = ["A", "B", "C", "D"]
     base.data.columns.arrangement.subgroups.vector = ["P", "Q", "R", "S"]
     base.data.columns.arrangement.groups.vector = [1, 1, 2, 2]
     base.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
     base.configuration.columns.dendogram_size = 40
 
-    other = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=np.array([[9.0, 8.0, 7.0, 6.0], [5.0, 4.0, 3.0, 2.0]])))
+    other = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=np.array([[9.0, 8.0, 7.0, 6.0], [5.0, 4.0, 3.0, 2.0]])))
     sg.fill_side(other.columns_side(), base.columns_side())
     other.validate()
     assert list(other.placement().columns.order) == list(base.placement().columns.order)
@@ -368,6 +373,34 @@ def test_fill_side() -> None:
     assert other.configuration.columns.order_source is None
     assert other.configuration.columns.dendogram_size == 40
 
-    another = sg.heatmap_graph(entries=sg.MatrixValuesData(matrix=values))
+    another = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
     sg.fill_placement(another.columns_side(), base.placement().columns)
+    assert list(another.placement().columns.order) == list(base.placement().columns.order)
+
+
+def test_fill_parts_of_a_side() -> None:
+    # Each fill of a part of a side, from a side, and the fills of entities and arrangements from their data.
+    values = np.array([[0.0, 5.0, 1.0, 6.0], [0.0, 5.0, 1.0, 6.0]])
+    base = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
+    base.data.columns.entities.names = ["A", "B", "C", "D"]
+    base.data.columns.arrangement.groups.vector = [1, 1, 2, 2]
+    base.configuration.columns.order_source = sg.OrderSource.GruvaeusWainerTreeReorder
+    base.configuration.columns.dendogram_size = 40
+
+    other = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
+    sg.fill_entities(other.columns_side(), base.columns_side())
+    sg.fill_arrangement(other.columns_side(), base.columns_side())
+    sg.fill_annotations(other.columns_side(), base.columns_side())
+    sg.fill_configuration(other.columns_side(), base.columns_side())
+    assert _given_list(other.data.columns.entities.names) == ["A", "B", "C", "D"]
+    assert _given_list(other.data.columns.arrangement.groups.vector) == [1, 1, 2, 2]
+    assert len(other.data.columns.annotations) == len(base.data.columns.annotations)
+    assert other.configuration.columns.dendogram_size == 40
+
+    another = sg.heatmap_graph(entries=sg.MatrixTitledData(matrix=values))
+    sg.fill_entities(another.columns_side(), base.data.columns.entities)
+    sg.fill_arrangement(another.columns_side(), base.data.columns.arrangement)
+    sg.fill_placement(another.columns_side(), base.columns_side())
+    assert _given_list(another.data.columns.entities.names) == ["A", "B", "C", "D"]
+    assert _given_list(another.data.columns.arrangement.groups.vector) == [1, 1, 2, 2]
     assert list(another.placement().columns.order) == list(base.placement().columns.order)

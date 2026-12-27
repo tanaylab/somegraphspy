@@ -29,16 +29,13 @@
                             "linkage": "ward"
                         },
                         "groups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "subgroups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "order_by": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "arrange_by": null
                     },
@@ -55,16 +52,13 @@
                     "arrangement": {
                         "hclust": null,
                         "groups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "subgroups": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "order_by": {
-                            "vector": null,
-                            "title": null
+                            "vector": null
                         },
                         "arrange_by": null
                     },
@@ -102,16 +96,13 @@
                 "arrangement": {
                     "hclust": null,
                     "groups": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "subgroups": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "order_by": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "arrange_by": null
                 },
@@ -128,16 +119,13 @@
                 "arrangement": {
                     "hclust": null,
                     "groups": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "subgroups": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "order_by": {
-                        "vector": null,
-                        "title": null
+                        "vector": null
                     },
                     "arrange_by": null
                 },

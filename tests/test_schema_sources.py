@@ -13,12 +13,12 @@ from typing import Sequence
 import numpy as np
 
 from somegraphspy import somegraphs_schema as schema
-from somegraphspy.schema_sources import visit_configuration_sinks
-from somegraphspy.schema_sources import visit_data_sinks
-from somegraphspy.schema_sources import visit_graph_parts
+from somegraphspy.somegraphs_schema import visit_configuration_sinks
+from somegraphspy.somegraphs_schema import visit_data_sinks
+from somegraphspy.somegraphs_schema import visit_graph_parts
 
 
-def _values(values_data: schema.VectorValuesData) -> List[Any]:
+def _values(values_data: schema.VectorTitledData) -> List[Any]:
     values = values_data.vector
     assert values is not None
     return list(values)
@@ -26,12 +26,12 @@ def _values(values_data: schema.VectorValuesData) -> List[Any]:
 
 def _points_graph() -> schema.PointsGraph:
     return schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0]), y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0])
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0]), y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0])
     )
 
 
 def _heatmap_graph() -> schema.HeatmapGraph:
-    return schema.heatmap_graph(entries=schema.MatrixValuesData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
+    return schema.heatmap_graph(entries=schema.MatrixTitledData(matrix=np.array([[1.0, 2.0], [3.0, 4.0]])))
 
 
 def test_views_reference_the_graph() -> None:
@@ -60,8 +60,8 @@ def test_views_reference_the_graph() -> None:
 def test_part_and_data_only_views() -> None:
     graph = schema.lines_graph(
         lines=[
-            schema.LineData(x=schema.VectorValuesData(vector=[1.0, 2.0]), y=schema.VectorValuesData(vector=[1.0, 2.0])),
-            schema.LineData(x=schema.VectorValuesData(vector=[1.0, 3.0]), y=schema.VectorValuesData(vector=[2.0, 4.0])),
+            schema.LineData(x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[1.0, 2.0])),
+            schema.LineData(x=schema.VectorTitledData(vector=[1.0, 3.0]), y=schema.VectorTitledData(vector=[2.0, 4.0])),
         ]
     )
     part = graph.line_part_fields(index=1)
@@ -110,7 +110,7 @@ def test_part_and_data_only_views() -> None:
 def test_add_parts() -> None:
     bars = schema.series_bars_graph(bars=schema.VectorEntitiesData(names=["a", "b"]))
 
-    series = schema.SeriesData(name="first", values=schema.VectorValuesData(vector=[1.0, 2.0]))
+    series = schema.SeriesData(name="first", values=schema.VectorTitledData(vector=[1.0, 2.0]))
     part = bars.add_series(series)
     assert isinstance(part, schema.PartFields)
     assert part.index == 0
@@ -129,7 +129,7 @@ def test_add_parts() -> None:
 
     assert bars.add_annotation() == 0
     bars.annotations_colors_vector_fields(index=0).data.values.vector = [1.0, 0.0]
-    assert bars.add_annotation(schema.AnnotationData(values=schema.VectorValuesData(vector=[0.0, 1.0]))) == 1
+    assert bars.add_annotation(schema.AnnotationData(values=schema.VectorTitledData(vector=[0.0, 1.0]))) == 1
     assert len(bars.data.annotations) == 2
     assert bars.bars_entities() is bars.data.bars
     bars.compile()
@@ -150,7 +150,7 @@ def test_add_parts() -> None:
 
     heatmap = _heatmap_graph()
     assert heatmap.add_rows_annotation() == 0
-    assert heatmap.add_columns_annotation(schema.AnnotationData(values=schema.VectorValuesData(vector=[1.0, 0.0]))) == 0
+    assert heatmap.add_columns_annotation(schema.AnnotationData(values=schema.VectorTitledData(vector=[1.0, 0.0]))) == 0
     heatmap.rows_annotations_colors_vector_fields(index=0).data.values.vector = [0.0, 1.0]
     assert len(heatmap.data.rows.annotations) == 1
     assert len(heatmap.data.columns.annotations) == 1
@@ -170,10 +170,10 @@ def test_python_source_function() -> None:
     _source(graph.points_colors_vector_fields(), [0.0, 1.0, 2.0], "C")
 
     direct = schema.points_graph(
-        x=schema.VectorValuesData(vector=[1.0, 2.0, 3.0], title="X"),
-        y=schema.VectorValuesData(vector=[1.0, 4.0, 9.0], title="Y"),
+        x=schema.VectorTitledData(vector=[1.0, 2.0, 3.0], title="X"),
+        y=schema.VectorTitledData(vector=[1.0, 4.0, 9.0], title="Y"),
         points=schema.PointsData(
-            colors=schema.VectorValuesData(vector=[0.0, 1.0, 2.0], title="C"),
+            colors=schema.VectorTitledData(vector=[0.0, 1.0, 2.0], title="C"),
             entities=schema.VectorEntitiesData(
                 hover_lines=[
                     ["X: 1.0", "X: 2.0", "X: 3.0"],
@@ -192,9 +192,9 @@ def test_visit_sinks() -> None:
     visited: List[Any] = []
     visit_data_sinks(visited.append, [graph.x_axis_vector_fields(), graph.data.points.colors])
     assert [type(leaf) for leaf in visited] == [
-        schema.VectorValuesData,
+        schema.VectorTitledData,
         schema.VectorEntitiesData,
-        schema.VectorValuesData,
+        schema.VectorTitledData,
     ]
     assert visited[0] is graph.data.x
     assert visited[1] is graph.data.points.entities

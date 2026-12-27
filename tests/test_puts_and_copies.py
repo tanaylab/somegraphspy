@@ -17,24 +17,6 @@ from typing import TypeVar
 import numpy.typing as npt
 import pytest
 
-from somegraphspy.schema_sources import copy_annotations
-from somegraphspy.schema_sources import copy_arrangement
-from somegraphspy.schema_sources import copy_configuration
-from somegraphspy.schema_sources import copy_entities
-from somegraphspy.schema_sources import copy_side
-from somegraphspy.schema_sources import get_matrix_names_data
-from somegraphspy.schema_sources import get_vector_names_data
-from somegraphspy.schema_sources import put_arrangement_data
-from somegraphspy.schema_sources import put_entities_data
-from somegraphspy.schema_sources import put_matrix_data
-from somegraphspy.schema_sources import put_matrix_names_data
-from somegraphspy.schema_sources import put_placement
-from somegraphspy.schema_sources import put_vector_data
-from somegraphspy.schema_sources import put_vector_mask_data
-from somegraphspy.schema_sources import put_vector_names_data
-from somegraphspy.schema_sources import put_vector_order_data
-from somegraphspy.schema_sources import put_vector_tree_data
-from somegraphspy.schema_sources import visit_graph_parts
 from somegraphspy.somegraphs_schema import ArrangementData
 from somegraphspy.somegraphs_schema import Graph
 from somegraphspy.somegraphs_schema import HeatmapSide
@@ -44,7 +26,25 @@ from somegraphspy.somegraphs_schema import SchemaStruct
 from somegraphspy.somegraphs_schema import SidePlacement
 from somegraphspy.somegraphs_schema import Tree
 from somegraphspy.somegraphs_schema import VectorEntitiesData
+from somegraphspy.somegraphs_schema import copy_annotations
+from somegraphspy.somegraphs_schema import copy_arrangement
+from somegraphspy.somegraphs_schema import copy_configuration
+from somegraphspy.somegraphs_schema import copy_entities
+from somegraphspy.somegraphs_schema import copy_side
+from somegraphspy.somegraphs_schema import get_matrix_names_data
+from somegraphspy.somegraphs_schema import get_vector_names_data
+from somegraphspy.somegraphs_schema import put_arrangement_data
+from somegraphspy.somegraphs_schema import put_entities_data
+from somegraphspy.somegraphs_schema import put_matrix_data
+from somegraphspy.somegraphs_schema import put_matrix_names_data
+from somegraphspy.somegraphs_schema import put_placement
+from somegraphspy.somegraphs_schema import put_vector_data
+from somegraphspy.somegraphs_schema import put_vector_mask_data
+from somegraphspy.somegraphs_schema import put_vector_names_data
+from somegraphspy.somegraphs_schema import put_vector_order_data
+from somegraphspy.somegraphs_schema import put_vector_tree_data
 from somegraphspy.somegraphs_schema import to_wire
+from somegraphspy.somegraphs_schema import visit_graph_parts
 
 from .utilities import ERROR_OF_KIND
 from .utilities import assert_graph_state

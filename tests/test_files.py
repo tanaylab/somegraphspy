@@ -25,7 +25,7 @@ _checked_is_in_notebook = common._is_in_notebook
 
 
 def _points_graph() -> sg.PointsGraph:
-    return sg.points_graph(x=sg.VectorValuesData(vector=[1.0, 2.0]), y=sg.VectorValuesData(vector=[1.0, 2.0]))
+    return sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
 
 
 @pytest.fixture(name="fresh_files", autouse=True)
