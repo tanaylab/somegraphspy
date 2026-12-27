@@ -2028,6 +2028,14 @@ class Graph(SchemaStruct):
         """
         return cast("Self", _call_graph_operation("clone_sharing_data", self, {}))
 
+    def validate(self) -> None:
+        """
+        Validate this graph: the values it holds, then its data against its configuration (as :py:meth:`compile` does).
+        It lays nothing out. The paths in the errors start with ``graph``. Raises a ``ValueError`` if the graph can't be
+        drawn. The package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        """
+        _call_graph_operation("validate", self, {})
+
     def compile(self, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...) -> GraphFigure:
         """
         The figure of this graph, with its sizes. The ``size`` gives the length in whole pixels of each dimension which
@@ -2088,6 +2096,13 @@ class Graph(SchemaStruct):
         _call_graph_operation(
             "save", self, {"format": format, "directory": directory, "base_path": base_path, "size": size}
         )
+
+    def __repr__(self) -> str:
+        """
+        The graph's kind and a hint to show it (e.g. ``PointsGraph (use .show() to show the graph)``). A graph which is
+        the value of a notebook cell shows this, and draws nothing.
+        """
+        return f"{type(self).__name__} (use .show() to show the graph)"
 
 
 class Palette(SchemaStruct):

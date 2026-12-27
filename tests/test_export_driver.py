@@ -124,6 +124,8 @@ def test_cases(page_url: str) -> None:
         "render_figure_png",
         "invalid_graph",
         "missing_font",
+        "validate",
+        "validate_invalid",
     ]
     for case in cases:
         assert export_call("check", [case["name"], _case_reply(case)], global_name=TEST_GLOBAL) == []

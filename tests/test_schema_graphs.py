@@ -603,5 +603,5 @@ def test_automatic_colors_empty_color() -> None:
 
 def test_bare_graph_shows_its_type() -> None:
     graph = _points_graph()
-    assert repr(graph).startswith("PointsGraph(")
+    assert repr(graph) == "PointsGraph (use .show() to show the graph)"
     assert not hasattr(graph, "_repr_mimebundle_")

@@ -1,6 +1,6 @@
 """
 The wrapper shape's fixture of SomeGraphs.js (see "A1.5 (the cross-language test program)"): each case compiles,
-renders or saves its generated graph, and expects the result's fields, the saved file's name, or an error.
+renders, saves or shows its generated graph, and expects the result's fields, the saved file's name, or an error.
 """
 
 # pylint: disable=missing-function-docstring,protected-access
@@ -44,17 +44,28 @@ def _call(inputs: Mapping[str, Any], directory: Path) -> Any:
         return graph.compile(size=size)
     if function == "render":
         return graph.render(format=schema.DrawingFormat(inputs["format"]), size=size)
-    assert function == "save"
+    assert function in ("save", "show")
     if "default_format" in inputs:
         set_figure_defaults(format=graph_drawings._FORMAT_OF_NAME[inputs["default_format"]])
-    keywords: dict[str, Any] = {"directory": directory, "size": size}
+    if "default_directory" in inputs:
+        set_figure_defaults(directory=inputs["default_directory"])
+    keywords: dict[str, Any] = {"size": size}
+    if function == "save":
+        keywords["directory"] = directory
+    elif "directory" in inputs:
+        # A show's directory is as the case gives it, relative to the current directory, which is ``directory``.
+        keywords["directory"] = inputs["directory"]
     if "format" in inputs:
         keywords["format"] = schema.DrawingFormat(inputs["format"])
     if "base_path" in inputs:
         keywords["base_path"] = inputs["base_path"]
+    drawing = None
     for _ in range(2 if inputs.get("is_saved_twice", False) else 1):
-        graph.save(**keywords)
-    return None
+        if function == "save":
+            graph.save(**keywords)
+        else:
+            drawing = graph.show(**keywords)
+    return drawing
 
 
 def _figure_size(sizes: Any) -> Any:
@@ -68,9 +79,10 @@ def test_wrapper_shape_fixture_has_cases() -> None:
 
 
 @pytest.mark.parametrize("path", CASE_PATHS, ids=lambda path: path.stem)
-def test_wrapper_shape_fixture(path: Path, tmp_path: Path) -> None:
+def test_wrapper_shape_fixture(path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     case = json.loads(path.read_text(encoding="utf-8"))
     inputs = case["inputs"]
+    monkeypatch.chdir(tmp_path)
     if "expected" not in case:
         assert case["error"] == "invalid"
         with pytest.raises((ValueError, RuntimeError)):
@@ -79,12 +91,14 @@ def test_wrapper_shape_fixture(path: Path, tmp_path: Path) -> None:
     expected = case["expected"]
     result = _call(inputs, tmp_path)
     function = inputs["function"]
+    if function in ("save", "show"):
+        file_name = expected["file_name"]
+        assert [file.name for file in tmp_path.iterdir()] == ([] if file_name is None else [file_name])
     if function == "save":
-        assert [file.name for file in tmp_path.iterdir()] == [expected["file_name"]]
         return
     assert result.graph_kind == expected["graph_kind"]
     assert _figure_size(result.sizes) == expected["figure_size"]
-    if function == "render":
+    if function in ("render", "show"):
         assert common._JULIA_FORMAT_NAMES[result.format] == expected["format"]
         assert ("bytes" if isinstance(result.content, bytes) else "text") == expected["content_type"]
 
