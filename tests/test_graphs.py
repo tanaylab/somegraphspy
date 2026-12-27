@@ -644,15 +644,15 @@ def test_sizes() -> None:
     graph.configuration.figure.size = sg.MaybePixelSize()
     graph.configuration.figure.data_size = sg.MaybePixelSize(width=300)
     assert graph.compile().sizes.data.width == 300
-    drawing_sizes = graph.render(format="png").sizes
+    drawing_sizes = graph.render(format=sg.DrawingFormat.PngFormat).sizes
     assert drawing_sizes is not None and drawing_sizes.data.width == 300
-    assert graph.render(format="html").sizes is None
+    assert graph.render(format=sg.DrawingFormat.HtmlFormat).sizes is None
 
 
 def test_standalone_html() -> None:
     graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
-    drawing = graph.render(format="standalone_html")
-    assert drawing.format == "standalone_html"
+    drawing = graph.render(format=sg.DrawingFormat.StandaloneHtmlFormat)
+    assert drawing.format == sg.DrawingFormat.StandaloneHtmlFormat
     html = drawing.content
     assert isinstance(html, str)
     assert "plotly.js v4.3.1" in html
@@ -694,11 +694,11 @@ def test_images() -> None:
     graph = sg.points_graph(
         x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]), configuration=configuration
     )
-    svg = graph.render(format="svg").content
+    svg = graph.render(format=sg.DrawingFormat.SvgFormat).content
     assert isinstance(svg, str)
     assert svg.startswith("<svg")
     assert 'width="300"' in svg
-    png = graph.render(format="png").content
+    png = graph.render(format=sg.DrawingFormat.PngFormat).content
     assert isinstance(png, bytes)
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -707,22 +707,23 @@ def test_drawings() -> None:
     # Each format's content is what a file of the format holds.
     graph = sg.points_graph(x=sg.VectorTitledData(vector=[1.0, 2.0]), y=sg.VectorTitledData(vector=[1.0, 2.0]))
     starts = {
-        "png": b"\x89PNG",
-        "svg": "<svg",
-        "pdf": b"%PDF",
-        "html": "<!doctype html>",
-        "standalone_html": "<!doctype html>",
+        sg.DrawingFormat.PngFormat: b"\x89PNG",
+        sg.DrawingFormat.SvgFormat: "<svg",
+        sg.DrawingFormat.PdfFormat: b"%PDF",
+        sg.DrawingFormat.HtmlFormat: "<!doctype html>",
+        sg.DrawingFormat.StandaloneHtmlFormat: "<!doctype html>",
     }
     for drawing_format, start in starts.items():
         drawing = graph.render(format=drawing_format)
         assert drawing.format == drawing_format
         assert isinstance(drawing.content, type(start))
         assert drawing.content.lstrip().startswith(start)  # type: ignore
-        assert (drawing.sizes is None) == drawing_format.endswith("html")
+        assert (drawing.sizes is None) == drawing_format.value.endswith("HtmlFormat")
         assert drawing.graph_kind == "PointsGraph"
     assert graph.compile().graph_kind == "PointsGraph"
-    with pytest.raises(ValueError, match="unknown drawing format: 'jpg'"):
-        graph.render(format="jpg")
+    for wrong_format in ("png", "jpg"):
+        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
+            graph.render(format=wrong_format)  # type: ignore
 
 
 def test_figure_is_a_plotly_figure() -> None:

@@ -90,7 +90,7 @@ def run_workload() -> None:
         _ = figure.sizes.figure
         _ = graph.configuration.figure.size
         _ = graph._compile_scripted()  # pylint: disable=protected-access
-        for drawing_format in ("html", "standalone_html"):
+        for drawing_format in (schema.DrawingFormat.HtmlFormat, schema.DrawingFormat.StandaloneHtmlFormat):
             _ = graph.render(format=drawing_format)
         # A static image would start a headless Chrome while this is precompiled. So this makes only the graph's page
         # message, which an image is drawn from.

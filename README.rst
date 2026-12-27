@@ -37,14 +37,17 @@ The Python package provides the same API as the Julia package, with the followin
   as ``matrix[row, column]`` in Julia, whatever the memory layout of the array is.
 
 - A graph is compiled and rendered by methods, not by Julia's format properties: ``graph.compile()`` gives a
-  ``plotly.graph_objects.Figure`` with its sizes, and ``graph.render(format=...)`` a drawing in the format
-  (``"png"``, ``"svg"``, ``"pdf"``, ``"html"`` or ``"standalone_html"``). Both hold the graph's kind (e.g.
+  ``plotly.graph_objects.Figure`` with its sizes, and ``graph.render(format=...)`` a drawing in the format, a member
+  of ``DrawingFormat`` (e.g. ``DrawingFormat.PngFormat``, as in Julia; a string is an error). Both hold the graph's
+  kind (e.g.
   ``"HeatmapGraph"``).
 
 - A graph is shown and saved in a format, rather than by Julia's ``save_graph(graph; output_file)``:
   ``graph.show(format=...)`` shows it in a notebook, and ``graph.save(format=...)`` writes it to a file, by default
   named by the graph's kind (e.g. ``heatmap.png``). A file written twice is an error. ``set_figure_defaults`` sets the
-  default format and directory. Outside a notebook, ``graph.show()`` shows nothing, and saves a PNG in the working
+  default format and directory, and how long a draw may take per data entry. Their getters are
+  ``default_figure_format()``, ``default_figure_directory()`` and ``default_draw_seconds_per_entry()``, as in Julia.
+  Outside a notebook, ``graph.show()`` shows nothing, and saves a PNG in the working
   directory.
 
 - The data source views are graph methods (Julia's ``x_axis_vector_fields(graph)`` is Python's

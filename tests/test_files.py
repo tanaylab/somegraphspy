@@ -8,6 +8,7 @@ shows.
 import base64
 import hashlib
 import html
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -19,6 +20,7 @@ import pytest
 
 import somegraphspy as sg
 from somegraphspy import common
+from somegraphspy import export_driver
 
 # The notebook check itself, which the tests replace by a constant one unless they check it.
 _checked_is_in_notebook = common._is_in_notebook
@@ -39,6 +41,7 @@ def fresh_files_fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
     monkeypatch.setattr(common, "_SAVED_FILES", {})
     monkeypatch.setattr(common, "_FIGURE_FORMAT", sg.DEFAULT)
     monkeypatch.setattr(common, "_FIGURE_DIRECTORY", sg.DEFAULT)
+    monkeypatch.setattr(export_driver, "_DRAW_SECONDS_PER_ENTRY", export_driver.DRAW_SECONDS_PER_ENTRY)
     monkeypatch.setattr(common, "_IS_NOTEBOOK_KERNEL", False)
     monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
 
@@ -60,9 +63,9 @@ def test_saved_file_paths(tmp_path: Path) -> None:
     (tmp_path / "pages").mkdir()
     graph = _points_graph()
     graph.save()
-    graph.save(format="html", directory="pages")
-    graph.save(format="standalone_html", directory="pages", base_path=tmp_path / "standalone")
-    graph.save(format="pdf", base_path="document")
+    graph.save(format=sg.DrawingFormat.HtmlFormat, directory="pages")
+    graph.save(format=sg.DrawingFormat.StandaloneHtmlFormat, directory="pages", base_path=tmp_path / "standalone")
+    graph.save(format=sg.DrawingFormat.PdfFormat, base_path="document")
     assert (tmp_path / "points.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     small_page = (tmp_path / "pages" / "points.html").read_text(encoding="utf8")
     assert 'src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"' in small_page
@@ -71,15 +74,16 @@ def test_saved_file_paths(tmp_path: Path) -> None:
     for base_path in ("graph.png", "graph.svg", "graph.pdf", "graph.html", "graph.standalone.html"):
         with pytest.raises(ValueError, match="the base path ends with the suffix of a format"):
             graph.save(base_path=base_path)
-    with pytest.raises(ValueError, match="unknown drawing format: 'jpeg'"):
-        graph.save(format="jpeg")
+    for wrong_format in ("png", "jpeg"):
+        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
+            graph.save(format=wrong_format)  # type: ignore
 
 
 def test_saved_drawing_paths(tmp_path: Path) -> None:
     """
     A drawing is saved as its graph is: by default, its base path is its graph's kind.
     """
-    drawing = _points_graph().render(format="svg")
+    drawing = _points_graph().render(format=sg.DrawingFormat.SvgFormat)
     assert drawing.graph_kind == "PointsGraph"
     drawing.save()
     drawing.save(base_path="other")
@@ -93,10 +97,10 @@ def test_file_is_saved_once(tmp_path: Path) -> None:
     """
     graph = _points_graph()
     graph.save()
-    with pytest.raises(RuntimeError, match="already saved by another call.*pass another base_path"):
+    with pytest.raises(ValueError, match="already saved by another call.*pass another base_path"):
         graph.save()
-    with pytest.raises(RuntimeError, match="already saved by another call"):
-        graph.render(format="png").save()
+    with pytest.raises(ValueError, match="already saved by another call"):
+        graph.render(format=sg.DrawingFormat.PngFormat).save()
     graph.save(base_path="second")
     assert sorted(path.name for path in tmp_path.iterdir()) == ["points.png", "second.png"]
 
@@ -111,48 +115,127 @@ def test_file_is_saved_once_per_cell_run(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(common, "_current_cell_id", lambda: None)
     monkeypatch.setattr(common, "_current_cell_token", lambda: 1)
     graph.save(base_path="terminal")
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.save(base_path="terminal")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 2)
     graph.save(base_path="terminal")
     monkeypatch.setattr(common, "_current_cell_id", lambda: "cell-1")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 1)
     graph.save(base_path="cell")
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.save(base_path="cell")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 2)
     graph.save(base_path="cell")
     monkeypatch.setattr(common, "_current_cell_id", lambda: "cell-2")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 3)
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.save(base_path="cell")
 
 
 def test_figure_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """
     The default format and directory are those set by ``set_figure_defaults``, and a ``DEFAULT`` argument keeps its
-    default. Until set, they are ``"html"`` and ``None`` in a notebook, and ``"png"`` and ``"."`` elsewhere. With a
-    build of somegraphsts between releases, the default format in a notebook is ``"standalone_html"``. An unknown format
-    is an error, and keeps the default.
+    default. Until set, they are ``HtmlFormat`` and ``None`` in a notebook, and ``PngFormat`` and ``"."`` elsewhere.
+    With a build of somegraphsts between releases, the default format in a notebook is ``StandaloneHtmlFormat``. A
+    format which isn't a member of ``DrawingFormat``, a string included, is an error, and keeps the default.
     """
-    assert common._picked_format(sg.DEFAULT) == "png" and common._picked_directory(sg.DEFAULT) == "."
+    formats = sg.DrawingFormat
+    assert common._picked_format(sg.DEFAULT) == formats.PngFormat and common._picked_directory(sg.DEFAULT) == "."
     monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
-    assert common._picked_format(sg.DEFAULT) == "html" and common._picked_directory(sg.DEFAULT) is None
+    assert common._picked_format(sg.DEFAULT) == formats.HtmlFormat and common._picked_directory(sg.DEFAULT) is None
     monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", True)
-    assert common._picked_format(sg.DEFAULT) == "standalone_html"
+    assert common._picked_format(sg.DEFAULT) == formats.StandaloneHtmlFormat
     monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
-    assert common._picked_format(sg.DEFAULT) == "png"
+    assert common._picked_format(sg.DEFAULT) == formats.PngFormat
     monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", False)
     (tmp_path / "figures").mkdir()
-    sg.set_figure_defaults(format="svg", directory="figures")
+    sg.set_figure_defaults(format=sg.DrawingFormat.SvgFormat, directory="figures")
     _points_graph().save()
     assert (tmp_path / "figures" / "points.svg").exists()
     sg.set_figure_defaults(directory=sg.DEFAULT)
     _points_graph().save(base_path="here")
     assert (tmp_path / "figures" / "here.svg").exists()
-    with pytest.raises(ValueError, match="unknown drawing format: 'jpeg'"):
-        sg.set_figure_defaults(format="jpeg")
-    assert common._picked_format(sg.DEFAULT) == "svg"
+    for wrong_format in ("svg", "jpeg"):
+        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
+            sg.set_figure_defaults(format=wrong_format)  # type: ignore
+    assert common._picked_format(sg.DEFAULT) == formats.SvgFormat
+
+
+def test_figure_defaults_getters(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    The getters of the figure defaults give each default, as Julia's do: until set, ``PngFormat`` and ``"."`` outside a
+    notebook, ``HtmlFormat`` (or ``StandaloneHtmlFormat`` with a build between releases) and ``None`` in one, and a draw
+    rate of ``0.0002`` seconds per entry. Once set, each gives the set value, in and out of a notebook.
+    """
+    formats = sg.DrawingFormat
+    assert sg.default_figure_format() == formats.PngFormat and sg.default_figure_directory() == "."
+    assert sg.default_draw_seconds_per_entry() == 0.0002
+    monkeypatch.setattr(common, "_is_in_notebook", lambda: True)
+    assert sg.default_figure_format() == formats.HtmlFormat and sg.default_figure_directory() is None
+    monkeypatch.setattr(common, "_IS_DEVELOPMENT_BUNDLE", True)
+    assert sg.default_figure_format() == formats.StandaloneHtmlFormat
+    sg.set_figure_defaults(format=formats.SvgFormat, directory="figures", draw_seconds_per_entry=0.001)
+    assert sg.default_figure_format() == formats.SvgFormat and sg.default_figure_directory() == "figures"
+    assert sg.default_draw_seconds_per_entry() == 0.001
+    monkeypatch.setattr(common, "_is_in_notebook", lambda: False)
+    assert sg.default_figure_format() == formats.SvgFormat and sg.default_figure_directory() == "figures"
+    sg.set_figure_defaults(directory=None)
+    assert sg.default_figure_directory() is None and sg.default_figure_format() == formats.SvgFormat
+
+
+def test_draw_seconds_per_entry() -> None:
+    """
+    The draw rate is a number which is at least 0 (an integer is taken as a float). Anything else is an error, as is
+    any refused argument, and keeps every default as it is.
+    """
+    sg.set_figure_defaults(draw_seconds_per_entry=0)
+    assert sg.default_draw_seconds_per_entry() == 0.0 and isinstance(sg.default_draw_seconds_per_entry(), float)
+    sg.set_figure_defaults(draw_seconds_per_entry=0.5)
+    for wrong in (-0.1, float("nan"), "1", True, None):
+        with pytest.raises(ValueError, match=f"^invalid draw_seconds_per_entry: {re.escape(repr(wrong))}\nis not at"):
+            sg.set_figure_defaults(draw_seconds_per_entry=wrong)  # type: ignore
+    with pytest.raises(ValueError, match="^format: expected a DrawingFormat"):
+        sg.set_figure_defaults(format="svg", draw_seconds_per_entry=1.0)  # type: ignore
+    with pytest.raises(ValueError, match="^invalid draw_seconds_per_entry"):
+        sg.set_figure_defaults(format=sg.DrawingFormat.SvgFormat, draw_seconds_per_entry=-1.0)
+    assert sg.default_draw_seconds_per_entry() == 0.5 and sg.default_figure_format() == sg.DrawingFormat.PngFormat
+
+
+def test_paths_are_checked(tmp_path: Path) -> None:
+    """
+    A ``directory`` is a string, a path or ``None``, and a ``base_path`` a string or a path. Anything else is an error,
+    also when nothing would be saved, and a refused default keeps every default as it is.
+    """
+    with pytest.raises(ValueError, match="^directory: expected a str or a path, got int: 5$"):
+        sg.set_figure_defaults(format=sg.DrawingFormat.SvgFormat, directory=5)  # type: ignore
+    assert sg.default_figure_format() == sg.DrawingFormat.PngFormat and sg.default_figure_directory() == "."
+    drawing = sg.Drawing(format=sg.DrawingFormat.SvgFormat, content="<svg/>", sizes=None, graph_kind="PointsGraph")
+    with pytest.raises(ValueError, match="^directory: expected a str or a path, got int: 5$"):
+        drawing.show(directory=5)  # type: ignore
+    with pytest.raises(ValueError, match="^base_path: expected a str or a path, got int: 5$"):
+        drawing.show(directory=None, base_path=5)  # type: ignore
+    with pytest.raises(ValueError, match="^base_path: expected a str or a path, got NoneType: None$"):
+        drawing.save(base_path=None)  # type: ignore
+    with pytest.raises(ValueError, match="^directory: expected a str or a path, got list: "):
+        drawing.save(directory=["a"])  # type: ignore
+    assert not list(tmp_path.iterdir())
+    drawing.save(directory=tmp_path, base_path=Path("path"))
+    assert (tmp_path / "path.svg").read_text(encoding="utf8") == "<svg/>"
+
+
+def test_draw_beat_allows_the_draw_rate() -> None:
+    """
+    A draw's beat allows a silence of 3 seconds, plus the draw rate per data entry of the draw. Another beat allows 3
+    seconds.
+    """
+    chrome = SimpleNamespace(last_beat_time=0.0, failure=None, silence_seconds=0.0)
+    export_driver._heard_beat(chrome, '{"kind": "draw", "n_entries": 1000}')  # type: ignore
+    assert chrome.silence_seconds == pytest.approx(3.2) and chrome.failure is None
+    sg.set_figure_defaults(draw_seconds_per_entry=0.01)
+    export_driver._heard_beat(chrome, '{"kind": "draw", "n_entries": 1000}')  # type: ignore
+    assert chrome.silence_seconds == pytest.approx(13.0)
+    export_driver._heard_beat(chrome, '{"kind": "step"}')  # type: ignore
+    assert chrome.silence_seconds == 3.0
 
 
 def test_show_outside_a_notebook(tmp_path: Path) -> None:
@@ -163,7 +246,7 @@ def test_show_outside_a_notebook(tmp_path: Path) -> None:
     graph = _points_graph()
     graph.show()
     assert [path.name for path in tmp_path.iterdir()] == ["points.png"]
-    graph.show(format="svg", directory=None)
+    graph.show(format=sg.DrawingFormat.SvgFormat, directory=None)
     assert len(list(tmp_path.iterdir())) == 1
 
 
@@ -174,9 +257,9 @@ def test_show_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     """
     displayed = _notebook_displays(monkeypatch)
     graph = _points_graph()
-    graph.show(format="png")
-    graph.show(format="svg")
-    graph.show(format="pdf")
+    graph.show(format=sg.DrawingFormat.PngFormat)
+    graph.show(format=sg.DrawingFormat.SvgFormat)
+    graph.show(format=sg.DrawingFormat.PdfFormat)
     assert not list(tmp_path.iterdir())
     assert displayed[0]["image/png"].startswith("iVBORw0KGgo")
     assert displayed[1]["image/svg+xml"].startswith("<svg")
@@ -188,7 +271,7 @@ def test_show_saves_in_a_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     In a notebook, showing a graph in a directory both displays it and saves it.
     """
     displayed = _notebook_displays(monkeypatch)
-    _points_graph().show(format="svg", directory=".")
+    _points_graph().show(format=sg.DrawingFormat.SvgFormat, directory=".")
     assert len(displayed) == 1
     assert [path.name for path in tmp_path.iterdir()] == ["points.svg"]
 
@@ -198,12 +281,16 @@ def test_drawings_print_short() -> None:
     A drawing prints as its format, its graph kind, and the size of its content in bytes. A text content counts its
     UTF-8 bytes. A ``Drawings`` prints as the list of these.
     """
-    png_drawing = sg.Drawing(format="png", content=b"\x89PNG", sizes=None, graph_kind="PointsGraph")
-    svg_drawing = sg.Drawing(format="svg", content="<svg>" + chr(0xE9) + "</svg>", sizes=None, graph_kind="PointsGraph")
-    assert repr(png_drawing) == "Drawing(png, PointsGraph, 4 bytes)"
-    assert repr(svg_drawing) == "Drawing(svg, PointsGraph, 13 bytes)"
+    png_drawing = sg.Drawing(
+        format=sg.DrawingFormat.PngFormat, content=b"\x89PNG", sizes=None, graph_kind="PointsGraph"
+    )
+    svg_drawing = sg.Drawing(
+        format=sg.DrawingFormat.SvgFormat, content="<svg>" + chr(0xE9) + "</svg>", sizes=None, graph_kind="PointsGraph"
+    )
+    assert repr(png_drawing) == "Drawing(PngFormat, PointsGraph, 4 bytes)"
+    assert repr(svg_drawing) == "Drawing(SvgFormat, PointsGraph, 13 bytes)"
     assert repr(sg.Drawings((png_drawing, svg_drawing))) == (
-        "Drawings([Drawing(png, PointsGraph, 4 bytes), Drawing(svg, PointsGraph, 13 bytes)])"
+        "Drawings([Drawing(PngFormat, PointsGraph, 4 bytes), Drawing(SvgFormat, PointsGraph, 13 bytes)])"
     )
 
 
@@ -250,12 +337,12 @@ def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tm
     neither.
     """
     graph = _points_graph()
-    drawing = graph.render(format="html")
+    drawing = graph.render(format=sg.DrawingFormat.HtmlFormat)
     assert drawing._static_image is None and drawing._notebook_page is None
     _notebook_displays(monkeypatch)
-    for drawing_format in ("html", "standalone_html"):
+    for drawing_format in (sg.DrawingFormat.HtmlFormat, sg.DrawingFormat.StandaloneHtmlFormat):
         drawing = graph.render(format=drawing_format)
-        assert drawing._static_image is not None and drawing._static_image.format == "png"
+        assert drawing._static_image is not None and drawing._static_image.format == sg.DrawingFormat.PngFormat
         assert drawing._notebook_page is not None and 'class="somegraphs-notebook-image"' in drawing._notebook_page
         assert isinstance(drawing.content, str) and "somegraphs-notebook-image" not in drawing.content
     rendered: List[bool] = []
@@ -266,7 +353,7 @@ def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tm
         return original_render(self, drawing_format, is_shown=is_shown)
 
     monkeypatch.setattr(common.Graph, "_render", spied_render)
-    graph.save(format="html")
+    graph.save(format=sg.DrawingFormat.HtmlFormat)
     assert rendered == [False]
     assert (tmp_path / "points.html").exists()
 
@@ -278,9 +365,9 @@ def test_show_html_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     SHA-256 of the PNG followed by the page, so the same drawing always shows the same output.
     """
     displayed = _notebook_displays(monkeypatch)
-    _points_graph().show(format="html")
+    _points_graph().show(format=sg.DrawingFormat.HtmlFormat)
     assert len(displayed) == 1
-    drawing = _points_graph().render(format="html")
+    drawing = _points_graph().render(format=sg.DrawingFormat.HtmlFormat)
     drawing._ipython_display_()
     drawing._ipython_display_()
     assert len(displayed) == 3 and displayed[1] == displayed[2]
@@ -303,15 +390,15 @@ def test_show_pdf_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     and the PDF in an iframe. The PNG is as big as the PDF's figure. Elsewhere, the drawing holds no PNG.
     """
     graph = _points_graph()
-    assert graph.render(format="pdf")._static_image is None
+    assert graph.render(format=sg.DrawingFormat.PdfFormat)._static_image is None
     displayed = _notebook_displays(monkeypatch)
-    drawing = graph.render(format="pdf")
+    drawing = graph.render(format=sg.DrawingFormat.PdfFormat)
     drawing._ipython_display_()
     assert len(displayed) == 1 and list(displayed[0]) == ["text/html", "text/plain"]
     output = displayed[0]["text/html"]
     assert "<!--SOMEGRAPHS_" not in output
     static_image = drawing._static_image
-    assert static_image is not None and static_image.format == "png"
+    assert static_image is not None and static_image.format == sg.DrawingFormat.PngFormat
     assert static_image.sizes is not None and drawing.sizes is not None
     assert static_image.sizes.figure.width == drawing.sizes.figure.width
     assert static_image.sizes.figure.height == drawing.sizes.figure.height
@@ -330,10 +417,10 @@ def test_drawings_show_as_one_output(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     displayed = _notebook_displays(monkeypatch)
     graph = _points_graph()
-    png_drawing = graph.render(format="png")
-    svg_drawing = graph.render(format="svg")
-    pdf_drawing = graph.render(format="pdf")
-    html_drawing = graph.render(format="html")
+    png_drawing = graph.render(format=sg.DrawingFormat.PngFormat)
+    svg_drawing = graph.render(format=sg.DrawingFormat.SvgFormat)
+    pdf_drawing = graph.render(format=sg.DrawingFormat.PdfFormat)
+    html_drawing = graph.render(format=sg.DrawingFormat.HtmlFormat)
     pdf_drawing._ipython_display_()
     html_drawing._ipython_display_()
     sg.Drawings([png_drawing, svg_drawing, pdf_drawing, html_drawing])._ipython_display_()
@@ -358,14 +445,16 @@ def test_drawings_hold_a_vector() -> None:
     A ``Drawings`` is made from a list or a tuple of drawings, and its ``vector`` holds a copy of them. It isn't a list,
     so it has no length, indexing or iteration of its own. Anything else is an error.
     """
-    png_drawing = sg.Drawing(format="png", content=b"\x89PNG", sizes=None, graph_kind="PointsGraph")
+    png_drawing = sg.Drawing(
+        format=sg.DrawingFormat.PngFormat, content=b"\x89PNG", sizes=None, graph_kind="PointsGraph"
+    )
     drawings_list = [png_drawing]
     drawings = sg.Drawings(drawings_list)
     assert drawings.vector == drawings_list and drawings.vector is not drawings_list
     assert sg.Drawings((png_drawing,)).vector == drawings_list
     assert not isinstance(drawings, list) and not hasattr(drawings, "__len__") and not hasattr(drawings, "__iter__")
     for wrong in (png_drawing, iter(drawings_list), [png_drawing, "png"]):
-        with pytest.raises(TypeError, match="Drawings must be made from a list or a tuple of Drawing objects"):
+        with pytest.raises(ValueError, match="Drawings must be made from a list or a tuple of Drawing objects"):
             sg.Drawings(wrong)  # type: ignore
 
 
@@ -375,10 +464,10 @@ def test_shows_as_plain_text_unless_rendered_in_a_notebook(monkeypatch: pytest.M
     shows it, alone or in some drawings, only as its plain text, with no error.
     """
     graph = _points_graph()
-    html_drawing = graph.render(format="html")
-    pdf_drawing = graph.render(format="pdf")
+    html_drawing = graph.render(format=sg.DrawingFormat.HtmlFormat)
+    pdf_drawing = graph.render(format=sg.DrawingFormat.PdfFormat)
     displayed = _notebook_displays(monkeypatch)
-    png_drawing = graph.render(format="png")
+    png_drawing = graph.render(format=sg.DrawingFormat.PngFormat)
     for drawing in (html_drawing, pdf_drawing):
         drawing._ipython_display_()
         drawings = sg.Drawings([png_drawing, drawing])

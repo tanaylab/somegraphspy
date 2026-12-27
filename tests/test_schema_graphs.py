@@ -503,7 +503,7 @@ def test_sizes() -> None:
 
 def test_standalone_html() -> None:
     drawing = _points_graph().render(format=schema.DrawingFormat.StandaloneHtmlFormat)
-    assert drawing.format == "standalone_html"
+    assert drawing.format == schema.DrawingFormat.StandaloneHtmlFormat
     html = drawing.content
     assert isinstance(html, str)
     assert "plotly.js v4.3.1" in html
@@ -534,22 +534,23 @@ def test_drawings() -> None:
     # Each format's content is what a file of the format holds.
     graph = _points_graph()
     starts = {
-        schema.DrawingFormat.PngFormat: ("png", b"\x89PNG"),
-        schema.DrawingFormat.SvgFormat: ("svg", "<svg"),
-        schema.DrawingFormat.PdfFormat: ("pdf", b"%PDF"),
-        schema.DrawingFormat.HtmlFormat: ("html", "<!doctype html>"),
-        schema.DrawingFormat.StandaloneHtmlFormat: ("standalone_html", "<!doctype html>"),
+        schema.DrawingFormat.PngFormat: b"\x89PNG",
+        schema.DrawingFormat.SvgFormat: "<svg",
+        schema.DrawingFormat.PdfFormat: b"%PDF",
+        schema.DrawingFormat.HtmlFormat: "<!doctype html>",
+        schema.DrawingFormat.StandaloneHtmlFormat: "<!doctype html>",
     }
-    for drawing_format, (format_name, start) in starts.items():
+    for drawing_format, start in starts.items():
         drawing = graph.render(format=drawing_format)
-        assert drawing.format == format_name
+        assert drawing.format == drawing_format
         assert isinstance(drawing.content, type(start))
         assert drawing.content.lstrip().startswith(start)  # type: ignore
-        assert (drawing.sizes is None) == format_name.endswith("html")
+        assert (drawing.sizes is None) == drawing_format.value.endswith("HtmlFormat")
         assert drawing.graph_kind == "PointsGraph"
     assert graph.compile().graph_kind == "PointsGraph"
-    with pytest.raises(ValueError, match="unknown drawing format: 'jpg'"):
-        graph.render(format="jpg")  # type: ignore
+    for wrong_format in ("PngFormat", "png", "jpg"):
+        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
+            graph.render(format=wrong_format)  # type: ignore
 
 
 def test_figure_is_a_plotly_figure() -> None:

@@ -11,9 +11,19 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
+from typing import Callable
+from typing import Dict
 from typing import Mapping
 from typing import Sequence
 from typing import Tuple
+
+import numpy.typing as npt
+
+from .somegraphs_schema import _check_instance
+from .somegraphs_schema import _check_maybe
+from .somegraphs_schema import _check_sequence
+from .somegraphs_schema import _check_str
+from .somegraphs_schema import _type_error
 
 __all__ = [
     "TemplateNames",
@@ -44,26 +54,51 @@ _PURPOSE_NAMES = {
     TemplatePurpose.DescriptionPurpose: "description",
 }
 
+# Checks that a value is a member of ``TemplatePurpose``, as the generated module checks a field of an enum.
+_check_purpose = _check_instance(TemplatePurpose)
+
+
+def _checked_mapping(
+    value: Any, path: str, check_key: Callable[[Any, str], Any], check_item: Callable[[Any, str], Any]
+) -> Dict[Any, Any]:
+    # A copy of the ``value``, if it is a mapping whose keys pass ``check_key`` and whose items pass ``check_item``,
+    # else a ``ValueError`` in the words of the generated module's checks, at the ``path``.
+    if not isinstance(value, Mapping):
+        raise _type_error(path, "a mapping", value)
+    return {check_key(key, f"{path} key"): check_item(item, f"{path}[{key!r}]") for key, item in value.items()}
+
+
+def _any_item(value: Any, _path: str) -> Any:
+    # Any item of a mapping, as it is (the template filler checks the values of the parameters as it uses them).
+    return value
+
 
 @dataclass(frozen=True, kw_only=True)
 class TemplateNames:
     """
     A list of ``names``, such as the types of the shown entries. Up to 2 are named, and more are counted by the word
-    ``counted``, such as ``types`` in ``3 types``.
+    ``counted``, such as ``types`` in ``3 types``. The ``names`` are any sequence of strings (e.g. a list or a numpy
+    array), held as a list. Anything else, or a ``counted`` which isn't a string, is a ``ValueError``.
     """
 
     #: The names, in their order.
-    names: Sequence[str]
+    names: Sequence[str] | npt.NDArray[Any]
 
     #: The word which counts more than 2 names.
     counted: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "names", _check_sequence(_check_str)(self.names, "names"))
+        _check_str(self.counted, "counted")
 
 
 @dataclass(frozen=True, kw_only=True)
 class TemplatePart:
     """
     A part with its own ``templates``, such as a gene selection or an entry filter. It has a template for each
-    :py:class:`TemplatePurpose`, and the values of their ``parameters``.
+    :py:class:`TemplatePurpose`, and the values of their ``parameters``. ``templates`` maps members of
+    :py:class:`TemplatePurpose` to strings, and ``parameters`` maps strings to values. Anything else is a
+    ``ValueError``.
     """
 
     #: The template of each purpose.
@@ -71,6 +106,10 @@ class TemplatePart:
 
     #: The values of the parameters of the templates, by name.
     parameters: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "templates", _checked_mapping(self.templates, "templates", _check_purpose, _check_str))
+        object.__setattr__(self, "parameters", _checked_mapping(self.parameters, "parameters", _check_str, _any_item))
 
 
 def fill_template(
@@ -82,7 +121,9 @@ def fill_template(
 ) -> str:
     """
     Fill a ``template`` with the values of its ``parameters``, for a ``purpose``. The ``axis`` of the entries of the
-    graph is given only for a file name. A template which can't be filled is a ``ValueError``.
+    graph is given only for a file name. A template which can't be filled is a ``ValueError``, as is an argument of a
+    wrong type: a ``template`` or an ``axis`` which isn't a string, ``parameters`` which don't map strings to values,
+    or a ``purpose`` which isn't a member of :py:class:`TemplatePurpose`.
 
     * ``{name}`` puts in the value of the parameter ``name``. Other text stays as it is.
     * A value is a string, a number, a :py:class:`TemplateNames`, a :py:class:`TemplatePart`, or a list of parts. A
@@ -100,6 +141,10 @@ def fill_template(
     For example, take the parameter ``gene`` of ``Foxa2``, and the parameter ``types`` of the names ``T1``, ``T2`` and
     ``T3``, counted as ``types``. The title of the template ``{gene}[ in {types}]`` is then ``Foxa2 in 3 types``.
     """
+    _check_str(template, "template")
+    parameters = _checked_mapping(parameters, "parameters", _check_str, _any_item)
+    _check_purpose(purpose, "purpose")
+    _check_maybe(_check_str)(axis, "axis")
     if axis is not None and purpose != TemplatePurpose.FileNamePurpose:
         raise ValueError(_template_message(template, f"an axis for a {_PURPOSE_NAMES[purpose]}"))
     text = _filled_text(template, parameters, purpose)

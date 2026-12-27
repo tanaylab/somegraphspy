@@ -17,6 +17,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -25,7 +26,6 @@ from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import List
-from typing import Literal
 from typing import Mapping
 from typing import NewType
 from typing import Sequence
@@ -38,6 +38,8 @@ from plotly.graph_objects import Figure  # type: ignore
 from plotly.io import from_json  # type: ignore
 from plotly.offline import get_plotlyjs_version  # type: ignore
 
+from .export_driver import _set_draw_seconds_per_entry
+from .export_driver import default_draw_seconds_per_entry
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .julia_import import JlEnum
@@ -52,6 +54,9 @@ from .schema_common import categorical_palette as _schema_categorical_palette
 from .somegraphs_schema import DEFAULT_BASE_PATHS
 from .somegraphs_schema import FILE_SUFFIXES
 from .somegraphs_schema import ComputedCategoricalPalette
+from .somegraphs_schema import DrawingFormat
+from .somegraphs_schema import _check_instance
+from .somegraphs_schema import _type_error
 
 __all__ = [
     "AbstractGraphConfiguration",
@@ -115,6 +120,9 @@ __all__ = [
     "VectorOnlyData",
     "VectorTitledData",
     "categorical_palette",
+    "default_draw_seconds_per_entry",
+    "default_figure_directory",
+    "default_figure_format",
     "is_relevant_field",
     "is_specified_field",
     "log_hover_format",
@@ -1373,33 +1381,44 @@ class AbstractGraphData(Validated):
     figure_title: str | None
 
 
-#: The format of a :py:obj:`Drawing`: a static image (``"png"``, ``"svg"`` or ``"pdf"``), a small HTML page which loads
-#: plotly.js from the internet (``"html"``), or an HTML page which includes plotly.js, a few megabytes, so it works
-#: offline (``"standalone_html"``).
-DrawingFormat = Literal["png", "svg", "pdf", "html", "standalone_html"]
-
-# The name of the Julia ``DrawingFormat`` value of each format of a drawing, which is also the name of the generated
-# ``DrawingFormat`` value.
-_JULIA_FORMAT_NAMES: Mapping[str, str] = {
-    "png": "PngFormat",
-    "svg": "SvgFormat",
-    "pdf": "PdfFormat",
-    "html": "HtmlFormat",
-    "standalone_html": "StandaloneHtmlFormat",
-}
-
 # The suffix of the file of each format of a drawing, from the generated ``FILE_SUFFIXES``. metacellswidgets' forms name
 # their files by it, until framework-E-PY-5 (retire metacellswidgets).
-_FILE_SUFFIXES: Mapping[str, str] = {
-    drawing_format: FILE_SUFFIXES[format_name] for drawing_format, format_name in _JULIA_FORMAT_NAMES.items()
+_FILE_SUFFIXES: Mapping[DrawingFormat, str] = {
+    drawing_format: FILE_SUFFIXES[drawing_format.value] for drawing_format in DrawingFormat
 }
 
 # The MIME type of each image format of a drawing, which a notebook shows as it is.
-_IMAGE_MIME_TYPES: Mapping[str, str] = {"png": "image/png", "svg": "image/svg+xml"}
+_IMAGE_MIME_TYPES: Mapping[DrawingFormat, str] = {
+    DrawingFormat.PngFormat: "image/png",
+    DrawingFormat.SvgFormat: "image/svg+xml",
+}
 
 # The MIME type of each static format of a drawing. metacellswidgets' forms show a static drawing by it, until
 # framework-E-PY-5 (retire metacellswidgets).
-_NOTEBOOK_MIME_TYPES: Mapping[str, str] = {**_IMAGE_MIME_TYPES, "pdf": "application/pdf"}
+_NOTEBOOK_MIME_TYPES: Mapping[DrawingFormat, str] = {**_IMAGE_MIME_TYPES, DrawingFormat.PdfFormat: "application/pdf"}
+
+# Checks that a format is a member of ``DrawingFormat``, as the generated module checks a field of an enum.
+_check_drawing_format = _check_instance(DrawingFormat)
+
+
+def _check_path(value: Any, path: str) -> str | os.PathLike:
+    # The ``value``, if it is a path (a string or an ``os.PathLike``), else a ``ValueError`` in the words of the
+    # generated module's checks, at the ``path``.
+    if not isinstance(value, (str, os.PathLike)):
+        raise _type_error(path, "a str or a path", value)
+    return value
+
+
+def _check_given_path(value: Any, path: str) -> None:
+    # Check a ``value`` which may be a path, ``None`` or ``DEFAULT`` (see ``_check_path``).
+    if value is not None and not isinstance(value, DefaultValue):
+        _check_path(value, path)
+
+
+def _check_base_path(base_path: Any) -> None:
+    # Check a ``base_path`` which may be a path or ``DEFAULT`` (see ``_check_path``).
+    if not isinstance(base_path, DefaultValue):
+        _check_path(base_path, "base_path")
 
 
 def _notebook_template(name: str) -> str:
@@ -1418,11 +1437,9 @@ _NOTEBOOK_PAGE_TEMPLATE = _notebook_template("page")
 _NOTEBOOK_PDF_TEMPLATE = _notebook_template("pdf")
 
 
-def _checked_format(format: str) -> DrawingFormat:  # pylint: disable=redefined-builtin
-    # The ``format``, if it is one of the formats of a drawing (see ``DrawingFormat``).
-    if format not in _FILE_SUFFIXES:
-        raise ValueError(f"unknown drawing format: {format!r} (the formats are: {', '.join(_FILE_SUFFIXES)})")
-    return cast(DrawingFormat, format)
+def _checked_format(format: Any) -> DrawingFormat:  # pylint: disable=redefined-builtin
+    # The ``format``, if it is a member of ``DrawingFormat``. Anything else, a string included, is a ``ValueError``.
+    return _check_drawing_format(format, "format")
 
 
 def _ipython() -> Any:
@@ -1476,57 +1493,85 @@ _IS_DEVELOPMENT_BUNDLE = json.loads((Path(__file__).parent / "vendored" / "packa
 ].endswith("-dev")
 
 # The default format and directory of a shown or saved graph, as set by ``set_figure_defaults`` (``DEFAULT`` until set).
-_FIGURE_FORMAT: str | DefaultValue = DEFAULT
+_FIGURE_FORMAT: DrawingFormat | DefaultValue = DEFAULT
 _FIGURE_DIRECTORY: str | Path | None | DefaultValue = DEFAULT
 
 
 def set_figure_defaults(
     *,
-    format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
+    format: DrawingFormat | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
     directory: str | Path | None | DefaultValue = DEFAULT,
+    draw_seconds_per_entry: float | DefaultValue = DEFAULT,
 ) -> None:
     """
     Set the default ``format`` and the default ``directory`` of showing and saving a graph (see :py:meth:`Graph.show`
-    and :py:meth:`Graph.save`). A ``DEFAULT`` argument keeps that default as it is.
+    and :py:meth:`Graph.save`), and how long drawing a graph may take when rendering it (see
+    :py:func:`default_draw_seconds_per_entry`). A ``DEFAULT`` argument keeps that default as it is. Each getter gives
+    its default (see :py:func:`default_figure_format`, :py:func:`default_figure_directory` and
+    :py:func:`default_draw_seconds_per_entry`).
 
-    Until set, the default format is ``"html"`` in a notebook, and ``"png"`` elsewhere (e.g. in a script). The default
-    directory is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file there. Elsewhere it is ``"."``.
-
-    With a build of somegraphsts between releases (whose version ends in ``-dev``), the default format in a notebook is
-    ``"standalone_html"``. The small ``"html"`` page loads its scripts from jsDelivr, which has no such build. A
-    standalone page holds its scripts, so it draws offline too, but it is about 8 MB per graph.
+    The ``format`` is a member of :py:obj:`DrawingFormat` (e.g. ``DrawingFormat.PngFormat``). Anything else, a string
+    included, is a ``ValueError``. The ``draw_seconds_per_entry`` is a number which is at least 0. Anything else is a
+    ``ValueError``. The ``directory`` is a string, an ``os.PathLike`` or ``None``. Anything else is a ``ValueError``. A
+    refused argument keeps every default as it is.
     """
     global _FIGURE_FORMAT, _FIGURE_DIRECTORY  # pylint: disable=global-statement
-    if not isinstance(format, DefaultValue):
-        _FIGURE_FORMAT = _checked_format(format)
+    checked_format = _FIGURE_FORMAT if isinstance(format, DefaultValue) else _checked_format(format)
+    _check_given_path(directory, "directory")
+    if not isinstance(draw_seconds_per_entry, DefaultValue):
+        _set_draw_seconds_per_entry(draw_seconds_per_entry)
+    _FIGURE_FORMAT = checked_format
     if not isinstance(directory, DefaultValue):
         _FIGURE_DIRECTORY = directory
 
 
-def _picked_format(format: str | DefaultValue) -> DrawingFormat:  # pylint: disable=redefined-builtin
-    # The ``format`` of a shown or saved graph, or else the default one (see ``set_figure_defaults``).
+def default_figure_format() -> DrawingFormat:
+    """
+    The default format of showing and saving a graph (see :py:meth:`Graph.show` and :py:meth:`Graph.save`), as set by
+    :py:func:`set_figure_defaults`. Until set, it is ``PngFormat`` outside a notebook (e.g. in a script), and
+    ``HtmlFormat`` in a notebook. With a build of somegraphsts between releases (whose version ends in ``-dev``), it is
+    ``StandaloneHtmlFormat`` in a notebook instead. The small ``HtmlFormat`` page loads its scripts from jsDelivr, which
+    has no such build. A standalone page holds its scripts, so it draws offline too, but it is about 8 MB per graph.
+    """
+    if not isinstance(_FIGURE_FORMAT, DefaultValue):
+        return _FIGURE_FORMAT
+    if not _is_in_notebook():
+        return DrawingFormat.PngFormat
+    if _IS_DEVELOPMENT_BUNDLE:
+        return DrawingFormat.StandaloneHtmlFormat
+    return DrawingFormat.HtmlFormat
+
+
+def default_figure_directory() -> str | Path | None:
+    """
+    The default directory of showing and saving a graph (see :py:meth:`Graph.show` and :py:meth:`Graph.save`), as set
+    by :py:func:`set_figure_defaults`. Until set, it is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file
+    there, and ``"."`` elsewhere (e.g. in a script).
+    """
+    if not isinstance(_FIGURE_DIRECTORY, DefaultValue):
+        return _FIGURE_DIRECTORY
+    return None if _is_in_notebook() else "."
+
+
+def _picked_format(format: Any) -> DrawingFormat:  # pylint: disable=redefined-builtin
+    # The ``format`` of a shown or saved graph, or else the default one (see ``default_figure_format``).
     if isinstance(format, DefaultValue):
-        format = _FIGURE_FORMAT
-    if isinstance(format, DefaultValue):
-        if not _is_in_notebook():
-            format = "png"
-        elif _IS_DEVELOPMENT_BUNDLE:
-            format = "standalone_html"
-        else:
-            format = "html"
+        return default_figure_format()
     return _checked_format(format)
 
 
 def _picked_directory(directory: str | Path | None | DefaultValue) -> str | Path | None:
-    # The ``directory`` of a shown or saved graph, or else the default one (see ``set_figure_defaults``).
+    # The ``directory`` of a shown or saved graph, or else the default one (see ``default_figure_directory``). A
+    # ``directory`` which isn't a path, ``None`` or ``DEFAULT`` is a ``ValueError``.
+    _check_given_path(directory, "directory")
     if isinstance(directory, DefaultValue):
-        directory = _FIGURE_DIRECTORY
-    if isinstance(directory, DefaultValue):
-        directory = None if _is_in_notebook() else "."
+        directory = default_figure_directory()
     return directory
 
 
-def _file_path(base_path: str | Path, format: str, directory: str | Path) -> Path:  # pylint: disable=redefined-builtin
+def _file_path(
+    base_path: str | Path, format: DrawingFormat, directory: str | Path  # pylint: disable=redefined-builtin
+) -> Path:
     # The path of the file of a drawing in the ``format``: the ``base_path`` plus the format's suffix, in the
     # ``directory`` if the base path is relative.
     base = str(base_path)
@@ -1551,7 +1596,7 @@ def _save_file(path: Path, drawing: "Drawing") -> None:
     if resolved in _SAVED_FILES:
         saved_run = _SAVED_FILES[resolved]
         if cell_run is None or saved_run is None or saved_run[0] != cell_run[0] or saved_run[1] == cell_run[1]:
-            raise RuntimeError(
+            raise ValueError(
                 f"the file was already saved by another call: {path} "
                 "(saving it again would overwrite it; pass another base_path to save another file)"
             )
@@ -1568,12 +1613,12 @@ def _file_bytes(drawing: "Drawing") -> bytes:
 class Drawing:
     """
     A graph rendered in some format, as :py:meth:`Graph.render` returns it. It prints short, as its format, its graph
-    kind, and the size of its content in bytes, e.g. ``Drawing(png, PointsGraph, 51234 bytes)``.
+    kind, and the size of its content in bytes, e.g. ``Drawing(PngFormat, PointsGraph, 51234 bytes)``.
     """
 
     #: The format of the drawing.
     format: DrawingFormat
-    #: What a file of the format holds: bytes for ``"png"`` and ``"pdf"``, and text for the other formats.
+    #: What a file of the format holds: bytes for ``PngFormat`` and ``PdfFormat``, and text for the other formats.
     content: bytes | str
     #: The sizes of the drawn figure. An HTML page has none, since it lays out the graph at the size it is shown at.
     sizes: GraphSizes | None
@@ -1613,6 +1658,7 @@ class Drawing:
            If the ``directory`` is ``None``, nothing is saved, even if a ``base_path`` is given. In a notebook, the
            default directory is ``None``. To save the file, give a ``directory`` (e.g. ``"."``), or use :py:meth:`save`.
         """
+        _check_base_path(base_path)
         picked_directory = _picked_directory(directory)
         if picked_directory is not None:
             _save_file(self._file_path(picked_directory, base_path), self)
@@ -1638,6 +1684,7 @@ class Drawing:
         the file it wrote in its earlier run. Writing it twice in the same run of a cell is still an error. If the front
         end doesn't identify its cells (e.g. IPython's terminal), any later run may write the file again.
         """
+        _check_base_path(base_path)
         picked_directory = _picked_directory(directory)
         _save_file(self._file_path("." if picked_directory is None else picked_directory, base_path), self)
 
@@ -1675,7 +1722,7 @@ def _notebook_output(drawing: Drawing) -> str | None:
     static_image = drawing._static_image  # pylint: disable=protected-access
     if static_image is None:
         return None
-    if drawing.format == "pdf":
+    if drawing.format == DrawingFormat.PdfFormat:
         return _notebook_pdf_output(drawing, static_image)
     notebook_page = drawing._notebook_page  # pylint: disable=protected-access
     assert notebook_page is not None
@@ -1745,13 +1792,13 @@ def _drawing_from_julia(drawing: Any, drawing_format: DrawingFormat, graph_kind:
     # The drawing of a Julia ``drawing`` in the ``drawing_format``, of a graph of the ``graph_kind``. An HTML or a PDF
     # drawing rendered in a notebook also holds the graph's PNG, and an HTML one its page for the notebook.
     content: bytes | str
-    if drawing_format in ("png", "pdf"):
+    if drawing_format in (DrawingFormat.PngFormat, DrawingFormat.PdfFormat):
         content = np.asarray(drawing.content, dtype=np.uint8).tobytes()
     else:
         content = str(drawing.content)
     static_image = None
     if drawing._notebook_png is not None:
-        static_image = _drawing_from_julia(drawing._notebook_png, "png", graph_kind)
+        static_image = _drawing_from_julia(drawing._notebook_png, DrawingFormat.PngFormat, graph_kind)
     notebook_page = None
     if drawing._notebook_page is not None:
         notebook_page = str(drawing._notebook_page)
@@ -1772,7 +1819,8 @@ class Drawings:
     holds a copy of them. A notebook displays the drawings one after another, in one output, when this is the value of
     a cell. If an HTML or a PDF drawing among them wasn't rendered in the notebook (see :py:meth:`Drawing.show`), it
     has no PNG, so the notebook shows only their plain text. It prints as its drawings, e.g.
-    ``Drawings([Drawing(png, PointsGraph, 51234 bytes)])``.
+    ``Drawings([Drawing(PngFormat, PointsGraph, 51234 bytes)])``. Anything but a list or a tuple of drawings is a
+    ``ValueError``.
     """
 
     #: The drawings, in order.
@@ -1780,7 +1828,7 @@ class Drawings:
 
     def __init__(self, drawings: List[Drawing] | Tuple[Drawing, ...]) -> None:
         if not isinstance(drawings, (list, tuple)) or not all(isinstance(drawing, Drawing) for drawing in drawings):
-            raise TypeError(f"Drawings must be made from a list or a tuple of Drawing objects, not: {drawings!r}")
+            raise ValueError(f"Drawings must be made from a list or a tuple of Drawing objects, not: {drawings!r}")
         object.__setattr__(self, "vector", list(drawings))
 
     def __repr__(self) -> str:
@@ -1845,9 +1893,10 @@ class Graph(JlObject):
         figure.layout.template = "none"
         return GraphFigure(figure=figure, sizes=_from_julia(compiled.sizes), graph_kind=type(self).__name__)
 
-    def render(self, *, format: str) -> Drawing:  # pylint: disable=redefined-builtin
+    def render(self, *, format: DrawingFormat) -> Drawing:  # pylint: disable=redefined-builtin
         """
-        Render the graph as a drawing in the ``format`` (one of :py:obj:`DrawingFormat`).
+        Render the graph as a drawing in the ``format``, a member of :py:obj:`DrawingFormat`. Anything else, a string
+        included, is a ``ValueError``.
 
         A static image obeys the ``width`` and ``height`` of the figure configuration. A PNG or an SVG image also holds
         where the graph's data is drawn in it. Rendering a static image starts a headless Chrome, which is slow the
@@ -1864,7 +1913,7 @@ class Graph(JlObject):
         # ``rendered_drawing`` renders as ``render_graph`` does, and is told whether the drawing is shown.
         drawing = jl.SomeGraphs.Common.rendered_drawing(
             self.jl_obj,
-            getattr(jl.SomeGraphs, _JULIA_FORMAT_NAMES[drawing_format]),
+            getattr(jl.SomeGraphs, drawing_format.value),
             jl.SomeGraphs.MaybePixelSize(),
             None,
             is_shown,
@@ -1881,7 +1930,7 @@ class Graph(JlObject):
     def show(
         self,
         *,
-        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
+        format: DrawingFormat | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
         directory: str | Path | None | DefaultValue = DEFAULT,
         base_path: str | Path | DefaultValue = DEFAULT,
     ) -> None:
@@ -1901,7 +1950,7 @@ class Graph(JlObject):
     def save(
         self,
         *,
-        format: str | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
+        format: DrawingFormat | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
         directory: str | Path | None | DefaultValue = DEFAULT,
         base_path: str | Path | DefaultValue = DEFAULT,
     ) -> None:

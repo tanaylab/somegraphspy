@@ -14,18 +14,16 @@ import os
 from typing import Any
 from typing import Callable
 from typing import List
-from typing import Mapping
-from typing import cast
 
 from juliacall import JuliaError  # type: ignore
 from plotly.io import from_json  # type: ignore
 
 from . import somegraphs_schema as schema
-from .common import _JULIA_FORMAT_NAMES
 from .common import DEFAULT
 from .common import Drawing
-from .common import DrawingFormat
 from .common import GraphFigure
+from .common import _check_path
+from .common import _checked_format
 from .common import _drawing_from_julia
 from .common import _is_in_notebook
 from .common import _picked_directory
@@ -33,14 +31,10 @@ from .common import _picked_format
 from .julia_bridge import _julia_graph
 from .julia_import import _from_julia
 from .julia_import import jl
+from .somegraphs_schema import DrawingFormat
 from .somegraphs_schema import _to_struct
 
 __all__: List[str] = []
-
-# The format of a drawing of each name of a generated ``DrawingFormat`` value.
-_FORMAT_OF_NAME: Mapping[str, DrawingFormat] = {
-    format_name: cast(DrawingFormat, drawing_format) for drawing_format, format_name in _JULIA_FORMAT_NAMES.items()
-}
 
 
 def _compile(graph: schema.Graph, *, size: Any) -> GraphFigure:
@@ -51,7 +45,7 @@ def _compile(graph: schema.Graph, *, size: Any) -> GraphFigure:
 
 
 def _render(graph: schema.Graph, *, format: Any, size: Any) -> Drawing:  # pylint: disable=redefined-builtin
-    return _rendered(graph, _drawing_format(format), size=size, base_path=None, is_shown=_is_in_notebook())
+    return _rendered(graph, _checked_format(format), size=size, base_path=None, is_shown=_is_in_notebook())
 
 
 def _show(
@@ -62,7 +56,7 @@ def _show(
     base_path: Any,
     size: Any,
 ) -> Drawing:
-    drawing_format = _picked_format(DEFAULT if format is ... else _drawing_format(format))
+    drawing_format = _picked_format(DEFAULT if format is ... else format)
     picked_base_path = _base_path(graph, base_path)
     drawing = _rendered(graph, drawing_format, size=size, base_path=picked_base_path, is_shown=_is_in_notebook())
     return drawing.show(directory=DEFAULT if directory is ... else directory, base_path=picked_base_path)
@@ -76,7 +70,7 @@ def _save(
     base_path: Any,
     size: Any,
 ) -> None:
-    drawing_format = _picked_format(DEFAULT if format is ... else _drawing_format(format))
+    drawing_format = _picked_format(DEFAULT if format is ... else format)
     picked_base_path = _base_path(graph, base_path)
     drawing = _rendered(graph, drawing_format, size=size, base_path=picked_base_path, is_shown=False)
     picked_directory = _picked_directory(DEFAULT if directory is ... else directory)
@@ -97,7 +91,7 @@ def _rendered(
     drawing = _sized_call(
         jl.SomeGraphs.Common.rendered_drawing,
         _julia_graph(graph),
-        getattr(jl.SomeGraphs, _JULIA_FORMAT_NAMES[drawing_format]),
+        getattr(jl.SomeGraphs, drawing_format.value),
         _julia_size(size),
         base_path,
         is_shown,
@@ -123,20 +117,11 @@ def _cell_size(graph: schema.HeatmapGraph, *, data_size: Any) -> schema.FloatSiz
     return schema.FloatSize(width=float(cell_size.width), height=float(cell_size.height))
 
 
-def _drawing_format(format: Any) -> DrawingFormat:  # pylint: disable=redefined-builtin
-    # The format of a drawing of a generated ``DrawingFormat`` value, or of its name.
-    format_name = format.value if isinstance(format, schema.DrawingFormat) else format
-    drawing_format = _FORMAT_OF_NAME.get(format_name) if isinstance(format_name, str) else None
-    if drawing_format is None:
-        raise ValueError(f"unknown drawing format: {format!r} (the formats are: {', '.join(_FORMAT_OF_NAME)})")
-    return drawing_format
-
-
 def _base_path(graph: schema.Graph, base_path: Any) -> str:
     # The base path of the file of a drawing of the ``graph``, or else the default one of its kind.
     if base_path is ...:
         return schema.DEFAULT_BASE_PATHS[type(graph).__name__]
-    return os.fspath(base_path)
+    return os.fspath(_check_path(base_path, "base_path"))
 
 
 def _julia_size(size: Any) -> Any:

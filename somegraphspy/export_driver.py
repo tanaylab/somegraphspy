@@ -49,8 +49,35 @@ EXPORT_GLOBAL = "SomeGraphsExport"
 # The longest silence of a call, with no beat, in seconds.
 SILENCE_SECONDS = 3.0
 
-# The longer silence after a draw's beat, in seconds per data entry of the draw.
+# The longer silence after a draw's beat, in seconds per data entry of the draw, until ``set_figure_defaults`` sets it
+# (see ``default_draw_seconds_per_entry``).
 DRAW_SECONDS_PER_ENTRY = 2.0 / 10**4
+
+# The longer silence after a draw's beat, as ``set_figure_defaults`` set it.
+_DRAW_SECONDS_PER_ENTRY = DRAW_SECONDS_PER_ENTRY
+
+
+def default_draw_seconds_per_entry() -> float:
+    """
+    How long drawing a graph may take, in seconds per data entry, when rendering it (see ``Graph.render``). Drawing a
+    graph may take this long for each of its data entries, on top of the 3 seconds any step of rendering may take. A
+    longer draw fails the rendering. It is set by ``set_figure_defaults``. Until set, it is ``0.0002``.
+    """
+    return _DRAW_SECONDS_PER_ENTRY
+
+
+def _set_draw_seconds_per_entry(draw_seconds_per_entry: Any) -> None:
+    # Set the ``draw_seconds_per_entry`` (see ``default_draw_seconds_per_entry``), if it is a number which is at least
+    # 0, else raise a ``ValueError``.
+    global _DRAW_SECONDS_PER_ENTRY  # pylint: disable=global-statement
+    if (
+        isinstance(draw_seconds_per_entry, bool)
+        or not isinstance(draw_seconds_per_entry, (int, float))
+        or not draw_seconds_per_entry >= 0
+    ):
+        raise ValueError(f"invalid draw_seconds_per_entry: {draw_seconds_per_entry!r}\nis not at least 0")
+    _DRAW_SECONDS_PER_ENTRY = float(draw_seconds_per_entry)
+
 
 # How long the page may take to define its calls, in seconds.
 PAGE_READY_SECONDS = 10.0
@@ -347,7 +374,7 @@ def _heard_beat(chrome: _Chrome, payload: str) -> None:
     if not isinstance(beat, dict):
         chrome.failure = f"a beat which isn't JSON: {payload}"
     elif beat.get("kind") == "draw":
-        chrome.silence_seconds = SILENCE_SECONDS + DRAW_SECONDS_PER_ENTRY * beat["n_entries"]
+        chrome.silence_seconds = SILENCE_SECONDS + _DRAW_SECONDS_PER_ENTRY * beat["n_entries"]
     else:
         chrome.silence_seconds = SILENCE_SECONDS
 

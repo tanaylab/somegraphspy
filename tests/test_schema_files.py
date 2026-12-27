@@ -95,9 +95,9 @@ def test_file_is_saved_once(tmp_path: Path) -> None:
     """
     graph = _points_graph()
     graph.save()
-    with pytest.raises(RuntimeError, match="already saved by another call.*pass another base_path"):
+    with pytest.raises(ValueError, match="already saved by another call.*pass another base_path"):
         graph.save()
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.render(format=_PNG).save()
     graph.save(base_path="second")
     assert sorted(path.name for path in tmp_path.iterdir()) == ["points.png", "second.png"]
@@ -113,20 +113,20 @@ def test_file_is_saved_once_per_cell_run(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setattr(common, "_current_cell_id", lambda: None)
     monkeypatch.setattr(common, "_current_cell_token", lambda: 1)
     graph.save(base_path="terminal")
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.save(base_path="terminal")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 2)
     graph.save(base_path="terminal")
     monkeypatch.setattr(common, "_current_cell_id", lambda: "cell-1")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 1)
     graph.save(base_path="cell")
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.save(base_path="cell")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 2)
     graph.save(base_path="cell")
     monkeypatch.setattr(common, "_current_cell_id", lambda: "cell-2")
     monkeypatch.setattr(common, "_current_cell_token", lambda: 3)
-    with pytest.raises(RuntimeError, match="already saved by another call"):
+    with pytest.raises(ValueError, match="already saved by another call"):
         graph.save(base_path="cell")
 
 
@@ -136,7 +136,7 @@ def test_figure_defaults(tmp_path: Path) -> None:
     keeps its default.
     """
     (tmp_path / "figures").mkdir()
-    sg.set_figure_defaults(format="svg", directory="figures")
+    sg.set_figure_defaults(format=_SVG, directory="figures")
     _points_graph().save()
     assert (tmp_path / "figures" / "points.svg").exists()
     sg.set_figure_defaults(directory=sg.DEFAULT)
@@ -197,7 +197,7 @@ def test_html_holds_a_png_only_in_a_notebook(monkeypatch: pytest.MonkeyPatch, tm
     _notebook_displays(monkeypatch)
     for drawing_format in (_HTML, _STANDALONE_HTML):
         drawing = graph.render(format=drawing_format)
-        assert drawing._static_image is not None and drawing._static_image.format == "png"
+        assert drawing._static_image is not None and drawing._static_image.format == _PNG
         assert drawing._notebook_page is not None and 'class="somegraphs-notebook-image"' in drawing._notebook_page
         assert isinstance(drawing.content, str) and "somegraphs-notebook-image" not in drawing.content
     rendered: List[bool] = []
@@ -253,7 +253,7 @@ def test_show_pdf_in_a_notebook(monkeypatch: pytest.MonkeyPatch) -> None:
     output = displayed[0]["text/html"]
     assert "<!--SOMEGRAPHS_" not in output
     static_image = drawing._static_image
-    assert static_image is not None and static_image.format == "png"
+    assert static_image is not None and static_image.format == _PNG
     assert static_image.sizes is not None and drawing.sizes is not None
     assert static_image.sizes.figure.width == drawing.sizes.figure.width
     assert static_image.sizes.figure.height == drawing.sizes.figure.height

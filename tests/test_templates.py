@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 from somegraphspy.templates import TemplateNames
@@ -18,6 +19,9 @@ from somegraphspy.templates import fill_template
 
 # The cases of the template filler's fixture, one JSON file each.
 CASE_PATHS = sorted((Path(__file__).parent / "fixtures" / "template_filler").glob("*.json"))
+
+# A template of the checks of the arguments' types.
+GENE_TEMPLATE = "{gene}"  # NOT F-STRING
 
 
 def _value(value: Any) -> Any:
@@ -69,3 +73,40 @@ def test_wrong_value() -> None:
 def test_infinite_number() -> None:
     with pytest.raises(ValueError, match="the value inf of the parameter fold"):
         fill_template("{fold}", parameters={"fold": float("inf")}, purpose=TemplatePurpose.TitlePurpose)  # NOT F-STRING
+
+
+def test_fill_template_refuses_wrong_types() -> None:
+    title = TemplatePurpose.TitlePurpose
+    wrong_calls: list[tuple[dict[str, Any], str]] = [
+        ({"template": 5}, "^template: expected a str, got int: 5$"),
+        ({"parameters": [("gene", "A")]}, "^parameters: expected a mapping, got list: "),
+        ({"parameters": {1: "A"}}, "^parameters key: expected a str, got int: 1$"),
+        ({"purpose": "TitlePurpose"}, "^purpose: expected a TemplatePurpose, got str: 'TitlePurpose'$"),
+        ({"purpose": TemplatePurpose.FileNamePurpose, "axis": 5}, "^axis: expected a str, got int: 5$"),
+    ]
+    for wrong, message in wrong_calls:
+        arguments: dict[str, Any] = {"template": GENE_TEMPLATE, "parameters": {"gene": "A"}, "purpose": title, **wrong}
+        with pytest.raises(ValueError, match=message):
+            fill_template(**arguments)
+    assert fill_template(
+        GENE_TEMPLATE, parameters={"gene": "A"}, purpose=TemplatePurpose.FileNamePurpose, axis="cell"
+    ) == ("A.cells")
+
+
+def test_template_names_and_parts_check_their_fields() -> None:
+    assert TemplateNames(names=np.array(["A", "B"]), counted="types").names == ["A", "B"]
+    for names, message in ((5, "^names: expected a sequence, got int: 5$"), ("AB", "^names: expected a sequence")):
+        with pytest.raises(ValueError, match=message):
+            TemplateNames(names=names, counted="types")  # type: ignore
+    with pytest.raises(ValueError, match=r"^names\[1\]: expected a str, got int: 2$"):
+        TemplateNames(names=["A", 2], counted="types")  # type: ignore
+    with pytest.raises(ValueError, match="^counted: expected a str, got int: 3$"):
+        TemplateNames(names=["A"], counted=3)  # type: ignore
+    part = TemplatePart(templates={TemplatePurpose.TitlePurpose: GENE_TEMPLATE}, parameters={"gene": "A"})
+    assert part.templates == {TemplatePurpose.TitlePurpose: GENE_TEMPLATE} and part.parameters == {"gene": "A"}
+    with pytest.raises(ValueError, match="^templates key: expected a TemplatePurpose, got str: 'TitlePurpose'$"):
+        TemplatePart(templates={"TitlePurpose": GENE_TEMPLATE}, parameters={})  # type: ignore
+    with pytest.raises(ValueError, match=r"^templates\[<TemplatePurpose.TitlePurpose: 'TitlePurpose'>\]: expected"):
+        TemplatePart(templates={TemplatePurpose.TitlePurpose: 5}, parameters={})  # type: ignore
+    with pytest.raises(ValueError, match="^parameters: expected a mapping, got NoneType: None$"):
+        TemplatePart(templates={}, parameters=None)  # type: ignore
