@@ -130,12 +130,12 @@ def test_save_writes_its_base_path_into_the_page(tmp_path: Path) -> None:
 def test_render_show_and_save_refuse_a_format_which_is_not_a_drawing_format() -> None:
     graph = schema.points_graph()
     for wrong_format in ("SvgFormat", "svg", "gif"):
-        message = f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"
-        with pytest.raises(ValueError, match=message):
+        message = f"format: expected a DrawingFormat, got str: '{wrong_format}'$"
+        with pytest.raises(ValueError, match=f"^render.{message}"):
             graph.render(format=wrong_format)  # type: ignore[arg-type]
-        with pytest.raises(ValueError, match=message):
+        with pytest.raises(ValueError, match=f"^show.{message}"):
             graph.show(format=wrong_format, directory=None)  # type: ignore[arg-type]
-        with pytest.raises(ValueError, match=message):
+        with pytest.raises(ValueError, match=f"^save.{message}"):
             graph.save(format=wrong_format)  # type: ignore[arg-type]
 
 
@@ -143,12 +143,13 @@ def test_show_and_save_refuse_a_path_which_is_not_a_path(tmp_path: Path) -> None
     graph = schema.points_graph(
         x=schema.VectorTitledData(vector=[1.0, 2.0]), y=schema.VectorTitledData(vector=[3.0, 4.0])
     )
-    with pytest.raises(ValueError, match="^directory: expected a str or a path, got int: 5$"):
+    path_words = "expected a str or an os.PathLike of a str, got int: 5$"
+    with pytest.raises(ValueError, match=f"^show.directory: {path_words}"):
         graph.show(format=schema.DrawingFormat.SvgFormat, directory=5)  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="^directory: expected a str or a path, got int: 5$"):
+    with pytest.raises(ValueError, match=f"^save.directory: {path_words}"):
         graph.save(format=schema.DrawingFormat.SvgFormat, directory=5)  # type: ignore[arg-type]
-    for function in (graph.show, graph.save):
-        with pytest.raises(ValueError, match="^base_path: expected a str or a path, got int: 5$"):
+    for name, function in (("show", graph.show), ("save", graph.save)):
+        with pytest.raises(ValueError, match=f"^{name}.base_path: {path_words}"):
             function(format=schema.DrawingFormat.SvgFormat, directory=tmp_path, base_path=5)  # type: ignore
     assert not list(tmp_path.iterdir())
 

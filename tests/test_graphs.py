@@ -444,7 +444,7 @@ def test_drawings() -> None:
         assert drawing.graph_kind == "PointsGraph"
     assert graph.compile().graph_kind == "PointsGraph"
     for wrong_format in ("PngFormat", "png", "jpg"):
-        with pytest.raises(ValueError, match=f"^format: expected a DrawingFormat, got str: '{wrong_format}'$"):
+        with pytest.raises(ValueError, match=f"^render.format: expected a DrawingFormat, got str: '{wrong_format}'$"):
             graph.render(format=wrong_format)  # type: ignore
 
 

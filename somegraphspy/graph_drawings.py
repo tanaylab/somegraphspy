@@ -13,8 +13,8 @@ as ``...``, and gets its default here: ``set_figure_defaults`` gives the format 
 import base64
 import json
 import math
-import os
 from pathlib import Path
+from types import EllipsisType
 from typing import Any
 from typing import Dict
 from typing import List
@@ -30,18 +30,15 @@ from . import somegraphs_schema as schema
 from .common import DEFAULT
 from .common import Drawing
 from .common import GraphFigure
-from .common import _check_path
-from .common import _checked_format
 from .common import _is_in_notebook
 from .common import _notebook_template
-from .common import _picked_directory
-from .common import _picked_format
+from .common import default_figure_directory
+from .common import default_figure_format
 from .export_driver import export_call
 from .pages import graph_placement_message
 from .pages import page_html
 from .pages import page_message
 from .somegraphs_schema import DrawingFormat
-from .somegraphs_schema import _to_struct
 
 __all__: List[str] = []
 
@@ -54,7 +51,7 @@ _VENDORED_DIRECTORY = Path(__file__).parent / "vendored"
 _HTML_FORMATS = (DrawingFormat.HtmlFormat, DrawingFormat.StandaloneHtmlFormat)
 
 
-def _compile(graph: schema.Graph, *, size: Any) -> GraphFigure:
+def _compile(graph: schema.Graph, *, size: schema.MaybePixelSize | EllipsisType) -> GraphFigure:
     reply = export_call("compile", [_graph_message_value(graph), _size_value(size)])
     figure = from_json(reply["figure"])
     figure.layout.template = "none"
@@ -62,36 +59,43 @@ def _compile(graph: schema.Graph, *, size: Any) -> GraphFigure:
     return GraphFigure(figure=figure, sizes=sizes, graph_kind=type(graph).__name__)
 
 
-def _render(graph: schema.Graph, *, format: Any, size: Any) -> Drawing:  # pylint: disable=redefined-builtin
-    return _rendered(graph, _checked_format(format), size=size, base_path=None, is_shown=_is_in_notebook())
+def _render(
+    graph: schema.Graph,
+    *,
+    format: DrawingFormat,  # pylint: disable=redefined-builtin
+    size: schema.MaybePixelSize | EllipsisType,
+) -> Drawing:
+    return _rendered(graph, format, size=size, base_path=None, is_shown=_is_in_notebook())
 
 
 def _show(
     graph: schema.Graph,
     *,
-    format: Any,  # pylint: disable=redefined-builtin
-    directory: Any,
-    base_path: Any,
-    size: Any,
+    format: DrawingFormat | EllipsisType,  # pylint: disable=redefined-builtin
+    directory: str | None | EllipsisType,
+    base_path: str | EllipsisType,
+    size: schema.MaybePixelSize | EllipsisType,
 ) -> Drawing:
-    drawing_format = _picked_format(DEFAULT if format is ... else format)
+    drawing_format = default_figure_format() if isinstance(format, EllipsisType) else format
     picked_base_path = _base_path(graph, base_path)
     drawing = _rendered(graph, drawing_format, size=size, base_path=picked_base_path, is_shown=_is_in_notebook())
-    return drawing.show(directory=DEFAULT if directory is ... else directory, base_path=picked_base_path)
+    return drawing.show(
+        directory=DEFAULT if isinstance(directory, EllipsisType) else directory, base_path=picked_base_path
+    )
 
 
 def _save(
     graph: schema.Graph,
     *,
-    format: Any,  # pylint: disable=redefined-builtin
-    directory: Any,
-    base_path: Any,
-    size: Any,
+    format: DrawingFormat | EllipsisType,  # pylint: disable=redefined-builtin
+    directory: str | None | EllipsisType,
+    base_path: str | EllipsisType,
+    size: schema.MaybePixelSize | EllipsisType,
 ) -> None:
-    drawing_format = _picked_format(DEFAULT if format is ... else format)
+    drawing_format = default_figure_format() if isinstance(format, EllipsisType) else format
     picked_base_path = _base_path(graph, base_path)
     drawing = _rendered(graph, drawing_format, size=size, base_path=picked_base_path, is_shown=False)
-    picked_directory = _picked_directory(DEFAULT if directory is ... else directory)
+    picked_directory = default_figure_directory() if isinstance(directory, EllipsisType) else directory
     drawing.save(directory="." if picked_directory is None else picked_directory, base_path=picked_base_path)
 
 
@@ -99,7 +103,7 @@ def _rendered(
     graph: schema.Graph,
     drawing_format: DrawingFormat,
     *,
-    size: Any,
+    size: schema.MaybePixelSize | EllipsisType,
     base_path: str | None,
     is_shown: bool,
 ) -> Drawing:
@@ -126,7 +130,7 @@ def _html_drawing(
     graph: schema.Graph,
     drawing_format: DrawingFormat,
     *,
-    size: Any,
+    size: schema.MaybePixelSize | EllipsisType,
     base_path: str | None,
     is_shown: bool,
 ) -> Drawing:
@@ -179,11 +183,10 @@ def _html_drawing(
     )
 
 
-def _data_size(graph: schema.HeatmapGraph, *, cell_size: Any) -> schema.MaybePixelSize:
+def _data_size(graph: schema.HeatmapGraph, *, cell_size: schema.MaybeFloatSize) -> schema.MaybePixelSize:
     # The size of the data area of a heatmap ``graph`` whose cells are of the ``cell_size``: the cell's size times the
     # number of the side's shown entries, plus the gaps between its groups, rounded up. A ``None`` dimension stays
     # ``None``.
-    cell_size = _to_struct(cell_size, "cell_size", schema.MaybeFloatSize)
     columns, rows = _sides_extents(graph)
     return schema.MaybePixelSize(
         width=_side_data_pixels("width", cell_size.width, columns),
@@ -191,11 +194,10 @@ def _data_size(graph: schema.HeatmapGraph, *, cell_size: Any) -> schema.MaybePix
     )
 
 
-def _cell_size(graph: schema.HeatmapGraph, *, data_size: Any) -> schema.FloatSize:
+def _cell_size(graph: schema.HeatmapGraph, *, data_size: schema.PixelSize) -> schema.FloatSize:
     # The size of the cells of a heatmap ``graph`` whose data area is of the ``data_size``, the reverse of
     # ``_data_size``: what the gaps between the side's groups leave of the data area, divided by the number of the
     # side's shown entries. Its dimensions are 32-bit floats.
-    data_size = _to_struct(data_size, "data_size", schema.PixelSize)
     columns, rows = _sides_extents(graph)
     _check_dimension_is_above("data_size", "width", data_size.width, columns.gap_pixels)
     _check_dimension_is_above("data_size", "height", data_size.height, rows.gap_pixels)
@@ -278,11 +280,11 @@ def _number_text(value: float) -> str:
     return str(int(value)) if float(value).is_integer() else repr(float(value))
 
 
-def _base_path(graph: schema.Graph, base_path: Any) -> str:
+def _base_path(graph: schema.Graph, base_path: str | EllipsisType) -> str:
     # The base path of the file of a drawing of the ``graph``, or else the default one of its kind.
-    if base_path is ...:
+    if isinstance(base_path, EllipsisType):
         return schema.DEFAULT_BASE_PATHS[type(graph).__name__]
-    return os.fspath(_check_path(base_path, "base_path"))
+    return base_path
 
 
 def _graph_message_value(graph: schema.Graph) -> Any:
@@ -290,12 +292,11 @@ def _graph_message_value(graph: schema.Graph) -> Any:
     return json.loads(page_message(schema.to_wire(graph, name="graph")))
 
 
-def _size_value(size: Any) -> Dict[str, int | None]:
-    # The JSON value of a generated ``MaybePixelSize``, or of a tuple of its fields, or of ``...`` (each length
-    # ``None``), as a call of the export page takes it.
-    if size is ...:
+def _size_value(size: schema.MaybePixelSize | EllipsisType) -> Dict[str, int | None]:
+    # The JSON value of a generated ``MaybePixelSize``, or of ``...`` (each length ``None``), as a call of the export
+    # page takes it.
+    if isinstance(size, EllipsisType):
         return {"width": None, "height": None}
-    size = _to_struct(size, "size", schema.MaybePixelSize)
     return {"width": size.width, "height": size.height}
 
 

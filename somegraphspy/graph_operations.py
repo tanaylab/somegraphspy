@@ -5,7 +5,6 @@ code when it is imported, and doesn't re-export it.
 """
 
 import json
-from os import PathLike
 from types import EllipsisType
 from typing import TYPE_CHECKING
 from typing import Any
@@ -75,66 +74,66 @@ class GraphOperationsCode(SchemaSourcesBodies, HelperBodies):
         """The body of ``Graph.clone_sharing_data``."""
         return _clone_sharing_data(graph)
 
-    def validate(self, graph: Graph) -> None:
+    def validate_graph(self, graph: Graph) -> None:
         """
         The body of ``Graph.validate``, by the ``validate`` call of the SomeGraphs page (through the export driver). An
         invalid graph raises a ``ValueError``.
         """
         export_call("validate", [json.loads(page_message(to_wire(graph, name="graph")))])
 
-    def compile(self, graph: Graph, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType) -> "GraphFigure":
+    def compile_graph(self, graph: Graph, *, size: MaybePixelSize | EllipsisType) -> "GraphFigure":
         """The body of ``Graph.compile``."""
         return _compile(graph, size=size)
 
-    def render(
+    def render_graph(
         self,
         graph: Graph,
         *,
         format: DrawingFormat,  # pylint: disable=redefined-builtin
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+        size: MaybePixelSize | EllipsisType,
     ) -> "Drawing":
         """The body of ``Graph.render``."""
         return _render(graph, format=format, size=size)
 
-    def show(
+    def show_graph(
         self,
         graph: Graph,
         *,
         format: DrawingFormat | EllipsisType,  # pylint: disable=redefined-builtin
-        directory: str | PathLike[str] | None | EllipsisType,
-        base_path: str | PathLike[str] | EllipsisType,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+        directory: str | None | EllipsisType,
+        base_path: str | EllipsisType,
+        size: MaybePixelSize | EllipsisType,
     ) -> "Drawing":
         """The body of ``Graph.show``."""
         return _show(graph, format=format, directory=directory, base_path=base_path, size=size)
 
-    def save(
+    def save_graph(
         self,
         graph: Graph,
         *,
         format: DrawingFormat | EllipsisType,  # pylint: disable=redefined-builtin
-        directory: str | PathLike[str] | None | EllipsisType,
-        base_path: str | PathLike[str] | EllipsisType,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+        directory: str | None | EllipsisType,
+        base_path: str | EllipsisType,
+        size: MaybePixelSize | EllipsisType,
     ) -> None:
         """The body of ``Graph.save``."""
         _save(graph, format=format, directory=directory, base_path=base_path, size=size)
 
-    def data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
+    def heatmap_data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize) -> MaybePixelSize:
         """The body of ``HeatmapGraph.data_size``."""
         return _data_size(graph, cell_size=cell_size)
 
-    def cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
+    def heatmap_cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize) -> FloatSize:
         """The body of ``HeatmapGraph.cell_size``."""
         return _cell_size(graph, data_size=data_size)
 
     def add_hovers(
-        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.ArrayLike, *, title: str | None
+        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.NDArray[Any], *, title: str | None
     ) -> None:
         """
         The body of ``VectorEntitiesData.add_hovers`` and ``MatrixEntitiesData.add_hovers``: a line of the text of each
-        entity, prefixed by the ``title`` (if any) as ``title: text``. The struct of the line converts and checks the
-        texts: an array for the entities of a vector, and a matrix (or a sequence of rows) for the cells of a matrix.
+        entity, prefixed by the ``title`` (if any) as ``title: text``. The front gives the texts as an array: a vector
+        for the entities of a vector, and a matrix for the cells of a matrix. The struct of the line checks its shape.
         """
         if isinstance(entities, VectorEntitiesData):
             vector_line = VectorHoverTexts(texts=hovers)

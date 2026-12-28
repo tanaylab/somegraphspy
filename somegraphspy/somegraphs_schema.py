@@ -309,6 +309,10 @@ class SchemaStruct:
     # The tag of a union member on the wire (its name), or ``None`` for a struct which isn't a union member.
     _KIND: ClassVar[str | None] = None
 
+    # The names of the other structs of the same fields whose values this struct also accepts, since it takes each of
+    # their fields as it is (e.g. a ``MaybePixelSize`` accepts a ``PixelSize``).
+    _SAME_FIELDS: ClassVar[tuple[str, ...]] = ()
+
     # The name of each field, with how to write it to the wire and read it back, in schema order.
     _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = ()
 
@@ -754,9 +758,17 @@ def _unmixed_elements(values: list[Any], path: str) -> _Elements:
     return _STRINGS if is_string else _NUMBERS
 
 
+# Convert a struct: a value of its class, a value of another struct of the same fields which it takes as they are (see
+# ``_SAME_FIELDS``), or a tuple of its fields in order.
 def _to_struct(value: Any, path: str, struct_type: type[Struct]) -> Struct:
     if isinstance(value, struct_type):
         return value
+    if (
+        isinstance(value, SchemaStruct)
+        and type(value).__module__ == struct_type.__module__
+        and type(value).__name__ in struct_type._SAME_FIELDS
+    ):
+        return struct_type(**{name: getattr(value, name) for name in struct_type.__match_args__})
     if isinstance(value, tuple) and len(value) == len(struct_type.__match_args__):
         return struct_type(**dict(zip(struct_type.__match_args__, value)))
     raise _type_error(
@@ -2175,29 +2187,54 @@ class Graph(SchemaStruct):
 
     def validate(self) -> None:
         """
-        Validate this graph: the values it holds, then its data against its configuration (as :py:meth:`compile` does).
-        It lays nothing out. The paths in the errors start with ``graph``. Raises a ``ValueError`` if the graph can't be
-        drawn. The package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
-        """
-        _graph_operations().validate(self)
+        Validate a graph: the values it holds, then its data against its configuration (as ``compile`` does). It lays
+        nothing out. The paths in the errors start with ``graph``.
 
-    def compile(self, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...) -> GraphFigure:
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        The figure of this graph, with its sizes. The ``size`` gives the length in whole pixels of each dimension which
-        the graph's configuration leaves free (it gives neither its ``size`` nor its ``data_size``). A length left out
-        is Plotly's default: 700 for the width, and 450 for the height. The figure grows if needed to fit the graph.
-        Raises a ``ValueError`` for a given length of a dimension which the configuration fixes. The package of the
-        language does it, by the code it sets with :py:obj:`set_graph_operations`.
-        """
-        return _graph_operations().compile(self, size=size)
+        _graph_operations().validate_graph(self)
 
-    def render(self, *, format: DrawingFormat, size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...) -> Drawing:
+    def compile(self, *, size: MaybePixelSize | PixelSize | tuple[Any, ...] | EllipsisType = ...) -> GraphFigure:
         """
-        A drawing of this graph in the ``format``, at the ``size`` which :py:meth:`compile` takes. Raises a
-        ``ValueError`` for any given length of an HTML page, since the page lays out the graph at each size it is shown
-        at. The package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        Compile a graph to its Plotly figure, with its sizes and its kind. A heatmap graph is placed first. The renderer
+        keeps the placements of the sides it placed last, and reuses a side which didn't change.
+
+        ``size``: The size in whole pixels of the figure along each dimension which the graph's configuration leaves
+        free (it gives neither its ``size`` nor its ``data_size``). A length left out is Plotly's default: 700 for the
+        width, and 450 for the height. As with the default, the figure grows if its content needs more. A given length
+        for a dimension which the configuration fixes is an error, so leaving out the size never fails this way. The
+        default is no length, so each free dimension is Plotly's default.
+
+        Returns the figure.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        return _graph_operations().render(self, format=format, size=size)
+        return _graph_operations().compile_graph(
+            self, size=size if isinstance(size, EllipsisType) else _to_struct(size, "compile.size", MaybePixelSize)
+        )
+
+    def render(
+        self, *, format: DrawingFormat, size: MaybePixelSize | PixelSize | tuple[Any, ...] | EllipsisType = ...
+    ) -> Drawing:
+        """
+        Render a graph as a drawing in a format. A PNG, an SVG or a PDF is of the graph as a page shows it, at the size
+        of its free dimensions. A PNG and an SVG hold where the graph's data is drawn. An HTML page shows the graph at
+        each size it is shown at, so it takes no length.
+
+        ``format``: The format of the drawing.
+
+        ``size``: The size of the figure's free dimensions, as ``compile`` takes it. An HTML page takes no length. The
+        default is no length, so each free dimension is Plotly's default.
+
+        Returns the drawing.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+        """
+        return _graph_operations().render_graph(
+            self,
+            format=_check_instance(DrawingFormat)(format, "render.format"),
+            size=size if isinstance(size, EllipsisType) else _to_struct(size, "render.size", MaybePixelSize),
+        )
 
     def show(
         self,
@@ -2205,18 +2242,44 @@ class Graph(SchemaStruct):
         format: DrawingFormat | EllipsisType = ...,
         directory: str | PathLike[str] | None | EllipsisType = ...,
         base_path: str | PathLike[str] | EllipsisType = ...,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
+        size: MaybePixelSize | PixelSize | tuple[Any, ...] | EllipsisType = ...,
     ) -> Drawing:
         """
-        Render this graph (see :py:meth:`render`), save the drawing in the ``directory`` if it isn't ``None``, and
-        return the drawing. The file is the ``base_path`` with the suffix of the format (see ``FILE_SUFFIXES``), and a
-        relative ``base_path`` is in the ``directory``. Show never displays anything. A notebook displays the drawing
-        when it is the value of a cell. The default ``format`` and ``directory`` are those which the package of the
-        language sets as the figure defaults. The default ``base_path`` is the graph kind's (see
-        ``DEFAULT_BASE_PATHS``). The package of the language does it, by the code it sets with
-        :py:obj:`set_graph_operations`.
+        Show a graph. In a page, it is drawn interactively, with Plotly, into an element, and laid out at each size of
+        the element, so the size gives no length. Its toolbar's download button downloads the files which ``render`` and
+        ``save`` make. Elsewhere, the graph is rendered in the format at the size (as ``render`` does), the drawing is
+        saved in the directory if it isn't ``None`` (as ``save`` does), and it is shown (in a notebook, below the cell).
+
+        ``format``: The format of the drawing. The default is the one ``set_figure_defaults`` sets
+        (``default_figure_format()``).
+
+        ``directory``: The directory to save the drawing in, or ``None`` to save none. The default is the one
+        ``set_figure_defaults`` sets (``default_figure_directory()``).
+
+        ``base_path``: The name of the drawing's file, without the suffix of its format (e.g. ``.png``), and of the
+        files of its download button. It doesn't end with the suffix of a format. The default is the graph kind's (e.g.
+        ``heatmap``).
+
+        ``size``: The size of the figure's free dimensions, as ``render`` takes it. In a page it gives no length. The
+        default is no length, so each free dimension is Plotly's default.
+
+        Returns the drawing.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        return _graph_operations().show(self, format=format, directory=directory, base_path=base_path, size=size)
+        return _graph_operations().show_graph(
+            self,
+            format=(
+                format if isinstance(format, EllipsisType) else _check_instance(DrawingFormat)(format, "show.format")
+            ),
+            directory=(
+                directory
+                if isinstance(directory, EllipsisType)
+                else _check_maybe(_check_path)(directory, "show.directory")
+            ),
+            base_path=base_path if isinstance(base_path, EllipsisType) else _check_path(base_path, "show.base_path"),
+            size=size if isinstance(size, EllipsisType) else _to_struct(size, "show.size", MaybePixelSize),
+        )
 
     def save(
         self,
@@ -2224,16 +2287,39 @@ class Graph(SchemaStruct):
         format: DrawingFormat | EllipsisType = ...,
         directory: str | PathLike[str] | None | EllipsisType = ...,
         base_path: str | PathLike[str] | EllipsisType = ...,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
+        size: MaybePixelSize | PixelSize | tuple[Any, ...] | EllipsisType = ...,
     ) -> None:
         """
-        Render this graph (see :py:meth:`render`), then save the drawing in a file, named as :py:meth:`show` names it.
-        Save always saves, and displays nothing. The default ``format`` and ``directory`` are those which the package of
-        the language sets as the figure defaults. The default ``base_path`` is the graph kind's (see
-        ``DEFAULT_BASE_PATHS``). The package of the language does it, by the code it sets with
-        :py:obj:`set_graph_operations`.
+        Render a graph as a drawing (as ``render`` does), then save the drawing to its file. A page downloads the file
+        instead, so there a directory is refused, and so is a base path with a directory part.
+
+        ``format``: The format of the drawing. The default is the one ``set_figure_defaults`` sets
+        (``default_figure_format()``).
+
+        ``directory``: The directory of the file, or ``None`` for the current directory. The default is the one
+        ``set_figure_defaults`` sets (``default_figure_directory()``).
+
+        ``base_path``: The name of the file, without the suffix of its format (e.g. ``.png``). It doesn't end with the
+        suffix of a format. The default is the graph kind's (e.g. ``heatmap``).
+
+        ``size``: The size of the figure's free dimensions, as ``render`` takes it. The default is no length, so each
+        free dimension is Plotly's default.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        _graph_operations().save(self, format=format, directory=directory, base_path=base_path, size=size)
+        _graph_operations().save_graph(
+            self,
+            format=(
+                format if isinstance(format, EllipsisType) else _check_instance(DrawingFormat)(format, "save.format")
+            ),
+            directory=(
+                directory
+                if isinstance(directory, EllipsisType)
+                else _check_maybe(_check_path)(directory, "save.directory")
+            ),
+            base_path=base_path if isinstance(base_path, EllipsisType) else _check_path(base_path, "save.base_path"),
+            size=size if isinstance(size, EllipsisType) else _to_struct(size, "save.size", MaybePixelSize),
+        )
 
     def __repr__(self) -> str:
         """
@@ -2362,6 +2448,8 @@ class MaybePixelSize(SchemaStruct):
         "height": _check_maybe(_check_scalar_int),
     }
 
+    _SAME_FIELDS = ("PixelSize",)
+
     _IS_ABSTRACT = False
 
     _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
@@ -2397,6 +2485,8 @@ class FloatSize(SchemaStruct):
         "width": _check_scalar_float,
         "height": _check_scalar_float,
     }
+
+    _SAME_FIELDS = ("PixelSize",)
 
     _IS_ABSTRACT = False
 
@@ -2434,6 +2524,8 @@ class MaybeFloatSize(SchemaStruct):
         "width": _check_maybe(_check_scalar_float),
         "height": _check_maybe(_check_scalar_float),
     }
+
+    _SAME_FIELDS = ("PixelSize", "MaybePixelSize", "FloatSize")
 
     _IS_ABSTRACT = False
 
@@ -2769,8 +2861,8 @@ class FigureConfiguration(SchemaStruct):
         self,
         *,
         margins: MarginsConfiguration | tuple[Any, ...] | EllipsisType = ...,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
-        data_size: MaybePixelSize | tuple[Any, ...] | EllipsisType = ...,
+        size: MaybePixelSize | PixelSize | tuple[Any, ...] | EllipsisType = ...,
+        data_size: MaybePixelSize | PixelSize | tuple[Any, ...] | EllipsisType = ...,
         minimal_net_data_size: PixelSize | tuple[Any, ...] | EllipsisType = ...,
         background_color: str | EllipsisType = ...,
         paper_color: str | EllipsisType = ...,
@@ -2832,7 +2924,7 @@ class FigureConfiguration(SchemaStruct):
         return self._size
 
     @size.setter
-    def size(self, value: MaybePixelSize | tuple[Any, ...]) -> None:
+    def size(self, value: MaybePixelSize | PixelSize | tuple[Any, ...]) -> None:
         """
         The size of the figure in pixels (either dimension may be ``None``).
         """
@@ -2846,7 +2938,7 @@ class FigureConfiguration(SchemaStruct):
         return self._data_size
 
     @data_size.setter
-    def data_size(self, value: MaybePixelSize | tuple[Any, ...]) -> None:
+    def data_size(self, value: MaybePixelSize | PixelSize | tuple[Any, ...]) -> None:
         """
         The size of the data area in pixels, from which the figure's size is derived (either dimension may be ``None``).
         """
@@ -4836,14 +4928,24 @@ class VectorEntitiesData(SchemaStruct):
         """
         self._order = None if value is None else _to_array(value, "VectorEntitiesData.order", _INDICES)
 
-    def add_hovers(self, hovers: npt.ArrayLike, *, title: str | None = None) -> None:
+    def add_hovers(self, hovers: npt.ArrayLike, *, title: str | None | EllipsisType = ...) -> None:
         """
-        Add a line to the hover of each of the entities: its text, prefixed by the ``title`` (if any) as
-        ``title: text``. The hover lines of the same entities must all have the same size. Raises a ``ValueError`` if
-        the texts don't fit the entities, or if the entities already have hover lines of another size. The package of
-        the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        Add a line to the hover of each of the entities: its text, prefixed by the title (if any) as ``title: text``.
+        The hover lines of the same entities must all have the same size.
+
+        ``hovers``: The text of each entity: a vector of strings for the entities of a vector, and a matrix of strings
+        for the cells of a matrix.
+
+        ``title``: The title of the line, which prefixes each text. ``None`` gives the line no title. The default is
+        ``None``.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        _graph_operations().add_hovers(self, hovers, title=title)
+        _graph_operations().add_hovers(
+            self,
+            _to_array(hovers, "add_hovers.hovers", _STRINGS),
+            title=None if isinstance(title, EllipsisType) else _check_maybe_str(title, "add_hovers.title"),
+        )
 
 
 class ArrangementData(SchemaStruct):
@@ -5076,14 +5178,24 @@ class MatrixEntitiesData(SchemaStruct):
             )
         )(value, "MatrixEntitiesData.hover_lines")
 
-    def add_hovers(self, hovers: npt.ArrayLike, *, title: str | None = None) -> None:
+    def add_hovers(self, hovers: npt.ArrayLike, *, title: str | None | EllipsisType = ...) -> None:
         """
-        Add a line to the hover of each of the entities: its text, prefixed by the ``title`` (if any) as
-        ``title: text``. The hover lines of the same entities must all have the same size. Raises a ``ValueError`` if
-        the texts don't fit the entities, or if the entities already have hover lines of another size. The package of
-        the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        Add a line to the hover of each of the entities: its text, prefixed by the title (if any) as ``title: text``.
+        The hover lines of the same entities must all have the same size.
+
+        ``hovers``: The text of each entity: a vector of strings for the entities of a vector, and a matrix of strings
+        for the cells of a matrix.
+
+        ``title``: The title of the line, which prefixes each text. ``None`` gives the line no title. The default is
+        ``None``.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        _graph_operations().add_hovers(self, hovers, title=title)
+        _graph_operations().add_hovers(
+            self,
+            _to_matrix(hovers, "add_hovers.hovers", _STRINGS),
+            title=None if isinstance(title, EllipsisType) else _check_maybe_str(title, "add_hovers.title"),
+        )
 
 
 class AnnotationData(SchemaStruct):
@@ -10957,26 +11069,41 @@ class HeatmapGraph(Graph):
         """
         return _vector_data_fields(self.data.columns.arrangement.order_by, self.data.columns.entities)
 
-    def data_size(self, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
+    def data_size(
+        self, *, cell_size: MaybeFloatSize | PixelSize | MaybePixelSize | FloatSize | tuple[Any, ...]
+    ) -> MaybePixelSize:
         """
-        The size in pixels of the data area of this graph whose cells are of the ``cell_size`` (in pixels, possibly less
-        than one). The columns give the width, and the rows the height. Each is the cell's size times the number of the
-        side's shown entries, plus the gaps between its groups, rounded up. A ``None`` dimension stays ``None``. Set the
-        result as the figure's ``data_size`` to show the cells at this size. Compute it again whenever the shown entries
-        or their groups change. Raises a ``ValueError`` if the graph can't be drawn or placed, or a cell size isn't
-        above zero. The package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        The size in pixels of the data area of a heatmap graph whose cells are of a size (in pixels, possibly less than
+        one). The columns give the width, and the rows the height. Each is the cell's size times the number of the
+        side's shown entries, plus the gaps between its groups, rounded up. A dimension which isn't given isn't given in
+        the result either. The graph is placed first. Set the result as the figure's ``data_size`` to show the cells at
+        this size, and compute it again whenever the shown entries or their groups change.
+
+        ``cell_size``: The size of the cells in pixels, possibly less than one. Each given length is above zero.
+
+        Returns the size of the data area.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        return _graph_operations().data_size(self, cell_size=cell_size)
+        return _graph_operations().heatmap_data_size(
+            self, cell_size=_to_struct(cell_size, "data_size.cell_size", MaybeFloatSize)
+        )
 
     def cell_size(self, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
         """
-        The size in pixels of the cells of this graph whose data area is of the ``data_size``, the reverse of
-        :py:meth:`data_size`. The columns give the width, and the rows the height. Each is what the gaps between the
-        side's groups leave of the data area, divided by the number of the side's shown entries, as a 32-bit float.
-        Raises a ``ValueError`` if the graph can't be drawn or placed, or the data size isn't above the gaps. The
-        package of the language does it, by the code it sets with :py:obj:`set_graph_operations`.
+        The size in pixels of the cells of a heatmap graph whose data area is of a size, the reverse of ``data_size``.
+        The columns give the width, and the rows the height. Each is what the gaps between the side's groups leave of
+        the data area, divided by the number of the side's shown entries, as a 32-bit float. The graph is placed first.
+
+        ``data_size``: The size of the data area in whole pixels. Each length is above the gaps.
+
+        Returns the size of the cells.
+
+        Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
         """
-        return _graph_operations().cell_size(self, data_size=data_size)
+        return _graph_operations().heatmap_cell_size(
+            self, data_size=_to_struct(data_size, "cell_size.data_size", PixelSize)
+        )
 
 
 class PixelRectangle(SchemaStruct):
@@ -12600,6 +12727,48 @@ class FunctionBodies(Protocol):
     def default_draw_seconds_per_entry(self) -> float:
         """The body of :py:func:`default_draw_seconds_per_entry`."""
 
+    def validate_graph(self, graph: Graph) -> None:
+        """The body of the ``validate`` method."""
+
+    def compile_graph(self, graph: Graph, *, size: MaybePixelSize | EllipsisType) -> GraphFigure:
+        """The body of the ``compile`` method."""
+
+    def render_graph(self, graph: Graph, *, format: DrawingFormat, size: MaybePixelSize | EllipsisType) -> Drawing:
+        """The body of the ``render`` method."""
+
+    def show_graph(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat | EllipsisType,
+        directory: str | None | EllipsisType,
+        base_path: str | EllipsisType,
+        size: MaybePixelSize | EllipsisType,
+    ) -> Drawing:
+        """The body of the ``show`` method."""
+
+    def save_graph(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat | EllipsisType,
+        directory: str | None | EllipsisType,
+        base_path: str | EllipsisType,
+        size: MaybePixelSize | EllipsisType,
+    ) -> None:
+        """The body of the ``save`` method."""
+
+    def heatmap_data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize) -> MaybePixelSize:
+        """The body of the ``data_size`` method."""
+
+    def heatmap_cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize) -> FloatSize:
+        """The body of the ``cell_size`` method."""
+
+    def add_hovers(
+        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.NDArray[Any], *, title: str | None
+    ) -> None:
+        """The body of the ``add_hovers`` method."""
+
 
 class GraphOperations(FunctionBodies, Protocol):
     """
@@ -12615,50 +12784,6 @@ class GraphOperations(FunctionBodies, Protocol):
 
     def clone_sharing_data(self, graph: Graph) -> Graph:
         """The body of :py:meth:`Graph.clone_sharing_data`."""
-
-    def validate(self, graph: Graph) -> None:
-        """The body of :py:meth:`Graph.validate`."""
-
-    def compile(self, graph: Graph, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType) -> GraphFigure:
-        """The body of :py:meth:`Graph.compile`."""
-
-    def render(
-        self, graph: Graph, *, format: DrawingFormat, size: MaybePixelSize | tuple[Any, ...] | EllipsisType
-    ) -> Drawing:
-        """The body of :py:meth:`Graph.render`."""
-
-    def show(
-        self,
-        graph: Graph,
-        *,
-        format: DrawingFormat | EllipsisType,
-        directory: str | PathLike[str] | None | EllipsisType,
-        base_path: str | PathLike[str] | EllipsisType,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
-    ) -> Drawing:
-        """The body of :py:meth:`Graph.show`."""
-
-    def save(
-        self,
-        graph: Graph,
-        *,
-        format: DrawingFormat | EllipsisType,
-        directory: str | PathLike[str] | None | EllipsisType,
-        base_path: str | PathLike[str] | EllipsisType,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
-    ) -> None:
-        """The body of :py:meth:`Graph.save`."""
-
-    def data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
-        """The body of :py:meth:`HeatmapGraph.data_size`."""
-
-    def cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
-        """The body of :py:meth:`HeatmapGraph.cell_size`."""
-
-    def add_hovers(
-        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.ArrayLike, *, title: str | None
-    ) -> None:
-        """The body of :py:meth:`VectorEntitiesData.add_hovers` and :py:meth:`MatrixEntitiesData.add_hovers`."""
 
 
 # The code of the package of the language (see ``set_graph_operations``), or ``None`` before one is set.
