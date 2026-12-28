@@ -42,9 +42,6 @@ __version__ = "0.2.0"
 
 # pylint: disable=wildcard-import,unused-wildcard-import
 
-import os as _os  # isort: skip
-
-from .julia_import import *  # isort: skip
 from .somegraphs_schema import *  # isort: skip
 from .number_texts import *  # isort: skip
 from .templates import *  # isort: skip
@@ -61,11 +58,3 @@ _set_driver(_export_call)
 # The generated module of the schema does its graph operations, and the bodies of its functions, by
 # ``graph_operations``.
 _set_graph_operations(_GraphOperationsCode())
-
-# If ``METACELLS_TRACE_COMPILE`` is set, each public function records what Julia compiles while it runs (see
-# ``compile_tracing``). The module is imported only then, so ``python -m somegraphspy.compile_tracing`` does not find it
-# imported already.
-if _os.environ.get("METACELLS_TRACE_COMPILE"):
-    from .compile_tracing import wrap_package as _wrap_package  # isort: skip
-
-    _wrap_package(__name__)

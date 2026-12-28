@@ -1,11 +1,11 @@
 somegraphspy 0.2.0 - Generate graphs (using Plotly)
 ===================================================
 
-`SomeGraphs.jl <https://github.com/tanaylab/SomeGraphs.jl>`_ is a Julia package which generates a specific set of graph
-types, using Plotly. Graphs are specified using strongly typed data and configuration structures, whose fields are as
-high-level as possible and as orthogonal to each other as possible. This package (``somegraphspy``) is a wrapper around
-the Julia package that allows generating such graphs from Python, using the
-`JuliaCall <https://github.com/JuliaPy/PythonCall.jl>`_ package.
+SomeGraphs generates a specific set of graph types, using Plotly, with the same API in Python, Julia
+(`SomeGraphs.jl <https://github.com/tanaylab/SomeGraphs.jl>`_) and TypeScript
+(`somegraphsts <https://github.com/tanaylab/somegraphsts>`_). Graphs are specified using strongly typed data and
+configuration structures, whose fields are as high-level as possible and as orthogonal to each other as possible. This
+package (``somegraphspy``) is the Python package. It is pure Python: it needs no Julia.
 
 Installation
 ------------
@@ -17,16 +17,13 @@ Usage
 
 The Python package provides the same API as the Julia package, with the following modifications:
 
-- Each Julia data or configuration structure is wrapped by a Python class of the same name, with the same fields. The
-  fields are declared with their types, so auto-completion in Jupyter notebook (or any IDE) will guide you through the
-  nested structures.
-
-- The Python classes hold no data of their own; they delegate to the Julia object. Writing a field writes through to
-  Julia, which validates it immediately, and nested objects are shared rather than copied, exactly as they are in
-  Julia.
+- Each data or configuration structure is a Python class generated from the schema of SomeGraphs, with the same name
+  and fields as in Julia. The fields are declared with their types, so auto-completion in Jupyter notebook (or any IDE)
+  will guide you through the nested structures.
 
 - Constructor parameters default to ``DEFAULT`` rather than to ``None``, so that ``None`` can be passed to explicitly
-  mean Julia's ``nothing``. Some fields have a default which isn't ``nothing``, so this is the only way to clear them.
+  mean no value (Julia's ``nothing``). Some fields have a default which isn't ``None``, so this is the only way to
+  clear them.
 
 - Functions which take the graph as their 1st parameter are exposed as member functions (e.g., write
   ``graph.clone_sharing_data()`` in Python instead of ``clone_graph_sharing_data(graph)`` in Julia). There is no ``!``
@@ -56,21 +53,6 @@ The Python package provides the same API as the Julia package, with the followin
 
 See the `Python v0.2.0 documentation <https://tanaylab.github.io/somegraphspy/v0.2.0/index.html>`_ and the
 `Julia v0.2.0 documentation <https://tanaylab.github.io/SomeGraphs.jl/v0.2.0/index.html>`_ for details.
-
-Reporting slow first runs
--------------------------
-
-Calls into Julia should be fast from the start, since the code they need is compiled when the package is installed. If
-a call is slow the first time you make it in a session, it probably had to compile code we didn't anticipate. Please
-tell us, so we cover your case too:
-
-1. Set ``METACELLS_TRACE_COMPILE=1`` before importing ``somegraphspy`` (or any of our packages). In a notebook, put
-   ``%env METACELLS_TRACE_COMPILE=1`` in the first cell, and restart the kernel.
-
-2. Work as usual. Each call which had to compile shows a warning.
-
-3. End the session (in a notebook, shut down the kernel). It writes 2 reports in the working directory, named after its
-   process id: ``metacells_compiles.<pid>.py.txt`` and ``metacells_compiles.<pid>.txt``. Send us both files.
 
 Status
 ------

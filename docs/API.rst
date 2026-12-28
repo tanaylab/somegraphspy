@@ -5,7 +5,6 @@ API
 
 .. toctree::
 
-  julia_import
   somegraphs_schema
   number_texts
   templates

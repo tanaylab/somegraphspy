@@ -16,7 +16,6 @@ from plotly.io import from_json  # type: ignore
 
 import somegraphspy as sg
 import somegraphspy.somegraphs_schema as schema
-from somegraphspy.julia_bridge import _julia_graph
 from somegraphspy.somegraphs_schema import put_vector_tree_data
 
 #: Values which cluster columns 0 and 2 together, as 1 and 3, so the clustered order puts the close 1 and 2 side by
@@ -47,9 +46,6 @@ def test_heatmap_matrix_is_not_transposed() -> None:
     assert read_back is not None
     assert read_back.shape == values.shape
     assert read_back[0, 2] == values[0, 2]
-    julia_matrix = _julia_graph(graph).data.entries.matrix
-    assert tuple(julia_matrix.shape) == values.shape
-    assert julia_matrix[0, 2] == values[0, 2]
 
 
 def test_configuration_is_shared_with_the_graph() -> None:

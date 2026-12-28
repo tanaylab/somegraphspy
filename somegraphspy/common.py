@@ -36,8 +36,6 @@ from plotly.offline import get_plotlyjs_version  # type: ignore
 
 from . import somegraphs_schema as schema
 from .export_driver import _set_draw_seconds_per_entry
-from .julia_import import DEFAULT
-from .julia_import import DefaultValue
 from .number_texts import _checked_at_least
 from .number_texts import _checked_number_digits
 from .somegraphs_schema import DEFAULT_BASE_PATHS
@@ -51,6 +49,8 @@ __all__ = [
     "BoolsVector",
     "CategoricalColors",
     "ContinuousColors",
+    "DEFAULT",
+    "DefaultValue",
     "Drawing",
     "Drawings",
     "GraphFigure",
@@ -61,6 +61,14 @@ __all__ = [
     "StringsMatrix",
     "StringsVector",
 ]
+
+#: The type of :py:obj:`DEFAULT`, the value of a parameter that was not specified.
+DefaultValue = EllipsisType
+
+#: The value of a parameter that was not specified, so its default is used instead. It can't be ``None``, which
+#: specifies no value, since not every parameter defaults to ``None``. It is Python's ``...`` (``Ellipsis``), so it is
+#: the same object in every package.
+DEFAULT = ...
 
 # The helpers here (``number_format`` to ``default_figure_directory``) are the bodies of the generated fronts (see
 # ``helper_bodies``), which check the arguments' types and are what ``somegraphspy`` exports.

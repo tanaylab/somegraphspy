@@ -73,7 +73,7 @@ staged:  ## check everything is staged for git commit
 	else true; \
 	fi
 
-format: trailingspaces longlines linebreaks backticks fstrings isort black flake8 juliaformat ## check code format
+format: trailingspaces longlines linebreaks backticks fstrings isort black flake8 ## check code format
 
 trailingspaces: .make.trailingspaces  ## check for trailing spaces
 
@@ -186,34 +186,18 @@ flake8: .make.flake8  ## check format with flake8
 	flake8 --max-line-length $(MAX_LINE_LENGTH) --ignore F401,E402,F403,W503,E704,E722 $(NAME) tests browser_tests
 	touch $@
 
-JL_SOURCE_FILES = $(filter %.jl, $(ALL_SOURCE_FILES))
-
-JULIA_FORMAT = julia --project=$(NAME)/julia/format_env -e 'using Pkg; Pkg.resolve(); Pkg.instantiate()' \
-    && julia --project=$(NAME)/julia/format_env -e
-
-juliaformat: .make.juliaformat  ## check format of Julia code with JuliaFormatter
-
-.make.juliaformat: $(JL_SOURCE_FILES) $(NAME)/julia/.JuliaFormatter.toml
-	@echo "juliaformat"
-	@if ! $(JULIA_FORMAT) 'using JuliaFormatter; exit(format("$(NAME)/julia"; overwrite = false) ? 0 : 1)'; \
-	then \
-	    echo 'Julia files are not formatted (run `make reformat` or `make juliaformatify`).'; \
-	    false; \
-	fi
-	touch $@
-
 # The files of somegraphsts which the package ships: its classic-script bundle, its PDF code, its subsetter code, its
 # export page, its npm package's manifest (which holds its version), the templates of a notebook's outputs, and the
 # plotly.js which its pages load. They come
-# from the somegraphsts commit whose schema SomeGraphs.jl writes the wire messages with. That commit is the second word
-# of the first line of SomeGraphs.jl's `vendored/SOURCE`. Use `make fetch_vendored SOMEGRAPHS_TS=<clone>
-# SOMEGRAPHS_JL=<clone>` to fetch from other clones. The test page of
+# from one somegraphsts commit, by default the `main` of the clone. Use `make fetch_vendored COMMIT=<commit>` to fetch
+# from another commit, and `SOMEGRAPHS_TS=<clone>` to fetch from another clone. The commit is the second word of the
+# first line of `vendored/SOURCE`. The test page of
 # the export page comes from the same commit, into tests/export. The test font beside it isn't in somegraphsts' git, so
 # it isn't fetched. The generated Python module of the schema comes from the same commit too, into the package. So do
 # the fixture sets of the tests, into tests/fixtures. So does the views file of the schema, which names the views that
 # the cases of the puts and copies write into.
 SOMEGRAPHS_TS ?= ../somegraphsts
-SOMEGRAPHS_JL ?= ../SomeGraphs.jl
+COMMIT ?= main
 VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js \
     package.json somegraphs.notebook_image.html somegraphs.notebook_page.html somegraphs.notebook_part.html \
     somegraphs.notebook_pdf.html somegraphs.small.html somegraphs.standalone.html
@@ -233,7 +217,7 @@ EXAMPLE_FILES = $(addprefix docs/examples/, $(addsuffix .rst, $(EXAMPLE_PAGES)))
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
-	COMMIT=$$(sed -n '1s/^[^ ]* //p' $(SOMEGRAPHS_JL)/vendored/SOURCE); \
+	COMMIT=$$(git -C $(SOMEGRAPHS_TS) rev-parse --short=8 "$(COMMIT)^{commit}"); \
 	for FILE in $(VENDORED_FILES); \
 	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/js/$$FILE" > $(NAME)/vendored/$$FILE; \
 	done; \
@@ -281,7 +265,7 @@ vendored: .make.vendored  ## check the vendored files are the ones recorded in $
 	fi
 	touch $@
 
-reformat: stripspaces isortify blackify juliaformatify  ## reformat code
+reformat: stripspaces isortify blackify  ## reformat code
 
 stripspaces:  # strip trailing spaces
 	@echo stripspaces
@@ -296,10 +280,7 @@ isortify:  ## sort imports with isort
 blackify:  ## reformat with black
 	black --line-length $(MAX_LINE_LENGTH) --target-version py311 $(NAME) tests browser_tests
 
-juliaformatify:  ## reformat Julia code with JuliaFormatter
-	$(JULIA_FORMAT) 'using JuliaFormatter; format("$(NAME)/julia")'
-
-smells: mypy pylint floss  ## check for code smells
+smells: mypy pylint  ## check for code smells
 
 pylint: .make.pylint  ## check code with pylint
 
@@ -316,23 +297,10 @@ mypy: .make.mypy  ## check code with mypy
 	mypy $(NAME) tests browser_tests
 	touch $@
 
-# Floss checks the Julia rules (from JuliaPackageTools) on the Julia package, loaded as Python loads it.
-JULIA_PACKAGE_TOOLS ?= ../JuliaPackageTools
-
-floss: .make.floss  ## check the Julia package with floss
-
-.make.floss: $(JL_SOURCE_FILES) $(JULIA_PACKAGE_TOOLS)/floss.jl $(JULIA_PACKAGE_TOOLS)/package_methods.jl \
-    $(JULIA_PACKAGE_TOOLS)/package_paths.jl
-	python -c 'import $(NAME); from juliacall import Main; Main.cd("$(NAME)/julia/SomeGraphsPy"); \
-	    Main.include("$(abspath $(JULIA_PACKAGE_TOOLS))/floss.jl")'
-	touch $@
-
 pytest: .make.pytest  ## run tests on the active Python with pytest
 
-# Julia runs a single thread here because juliacall segfaults at interpreter exit under pytest when Julia has several
-# threads. This is unrelated to the tests themselves, which all pass before the crash; see SG_PLAN.md for the analysis.
 .make.pytest: $(PY_SOURCE_FILES)
-	PYTHON_JULIACALL_THREADS=1 `which pytest` -vv -s --cov=$(NAME) --cov-report=html --cov-report=term \
+	`which pytest` -vv -s --cov=$(NAME) --cov-report=html --cov-report=term \
 	    --no-cov-on-fail --maxfail=1 tests
 	touch $@
 
