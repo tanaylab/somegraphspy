@@ -165,7 +165,7 @@ def test_every_graph_has_a_twin() -> None:
 
 def _julia_figure_json(julia_code: str) -> str:
     # The JSON text of the figure of the graph built by the Julia code, as ``GraphFigure.to_json`` writes it.
-    figure = from_json(str(_JULIA_TESTS.seval("graph_to_json(" + julia_code + ")")))
+    figure = from_json(str(_JULIA_TESTS.seval("figure_to_json(compile_graph(" + julia_code + "))")))
     figure.layout.template = "none"
     return figure.to_json()
 

@@ -30,7 +30,7 @@ from somegraphspy.julia_import import _to_julia
 from somegraphspy.julia_import import jl
 
 #: Names exported by the Julia package we wrap. Importing (rather than ``using``) it keeps these out of ``Main``.
-EXPORTED_NAMES = ("Graph", "PointsGraph", "graph_to_json", "points_graph", "save_graph", "validate")
+EXPORTED_NAMES = ("Graph", "PointsGraph", "compile_graph", "points_graph", "save_graph", "validate")
 
 
 def _configuration() -> JlObject:
