@@ -20,6 +20,7 @@ from .graph_drawings import _data_size
 from .graph_drawings import _render
 from .graph_drawings import _save
 from .graph_drawings import _show
+from .helper_bodies import HelperBodies
 from .pages import page_message
 from .somegraphs_schema import BandsConfiguration
 from .somegraphs_schema import BandsData
@@ -53,12 +54,13 @@ if TYPE_CHECKING:
 __all__ = ["GraphOperationsCode"]
 
 
-class GraphOperationsCode(SchemaSourcesBodies):
+class GraphOperationsCode(SchemaSourcesBodies, HelperBodies):
     """
     The code of the graph operations which the generated module of the schema writes by hand, and of the bodies of its
     functions (see its ``GraphOperations``). The bodies of the puts, gets, copies and visits are those of
-    :py:obj:`SchemaSourcesBodies`. A computed default which the caller leaves out arrives as ``...``, and gets its
-    default here.
+    :py:obj:`~somegraphspy.sources.SchemaSourcesBodies`, and those of the helpers are those of
+    :py:obj:`~somegraphspy.helper_bodies.HelperBodies`. A computed default which the caller leaves out arrives as
+    ``...``, and gets its default here.
     """
 
     def flip_axes(self, graph: Graph) -> Graph:

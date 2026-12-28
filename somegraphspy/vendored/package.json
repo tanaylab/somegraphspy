@@ -9,11 +9,18 @@
         ".": {
             "types": "./somegraphs.d.ts",
             "default": "./somegraphs.mjs"
+        },
+        "./schema_support": {
+            "types": "./schema_support.d.ts",
+            "default": "./schema_support.mjs"
         }
     },
     "files": [
         "somegraphs.mjs",
+        "somegraphs.shared.mjs",
         "somegraphs.d.ts",
+        "schema_support.mjs",
+        "schema_support.d.ts",
         "somegraphs.js",
         "somegraphs.iife.js",
         "somegraphs.pdf.js",

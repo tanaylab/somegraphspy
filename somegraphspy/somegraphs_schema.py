@@ -101,6 +101,7 @@ __all__ = [
     "FigureConfiguration",
     "FloatSize",
     "FontConfiguration",
+    "FunctionBodies",
     "Graph",
     "GraphOperations",
     "GraphSizes",
@@ -180,6 +181,7 @@ __all__ = [
     "SizesVectorFields",
     "Stacking",
     "SubGraphsConfiguration",
+    "TemplatePurpose",
     "TicksSource",
     "Tree",
     "TreeSource",
@@ -196,19 +198,31 @@ __all__ = [
     "VectorOnlyData",
     "VectorTitledData",
     "bars_graph",
+    "categorical_palette",
     "copy_annotations",
     "copy_arrangement",
     "copy_configuration",
     "copy_entities",
     "copy_side",
+    "default_draw_seconds_per_entry",
+    "default_figure_directory",
+    "default_figure_format",
     "distribution_graph",
     "distributions_graph",
+    "fill_template",
     "from_wire",
     "get_matrix_names_data",
     "get_vector_names_data",
     "heatmap_graph",
+    "is_relevant_field",
+    "is_specified_field",
     "line_graph",
     "lines_graph",
+    "log_hover_format",
+    "number_format",
+    "number_text",
+    "percent_format",
+    "percent_text",
     "points_graph",
     "put_arrangement_data",
     "put_entities_data",
@@ -220,8 +234,11 @@ __all__ = [
     "put_vector_names_data",
     "put_vector_order_data",
     "put_vector_tree_data",
+    "scientific_format",
+    "scientific_text",
     "series_bars_graph",
     "set_driver",
+    "set_figure_defaults",
     "set_graph_operations",
     "to_wire",
     "visit_configuration_sinks",
@@ -445,6 +462,31 @@ def _check_callable(value: Value, path: str) -> Value:
     if not callable(value):
         raise _type_error(path, "a callable", value)
     return value
+
+
+# Check the parameters of a template: a mapping whose keys are strings (the names). Filling the template checks the
+# values. The import is here since only a module with such a parameter imports ``Mapping`` at its top.
+def _check_template_parameters(value: Value, path: str) -> Value:
+    from collections.abc import Mapping as AnyMapping  # pylint: disable=import-outside-toplevel,reimported
+
+    if not isinstance(value, AnyMapping) or not all(isinstance(name, str) for name in value):
+        raise _type_error(path, "a mapping from names to values", value)
+    return value
+
+
+# Check a path: a ``str``, or an ``os.PathLike`` of a ``str``, which becomes that ``str``. The import is here since only
+# a module with such a parameter imports ``PathLike`` at its top.
+def _check_path(value: Any, path: str) -> str:
+    from os import PathLike as AnyPathLike  # pylint: disable=import-outside-toplevel,reimported
+    from os import fspath  # pylint: disable=import-outside-toplevel
+
+    if _is_str(value):
+        return cast(str, value)
+    if isinstance(value, AnyPathLike):
+        text = fspath(value)
+        if isinstance(text, str):
+            return text
+    raise _type_error(path, "a str or an os.PathLike of a str", value)
 
 
 def _check_instance(value_type: type[Value]) -> Callable[[Any, str], Value]:
@@ -1949,6 +1991,21 @@ class DrawingFormat(SchemaEnum):
     PdfFormat = "PdfFormat"
     HtmlFormat = "HtmlFormat"
     StandaloneHtmlFormat = "StandaloneHtmlFormat"
+
+
+class TemplatePurpose(SchemaEnum):
+    """
+    What the text which a template fills is for:
+
+      - ``FileNamePurpose`` is the base name of a file.
+      - ``TitlePurpose`` is a title.
+      - ``DescriptionPurpose`` is a description, in a sentence.
+    """
+
+    # pylint: disable=invalid-name
+    FileNamePurpose = "FileNamePurpose"
+    TitlePurpose = "TitlePurpose"
+    DescriptionPurpose = "DescriptionPurpose"
 
 
 class AbstractGraphConfiguration(SchemaStruct):
@@ -12402,65 +12459,12 @@ class MatrixNames(NamedTuple):
     """
 
 
-class GraphOperations(Protocol):
+class FunctionBodies(Protocol):
     """
-    The code of the package of the language which does the graph operations it writes by hand, and the bodies of the
-    functions. A function's front checks its arguments, and calls its body with all of them. A computed default which is
-    left out reaches the body as ``...``, and the body computes it.
+    The bodies of the functions, which the package of the language writes by hand. A function's front checks its
+    arguments, and calls its body with all of them. A computed default which is left out reaches the body as ``...``,
+    and the body computes it.
     """
-
-    def flip_axes(self, graph: Graph) -> Graph:
-        """The body of :py:meth:`Graph.flip_axes`."""
-
-    def flip_axes_in_place(self, graph: Graph) -> Graph:
-        """The body of :py:meth:`Graph.flip_axes_in_place`."""
-
-    def clone_sharing_data(self, graph: Graph) -> Graph:
-        """The body of :py:meth:`Graph.clone_sharing_data`."""
-
-    def validate(self, graph: Graph) -> None:
-        """The body of :py:meth:`Graph.validate`."""
-
-    def compile(self, graph: Graph, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType) -> GraphFigure:
-        """The body of :py:meth:`Graph.compile`."""
-
-    def render(
-        self, graph: Graph, *, format: DrawingFormat, size: MaybePixelSize | tuple[Any, ...] | EllipsisType
-    ) -> Drawing:
-        """The body of :py:meth:`Graph.render`."""
-
-    def show(
-        self,
-        graph: Graph,
-        *,
-        format: DrawingFormat | EllipsisType,
-        directory: str | PathLike[str] | None | EllipsisType,
-        base_path: str | PathLike[str] | EllipsisType,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
-    ) -> Drawing:
-        """The body of :py:meth:`Graph.show`."""
-
-    def save(
-        self,
-        graph: Graph,
-        *,
-        format: DrawingFormat | EllipsisType,
-        directory: str | PathLike[str] | None | EllipsisType,
-        base_path: str | PathLike[str] | EllipsisType,
-        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
-    ) -> None:
-        """The body of :py:meth:`Graph.save`."""
-
-    def data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
-        """The body of :py:meth:`HeatmapGraph.data_size`."""
-
-    def cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
-        """The body of :py:meth:`HeatmapGraph.cell_size`."""
-
-    def add_hovers(
-        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.ArrayLike, *, title: str | None
-    ) -> None:
-        """The body of :py:meth:`VectorEntitiesData.add_hovers` and :py:meth:`MatrixEntitiesData.add_hovers`."""
 
     def visit_data_sinks(self, visitor: Callable[[DataLeaf], None], sinks: Sinks) -> None:
         """The body of :py:func:`visit_data_sinks`."""
@@ -12540,6 +12544,121 @@ class GraphOperations(Protocol):
 
     def copy_side(self, *, destination: HeatmapSide, source: HeatmapSide, placement: SidePlacement) -> None:
         """The body of :py:func:`copy_side`."""
+
+    def number_text(self, value: float, *, digits: int | None, sigdigits: int | None, separated: bool) -> str:
+        """The body of :py:func:`number_text`."""
+
+    def percent_text(self, value: float, *, digits: int | None, sigdigits: int | None, separated: bool) -> str:
+        """The body of :py:func:`percent_text`."""
+
+    def scientific_text(self, value: float, *, digits: int, separated: bool) -> str:
+        """The body of :py:func:`scientific_text`."""
+
+    def number_format(self, *, digits: int | None, sigdigits: int | None, separated: bool) -> NumberFormat:
+        """The body of :py:func:`number_format`."""
+
+    def percent_format(self, *, digits: int | None, sigdigits: int | None, separated: bool) -> PercentFormat:
+        """The body of :py:func:`percent_format`."""
+
+    def scientific_format(self, *, digits: int, separated: bool) -> ScientificFormat:
+        """The body of :py:func:`scientific_format`."""
+
+    def log_hover_format(self, hover_format: HoverFormat, *, log_base: LogBase | None, percent: bool) -> HoverFormat:
+        """The body of :py:func:`log_hover_format`."""
+
+    def categorical_palette(
+        self, values: npt.NDArray[Any], *, palette: NumericPalette | EllipsisType, empty_color: str | None
+    ) -> ComputedCategoricalPalette:
+        """The body of :py:func:`categorical_palette`."""
+
+    def is_relevant_field(self, configuration: AbstractGraphConfiguration, *, path: str) -> bool:
+        """The body of :py:func:`is_relevant_field`."""
+
+    def is_specified_field(self, configuration: AbstractGraphConfiguration, *, path: str) -> bool:
+        """The body of :py:func:`is_specified_field`."""
+
+    def fill_template(
+        self, template: str, *, parameters: Mapping[str, Any], purpose: TemplatePurpose, axis: str | None
+    ) -> str:
+        """The body of :py:func:`fill_template`."""
+
+    def set_figure_defaults(
+        self,
+        *,
+        format: DrawingFormat | EllipsisType,
+        directory: str | None | EllipsisType,
+        draw_seconds_per_entry: float | EllipsisType,
+    ) -> None:
+        """The body of :py:func:`set_figure_defaults`."""
+
+    def default_figure_format(self) -> DrawingFormat:
+        """The body of :py:func:`default_figure_format`."""
+
+    def default_figure_directory(self) -> str | None:
+        """The body of :py:func:`default_figure_directory`."""
+
+    def default_draw_seconds_per_entry(self) -> float:
+        """The body of :py:func:`default_draw_seconds_per_entry`."""
+
+
+class GraphOperations(FunctionBodies, Protocol):
+    """
+    The code of the package of the language which does the graph operations it writes by hand, and the bodies of the
+    functions (see :py:obj:`FunctionBodies`).
+    """
+
+    def flip_axes(self, graph: Graph) -> Graph:
+        """The body of :py:meth:`Graph.flip_axes`."""
+
+    def flip_axes_in_place(self, graph: Graph) -> Graph:
+        """The body of :py:meth:`Graph.flip_axes_in_place`."""
+
+    def clone_sharing_data(self, graph: Graph) -> Graph:
+        """The body of :py:meth:`Graph.clone_sharing_data`."""
+
+    def validate(self, graph: Graph) -> None:
+        """The body of :py:meth:`Graph.validate`."""
+
+    def compile(self, graph: Graph, *, size: MaybePixelSize | tuple[Any, ...] | EllipsisType) -> GraphFigure:
+        """The body of :py:meth:`Graph.compile`."""
+
+    def render(
+        self, graph: Graph, *, format: DrawingFormat, size: MaybePixelSize | tuple[Any, ...] | EllipsisType
+    ) -> Drawing:
+        """The body of :py:meth:`Graph.render`."""
+
+    def show(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat | EllipsisType,
+        directory: str | PathLike[str] | None | EllipsisType,
+        base_path: str | PathLike[str] | EllipsisType,
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+    ) -> Drawing:
+        """The body of :py:meth:`Graph.show`."""
+
+    def save(
+        self,
+        graph: Graph,
+        *,
+        format: DrawingFormat | EllipsisType,
+        directory: str | PathLike[str] | None | EllipsisType,
+        base_path: str | PathLike[str] | EllipsisType,
+        size: MaybePixelSize | tuple[Any, ...] | EllipsisType,
+    ) -> None:
+        """The body of :py:meth:`Graph.save`."""
+
+    def data_size(self, graph: HeatmapGraph, *, cell_size: MaybeFloatSize | tuple[Any, ...]) -> MaybePixelSize:
+        """The body of :py:meth:`HeatmapGraph.data_size`."""
+
+    def cell_size(self, graph: HeatmapGraph, *, data_size: PixelSize | tuple[Any, ...]) -> FloatSize:
+        """The body of :py:meth:`HeatmapGraph.cell_size`."""
+
+    def add_hovers(
+        self, entities: VectorEntitiesData | MatrixEntitiesData, hovers: npt.ArrayLike, *, title: str | None
+    ) -> None:
+        """The body of :py:meth:`VectorEntitiesData.add_hovers` and :py:meth:`MatrixEntitiesData.add_hovers`."""
 
 
 # The code of the package of the language (see ``set_graph_operations``), or ``None`` before one is set.
@@ -12984,6 +13103,427 @@ def copy_side(*, destination: HeatmapSide, source: HeatmapSide, placement: SideP
         source=_check_instance(HeatmapSide)(source, "copy_side.source"),
         placement=_to_struct(placement, "copy_side.placement", SidePlacement),
     )
+
+
+def number_text(
+    value: float,
+    *,
+    digits: int | None | EllipsisType = ...,
+    sigdigits: int | None | EllipsisType = ...,
+    separated: bool | EllipsisType = ...,
+) -> str:
+    """
+    A value as text. Exactly one of ``digits`` and ``sigdigits`` must be given. With ``digits``, the text has a fixed
+    number of digits after the decimal point (e.g. ``0.01`` for ``0.012345`` with 2 digits). With ``sigdigits``, the
+    text has that many significant digits (e.g. ``0.0123`` for ``0.012345`` with 3 digits), so trailing zeros are kept
+    (e.g. ``25.0`` for ``25`` with 3 digits), and it never uses scientific notation (e.g. ``1230`` for ``1234`` with 3
+    digits). If ``separated``, the digits are grouped by 3, with a narrow no-break space, on both sides of the decimal
+    point (e.g. ``12 345.678 9``). A tie rounds away from zero, a value which rounds to zero has no sign, and a value
+    which isn't finite is ``NaN``, ``Inf`` or ``-Inf``. It refuses anything but exactly one of ``digits`` and
+    ``sigdigits``, or one which is too low.
+
+    ``value``: The value.
+
+    ``digits``: The number of digits after the decimal point, if fixed. The default is ``None``.
+
+    ``sigdigits``: The number of significant digits, if not fixed. The default is ``None``.
+
+    ``separated``: Whether to group the digits by 3. The default is ``True``.
+
+    Returns the text.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().number_text(
+        _check_scalar_float(value, "number_text.value"),
+        digits=(
+            None if isinstance(digits, EllipsisType) else _check_maybe(_check_scalar_int)(digits, "number_text.digits")
+        ),
+        sigdigits=(
+            None
+            if isinstance(sigdigits, EllipsisType)
+            else _check_maybe(_check_scalar_int)(sigdigits, "number_text.sigdigits")
+        ),
+        separated=True if isinstance(separated, EllipsisType) else _check_bool(separated, "number_text.separated"),
+    )
+
+
+def percent_text(
+    value: float,
+    *,
+    digits: int | None | EllipsisType = ...,
+    sigdigits: int | None | EllipsisType = ...,
+    separated: bool | EllipsisType = ...,
+) -> str:
+    """
+    A value (a fraction) as a percent: the ``number_text`` of the percent (100 times the value), with the same
+    ``digits`` or ``sigdigits``, followed by ``%`` (e.g. ``12.3%`` for ``0.123`` with 1 digit).
+
+    ``value``: The value, a fraction.
+
+    ``digits``: The number of digits of the percent after the decimal point, if fixed. The default is ``None``.
+
+    ``sigdigits``: The number of significant digits of the percent, if not fixed. The default is ``None``.
+
+    ``separated``: Whether to group the digits by 3. The default is ``True``.
+
+    Returns the text.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().percent_text(
+        _check_scalar_float(value, "percent_text.value"),
+        digits=(
+            None if isinstance(digits, EllipsisType) else _check_maybe(_check_scalar_int)(digits, "percent_text.digits")
+        ),
+        sigdigits=(
+            None
+            if isinstance(sigdigits, EllipsisType)
+            else _check_maybe(_check_scalar_int)(sigdigits, "percent_text.sigdigits")
+        ),
+        separated=True if isinstance(separated, EllipsisType) else _check_bool(separated, "percent_text.separated"),
+    )
+
+
+def scientific_text(value: float, *, digits: int, separated: bool | EllipsisType = ...) -> str:
+    """
+    A value as text in scientific notation: a mantissa with ``digits`` digits after the decimal point, then the exponent
+    (e.g. ``1.23e-4`` for ``0.000123`` with 2 digits). It refuses ``digits`` which isn't an integer of at least 0.
+
+    ``value``: The value.
+
+    ``digits``: The number of digits of the mantissa after the decimal point.
+
+    ``separated``: Whether to group the digits of the mantissa by 3. The default is ``True``.
+
+    Returns the text.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().scientific_text(
+        _check_scalar_float(value, "scientific_text.value"),
+        digits=_check_scalar_int(digits, "scientific_text.digits"),
+        separated=True if isinstance(separated, EllipsisType) else _check_bool(separated, "scientific_text.separated"),
+    )
+
+
+def number_format(
+    *,
+    digits: int | None | EllipsisType = ...,
+    sigdigits: int | None | EllipsisType = ...,
+    separated: bool | EllipsisType = ...,
+) -> NumberFormat:
+    """
+    A hover format showing each value as its ``number_text`` with these options. A fixed number of ``digits`` suits a
+    linear scale, and ``sigdigits`` suits a log scale. It refuses anything but exactly one of ``digits`` and
+    ``sigdigits``, or one which is too low.
+
+    ``digits``: The number of digits after the decimal point, if fixed. The default is ``None``.
+
+    ``sigdigits``: The number of significant digits, if not fixed. The default is ``None``.
+
+    ``separated``: Whether to group the digits by 3. The default is ``True``.
+
+    Returns the hover format.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().number_format(
+        digits=(
+            None
+            if isinstance(digits, EllipsisType)
+            else _check_maybe(_check_scalar_int)(digits, "number_format.digits")
+        ),
+        sigdigits=(
+            None
+            if isinstance(sigdigits, EllipsisType)
+            else _check_maybe(_check_scalar_int)(sigdigits, "number_format.sigdigits")
+        ),
+        separated=True if isinstance(separated, EllipsisType) else _check_bool(separated, "number_format.separated"),
+    )
+
+
+def percent_format(
+    *,
+    digits: int | None | EllipsisType = ...,
+    sigdigits: int | None | EllipsisType = ...,
+    separated: bool | EllipsisType = ...,
+) -> PercentFormat:
+    """
+    A hover format showing each value (a fraction) as its ``percent_text`` with these options. This matches an axis
+    whose ``scale.percent`` is set. It refuses anything but exactly one of ``digits`` and ``sigdigits``, or one which is
+    too low.
+
+    ``digits``: The number of digits of the percent after the decimal point, if fixed. The default is ``None``.
+
+    ``sigdigits``: The number of significant digits of the percent, if not fixed. The default is ``None``.
+
+    ``separated``: Whether to group the digits by 3. The default is ``True``.
+
+    Returns the hover format.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().percent_format(
+        digits=(
+            None
+            if isinstance(digits, EllipsisType)
+            else _check_maybe(_check_scalar_int)(digits, "percent_format.digits")
+        ),
+        sigdigits=(
+            None
+            if isinstance(sigdigits, EllipsisType)
+            else _check_maybe(_check_scalar_int)(sigdigits, "percent_format.sigdigits")
+        ),
+        separated=True if isinstance(separated, EllipsisType) else _check_bool(separated, "percent_format.separated"),
+    )
+
+
+def scientific_format(*, digits: int, separated: bool | EllipsisType = ...) -> ScientificFormat:
+    """
+    A hover format showing each value as its ``scientific_text`` with these options. It refuses ``digits`` which isn't
+    an integer of at least 0.
+
+    ``digits``: The number of digits of the mantissa after the decimal point.
+
+    ``separated``: Whether to group the digits of the mantissa by 3. The default is ``True``.
+
+    Returns the hover format.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().scientific_format(
+        digits=_check_scalar_int(digits, "scientific_format.digits"),
+        separated=(
+            True if isinstance(separated, EllipsisType) else _check_bool(separated, "scientific_format.separated")
+        ),
+    )
+
+
+def log_hover_format(
+    hover_format: HoverFormat, *, log_base: LogBase | None, percent: bool | EllipsisType = ...
+) -> HoverFormat:
+    """
+    A hover format showing each value by the ``hover_format``, followed by its exponent in the ``log_base``, marked as
+    the ticks of a ``Log2Base`` axis are (e.g. ``4.00 (<sub>2</sub>2.00)`` for 4, with a ``Log2Base``). This matches an
+    axis or a color scale with this ``log_base``. If ``percent``, the exponent is of the percent, as for an axis whose
+    ``scale.percent`` is set. The exponent has 2 digits after the decimal point. A value which isn't positive has no
+    exponent. Without a ``log_base``, this is just the ``hover_format``, so it may wrap any hover format. It refuses a
+    ``hover_format`` which has an exponent already, when there is a ``log_base``.
+
+    ``hover_format``: How to show the value itself.
+
+    ``log_base``: The base of the exponent, or ``None`` for none.
+
+    ``percent``: Whether the exponent is of the percent (100 times the value). The default is ``False``.
+
+    Returns the hover format.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().log_hover_format(
+        _check_union(HoverFormat, (), array_members=(), map_member=None, pairs_member=None)(
+            hover_format, "log_hover_format.hover_format"
+        ),
+        log_base=_check_maybe(_check_instance(LogBase))(log_base, "log_hover_format.log_base"),
+        percent=False if isinstance(percent, EllipsisType) else _check_bool(percent, "log_hover_format.percent"),
+    )
+
+
+def categorical_palette(
+    values: npt.ArrayLike,
+    *,
+    palette: NumericPalette | str | Sequence[tuple[Any, Any]] | EllipsisType = ...,
+    empty_color: str | None | EllipsisType = ...,
+) -> ComputedCategoricalPalette:
+    """
+    A categorical palette of some values, whose colors are taken from a color scale when the graph is drawn (see
+    :py:obj:`ComputedCategoricalPalette`). It is only checked then.
+
+    ``values``: The values, in any order, possibly repeated.
+
+    ``palette``: The color scale the colors are taken from. The default is the named palette ``HSV``.
+
+    ``empty_color``: The color of the empty value (``EMPTY_CATEGORY_COLOR``). If it is ``None``, the values can't
+    include the empty one. The default is ``"grey"``.
+
+    Returns the palette.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().categorical_palette(
+        _to_array(values, "categorical_palette.values", _STRINGS),
+        palette=(
+            palette
+            if isinstance(palette, EllipsisType)
+            else _check_union(
+                NumericPalette,
+                ((_is_str, NamedPalette, "name"),),
+                array_members=(),
+                map_member=None,
+                pairs_member=(ContinuousPalette, "values", "colors"),
+            )(palette, "categorical_palette.palette")
+        ),
+        empty_color=(
+            "grey"
+            if isinstance(empty_color, EllipsisType)
+            else _check_maybe_str(empty_color, "categorical_palette.empty_color")
+        ),
+    )
+
+
+def is_relevant_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
+    """
+    Whether the field at the ``path`` (e.g. ``"density_axis.ticks_font.size"``) of the configuration of a graph is
+    relevant: whether drawing the graph uses it, given the rest of the configuration. It refuses a ``path`` which isn't
+    of a field of the configuration.
+
+    ``configuration``: The configuration of a graph.
+
+    ``path``: The names of the fields leading to the field, joined by dots.
+
+    Returns whether the field is relevant.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().is_relevant_field(
+        _check_union(AbstractGraphConfiguration, (), array_members=(), map_member=None, pairs_member=None)(
+            configuration, "is_relevant_field.configuration"
+        ),
+        path=_check_str(path, "is_relevant_field.path"),
+    )
+
+
+def is_specified_field(configuration: AbstractGraphConfiguration, *, path: str) -> bool:
+    """
+    Whether the field at the ``path`` (e.g. ``"density_axis.ticks_font.size"``) of the configuration of a graph is
+    specified: whether it differs from the same field of the default configuration of the same kind of graph. It refuses
+    a ``path`` which isn't of a field of the configuration.
+
+    ``configuration``: The configuration of a graph.
+
+    ``path``: The names of the fields leading to the field, joined by dots.
+
+    Returns whether the field is specified.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().is_specified_field(
+        _check_union(AbstractGraphConfiguration, (), array_members=(), map_member=None, pairs_member=None)(
+            configuration, "is_specified_field.configuration"
+        ),
+        path=_check_str(path, "is_specified_field.path"),
+    )
+
+
+def fill_template(
+    template: str, *, parameters: Mapping[str, Any], purpose: TemplatePurpose, axis: str | None | EllipsisType = ...
+) -> str:
+    """
+    Fill a template with the values of its parameters, for a purpose. ``{name}`` puts in the value of the parameter
+    ``name``, and other text stays as it is. A list of names is named if it has up to 2, and counted otherwise. Its form
+    follows the ``purpose``: a file name gets ``of_A_B`` or ``of_3_types``, a title ``A, B`` or ``3 types``, and a
+    description ``of types A, B`` or ``of 3 types``. ``{name:file_name}``, ``{name:title}`` or ``{name:description}``
+    picks the form instead. A part is filled by its own template of the ``purpose``, with its own parameters. An
+    optional section ``[...]`` drops out if a list inside it is empty. A file name is made safe: each character other
+    than an ASCII letter, a digit, ``_``, ``.`` or ``-`` becomes ``_``, after ``.<axis>s`` is added if an ``axis`` is
+    given. It refuses a template whose syntax is wrong, or which names a parameter which isn't given.
+
+    ``template``: The template, such as ``{x_gene}_vs_{y_gene}``.
+
+    ``parameters``: The values of the parameters, by name.
+
+    ``purpose``: What the text is for.
+
+    ``axis``: The axis of the entries of the graph, for a file name only. The default is ``None``.
+
+    Returns the filled text.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().fill_template(
+        _check_str(template, "fill_template.template"),
+        parameters=_check_template_parameters(parameters, "fill_template.parameters"),
+        purpose=_check_instance(TemplatePurpose)(purpose, "fill_template.purpose"),
+        axis=None if isinstance(axis, EllipsisType) else _check_maybe_str(axis, "fill_template.axis"),
+    )
+
+
+def set_figure_defaults(
+    *,
+    format: DrawingFormat | EllipsisType = ...,
+    directory: str | PathLike[str] | None | EllipsisType = ...,
+    draw_seconds_per_entry: float | EllipsisType = ...,
+) -> None:
+    """
+    Set the defaults of a graph's save. A keyword which is left out keeps its current default. A page can't name a
+    directory, so there it refuses any directory.
+
+    ``format``: The default format of a save. The default is the current default (``default_figure_format()``).
+
+    ``directory``: The default directory of a save, or ``None`` for the current directory. The default is the current
+    default (``default_figure_directory()``).
+
+    ``draw_seconds_per_entry``: The seconds a drawing may take per entry of its data, before the driver gives up on it.
+    The default is the current default (``default_draw_seconds_per_entry()``).
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    _graph_operations().set_figure_defaults(
+        format=(
+            format
+            if isinstance(format, EllipsisType)
+            else _check_instance(DrawingFormat)(format, "set_figure_defaults.format")
+        ),
+        directory=(
+            directory
+            if isinstance(directory, EllipsisType)
+            else _check_maybe(_check_path)(directory, "set_figure_defaults.directory")
+        ),
+        draw_seconds_per_entry=(
+            draw_seconds_per_entry
+            if isinstance(draw_seconds_per_entry, EllipsisType)
+            else _check_scalar_float(draw_seconds_per_entry, "set_figure_defaults.draw_seconds_per_entry")
+        ),
+    )
+
+
+def default_figure_format() -> DrawingFormat:
+    """
+    The default format of a graph's save, which ``set_figure_defaults`` sets. Until it is set, the host decides it: in a
+    notebook, an HTML page (a standalone one with a build of somegraphsts between releases, whose version ends in
+    ``-dev``), and elsewhere (e.g. in a script or a page), a PNG.
+
+    Returns the default format.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().default_figure_format()
+
+
+def default_figure_directory() -> str | None:
+    """
+    The default directory of a graph's save, which ``set_figure_defaults`` sets. Until it is set, the host decides it:
+    in a notebook, ``None``, so showing a graph saves no file, and elsewhere (e.g. in a script), the current directory.
+    A page can't name a directory, so there it is always ``None``.
+
+    Returns the default directory.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().default_figure_directory()
+
+
+def default_draw_seconds_per_entry() -> float:
+    """
+    The seconds a drawing may take per entry of its data before the driver gives up on it, which ``set_figure_defaults``
+    sets.
+
+    Returns the seconds per entry.
+
+    Raises a ``ValueError`` if an argument is invalid, or as the body refuses it.
+    """
+    return _graph_operations().default_draw_seconds_per_entry()
 
 
 NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {

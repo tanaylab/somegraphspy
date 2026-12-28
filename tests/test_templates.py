@@ -12,10 +12,10 @@ from typing import Any
 import numpy as np
 import pytest
 
-from somegraphspy.templates import TemplateNames
-from somegraphspy.templates import TemplatePart
-from somegraphspy.templates import TemplatePurpose
-from somegraphspy.templates import fill_template
+from somegraphspy import TemplateNames
+from somegraphspy import TemplatePart
+from somegraphspy import TemplatePurpose
+from somegraphspy import fill_template
 
 # The cases of the template filler's fixture, one JSON file each.
 CASE_PATHS = sorted((Path(__file__).parent / "fixtures" / "template_filler").glob("*.json"))
@@ -78,11 +78,14 @@ def test_infinite_number() -> None:
 def test_fill_template_refuses_wrong_types() -> None:
     title = TemplatePurpose.TitlePurpose
     wrong_calls: list[tuple[dict[str, Any], str]] = [
-        ({"template": 5}, "^template: expected a str, got int: 5$"),
-        ({"parameters": [("gene", "A")]}, "^parameters: expected a mapping, got list: "),
-        ({"parameters": {1: "A"}}, "^parameters key: expected a str, got int: 1$"),
-        ({"purpose": "TitlePurpose"}, "^purpose: expected a TemplatePurpose, got str: 'TitlePurpose'$"),
-        ({"purpose": TemplatePurpose.FileNamePurpose, "axis": 5}, "^axis: expected a str, got int: 5$"),
+        ({"template": 5}, r"^fill_template\.template: expected a str, got int: 5$"),
+        (
+            {"parameters": [("gene", "A")]},
+            r"^fill_template\.parameters: expected a mapping from names to values, got list",
+        ),
+        ({"parameters": {1: "A"}}, r"^fill_template\.parameters: expected a mapping from names to values, got dict"),
+        ({"purpose": "TitlePurpose"}, r"^fill_template\.purpose: expected a TemplatePurpose, got str: 'TitlePurpose'$"),
+        ({"purpose": TemplatePurpose.FileNamePurpose, "axis": 5}, r"^fill_template\.axis: expected a str"),
     ]
     for wrong, message in wrong_calls:
         arguments: dict[str, Any] = {"template": GENE_TEMPLATE, "parameters": {"gene": "A"}, "purpose": title, **wrong}

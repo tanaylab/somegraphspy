@@ -5,7 +5,8 @@ number. A tie rounds away from zero (e.g. ``0.125`` to ``0.13`` with 2 digits). 
 ``1e+21``).
 
 This is the port of ``ts/src/render/number_texts.ts`` of somegraphsts. The helpers' fixture checks they write the same
-texts.
+texts. These are the bodies of the generated fronts (see ``helper_bodies``), which check the arguments' types, so they
+aren't exported. They check only what the fronts can't: which digits are given, and their least values.
 """
 
 import math
@@ -13,7 +14,7 @@ import re
 
 from . import somegraphs_schema as schema
 
-__all__ = ["number_text", "percent_text", "scientific_text"]
+__all__: list[str] = []
 
 # The groups of digits of the integer part of a number's text: each place which whole groups follow.
 _INTEGER_GROUPS = re.compile(f"(?<=[0-9])(?=(?:[0-9]{{{schema._DIGITS_PER_GROUP}}})+$)")
@@ -113,11 +114,10 @@ def _checked_number_digits(name: str, digits: int | None, sigdigits: int | None)
 
 
 def _checked_at_least(path: str, value: int, minimum: int) -> int:
-    # Check that a number of digits is an integer of at least the ``minimum``.
-    integer = schema._check_int(value, path)
-    if integer < minimum:
+    # Check that a number of digits (an integer, as the front checked) is at least the ``minimum``.
+    if value < minimum:
         raise ValueError(f"{path}: expected an integer of at least {minimum}, got: {value!r}")
-    return integer
+    return value
 
 
 def _special_text(value: float) -> str | None:

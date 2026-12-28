@@ -9,7 +9,6 @@ the usage page of somegraphsts).
 import math
 import re
 from dataclasses import dataclass
-from enum import Enum
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -19,8 +18,8 @@ from typing import Tuple
 
 import numpy.typing as npt
 
+from .somegraphs_schema import TemplatePurpose
 from .somegraphs_schema import _check_instance
-from .somegraphs_schema import _check_maybe
 from .somegraphs_schema import _check_sequence
 from .somegraphs_schema import _check_str
 from .somegraphs_schema import _type_error
@@ -28,24 +27,7 @@ from .somegraphs_schema import _type_error
 __all__ = [
     "TemplateNames",
     "TemplatePart",
-    "TemplatePurpose",
-    "fill_template",
 ]
-
-
-class TemplatePurpose(Enum):
-    """
-    What a filled template is for.
-
-    * ``FileNamePurpose`` fills the file name of a graph.
-    * ``TitlePurpose`` fills a title of a graph.
-    * ``DescriptionPurpose`` fills the description of a graph.
-    """
-
-    FileNamePurpose = "FileNamePurpose"
-    TitlePurpose = "TitlePurpose"
-    DescriptionPurpose = "DescriptionPurpose"
-
 
 # The name of each purpose, as the form of a placeholder writes it.
 _PURPOSE_NAMES = {
@@ -96,9 +78,9 @@ class TemplateNames:
 class TemplatePart:
     """
     A part with its own ``templates``, such as a gene selection or an entry filter. It has a template for each
-    :py:class:`TemplatePurpose`, and the values of their ``parameters``. ``templates`` maps members of
-    :py:class:`TemplatePurpose` to strings, and ``parameters`` maps strings to values. Anything else is a
-    ``ValueError``.
+    :py:class:`~somegraphspy.somegraphs_schema.TemplatePurpose`, and the values of their ``parameters``. ``templates``
+    maps members of :py:class:`~somegraphspy.somegraphs_schema.TemplatePurpose` to strings, and ``parameters`` maps
+    strings to values. Anything else is a ``ValueError``.
     """
 
     #: The template of each purpose.
@@ -117,13 +99,12 @@ def fill_template(
     *,
     parameters: Mapping[str, Any],
     purpose: TemplatePurpose,
-    axis: str | None = None,
+    axis: str | None,
 ) -> str:
     """
-    Fill a ``template`` with the values of its ``parameters``, for a ``purpose``. The ``axis`` of the entries of the
-    graph is given only for a file name. A template which can't be filled is a ``ValueError``, as is an argument of a
-    wrong type: a ``template`` or an ``axis`` which isn't a string, ``parameters`` which don't map strings to values,
-    or a ``purpose`` which isn't a member of :py:class:`TemplatePurpose`.
+    The body of the generated ``fill_template``, whose front checked the types of the arguments: fill a ``template``
+    with the values of its ``parameters``, for a ``purpose``. The ``axis`` of the entries of the graph is given only
+    for a file name. A template which can't be filled is a ``ValueError``, as is an ``axis`` for another purpose.
 
     * ``{name}`` puts in the value of the parameter ``name``. Other text stays as it is.
     * A value is a string, a number, a :py:class:`TemplateNames`, a :py:class:`TemplatePart`, or a list of parts. A
@@ -141,10 +122,6 @@ def fill_template(
     For example, take the parameter ``gene`` of ``Foxa2``, and the parameter ``types`` of the names ``T1``, ``T2`` and
     ``T3``, counted as ``types``. The title of the template ``{gene}[ in {types}]`` is then ``Foxa2 in 3 types``.
     """
-    _check_str(template, "template")
-    parameters = _checked_mapping(parameters, "parameters", _check_str, _any_item)
-    _check_purpose(purpose, "purpose")
-    _check_maybe(_check_str)(axis, "axis")
     if axis is not None and purpose != TemplatePurpose.FileNamePurpose:
         raise ValueError(_template_message(template, f"an axis for a {_PURPOSE_NAMES[purpose]}"))
     text = _filled_text(template, parameters, purpose)

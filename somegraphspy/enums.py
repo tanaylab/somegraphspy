@@ -17,6 +17,7 @@ from .somegraphs_schema import LineStyle
 from .somegraphs_schema import LogBase
 from .somegraphs_schema import OrderSource
 from .somegraphs_schema import Stacking
+from .somegraphs_schema import TemplatePurpose
 from .somegraphs_schema import TicksSource
 from .somegraphs_schema import TreeSource
 from .somegraphs_schema import ValuesOrientation
@@ -33,6 +34,7 @@ __all__ = [
     "LogBase",
     "OrderSource",
     "Stacking",
+    "TemplatePurpose",
     "TicksSource",
     "TreeSource",
     "ValuesOrientation",

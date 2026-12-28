@@ -346,10 +346,15 @@ def test_draw_seconds_per_entry() -> None:
     sg.set_figure_defaults(draw_seconds_per_entry=0)
     assert sg.default_draw_seconds_per_entry() == 0.0 and isinstance(sg.default_draw_seconds_per_entry(), float)
     sg.set_figure_defaults(draw_seconds_per_entry=0.5)
-    for wrong in (-0.1, float("nan"), "1", True, None):
+    for wrong in (-0.1, float("nan")):
         with pytest.raises(ValueError, match=f"^invalid draw_seconds_per_entry: {re.escape(repr(wrong))}\nis not at"):
-            sg.set_figure_defaults(draw_seconds_per_entry=wrong)  # type: ignore
-    with pytest.raises(ValueError, match="^format: expected a DrawingFormat"):
+            sg.set_figure_defaults(draw_seconds_per_entry=wrong)
+    for not_float, type_name in (("1", "str"), (True, "bool"), (None, "NoneType")):
+        with pytest.raises(
+            ValueError, match=f"^set_figure_defaults.draw_seconds_per_entry: expected a float, got {type_name}: "
+        ):
+            sg.set_figure_defaults(draw_seconds_per_entry=not_float)  # type: ignore
+    with pytest.raises(ValueError, match="^set_figure_defaults.format: expected a DrawingFormat"):
         sg.set_figure_defaults(format="svg", draw_seconds_per_entry=1.0)  # type: ignore
     with pytest.raises(ValueError, match="^invalid draw_seconds_per_entry"):
         sg.set_figure_defaults(format=sg.DrawingFormat.SvgFormat, draw_seconds_per_entry=-1.0)
@@ -361,7 +366,9 @@ def test_paths_are_checked(tmp_path: Path) -> None:
     A ``directory`` is a string, a path or ``None``, and a ``base_path`` a string or a path. Anything else is an error,
     also when nothing would be saved, and a refused default keeps every default as it is.
     """
-    with pytest.raises(ValueError, match="^directory: expected a str or a path, got int: 5$"):
+    with pytest.raises(
+        ValueError, match="^set_figure_defaults.directory: expected a str or an os.PathLike of a str, got int: 5$"
+    ):
         sg.set_figure_defaults(format=sg.DrawingFormat.SvgFormat, directory=5)  # type: ignore
     assert sg.default_figure_format() == sg.DrawingFormat.PngFormat and sg.default_figure_directory() == "."
     drawing = sg.Drawing(format=sg.DrawingFormat.SvgFormat, content="<svg/>", sizes=None, graph_kind="PointsGraph")
@@ -376,6 +383,18 @@ def test_paths_are_checked(tmp_path: Path) -> None:
     assert not list(tmp_path.iterdir())
     drawing.save(directory=tmp_path, base_path=Path("path"))
     assert (tmp_path / "path.svg").read_text(encoding="utf8") == "<svg/>"
+    with pytest.raises(ValueError, match="^set_figure_defaults.directory: expected a str or an os.PathLike of a str"):
+        sg.set_figure_defaults(directory=_BytesPath())  # type: ignore
+    assert sg.default_figure_directory() == "."
+    sg.set_figure_defaults(directory=tmp_path)
+    assert sg.default_figure_directory() == str(tmp_path)
+
+
+class _BytesPath:  # pylint: disable=too-few-public-methods
+    # An ``os.PathLike`` of bytes, which isn't a directory.
+
+    def __fspath__(self) -> bytes:
+        return b"figures"
 
 
 def test_draw_beat_allows_the_draw_rate() -> None:

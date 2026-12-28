@@ -66,15 +66,11 @@ def default_draw_seconds_per_entry() -> float:
     return _DRAW_SECONDS_PER_ENTRY
 
 
-def _set_draw_seconds_per_entry(draw_seconds_per_entry: Any) -> None:
-    # Set the ``draw_seconds_per_entry`` (see ``default_draw_seconds_per_entry``), if it is a number which is at least
-    # 0, else raise a ``ValueError``.
+def _set_draw_seconds_per_entry(draw_seconds_per_entry: float) -> None:
+    # Set the ``draw_seconds_per_entry`` (see ``default_draw_seconds_per_entry``), a float (as the front of
+    # ``set_figure_defaults`` checked), if it is at least 0, else raise a ``ValueError``.
     global _DRAW_SECONDS_PER_ENTRY  # pylint: disable=global-statement
-    if (
-        isinstance(draw_seconds_per_entry, bool)
-        or not isinstance(draw_seconds_per_entry, (int, float))
-        or not draw_seconds_per_entry >= 0
-    ):
+    if not draw_seconds_per_entry >= 0:
         raise ValueError(f"invalid draw_seconds_per_entry: {draw_seconds_per_entry!r}\nis not at least 0")
     _DRAW_SECONDS_PER_ENTRY = float(draw_seconds_per_entry)
 

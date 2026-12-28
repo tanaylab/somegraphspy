@@ -13,5 +13,6 @@ API
   sources
   enums
   export_driver
+  helper_bodies
   graph_operations
   pages

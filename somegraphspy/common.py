@@ -36,7 +36,6 @@ from plotly.offline import get_plotlyjs_version  # type: ignore
 
 from . import somegraphs_schema as schema
 from .export_driver import _set_draw_seconds_per_entry
-from .export_driver import default_draw_seconds_per_entry
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .number_texts import _checked_at_least
@@ -61,18 +60,10 @@ __all__ = [
     "NumbersVector",
     "StringsMatrix",
     "StringsVector",
-    "categorical_palette",
-    "default_draw_seconds_per_entry",
-    "default_figure_directory",
-    "default_figure_format",
-    "is_relevant_field",
-    "is_specified_field",
-    "log_hover_format",
-    "number_format",
-    "percent_format",
-    "scientific_format",
-    "set_figure_defaults",
 ]
+
+# The helpers here (``number_format`` to ``default_figure_directory``) are the bodies of the generated fronts (see
+# ``helper_bodies``), which check the arguments' types and are what ``somegraphspy`` exports.
 
 #: A vector of numbers.
 NumbersVector = np.ndarray | Sequence[float]
@@ -419,30 +410,21 @@ _IS_DEVELOPMENT_BUNDLE = json.loads((Path(__file__).parent / "vendored" / "packa
 
 # The default format and directory of a shown or saved graph, as set by ``set_figure_defaults`` (``DEFAULT`` until set).
 _FIGURE_FORMAT: DrawingFormat | DefaultValue = DEFAULT
-_FIGURE_DIRECTORY: str | Path | None | DefaultValue = DEFAULT
+_FIGURE_DIRECTORY: str | None | DefaultValue = DEFAULT
 
 
 def set_figure_defaults(
     *,
-    format: DrawingFormat | DefaultValue = DEFAULT,  # pylint: disable=redefined-builtin
-    directory: str | Path | None | DefaultValue = DEFAULT,
-    draw_seconds_per_entry: float | DefaultValue = DEFAULT,
+    format: DrawingFormat | DefaultValue,  # pylint: disable=redefined-builtin
+    directory: str | None | DefaultValue,
+    draw_seconds_per_entry: float | DefaultValue,
 ) -> None:
     """
-    Set the default ``format`` and the default ``directory`` of showing and saving a graph (see :py:meth:`Graph.show`
-    and :py:meth:`Graph.save`), and how long drawing a graph may take when rendering it (see
-    :py:func:`default_draw_seconds_per_entry`). A ``DEFAULT`` argument keeps that default as it is. Each getter gives
-    its default (see :py:func:`default_figure_format`, :py:func:`default_figure_directory` and
-    :py:func:`default_draw_seconds_per_entry`).
-
-    The ``format`` is a member of :py:obj:`DrawingFormat` (e.g. ``DrawingFormat.PngFormat``). Anything else, a string
-    included, is a ``ValueError``. The ``draw_seconds_per_entry`` is a number which is at least 0. Anything else is a
-    ``ValueError``. The ``directory`` is a string, an ``os.PathLike`` or ``None``. Anything else is a ``ValueError``. A
-    refused argument keeps every default as it is.
+    The body of the generated ``set_figure_defaults``, whose front checked the types of the arguments. A
+    ``draw_seconds_per_entry`` less than 0 is a ``ValueError``, which keeps every default as it is.
     """
     global _FIGURE_FORMAT, _FIGURE_DIRECTORY  # pylint: disable=global-statement
-    checked_format = _FIGURE_FORMAT if isinstance(format, DefaultValue) else _checked_format(format)
-    _check_given_path(directory, "directory")
+    checked_format = _FIGURE_FORMAT if isinstance(format, DefaultValue) else format
     if not isinstance(draw_seconds_per_entry, DefaultValue):
         _set_draw_seconds_per_entry(draw_seconds_per_entry)
     _FIGURE_FORMAT = checked_format
@@ -467,7 +449,7 @@ def default_figure_format() -> DrawingFormat:
     return DrawingFormat.HtmlFormat
 
 
-def default_figure_directory() -> str | Path | None:
+def default_figure_directory() -> str | None:
     """
     The default directory of showing and saving a graph (see :py:meth:`Graph.show` and :py:meth:`Graph.save`), as set
     by :py:func:`set_figure_defaults`. Until set, it is ``None`` in a notebook, so :py:meth:`Graph.show` saves no file
@@ -569,7 +551,8 @@ class Drawing:
     ) -> "Drawing":
         """
         Save the drawing to a file in the ``directory`` (see :py:meth:`save`) if it isn't ``None``, and return it. The
-        default ``directory`` is set by :py:func:`set_figure_defaults`. This displays nothing. A notebook displays a
+        default ``directory`` is set by :py:func:`~somegraphspy.somegraphs_schema.set_figure_defaults`. This displays
+        nothing. A notebook displays a
         drawing when it is the value of a cell, as the file would show it. So a ``show`` which isn't the last value of
         its cell displays nothing. To display several drawings in one cell, make its value a :py:obj:`Drawings`.
 
@@ -597,7 +580,8 @@ class Drawing:
     ) -> None:
         """
         Save the drawing to a file, and show nothing. The default ``directory`` is set by
-        :py:func:`set_figure_defaults`. If the ``directory`` is ``None``, the file is in the working directory.
+        :py:func:`~somegraphspy.somegraphs_schema.set_figure_defaults`. If the ``directory`` is ``None``, the file is
+        in the working directory.
 
         The file's path is the ``base_path``, plus the suffix of the format (``.png``, ``.svg``, ``.pdf``, ``.html`` or
         ``.standalone.html``). By default, the base path is the :py:attr:`graph_kind` in snake case, without ``Graph``
