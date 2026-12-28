@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.abspath('..'))
 extensions = [
     'sphinx.ext.autodoc',
     'sphinx.ext.autosectionlabel',
+    'sphinx.ext.doctest',
     'sphinx.ext.extlinks',
     'sphinx.ext.viewcode',
     'sphinx.ext.todo',
@@ -83,6 +84,13 @@ language = 'en'
 # List of patterns, relative to source directory, that match files and directories to ignore when looking for source
 # files. This patterns also effect to html_static_path and html_extra_path
 exclude_patterns = ['v0.2.0', 'Thumbs.db', '.DS_Store']
+# The examples of a graph kind, and their loader, are fragments which ``somegraphs_schema.rst`` includes, not pages.
+exclude_patterns += [
+    f'examples/{fragment}.rst'
+    for fragment in (
+        'points', 'line', 'lines', 'bars', 'series_bars', 'distribution', 'distributions', 'heatmap', 'loader'
+    )
+]
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'
@@ -94,6 +102,13 @@ pygments_style = 'sphinx'
 # Setting ``html_theme_path`` from ``sphinx_rtd_theme.get_html_theme_path`` is deprecated and warns,
 # and the theme is found without it.
 html_theme = 'sphinx_rtd_theme'
+
+# The files the example pages load from ``_static/``: plotly.js, the somegraphsts bundle, and its PDF and subsetter code,
+# which it loads from beside its own file.
+html_static_path = [
+    f'../somegraphspy/vendored/{file}'
+    for file in ('plotly.min.js', 'somegraphs.iife.js', 'somegraphs.pdf.js', 'somegraphs.subset.js')
+]
 
 
 # -- Options for HTMLHelp output ---------------------------------------

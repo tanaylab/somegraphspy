@@ -870,6 +870,71 @@ def _wire_value(
     return value
 
 
+def wire_contents(json: str, buffers: Sequence[bytes | bytearray | memoryview] = ()) -> dict[str, Any]:
+    """
+    The contents of the wire form of a value (see ``from_wire``): the parsed message ``{"version": ..., "value": ...}``
+    with no trace of how it was encoded. Each reference to a buffer is a list of the buffer's values (0-based, for
+    indices), a matrix is a list of its rows, and each number is a ``float`` with the value of a ``float32``. Two wire
+    forms of the same value have equal contents (by ``==``), though one may share a buffer between fields which hold
+    the same array where the other doesn't, keep a matrix in the other layout, or hold numbers of a wider dtype. The
+    examples of the manual check themselves by it. It isn't among the module's public names. Raises a ``ValueError`` if
+    the message isn't ``{version, buffers, value}``, or a buffer doesn't fit its description.
+    """
+    message = loads(json) if isinstance(json, str) else None
+    if (
+        not isinstance(message, dict)
+        or set(message) != {"version", "buffers", "value"}
+        or not isinstance(message["buffers"], list)
+    ):
+        raise _wire_error("value", "expected {version, buffers, value}")  # NOT F-STRING
+    reader = _WireReader(_read_descriptions(message["buffers"], len(buffers), "value"), buffers)
+    return {"version": message["version"], "value": _json_contents(message["value"], reader, "value")}
+
+
+# The contents of a parsed JSON value of a message (see ``wire_contents``).
+def _json_contents(json: Any, reader: _WireReader, path: str) -> Any:
+    if isinstance(json, dict):
+        if "$buffer" in json:
+            return _buffer_contents(json, reader, path)
+        return {key: _json_contents(value, reader, f"{path}.{key}") for key, value in json.items()}
+    if isinstance(json, list):
+        return [_json_contents(value, reader, _element_path(path, index)) for index, value in enumerate(json)]
+    return _element_contents(json)
+
+
+# The contents of a reference to a buffer: a list of its values (0-based, for indices of base 1), or of the rows of a
+# matrix.
+def _buffer_contents(json: dict[str, Any], reader: _WireReader, path: str) -> list[Any]:
+    for key in json:
+        if key not in ("$buffer", "base"):
+            raise _wire_error(f"{path}.{key}", "is not a field")
+    index = _read_int(json["$buffer"], reader, f"{path}.$buffer")
+    base = json.get("base", 0)
+    if isinstance(base, bool) or base not in (0, 1):
+        raise _wire_error(f"{path}.base", f"is not a base (0 or 1): {base}")
+    if index < 0 or index >= len(reader.buffers):
+        raise _wire_error(path, f"refers to the buffer {index}, but there are only {len(reader.buffers)}")
+    array = reader.arrays[index]
+    if array is None:
+        array = _decoded_buffer(reader.buffers[index], index, reader.descriptions[index], path)
+        reader.arrays[index] = array
+    if base == 1:
+        if array.dtype.kind not in "iu":
+            raise _wire_error(f"{path}.base", "is given for a buffer which isn't of integers")
+        array = array - 1
+    if array.dtype.kind in "fiu":
+        array = array.astype(np.float32)
+    return cast(list[Any], array.tolist())
+
+
+# The contents of a scalar of a message: a number as a ``float`` with the value of a ``float32``, and anything else as
+# it is.
+def _element_contents(value: Any) -> Any:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return np.float32(value).item()
+    return value
+
+
 # The driver which makes the calls of the SomeGraphs page (see ``set_driver``), or ``None`` before one is set.
 _DRIVER: Callable[[str, list[Any]], Any] | None = None
 

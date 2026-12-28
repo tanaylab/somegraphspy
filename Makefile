@@ -6,7 +6,7 @@ ALL_SOURCE_FILES = $(shell git ls-files)
 
 PY_SOURCE_FILES = $(filter %.py, $(ALL_SOURCE_FILES))
 
-RST_SOURCE_FILES = $(filter %.rst, $(ALL_SOURCE_FILES))
+RST_SOURCE_FILES = $(filter-out docs/examples/%, $(filter %.rst, $(ALL_SOURCE_FILES)))
 
 DOCS_SOURCE_FILES = $(filter-out docs/v0.2.0/%, $(filter docs/%, $(ALL_SOURCE_FILES)))
 
@@ -56,7 +56,7 @@ TODO = todo$()x
 
 pc: $(TODO) ci staged  ## check everything before commit
 
-ci: format vendored smells pytest docs dist  ## check everything in a CI server
+ci: format vendored smells pytest docs browser-tests dist  ## check everything in a CI server
 
 # In a full build, the check that everything is staged runs after the docs, which write files into the repository.
 # This lets the stages run in parallel (`make -j pc`). A stage run by itself is not affected.
@@ -81,10 +81,11 @@ REAL_SOURCE_FILES = \
     $(filter-out %.png, \
     $(filter-out %.svg, \
     $(filter-out docs/v0.2.0/%, \
+    $(filter-out docs/examples/%, \
     $(filter-out $(NAME)/vendored/%, \
     $(filter-out tests/export/%, \
     $(filter-out tests/fixtures/%, \
-    $(ALL_SOURCE_FILES)))))))
+    $(ALL_SOURCE_FILES))))))))
 
 .make.trailingspaces: $(REAL_SOURCE_FILES)
 	@echo "trailingspaces"
@@ -158,7 +159,7 @@ fstrings: .make.fstrings  ## check f-strings in Python code
 isort: .make.isort  ## check imports with isort
 
 .make.isort: $(PY_SOURCE_FILES)
-	isort --line-length $(MAX_LINE_LENGTH) --force-single-line-imports --check $(NAME) tests
+	isort --line-length $(MAX_LINE_LENGTH) --force-single-line-imports --check $(NAME) tests browser_tests
 	touch $@
 
 $(TODO): .make.$(TODO)  ## check there are no leftover TODO-X
@@ -176,13 +177,13 @@ $(TODO): .make.$(TODO)  ## check there are no leftover TODO-X
 black: .make.black  ## check format with black
 
 .make.black: $(PY_SOURCE_FILES)
-	black --line-length $(MAX_LINE_LENGTH) --target-version py311 --check $(NAME) tests
+	black --line-length $(MAX_LINE_LENGTH) --target-version py311 --check $(NAME) tests browser_tests
 	touch $@
 
 flake8: .make.flake8  ## check format with flake8
 
 .make.flake8: $(PY_SOURCE_FILES)
-	flake8 --max-line-length $(MAX_LINE_LENGTH) --ignore F401,E402,F403,W503,E704,E722 $(NAME) tests
+	flake8 --max-line-length $(MAX_LINE_LENGTH) --ignore F401,E402,F403,W503,E704,E722 $(NAME) tests browser_tests
 	touch $@
 
 JL_SOURCE_FILES = $(filter %.jl, $(ALL_SOURCE_FILES))
@@ -224,6 +225,11 @@ ENUMS_FILE = enums.py
 VIEWS_FILE = somegraphs.views.json
 FIXTURE_SETS = flips helpers notebook_outputs pages puts_and_copies template_filler wrapper_shape
 FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS))) tests/fixtures/$(VIEWS_FILE)
+# The manual's example pages: a fragment per graph kind (included after its builder in `somegraphs_schema.rst`), the
+# loader which draws them, and the pages of their own.
+EXAMPLE_PAGES = points line lines bars series_bars distribution distributions heatmap loader \
+    examples_common examples_colors_and_sizes examples_hovers_and_entities
+EXAMPLE_FILES = $(addprefix docs/examples/, $(addsuffix .rst, $(EXAMPLE_PAGES)))
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE
 	@set -e -o pipefail; \
@@ -236,6 +242,10 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	done; \
 	git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/python/$(SCHEMA_FILE)" > $(NAME)/$(SCHEMA_FILE); \
 	git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/python/$(ENUMS_SOURCE_FILE)" > $(NAME)/$(ENUMS_FILE); \
+	mkdir -p docs/examples; \
+	for PAGE in $(EXAMPLE_PAGES); \
+	do git -C $(SOMEGRAPHS_TS) show "$$COMMIT:dist/python/examples/$$PAGE.rst" > docs/examples/$$PAGE.rst; \
+	done; \
 	for SET in $(FIXTURE_SETS); \
 	do rm -rf tests/fixtures/$$SET; \
 	    mkdir -p tests/fixtures/$$SET; \
@@ -256,12 +266,13 @@ fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them 
 	fi; \
 	(echo "somegraphsts $$COMMIT"; sha256sum $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
 	    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(NAME)/$(ENUMS_FILE) \
-	    $(FIXTURE_FILES)) > $(NAME)/vendored/SOURCE
+	    $(FIXTURE_FILES) $(EXAMPLE_FILES)) > $(NAME)/vendored/SOURCE
 
 vendored: .make.vendored  ## check the vendored files are the ones recorded in $(NAME)/vendored/SOURCE
 
 .make.vendored: $(NAME)/vendored/SOURCE $(addprefix $(NAME)/vendored/, $(VENDORED_FILES) plotly.min.js) \
-    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(NAME)/$(ENUMS_FILE) $(FIXTURE_FILES)
+    $(addprefix tests/export/, $(EXPORT_TEST_FILES)) $(NAME)/$(SCHEMA_FILE) $(NAME)/$(ENUMS_FILE) $(FIXTURE_FILES) \
+    $(EXAMPLE_FILES)
 	@echo "vendored"
 	@if ! tail -n +2 $(NAME)/vendored/SOURCE | sha256sum --check --quiet; \
 	then \
@@ -275,15 +286,15 @@ reformat: stripspaces isortify blackify juliaformatify  ## reformat code
 stripspaces:  # strip trailing spaces
 	@echo stripspaces
 	@for FILE in $$(grep -l '\s$$' \
-	    $$(git ls-files | grep -v 'docs/v\|$(NAME)/vendored/\|tests/export/\|tests/fixtures/')); \
+	    $$(git ls-files | grep -v 'docs/v\|docs/examples/\|$(NAME)/vendored/\|tests/export/\|tests/fixtures/')); \
 	do sed -i -s 's/\s\s*$$//' $$FILE; \
 	done
 
 isortify:  ## sort imports with isort
-	isort --line-length $(MAX_LINE_LENGTH) --force-single-line-imports $(NAME) tests
+	isort --line-length $(MAX_LINE_LENGTH) --force-single-line-imports $(NAME) tests browser_tests
 
 blackify:  ## reformat with black
-	black --line-length $(MAX_LINE_LENGTH) --target-version py311 $(NAME) tests
+	black --line-length $(MAX_LINE_LENGTH) --target-version py311 $(NAME) tests browser_tests
 
 juliaformatify:  ## reformat Julia code with JuliaFormatter
 	$(JULIA_FORMAT) 'using JuliaFormatter; format("$(NAME)/julia")'
@@ -296,13 +307,13 @@ pylint: .make.pylint  ## check code with pylint
 	pylint --good-names=X \
 	    --disable=fixme,protected-access,wrong-import-position,no-name-in-module,too-many-arguments,too-many-locals \
 	    --disable=too-many-public-methods,too-few-public-methods,bare-except,line-too-long \
-	    $(NAME) tests
+	    $(NAME) tests browser_tests
 	touch $@
 
 mypy: .make.mypy  ## check code with mypy
 
 .make.mypy: $(PY_SOURCE_FILES)
-	mypy $(NAME) tests
+	mypy $(NAME) tests browser_tests
 	touch $@
 
 # Floss checks the Julia rules (from JuliaPackageTools) on the Julia package, loaded as Python loads it.
@@ -328,11 +339,19 @@ pytest: .make.pytest  ## run tests on the active Python with pytest
 .PHONY: docs
 docs: .make.docs  ## generate HTML documentation
 
-.make.docs: $(DOCS_SOURCE_FILES) $(PY_SOURCE_FILES) $(RST_SOURCE_FILES)
+.make.docs: $(DOCS_SOURCE_FILES) $(PY_SOURCE_FILES) $(RST_SOURCE_FILES) $(EXAMPLE_FILES)
 	$(MAKE) -C docs clean
 	$(MAKE) -C docs html
+	$(MAKE) -C docs doctest
 	sed -i 's/</\n</g' docs/v0.2.0/html/*.html
 	@echo "Results in docs/v0.2.0/html/index.html"
+	touch $@
+
+browser-tests: .make.browser-tests  ## check the built manual's example pages in a headless browser
+
+# These need Playwright's Chromium, and the system libraries it uses (see `browser_tests/test_manual_pages.py`).
+.make.browser-tests: .make.docs
+	`which pytest` -vv -s --maxfail=1 browser_tests
 	touch $@
 
 .PHONY: publish_docs
