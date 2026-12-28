@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+    The template of a small page, which shows one graph filling the window. It loads plotly.js and the classic-script
+    bundle from jsDelivr, each at an exact version, and only with the integrity which the build wrote (see
+    scripts/small_page.ts). It also holds the code of the error box, which the build writes from its source, as the
+    bundle's `show_error` uses it. Each placeholder is an HTML comment, which `graph_to_html` (and each other host)
+    replaces by its value (see the usage page).
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title><!--SOMEGRAPHS_TITLE--></title>
+        <style>
+            html,
+            body,
+            #somegraphs-graph {
+                height: 100%;
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <!--SOMEGRAPHS_NOTEBOOK_PART-->
+        <div id="somegraphs-graph"></div>
+        <script>
+            // If a script of the CDN doesn't load (offline, or its integrity differs), the page shows an error box
+            // instead of the graph, and logs each error.
+            function error_box(kind, path, message) {
+                const monospace = "ui-monospace, Menlo, Consolas, monospace";
+                const box = document.createElement("div");
+                box.className = "somegraphs-error";
+                box.setAttribute(
+                    "style",
+                    "box-sizing: border-box; max-width: 100%; max-height: 100%; overflow: auto; padding: 12px 16px; " +
+                        "border-left: 4px solid #d93025; color-scheme: light dark; background-color: Canvas; " +
+                        "color: CanvasText; font: 14px/1.4 system-ui, sans-serif; text-align: left; user-select: text;",
+                );
+                const title = document.createElement("div");
+                title.setAttribute("style", "font-size: 16px; font-weight: bold;");
+                title.textContent = "This graph can't be drawn";
+                const kind_line = document.createElement("div");
+                kind_line.textContent = kind;
+                box.append(title, kind_line);
+                if (path !== null) {
+                    const path_code = document.createElement("code");
+                    path_code.setAttribute("style", `font-family: ${monospace};`);
+                    path_code.textContent = path;
+                    const path_line = document.createElement("div");
+                    path_line.append("Field: ", path_code);
+                    box.append(path_line);
+                }
+                const message_block = document.createElement("pre");
+                message_block.setAttribute(
+                    "style",
+                    "margin: 8px 0 0; padding: 8px; overflow: auto; white-space: pre; border: 1px solid GrayText; " +
+                        `font: 13px/1.4 ${monospace};`,
+                );
+                message_block.textContent = message;
+                box.append(message_block);
+                return box;
+            }
+            let is_somegraphs_offline = false;
+            function show_somegraphs_offline(error) {
+                console.error(error);
+                if (!is_somegraphs_offline) {
+                    is_somegraphs_offline = true;
+                    const message =
+                        "This graph needs an internet connection; use the standalone HTML export instead.\n" +
+                        error.message;
+                    const box = error_box("A script of the page can't be loaded.", null, message);
+                    document.getElementById("somegraphs-graph").replaceChildren(box);
+                }
+            }
+        </script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"
+            integrity="sha384-2dY9TdhIWbG8s33TJPPNN2Yo8Bn2ix8Ju4MmH3wjMYGsISIpKhitUz5QB1NO15i4"
+            crossorigin="anonymous"
+            onerror="show_somegraphs_offline(new Error(`failed to load ${this.src}`))"
+        ></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/somegraphsts@0.1.0-dev/somegraphs.iife.js"
+            integrity="sha384-sPhV5Bsu/0MqbgQZN0O8r9V1Tas9cr/rnu4oreE/0h2AFTjtCHO1thm4ijM22dm/"
+            crossorigin="anonymous"
+            onerror="show_somegraphs_offline(new Error(`failed to load ${this.src}`))"
+        ></script>
+        <script type="application/json" id="somegraphs-base-path">
+            <!--SOMEGRAPHS_BASE_PATH-->
+        </script>
+        <script type="application/json" id="somegraphs-graph-message">
+            <!--SOMEGRAPHS_GRAPH-->
+        </script>
+        <script type="application/json" id="somegraphs-placement-message">
+            <!--SOMEGRAPHS_PLACEMENT-->
+        </script>
+        <script>
+            if (!is_somegraphs_offline) {
+                SomeGraphs.show_page();
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+    The template of a standalone page, which shows one graph filling the window, offline. Each placeholder is an HTML
+    comment, which `graph_to_html` (and each other host) replaces by its value (see the usage page). The scripts are
+    inline with no padding, so the bundle reads them as they are. The build writes the integrity of the bundle's file
+    (see scripts/standalone_page.ts), which the bundle can't hold.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title><!--SOMEGRAPHS_TITLE--></title>
+        <style>
+            html,
+            body,
+            #somegraphs-graph {
+                height: 100%;
+                margin: 0;
+            }
+        </style>
+        <!-- prettier-ignore -->
+        <script id="somegraphs-plotly"><!--SOMEGRAPHS_PLOTLY--></script>
+        <!-- prettier-ignore -->
+        <script data-integrity="sha384-sPhV5Bsu/0MqbgQZN0O8r9V1Tas9cr/rnu4oreE/0h2AFTjtCHO1thm4ijM22dm/"><!--SOMEGRAPHS_BUNDLE--></script>
+        <!-- prettier-ignore -->
+        <script id="somegraphs-pdf"><!--SOMEGRAPHS_PDF--></script>
+        <!-- prettier-ignore -->
+        <script id="somegraphs-subset"><!--SOMEGRAPHS_SUBSET--></script>
+    </head>
+    <body>
+        <!--SOMEGRAPHS_NOTEBOOK_PART-->
+        <div id="somegraphs-graph"></div>
+        <script type="application/json" id="somegraphs-fonts">
+            <!--SOMEGRAPHS_FONTS-->
+        </script>
+        <script type="application/json" id="somegraphs-base-path">
+            <!--SOMEGRAPHS_BASE_PATH-->
+        </script>
+        <script type="application/json" id="somegraphs-graph-message">
+            <!--SOMEGRAPHS_GRAPH-->
+        </script>
+        <script type="application/json" id="somegraphs-placement-message">
+            <!--SOMEGRAPHS_PLACEMENT-->
+        </script>
+        <script>
+            SomeGraphs.show_page();
+        </script>
+    </body>
+</html>

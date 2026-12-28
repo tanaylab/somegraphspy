@@ -37,7 +37,6 @@ from plotly.offline import get_plotlyjs_version  # type: ignore
 from . import somegraphs_schema as schema
 from .export_driver import _set_draw_seconds_per_entry
 from .export_driver import default_draw_seconds_per_entry
-from .julia_bridge import _python_struct
 from .julia_import import DEFAULT
 from .julia_import import DefaultValue
 from .number_texts import _checked_at_least
@@ -712,30 +711,6 @@ def _notebook_page_output(static_image: Drawing, notebook_page: str) -> str:
         ("<!--SOMEGRAPHS_PAGE-->", html.escape(notebook_page, quote=True)),
     ]
     return _filled_template(_NOTEBOOK_PAGE_TEMPLATE, replacements)
-
-
-def _drawing_from_julia(drawing: Any, drawing_format: DrawingFormat, graph_kind: str) -> Drawing:
-    # The drawing of a Julia ``drawing`` in the ``drawing_format``, of a graph of the ``graph_kind``. An HTML or a PDF
-    # drawing rendered in a notebook also holds the graph's PNG, and an HTML one its page for the notebook.
-    content: bytes | str
-    if drawing_format in (DrawingFormat.PngFormat, DrawingFormat.PdfFormat):
-        content = np.asarray(drawing.content, dtype=np.uint8).tobytes()
-    else:
-        content = str(drawing.content)
-    static_image = None
-    if drawing._notebook_png is not None:
-        static_image = _drawing_from_julia(drawing._notebook_png, DrawingFormat.PngFormat, graph_kind)
-    notebook_page = None
-    if drawing._notebook_page is not None:
-        notebook_page = str(drawing._notebook_page)
-    return Drawing(
-        format=drawing_format,
-        content=content,
-        sizes=None if drawing.sizes is None else _python_struct(drawing.sizes, GraphSizes),
-        graph_kind=graph_kind,
-        _static_image=static_image,
-        _notebook_page=notebook_page,
-    )
 
 
 @dataclass(frozen=True, init=False, eq=False)

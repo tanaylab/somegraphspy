@@ -215,7 +215,7 @@ SOMEGRAPHS_TS ?= ../somegraphsts
 SOMEGRAPHS_JL ?= ../SomeGraphs.jl
 VENDORED_FILES = somegraphs.iife.js somegraphs.pdf.js somegraphs.subset.js somegraphs.export.html somegraphs.export.js \
     package.json somegraphs.notebook_image.html somegraphs.notebook_page.html somegraphs.notebook_part.html \
-    somegraphs.notebook_pdf.html
+    somegraphs.notebook_pdf.html somegraphs.small.html somegraphs.standalone.html
 EXPORT_TEST_FILES = somegraphs.export_test.html somegraphs.export_test.js
 SCHEMA_FILE = somegraphs_schema.py
 # The generated enums module, vendored as $(NAME)/$(ENUMS_FILE).
