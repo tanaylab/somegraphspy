@@ -1,0 +1,11 @@
+{
+    "inputs": {
+        "drawings": []
+    },
+    "expected": {
+        "output": {
+            "mime_type": "text/html",
+            "text": ""
+        }
+    }
+}

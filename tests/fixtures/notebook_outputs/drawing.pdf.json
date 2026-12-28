@@ -1,0 +1,26 @@
+{
+    "inputs": {
+        "drawing": {
+            "format": "PdfFormat",
+            "content": "JVBERi0xLjcgYSBzdGFuZC1pbiBvZiBhIFBERg==",
+            "figure_size": {
+                "width": 700,
+                "height": 450
+            },
+            "notebook_png": {
+                "content": "iVBORw0KGgogYSBzdGFuZC1pbiBvZiBhIFBORw==",
+                "figure_size": {
+                    "width": 700,
+                    "height": 450
+                }
+            },
+            "notebook_page": null
+        }
+    },
+    "expected": {
+        "output": {
+            "mime_type": "text/html",
+            "text": "<!--\n    The template of a notebook output which shows a PDF drawing inside HTML: its PNG, and its PDF in an iframe. The\n    script frames a blob URL of the PDF's bytes, as a page shows a PDF drawing, and hides the PNG. So a notebook which\n    drops the script (e.g. an untrusted one) shows the PNG. The frame is larger than the figure, so it holds the\n    viewer's toolbar and margins. Each placeholder is an HTML comment, which a host replaces by its value (see the\n    usage page).\n-->\n<div>\n    <img src=\"data:image/png;base64,iVBORw0KGgogYSBzdGFuZC1pbiBvZiBhIFBORw==\" width=\"700\" height=\"450\" />\n    <iframe\n        style=\"\n            border: 0;\n            width: calc(700px + 100px);\n            height: calc(450px + 150px);\n        \"\n    ></iframe>\n    <script>\n        {\n            const frame = document.currentScript.previousElementSibling;\n            const bytes = Uint8Array.from(atob(\"JVBERi0xLjcgYSBzdGFuZC1pbiBvZiBhIFBERg==\"), (character) => character.charCodeAt(0));\n            frame.src = `${URL.createObjectURL(new Blob([bytes], { type: \"application/pdf\" }))}#zoom=100`;\n            frame.previousElementSibling.style.display = \"none\";\n        }\n    </script>\n</div>\n"
+        }
+    }
+}

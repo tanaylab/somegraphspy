@@ -1,0 +1,20 @@
+{
+    "inputs": {
+        "drawing": {
+            "format": "PngFormat",
+            "content": "iVBORw0KGgogYSBzdGFuZC1pbiBvZiBhIFBORw==",
+            "figure_size": {
+                "width": 700,
+                "height": 450
+            },
+            "notebook_png": null,
+            "notebook_page": null
+        }
+    },
+    "expected": {
+        "output": {
+            "mime_type": "image/png",
+            "text": "iVBORw0KGgogYSBzdGFuZC1pbiBvZiBhIFBORw=="
+        }
+    }
+}

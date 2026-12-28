@@ -222,7 +222,7 @@ SCHEMA_FILE = somegraphs_schema.py
 ENUMS_SOURCE_FILE = somegraphs_enums.py
 ENUMS_FILE = enums.py
 VIEWS_FILE = somegraphs.views.json
-FIXTURE_SETS = flips helpers pages puts_and_copies template_filler wrapper_shape
+FIXTURE_SETS = flips helpers notebook_outputs pages puts_and_copies template_filler wrapper_shape
 FIXTURE_FILES = $(addsuffix /*, $(addprefix tests/fixtures/, $(FIXTURE_SETS))) tests/fixtures/$(VIEWS_FILE)
 
 fetch_vendored:  ## fetch the files vendored from somegraphsts, and record them in $(NAME)/vendored/SOURCE

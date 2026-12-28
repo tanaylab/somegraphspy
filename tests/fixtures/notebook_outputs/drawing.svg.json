@@ -1,0 +1,20 @@
+{
+    "inputs": {
+        "drawing": {
+            "format": "SvgFormat",
+            "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"700\" height=\"450\"><g id=\"graph\"></g></svg>",
+            "figure_size": {
+                "width": 700,
+                "height": 450
+            },
+            "notebook_png": null,
+            "notebook_page": null
+        }
+    },
+    "expected": {
+        "output": {
+            "mime_type": "image/svg+xml",
+            "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"700\" height=\"450\"><g id=\"graph\"></g></svg>"
+        }
+    }
+}

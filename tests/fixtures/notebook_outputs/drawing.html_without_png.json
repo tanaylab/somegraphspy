@@ -1,0 +1,14 @@
+{
+    "inputs": {
+        "drawing": {
+            "format": "HtmlFormat",
+            "content": "<!doctype html>\n<html>\n<body>\n<p>the page of a file</p>\n</body>\n</html>\n",
+            "figure_size": null,
+            "notebook_png": null,
+            "notebook_page": null
+        }
+    },
+    "expected": {
+        "output": null
+    }
+}
