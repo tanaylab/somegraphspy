@@ -72,6 +72,7 @@ __all__ = [
     "ColorsConfiguration",
     "ColorsConfigurationFields",
     "ColorsVectorFields",
+    "CombinedCategoricalPalette",
     "ComputedCategoricalPalette",
     "ConfigurationContainer",
     "ConfigurationLeaf",
@@ -175,6 +176,7 @@ __all__ = [
     "SeriesData",
     "SeriesPartFields",
     "SidePlacement",
+    "SingleCategoricalPalette",
     "Sinks",
     "SizesConfiguration",
     "SizesConfigurationFields",
@@ -704,6 +706,17 @@ def _to_matrix(value: Any, path: str, elements: _Elements) -> npt.NDArray[Any]:
     if elements in (_NUMBERS, _NUMBERS_OR_STRINGS) and all(_are_int32s(row) for row in value):
         return np.asarray(rows, dtype=np.int32).reshape(len(rows), n_columns)
     return _default_array(rows, path, elements).reshape(len(rows), n_columns)
+
+
+# The numbers or the matrix of numbers of a value: a matrix (see ``_to_matrix``) if it is a 2-dimensional array (of
+# numpy or of another library), or a sequence whose first element is a sequence (a row), and otherwise numbers (see
+# ``_to_array``).
+def _to_numbers_or_number_matrix(value: Any, path: str) -> npt.NDArray[Any]:
+    if _is_array_like(value) or isinstance(value, np.ndarray):
+        is_matrix = np.ndim(value) == 2
+    else:
+        is_matrix = _is_sequence(value) and len(value) > 0 and _is_sequence(value[0])
+    return _to_matrix(value, path, _NUMBERS) if is_matrix else _to_array(value, path, _NUMBERS)
 
 
 # Whether every element of a sequence of numbers is an int which fits in an ``int32``. A sequence of them becomes an
@@ -2332,8 +2345,9 @@ class Graph(SchemaStruct):
 class Palette(SchemaStruct):
     """
     How to map colors data to colors (see :py:obj:`ColorsConfiguration`): :py:obj:`AutomaticColors`, a
-    :py:obj:`NumericPalette` (a :py:obj:`NamedPalette` or a :py:obj:`ContinuousPalette`), a :py:obj:`CategoricalPalette`
-    or a :py:obj:`ComputedCategoricalPalette`.
+    :py:obj:`NumericPalette` (a :py:obj:`NamedPalette` or a :py:obj:`ContinuousPalette`), a
+    :py:obj:`SingleCategoricalPalette` (a :py:obj:`CategoricalPalette` or a :py:obj:`ComputedCategoricalPalette`) or a
+    :py:obj:`CombinedCategoricalPalette`.
     """
 
     __slots__ = ()
@@ -2345,6 +2359,30 @@ class NumericPalette(Palette):
     """
 
     __slots__ = ()
+
+
+class SingleCategoricalPalette(Palette):
+    """
+    One categorical palette, which gives each of its categories a color: a :py:obj:`CategoricalPalette` or a
+    :py:obj:`ComputedCategoricalPalette`. It may be a palette by itself, or a part of a
+    :py:obj:`CombinedCategoricalPalette`.
+    """
+
+    __slots__ = ()
+
+    @property
+    @abstractmethod
+    def categories(self) -> npt.NDArray[Any]:
+        """
+        The categories, in the order of the legend.
+        """
+
+    @categories.setter
+    @abstractmethod
+    def categories(self, value: npt.ArrayLike) -> None:
+        """
+        The categories, in the order of the legend.
+        """
 
 
 class HoverFormat(SchemaStruct):
@@ -3553,6 +3591,61 @@ class BandsData(SchemaStruct):
         setattr(self, "high_offset", None if isinstance(high_offset, EllipsisType) else high_offset)
 
 
+class CombinedCategoricalPalette(Palette):
+    """
+    A categorical palette made of other palettes. It is drawn as the :py:obj:`CategoricalPalette` of the categories of
+    its ``palettes``, each as it is drawn, in order. A category of several of them takes the place and the color of the
+    last. For example, the palette of a type focused on one group of types may hold a palette which colors each other
+    group grey, then the palette of all the types (of which only the group's types are shown), so a type named as a
+    group is among the types, in its own color.
+    """
+
+    __slots__ = ("_palettes",)
+
+    __match_args__ = ("palettes",)
+
+    _CHECKS: ClassVar[dict[str, Callable[[Any, str], Any]]] = {}
+
+    _KIND = "CombinedCategoricalPalette"
+
+    _IS_ABSTRACT = False
+
+    _WIRE: ClassVar[tuple[tuple[str, _Writer, _Reader], ...]] = (
+        (
+            "palettes",
+            _write_sequence(_write_struct(SingleCategoricalPalette)),
+            _read_sequence(_read_union(SingleCategoricalPalette)),
+        ),
+    )
+
+    def __init__(self, *, palettes: Sequence[SingleCategoricalPalette | dict[Any, Any]]) -> None:
+        setattr(self, "palettes", palettes)
+
+    @property
+    def palettes(self) -> Sequence[SingleCategoricalPalette]:
+        """
+        The palettes (at least one), in order: a later one gives its place and its color to a category of an earlier
+        one.
+        """
+        return self._palettes
+
+    @palettes.setter
+    def palettes(self, value: Sequence[SingleCategoricalPalette | dict[Any, Any]]) -> None:
+        """
+        The palettes (at least one), in order: a later one gives its place and its color to a category of an earlier
+        one.
+        """
+        self._palettes = _check_sequence(
+            _check_union(
+                SingleCategoricalPalette,
+                (),
+                array_members=(),
+                map_member=(CategoricalPalette, "categories", "colors"),
+                pairs_member=None,
+            )
+        )(value, "CombinedCategoricalPalette.palettes")
+
+
 class AutomaticColors(Palette):
     """
     The ``palette`` of a :py:obj:`ColorsConfiguration` specifying that string color values are categories (rather than
@@ -3696,7 +3789,7 @@ class ContinuousPalette(NumericPalette):
         self._colors = _to_array(value, "ContinuousPalette.colors", _STRINGS)
 
 
-class CategoricalPalette(Palette):
+class CategoricalPalette(SingleCategoricalPalette):
     """
     A categorical palette, mapping string values (categories) to colors. An entity whose value is empty is drawn in the
     color of the empty category, so the palette needs one if a shown entity has the empty value. The legend lists the
@@ -3751,7 +3844,7 @@ class CategoricalPalette(Palette):
         self._colors = _to_array(value, "CategoricalPalette.colors", _STRINGS)
 
 
-class ComputedCategoricalPalette(Palette):
+class ComputedCategoricalPalette(SingleCategoricalPalette):
     """
     A categorical palette whose colors are taken from a color scale when the graph is drawn. Each of the (unique)
     non-empty categories, sorted by their UTF-16 code units, gets the color of the ``palette`` at ``index / n``, where
@@ -4122,6 +4215,12 @@ class ColorsConfiguration(SchemaStruct):
          - Any
          - Categorical (7)
        * - ``None``
+         - :py:obj:`CombinedCategoricalPalette`
+         - str[]
+         - Restricted(S)
+         - Any
+         - Categorical (7)
+       * - ``None``
          - :py:obj:`AutomaticColors`
          - str[]
          - Restricted(S)
@@ -4158,9 +4257,9 @@ class ColorsConfiguration(SchemaStruct):
     overall range of values must not be empty.
 
     **Categorical (7):** The colors data contains categories of the categorical palette (a
-    :py:obj:`ComputedCategoricalPalette` is first turned into its :py:obj:`CategoricalPalette`). Each value of a shown
-    entity must be a category of the palette. An entity whose value is empty is drawn in the color of the palette's
-    empty category. The legend has no entry for the empty value.
+    :py:obj:`ComputedCategoricalPalette` or a :py:obj:`CombinedCategoricalPalette` is first turned into its
+    :py:obj:`CategoricalPalette`). Each value of a shown entity must be a category of the palette. An entity whose value
+    is empty is drawn in the color of the palette's empty category. The legend has no entry for the empty value.
 
     **Automatic (8):** The colors data contains categories, whose colors are picked automatically (see
     :py:obj:`AutomaticColors`). An entity whose value is empty is drawn in the ``empty_color`` of the
@@ -11446,8 +11545,13 @@ _UNION_MEMBERS[Palette] = {
     "ContinuousPalette": ContinuousPalette,
     "CategoricalPalette": CategoricalPalette,
     "ComputedCategoricalPalette": ComputedCategoricalPalette,
+    "CombinedCategoricalPalette": CombinedCategoricalPalette,
 }
 _UNION_MEMBERS[NumericPalette] = {"NamedPalette": NamedPalette, "ContinuousPalette": ContinuousPalette}
+_UNION_MEMBERS[SingleCategoricalPalette] = {
+    "CategoricalPalette": CategoricalPalette,
+    "ComputedCategoricalPalette": ComputedCategoricalPalette,
+}
 _UNION_MEMBERS[HoverFormat] = {
     "NumberFormat": NumberFormat,
     "PercentFormat": PercentFormat,
