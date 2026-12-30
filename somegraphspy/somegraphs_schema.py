@@ -2263,11 +2263,11 @@ class Graph(SchemaStruct):
         ``save`` make. Elsewhere, the graph is rendered in the format at the size (as ``render`` does), the drawing is
         saved in the directory if it isn't ``None`` (as ``save`` does), and it is shown (in a notebook, below the cell).
 
-        ``format``: The format of the drawing. The default is the one ``set_figure_defaults`` sets
+        ``format``: The format of the drawing. The default is the one :py:func:`set_figure_defaults` sets
         (``default_figure_format()``).
 
         ``directory``: The directory to save the drawing in, or ``None`` to save none. The default is the one
-        ``set_figure_defaults`` sets (``default_figure_directory()``).
+        :py:func:`set_figure_defaults` sets (``default_figure_directory()``).
 
         ``base_path``: The name of the drawing's file, without the suffix of its format (e.g. ``.png``), and of the
         files of its download button. It doesn't end with the suffix of a format. The default is the graph kind's (e.g.
@@ -2306,11 +2306,11 @@ class Graph(SchemaStruct):
         Render a graph as a drawing (as ``render`` does), then save the drawing to its file. A page downloads the file
         instead, so there a directory is refused, and so is a base path with a directory part.
 
-        ``format``: The format of the drawing. The default is the one ``set_figure_defaults`` sets
+        ``format``: The format of the drawing. The default is the one :py:func:`set_figure_defaults` sets
         (``default_figure_format()``).
 
         ``directory``: The directory of the file, or ``None`` for the current directory. The default is the one
-        ``set_figure_defaults`` sets (``default_figure_directory()``).
+        :py:func:`set_figure_defaults` sets (``default_figure_directory()``).
 
         ``base_path``: The name of the file, without the suffix of its format (e.g. ``.png``). It doesn't end with the
         suffix of a format. The default is the graph kind's (e.g. ``heatmap``).
@@ -3134,7 +3134,7 @@ class ScaleConfiguration(SchemaStruct):
         setattr(self, "maximum", None if isinstance(maximum, EllipsisType) else maximum)
         setattr(self, "include_hidden", True if isinstance(include_hidden, EllipsisType) else include_hidden)
         setattr(self, "log_base", None if isinstance(log_base, EllipsisType) else log_base)
-        setattr(self, "log_regularization", 0 if isinstance(log_regularization, EllipsisType) else log_regularization)
+        setattr(self, "log_regularization", 0.0 if isinstance(log_regularization, EllipsisType) else log_regularization)
         setattr(self, "percent", False if isinstance(percent, EllipsisType) else percent)
         setattr(self, "ticks_digits", None if isinstance(ticks_digits, EllipsisType) else ticks_digits)
 
@@ -4119,8 +4119,8 @@ class SizesConfiguration(SchemaStruct):
     ) -> None:
         setattr(self, "fixed", None if isinstance(fixed, EllipsisType) else fixed)
         setattr(self, "scale", ScaleConfiguration() if isinstance(scale, EllipsisType) else scale)
-        setattr(self, "smallest", 6 if isinstance(smallest, EllipsisType) else smallest)
-        setattr(self, "span", 12 if isinstance(span, EllipsisType) else span)
+        setattr(self, "smallest", 6.0 if isinstance(smallest, EllipsisType) else smallest)
+        setattr(self, "span", 12.0 if isinstance(span, EllipsisType) else span)
         setattr(self, "legend", LegendConfiguration() if isinstance(legend, EllipsisType) else legend)
         setattr(self, "title", None if isinstance(title, EllipsisType) else title)
 
@@ -5518,7 +5518,7 @@ class ScattersConfiguration(SchemaStruct):
     ) -> None:
         setattr(self, "colors", ColorsConfiguration() if isinstance(colors, EllipsisType) else colors)
         setattr(self, "sizes", SizesConfiguration() if isinstance(sizes, EllipsisType) else sizes)
-        setattr(self, "outline_width", 1 if isinstance(outline_width, EllipsisType) else outline_width)
+        setattr(self, "outline_width", 1.0 if isinstance(outline_width, EllipsisType) else outline_width)
         setattr(self, "outline_color", "white" if isinstance(outline_color, EllipsisType) else outline_color)
 
     @property
@@ -5611,7 +5611,7 @@ class LabelsConfiguration(SchemaStruct):
         setattr(self, "color", "black" if isinstance(color, EllipsisType) else color)
         setattr(self, "background_color", None if isinstance(background_color, EllipsisType) else background_color)
         setattr(self, "border", LineConfiguration(style=None) if isinstance(border, EllipsisType) else border)
-        setattr(self, "line", LineConfiguration(width=1, color="grey") if isinstance(line, EllipsisType) else line)
+        setattr(self, "line", LineConfiguration(width=1.0, color="grey") if isinstance(line, EllipsisType) else line)
 
     @property
     def font(self) -> FontConfiguration:
@@ -5827,7 +5827,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
             self,
             "borders",
             (
-                ScattersConfiguration(sizes=SizesConfiguration(smallest=2, span=8))
+                ScattersConfiguration(sizes=SizesConfiguration(smallest=2.0, span=8.0))
                 if isinstance(borders, EllipsisType)
                 else borders
             ),
@@ -5836,7 +5836,7 @@ class PointsGraphConfiguration(AbstractGraphConfiguration):
             self,
             "edges",
             (
-                ScattersConfiguration(sizes=SizesConfiguration(smallest=2, span=8))
+                ScattersConfiguration(sizes=SizesConfiguration(smallest=2.0, span=8.0))
                 if isinstance(edges, EllipsisType)
                 else edges
             ),
@@ -12607,8 +12607,8 @@ DataContainer: TypeAlias = (
     VectorFields[VectorConfigurationFields] | MatrixFields | VectorDataFields | MatrixDataFields | HeatmapSide
 )
 """
-Anything which may hold graph data: a view, the data half of one, or a side of a heatmap. ``visit_data_sinks`` reaches
-the ``DataLeaf`` objects inside.
+Anything which may hold graph data: a view, the data half of one, or a side of a heatmap. :py:func:`visit_data_sinks`
+reaches the ``DataLeaf`` objects inside.
 """
 
 
@@ -12621,8 +12621,8 @@ ConfigurationContainer: TypeAlias = (
     | MatrixConfigurationFields
 )
 """
-Anything which may hold graph configuration: a view, or the configuration half of one. ``visit_configuration_sinks``
-reaches the ``ConfigurationLeaf`` objects inside.
+Anything which may hold graph configuration: a view, or the configuration half of one.
+:py:func:`visit_configuration_sinks` reaches the ``ConfigurationLeaf`` objects inside.
 """
 
 
@@ -12928,8 +12928,8 @@ def visit_data_sinks(visitor: Callable[[DataLeaf], None], sinks: Sinks) -> None:
 
 def visit_configuration_sinks(visitor: Callable[[ConfigurationLeaf], None], sinks: Sinks) -> None:
     """
-    Call a visitor on each configuration leaf which the sinks reach, once (see ``visit_data_sinks``). It refuses a sink
-    which isn't an ``AnySink``.
+    Call a visitor on each configuration leaf which the sinks reach, once (see :py:func:`visit_data_sinks`). It refuses
+    a sink which isn't an ``AnySink``.
 
     ``visitor``: The function to call on each leaf.
 
@@ -12945,8 +12945,8 @@ def visit_graph_parts(visitor: Callable[[Any], None], target: Sinks | Graph) -> 
     Call a visitor on every struct which the target reaches: a whole graph, or some sinks. Each is visited once, however
     many reach it, before the structs it holds. A view, and a half of one, are visited too. The walk doesn't go into a
     leaf, the struct of a role (such as an :py:obj:`AxisConfiguration`), which the visitor handles whole. A put uses
-    ``visit_data_sinks`` or ``visit_configuration_sinks`` instead. These call the visitor only on the leaves of their
-    half. It refuses a target which isn't a graph or ``Sinks``.
+    :py:func:`visit_data_sinks` or :py:func:`visit_configuration_sinks` instead. These call the visitor only on the
+    leaves of their half. It refuses a target which isn't a graph or ``Sinks``.
 
     ``visitor``: The function to call on each struct.
 
@@ -13038,9 +13038,9 @@ def put_vector_names_data(sinks: VectorDataSinks, name_per_entry: npt.ArrayLike)
 
 def get_vector_names_data(sinks: VectorDataSinks) -> npt.NDArray[Any] | None:
     """
-    The names of the entities of the sinks, as ``put_vector_names_data`` gave them. This lets a fill get the data of the
-    entities which were already named, without being told again which entries they are. Entities with no names don't
-    count. It refuses sinks which reach entities with different names.
+    The names of the entities of the sinks, as :py:func:`put_vector_names_data` gave them. This lets a fill get the data
+    of the entities which were already named, without being told again which entries they are. Entities with no names
+    don't count. It refuses sinks which reach entities with different names.
 
     ``sinks``: The sinks.
 
@@ -13109,9 +13109,10 @@ def put_matrix_data(
 ) -> None:
     """
     Put a value per entry of a matrix into the sinks: as the values of the entries, with the ``title``, and as a hover
-    line of the cells. The twin of ``put_vector_data``. The entities of the rows and of the columns aren't written. Each
-    of them is sized by one side, so they are named by ``put_matrix_names_data``. It refuses a sink of a vector, which
-    has no place for a value per entry of a matrix, and cells which already have hover lines of another size.
+    line of the cells. The twin of :py:func:`put_vector_data`. The entities of the rows and of the columns aren't
+    written. Each of them is sized by one side, so they are named by :py:func:`put_matrix_names_data`. It refuses a sink
+    of a vector, which has no place for a value per entry of a matrix, and cells which already have hover lines of
+    another size.
 
     ``sinks``: The sinks.
 
@@ -13155,10 +13156,11 @@ def put_matrix_names_data(
     sinks: MatrixDataSinks, *, name_per_row: npt.ArrayLike, name_per_column: npt.ArrayLike
 ) -> None:
     """
-    Name the rows and the columns of the matrix sinks. The twin of ``put_vector_names_data``, with the same check of the
-    names the entities already have. The rows and the columns are named together. A matrix is walked into its entries
-    only, so this is what reaches the entities of its sides. A configuration has no rows or columns, so it is ignored.
-    It refuses a sink of a vector, which has no rows or columns, and rows or columns which already have other names.
+    Name the rows and the columns of the matrix sinks. The twin of :py:func:`put_vector_names_data`, with the same check
+    of the names the entities already have. The rows and the columns are named together. A matrix is walked into its
+    entries only, so this is what reaches the entities of its sides. A configuration has no rows or columns, so it is
+    ignored. It refuses a sink of a vector, which has no rows or columns, and rows or columns which already have other
+    names.
 
     ``sinks``: The sinks.
 
@@ -13177,9 +13179,9 @@ def put_matrix_names_data(
 
 def get_matrix_names_data(sinks: MatrixDataSinks) -> MatrixNames:
     """
-    The names of the rows and of the columns of the matrix sinks, as ``put_matrix_names_data`` gave them. The twin of
-    ``get_vector_names_data``. It refuses a sink of a vector, which has no rows or columns, and sinks which reach rows,
-    or columns, with different names.
+    The names of the rows and of the columns of the matrix sinks, as :py:func:`put_matrix_names_data` gave them. The
+    twin of :py:func:`get_vector_names_data`. It refuses a sink of a vector, which has no rows or columns, and sinks
+    which reach rows, or columns, with different names.
 
     ``sinks``: The sinks.
 
@@ -13247,8 +13249,8 @@ def put_placement(target: HeatmapSide, placement: SidePlacement | tuple[Any, ...
 def copy_entities(*, destination: VectorDataSinks, source: HeatmapSide) -> None:
     """
     Copy the entities of a side of a heatmap into the entities of the sinks: its names, hover lines, mask and order.
-    This is ``put_entities_data`` of the entities of the ``source``. It refuses a sink of a matrix, which has no place
-    for a value per entity.
+    This is :py:func:`put_entities_data` of the entities of the ``source``. It refuses a sink of a matrix, which has no
+    place for a value per entity.
 
     ``destination``: The sinks to copy into.
 
@@ -13264,8 +13266,9 @@ def copy_entities(*, destination: VectorDataSinks, source: HeatmapSide) -> None:
 def copy_arrangement(*, destination: VectorDataSinks, source: HeatmapSide) -> None:
     """
     Copy the arrangement of a side of a heatmap into the arrangement of the sinks (of the sides of a heatmap among
-    them): its tree, groups, subgroups, ``order_by`` values and ``arrange_by`` matrix. This is ``put_arrangement_data``
-    of the arrangement of the ``source``. It refuses a sink of a matrix, which has no place for a value per entity.
+    them): its tree, groups, subgroups, ``order_by`` values and ``arrange_by`` matrix. This is
+    :py:func:`put_arrangement_data` of the arrangement of the ``source``. It refuses a sink of a matrix, which has no
+    place for a value per entity.
 
     ``destination``: The sinks to copy into.
 
@@ -13315,7 +13318,7 @@ def copy_configuration(*, destination: HeatmapSide, source: HeatmapSide) -> None
 def copy_side(*, destination: HeatmapSide, source: HeatmapSide, placement: SidePlacement | tuple[Any, ...]) -> None:
     """
     Copy everything about a side of a heatmap into another side: its entities, arrangement, annotations and
-    configuration, then its placement (``put_placement``). The ``destination`` is then laid out exactly as the
+    configuration, then its placement (:py:func:`put_placement`). The ``destination`` is then laid out exactly as the
     ``source``, even when the data of their graphs differ. The ``placement`` is the source's, as it was before the copy.
     When both sides are in one graph, the copy changes the source's graph too, so take its placement first.
 
@@ -13385,7 +13388,7 @@ def percent_text(
     separated: bool | EllipsisType = ...,
 ) -> str:
     """
-    A value (a fraction) as a percent: the ``number_text`` of the percent (100 times the value), with the same
+    A value (a fraction) as a percent: the :py:func:`number_text` of the percent (100 times the value), with the same
     ``digits`` or ``sigdigits``, followed by ``%`` (e.g. ``12.3%`` for ``0.123`` with 1 digit).
 
     ``value``: The value, a fraction.
@@ -13443,8 +13446,8 @@ def number_format(
     separated: bool | EllipsisType = ...,
 ) -> NumberFormat:
     """
-    A hover format showing each value as its ``number_text`` with these options. A fixed number of ``digits`` suits a
-    linear scale, and ``sigdigits`` suits a log scale. It refuses anything but exactly one of ``digits`` and
+    A hover format showing each value as its :py:func:`number_text` with these options. A fixed number of ``digits``
+    suits a linear scale, and ``sigdigits`` suits a log scale. It refuses anything but exactly one of ``digits`` and
     ``sigdigits``, or one which is too low.
 
     ``digits``: The number of digits after the decimal point, if fixed. The default is ``None``.
@@ -13479,9 +13482,9 @@ def percent_format(
     separated: bool | EllipsisType = ...,
 ) -> PercentFormat:
     """
-    A hover format showing each value (a fraction) as its ``percent_text`` with these options. This matches an axis
-    whose ``scale.percent`` is set. It refuses anything but exactly one of ``digits`` and ``sigdigits``, or one which is
-    too low.
+    A hover format showing each value (a fraction) as its :py:func:`percent_text` with these options. This matches an
+    axis whose ``scale.percent`` is set. It refuses anything but exactly one of ``digits`` and ``sigdigits``, or one
+    which is too low.
 
     ``digits``: The number of digits of the percent after the decimal point, if fixed. The default is ``None``.
 
@@ -13510,8 +13513,8 @@ def percent_format(
 
 def scientific_format(*, digits: int, separated: bool | EllipsisType = ...) -> ScientificFormat:
     """
-    A hover format showing each value as its ``scientific_text`` with these options. It refuses ``digits`` which isn't
-    an integer of at least 0.
+    A hover format showing each value as its :py:func:`scientific_text` with these options. It refuses ``digits`` which
+    isn't an integer of at least 0.
 
     ``digits``: The number of digits of the mantissa after the decimal point.
 
@@ -13719,9 +13722,9 @@ def set_figure_defaults(
 
 def default_figure_format() -> DrawingFormat:
     """
-    The default format of a graph's save, which ``set_figure_defaults`` sets. Until it is set, the host decides it: in a
-    notebook, an HTML page (a standalone one with a build of somegraphsts between releases, whose version ends in
-    ``-dev``), and elsewhere (e.g. in a script or a page), a PNG.
+    The default format of a graph's save, which :py:func:`set_figure_defaults` sets. Until it is set, the host decides
+    it: in a notebook, an HTML page (a standalone one with a build of somegraphsts between releases, whose version ends
+    in ``-dev``), and elsewhere (e.g. in a script or a page), a PNG.
 
     Returns the default format.
 
@@ -13732,9 +13735,9 @@ def default_figure_format() -> DrawingFormat:
 
 def default_figure_directory() -> str | None:
     """
-    The default directory of a graph's save, which ``set_figure_defaults`` sets. Until it is set, the host decides it:
-    in a notebook, ``None``, so showing a graph saves no file, and elsewhere (e.g. in a script), the current directory.
-    A page can't name a directory, so there it is always ``None``.
+    The default directory of a graph's save, which :py:func:`set_figure_defaults` sets. Until it is set, the host
+    decides it: in a notebook, ``None``, so showing a graph saves no file, and elsewhere (e.g. in a script), the current
+    directory. A page can't name a directory, so there it is always ``None``.
 
     Returns the default directory.
 
@@ -13745,8 +13748,8 @@ def default_figure_directory() -> str | None:
 
 def default_draw_seconds_per_entry() -> float:
     """
-    The seconds a drawing may take per entry of its data before the driver gives up on it, which ``set_figure_defaults``
-    sets.
+    The seconds a drawing may take per entry of its data before the driver gives up on it, which
+    :py:func:`set_figure_defaults` sets.
 
     Returns the seconds per entry.
 
@@ -13757,7 +13760,7 @@ def default_draw_seconds_per_entry() -> float:
 
 NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
     "Twilight": [
-        (0, "#e2d9e2"),
+        (0.0, "#e2d9e2"),
         (0.1111111111111111, "#9ebbc9"),
         (0.2222222222222222, "#6785be"),
         (0.3333333333333333, "#5e43a5"),
@@ -13766,10 +13769,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.6666666666666666, "#8e2c50"),
         (0.7777777777777778, "#ba6657"),
         (0.8888888888888888, "#ceac94"),
-        (1, "#e2d9e2"),
+        (1.0, "#e2d9e2"),
     ],
     "IceFire": [
-        (0, "#000000"),
+        (0.0, "#000000"),
         (0.0625, "#001f4d"),
         (0.125, "#003786"),
         (0.1875, "#0e58a8"),
@@ -13785,10 +13788,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.8125, "#ac2301"),
         (0.875, "#820000"),
         (0.9375, "#4c0000"),
-        (1, "#000000"),
+        (1.0, "#000000"),
     ],
     "Edge": [
-        (0, "#313131"),
+        (0.0, "#313131"),
         (0.0625, "#3d019d"),
         (0.125, "#3810dc"),
         (0.1875, "#2d47f9"),
@@ -13804,10 +13807,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.8125, "#f8432d"),
         (0.875, "#d90d39"),
         (0.9375, "#97023d"),
-        (1, "#313131"),
+        (1.0, "#313131"),
     ],
     "Phase": [
-        (0, "rgb(167, 119, 12)"),
+        (0.0, "rgb(167, 119, 12)"),
         (0.09090909090909091, "rgb(197, 96, 51)"),
         (0.18181818181818182, "rgb(217, 67, 96)"),
         (0.2727272727272727, "rgb(221, 38, 163)"),
@@ -13818,10 +13821,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.7272727272727273, "rgb(15, 151, 136)"),
         (0.8181818181818182, "rgb(39, 153, 79)"),
         (0.9090909090909091, "rgb(119, 141, 17)"),
-        (1, "rgb(167, 119, 12)"),
+        (1.0, "rgb(167, 119, 12)"),
     ],
     "HSV": [
-        (0, "#ff0000"),
+        (0.0, "#ff0000"),
         (0.1111111111111111, "#ffa700"),
         (0.2222222222222222, "#afff00"),
         (0.3333333333333333, "#08ff00"),
@@ -13830,10 +13833,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.6666666666666666, "#0010ff"),
         (0.7777777777777778, "#9700ff"),
         (0.8888888888888888, "#ff00bf"),
-        (1, "#ff0000"),
+        (1.0, "#ff0000"),
     ],
     "mrybm": [
-        (0, "#f884f7"),
+        (0.0, "#f884f7"),
         (0.0625, "#f968c4"),
         (0.125, "#ea4388"),
         (0.1875, "#cf244b"),
@@ -13849,10 +13852,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.8125, "#6b4ef9"),
         (0.875, "#956bfa"),
         (0.9375, "#cd7dfe"),
-        (1, "#f884f7"),
+        (1.0, "#f884f7"),
     ],
     "mygbm": [
-        (0, "#ef55f1"),
+        (0.0, "#ef55f1"),
         (0.0625, "#fb84ce"),
         (0.125, "#fbafa1"),
         (0.1875, "#fcd471"),
@@ -13868,26 +13871,26 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.8125, "#6324f5"),
         (0.875, "#9139fa"),
         (0.9375, "#c543fa"),
-        (1, "#ef55f1"),
+        (1.0, "#ef55f1"),
     ],
     "Blackbody": [
-        (0, "rgb(0,0,0)"),
+        (0.0, "rgb(0,0,0)"),
         (0.2, "rgb(230,0,0)"),
         (0.4, "rgb(230,210,0)"),
         (0.7, "rgb(255,255,255)"),
-        (1, "rgb(160,200,255)"),
+        (1.0, "rgb(160,200,255)"),
     ],
-    "Bluered": [(0, "rgb(0,0,255)"), (1, "rgb(255,0,0)")],
+    "Bluered": [(0.0, "rgb(0,0,255)"), (1.0, "rgb(255,0,0)")],
     "Blues": [
-        (0, "rgb(5,10,172)"),
+        (0.0, "rgb(5,10,172)"),
         (0.35, "rgb(40,60,190)"),
         (0.5, "rgb(70,100,245)"),
         (0.6, "rgb(90,120,245)"),
         (0.7, "rgb(106,137,247)"),
-        (1, "rgb(220,220,220)"),
+        (1.0, "rgb(220,220,220)"),
     ],
     "Cividis": [
-        (0, "rgb(0,32,76)"),
+        (0.0, "rgb(0,32,76)"),
         (0.058823529411764705, "rgb(0,42,102)"),
         (0.11764705882352941, "rgb(0,52,110)"),
         (0.17647058823529413, "rgb(39,63,108)"),
@@ -13904,26 +13907,26 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.8235294117647058, "rgb(209,191,102)"),
         (0.8823529411764706, "rgb(225,204,92)"),
         (0.9411764705882353, "rgb(243,219,79)"),
-        (1, "rgb(255,233,69)"),
+        (1.0, "rgb(255,233,69)"),
     ],
     "Earth": [
-        (0, "rgb(0,0,130)"),
+        (0.0, "rgb(0,0,130)"),
         (0.1, "rgb(0,180,180)"),
         (0.2, "rgb(40,210,40)"),
         (0.4, "rgb(230,230,50)"),
         (0.6, "rgb(120,70,20)"),
-        (1, "rgb(255,255,255)"),
+        (1.0, "rgb(255,255,255)"),
     ],
     "Electric": [
-        (0, "rgb(0,0,0)"),
+        (0.0, "rgb(0,0,0)"),
         (0.15, "rgb(30,0,100)"),
         (0.4, "rgb(120,0,100)"),
         (0.6, "rgb(160,90,0)"),
         (0.8, "rgb(230,200,0)"),
-        (1, "rgb(255,250,220)"),
+        (1.0, "rgb(255,250,220)"),
     ],
     "Greens": [
-        (0, "rgb(0,68,27)"),
+        (0.0, "rgb(0,68,27)"),
         (0.125, "rgb(0,109,44)"),
         (0.25, "rgb(35,139,69)"),
         (0.375, "rgb(65,171,93)"),
@@ -13931,20 +13934,20 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.625, "rgb(161,217,155)"),
         (0.75, "rgb(199,233,192)"),
         (0.875, "rgb(229,245,224)"),
-        (1, "rgb(247,252,245)"),
+        (1.0, "rgb(247,252,245)"),
     ],
-    "Greys": [(0, "rgb(0,0,0)"), (1, "rgb(255,255,255)")],
-    "Hot": [(0, "rgb(0,0,0)"), (0.3, "rgb(230,0,0)"), (0.6, "rgb(255,210,0)"), (1, "rgb(255,255,255)")],
+    "Greys": [(0.0, "rgb(0,0,0)"), (1.0, "rgb(255,255,255)")],
+    "Hot": [(0.0, "rgb(0,0,0)"), (0.3, "rgb(230,0,0)"), (0.6, "rgb(255,210,0)"), (1.0, "rgb(255,255,255)")],
     "Jet": [
-        (0, "rgb(0,0,131)"),
+        (0.0, "rgb(0,0,131)"),
         (0.125, "rgb(0,60,170)"),
         (0.375, "rgb(5,255,255)"),
         (0.625, "rgb(255,255,0)"),
         (0.875, "rgb(250,0,0)"),
-        (1, "rgb(128,0,0)"),
+        (1.0, "rgb(128,0,0)"),
     ],
     "Picnic": [
-        (0, "rgb(0,0,255)"),
+        (0.0, "rgb(0,0,255)"),
         (0.1, "rgb(51,153,255)"),
         (0.2, "rgb(102,204,255)"),
         (0.3, "rgb(153,204,255)"),
@@ -13954,17 +13957,17 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.7, "rgb(255,153,255)"),
         (0.8, "rgb(255,102,204)"),
         (0.9, "rgb(255,102,102)"),
-        (1, "rgb(255,0,0)"),
+        (1.0, "rgb(255,0,0)"),
     ],
     "Portland": [
-        (0, "rgb(12,51,131)"),
+        (0.0, "rgb(12,51,131)"),
         (0.25, "rgb(10,136,186)"),
         (0.5, "rgb(242,211,56)"),
         (0.75, "rgb(242,143,56)"),
-        (1, "rgb(217,30,30)"),
+        (1.0, "rgb(217,30,30)"),
     ],
     "Rainbow": [
-        (0, "rgb(150,0,90)"),
+        (0.0, "rgb(150,0,90)"),
         (0.125, "rgb(0,0,200)"),
         (0.25, "rgb(0,25,255)"),
         (0.375, "rgb(0,152,255)"),
@@ -13972,21 +13975,21 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.625, "rgb(151,255,0)"),
         (0.75, "rgb(255,234,0)"),
         (0.875, "rgb(255,111,0)"),
-        (1, "rgb(255,0,0)"),
+        (1.0, "rgb(255,0,0)"),
     ],
     "RdBu": [
-        (0, "rgb(5,10,172)"),
+        (0.0, "rgb(5,10,172)"),
         (0.35, "rgb(106,137,247)"),
         (0.5, "rgb(190,190,190)"),
         (0.6, "rgb(220,170,132)"),
         (0.7, "rgb(230,145,90)"),
-        (1, "rgb(178,10,28)"),
+        (1.0, "rgb(178,10,28)"),
     ],
-    "BuWtRd": [(0, "rgb(5,10,172)"), (0.5, "rgb(255,255,255)"), (1, "rgb(178,10,28)")],
-    "WtYlOrRdDm": [(0, "white"), (0.25, "yellow"), (0.5, "orange"), (0.75, "darkred"), (1, "dimgray")],
-    "Reds": [(0, "rgb(220,220,220)"), (0.2, "rgb(245,195,157)"), (0.4, "rgb(245,160,105)"), (1, "rgb(178,10,28)")],
+    "BuWtRd": [(0.0, "rgb(5,10,172)"), (0.5, "rgb(255,255,255)"), (1.0, "rgb(178,10,28)")],
+    "WtYlOrRdDm": [(0.0, "white"), (0.25, "yellow"), (0.5, "orange"), (0.75, "darkred"), (1.0, "dimgray")],
+    "Reds": [(0.0, "rgb(220,220,220)"), (0.2, "rgb(245,195,157)"), (0.4, "rgb(245,160,105)"), (1.0, "rgb(178,10,28)")],
     "Viridis": [
-        (0, "#440154"),
+        (0.0, "#440154"),
         (0.06274509803921569, "#48186a"),
         (0.12549019607843137, "#472d7b"),
         (0.18823529411764706, "#424086"),
@@ -14002,10 +14005,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.8156862745098039, "#84d44b"),
         (0.8784313725490196, "#addc30"),
         (0.9411764705882353, "#d8e219"),
-        (1, "#fde725"),
+        (1.0, "#fde725"),
     ],
     "YlGnBu": [
-        (0, "rgb(8,29,88)"),
+        (0.0, "rgb(8,29,88)"),
         (0.125, "rgb(37,52,148)"),
         (0.25, "rgb(34,94,168)"),
         (0.375, "rgb(29,145,192)"),
@@ -14013,10 +14016,10 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.625, "rgb(127,205,187)"),
         (0.75, "rgb(199,233,180)"),
         (0.875, "rgb(237,248,217)"),
-        (1, "rgb(255,255,217)"),
+        (1.0, "rgb(255,255,217)"),
     ],
     "YlOrRd": [
-        (0, "rgb(128,0,38)"),
+        (0.0, "rgb(128,0,38)"),
         (0.125, "rgb(189,0,38)"),
         (0.25, "rgb(227,26,28)"),
         (0.375, "rgb(252,78,42)"),
@@ -14024,7 +14027,7 @@ NAMED_COLOR_SCALES: dict[str, list[tuple[float, str]]] = {
         (0.625, "rgb(254,178,76)"),
         (0.75, "rgb(254,217,118)"),
         (0.875, "rgb(255,237,160)"),
-        (1, "rgb(255,255,204)"),
+        (1.0, "rgb(255,255,204)"),
     ],
 }
 """
